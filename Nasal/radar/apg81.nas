@@ -3,8 +3,8 @@
 var APG81 = {
     modes: ["TWS", "STT", "ACM", "A/G", "STBY"],
     mode_idx: 0,
-    ranges: [10, 20, 40, 80, 160],
-    range_idx: 2,
+    ranges: [5, 10, 20, 40, 80, 160],
+    range_idx: 3,
 
     cycle_mode: func() {
         me.mode_idx = math.mod(me.mode_idx + 1, size(me.modes));
@@ -15,12 +15,16 @@ var APG81 = {
 
     inc_range: func() {
         if (me.range_idx < size(me.ranges) - 1) me.range_idx += 1;
-        setprop("/instrumentation/f35-radar/range-nm", me.ranges[me.range_idx]);
+        var nr = me.ranges[me.range_idx];
+        setprop("/instrumentation/f35-radar/range-nm", nr);
+        gui.popupTip(sprintf("TSD / APG-81 RANGE: %d NM", nr));
     },
 
     dec_range: func() {
         if (me.range_idx > 0) me.range_idx -= 1;
-        setprop("/instrumentation/f35-radar/range-nm", me.ranges[me.range_idx]);
+        var nr = me.ranges[me.range_idx];
+        setprop("/instrumentation/f35-radar/range-nm", nr);
+        gui.popupTip(sprintf("TSD / APG-81 RANGE: %d NM", nr));
     },
 
     scan: func() {

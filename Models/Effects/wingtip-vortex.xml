@@ -20,7 +20,7 @@
     <condition>
     	<greater-than>
 	 <property>orientation/alpha-deg</property>
-	 <value>8</value>
+	 <value>6.0</value>
 	 </greater-than>
 	 <greater-than>
 	 <property>velocities/airspeed-kt</property>

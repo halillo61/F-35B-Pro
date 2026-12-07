@@ -316,28 +316,25 @@
 		</weight>
 
 		<help>
-			<title>Lockheed Martin F-35B Lightning II</title>
-			<key>
-				<name>m/M</name>
-				<desc>Thrust Vector</desc>
-			</key>
-			<key>
-				<name>c</name>
-				<desc>Canopy</desc>
-			</key>
-			<key>
-				<name>e</name>
-				<desc>Gun</desc>
-			</key>
-			<key>
-				<name>n/N</name>
-				<desc>Speedbrakes</desc>
-			</key>
-			<key>
-				<name>Suppr</name>
-				<desc>Toggle FBW override</desc>
-			</key>
-			<line>SVTOL</line>
+			<title>Lockheed Martin F-35B Lightning II Pro</title>
+			<key><name>}</name><desc>Autostart (F135-PW-600 + Battery + Gen)</desc></key>
+			<key><name>{</name><desc>Cold &amp; Dark Shutdown</desc></key>
+			<key><name>Ctrl-B</name><desc>Toggle Speedbrake (Airbrake)</desc></key>
+			<key><name>k / j</name><desc>Extend / Retract Speedbrake</desc></key>
+			<key><name>Ctrl-S</name><desc>Toggle STOVL Mode (&lt; 250 kt)</desc></key>
+			<key><name>Ctrl-V</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
+			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
+			<key><name>Ctrl-Q</name><desc>Cycle APG-81 Radar Mode</desc></key>
+			<key><name>Ctrl-H</name><desc>Toggle HMDS Visor HUD</desc></key>
+			<key><name>Ctrl-P</name><desc>Toggle 2D PCD Popup Window</desc></key>
+			<key><name>Ctrl-W</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
+			<key><name>Ctrl-M</name><desc>Toggle Master Arm</desc></key>
+			<key><name>Ctrl-F</name><desc>Toggle Fuel Dump</desc></key>
+			<key><name>c</name><desc>Open / Close Canopy</desc></key>
+			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
+			<line>---</line>
+			<line>3D Cockpit: Click PCD bottom softkeys, UFCP Zoom knobs (left 2 knobs), and side aux switches.</line>
+			<line>Auto-Hover: Slow below 250 kt, press Ctrl-V (engages STOVL + Auto-Hover). Throttle 50% holds altitude.</line>
 		</help>
 
 		<menubar>
@@ -371,11 +368,11 @@
             <binding><command>nasal</command><script>f35.shutdown();</script></binding>
           </item>
           <item>
-            <label>Toggle STOVL Mode (Shift+S)</label>
+            <label>Toggle STOVL Mode (Ctrl+S)</label>
             <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
           </item>
           <item>
-            <label>Toggle Auto-Hover (Shift+H)</label>
+            <label>Toggle Auto-Hover (Ctrl+V)</label>
             <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
           </item>
           <item>
@@ -623,59 +620,108 @@
 	<!-- Map Keys -->
 	<input>
 		<keyboard>
+			<key n="125">
+				<name>}</name>
+				<desc>F-35B Pro Autostart</desc>
+				<binding><command>nasal</command><script>f35.quickstart();</script></binding>
+			</key>
+			<key n="123">
+				<name>{</name>
+				<desc>F-35B Pro Cold &amp; Dark Shutdown</desc>
+				<binding><command>nasal</command><script>f35.shutdown();</script></binding>
+			</key>
 			<key n="99">
 				<name>c</name>
-				<desc>Open/close canopy</desc>
+				<desc>Open/Close Canopy</desc>
+				<binding><command>nasal</command><script>f35.canopy_switch(2);</script></binding>
+			</key>
+			<key n="2">
+				<name>Ctrl-B</name>
+				<desc>Toggle Speedbrakes (Airbrake)</desc>
 				<binding>
 					<command>nasal</command>
-					<script>f35.canopy_switch(2)</script>
+					<script>
+						var sb = (getprop("/controls/flight/speedbrake") or 0) > 0.1 ? 0.0 : 1.0;
+						setprop("/controls/flight/speedbrake", sb);
+						gui.popupTip(sb > 0.5 ? "SPEEDBRAKE: EXTENDED" : "SPEEDBRAKE: RETRACTED");
+					</script>
 				</binding>
 			</key>
-
-			<key n="78">
-				<name>N</name>
-				<desc>Extend Speedbrakes</desc>
-				<binding>
-					<command>property-adjust</command>
-					<property>/controls/flight/speedbrake</property>
-					<step type="double">0.2</step>
-					<min type="double">0</min>
-					<max type="double">1</max>
-				</binding>
-			</key>
-
-			<key n="110">
-				<name>n</name>
+			<key n="106">
+				<name>j</name>
 				<desc>Retract Speedbrakes</desc>
 				<binding>
 					<command>property-adjust</command>
 					<property>/controls/flight/speedbrake</property>
-					<step type="double">-0.2</step>
+					<step type="double">-0.25</step>
 					<min type="double">0</min>
 					<max type="double">1</max>
 				</binding>
 			</key>
-
-			<key n="101">
-				<name>e</name>
-				<desc>Gun</desc>
+			<key n="107">
+				<name>k</name>
+				<desc>Extend Speedbrakes</desc>
 				<binding>
-					<command>property-assign</command>
-					<property>controls/armament/trigger</property>
-					<value>true</value>
+					<command>property-adjust</command>
+					<property>/controls/flight/speedbrake</property>
+					<step type="double">0.25</step>
+					<min type="double">0</min>
+					<max type="double">1</max>
 				</binding>
-				<mod-up>
-					<binding>
-						<command>property-assign</command>
-						<property>controls/armament/trigger</property>
-						<value>false</value>
-					</binding>
-				</mod-up>
 			</key>
-
+			<key n="19">
+				<name>Ctrl-S</name>
+				<desc>Toggle STOVL Mode (CTOL/STOVL)</desc>
+				<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
+			</key>
+			<key n="22">
+				<name>Ctrl-V</name>
+				<desc>Toggle STOVL Auto-Hover</desc>
+				<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+			</key>
+			<key n="8">
+				<name>Ctrl-H</name>
+				<desc>Toggle F-35B HMDS Visor HUD</desc>
+				<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
+			</key>
+			<key n="16">
+				<name>Ctrl-P</name>
+				<desc>Toggle F-35B PCD 2D Popup</desc>
+				<binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
+			</key>
+			<key n="6">
+				<name>Ctrl-F</name>
+				<desc>Toggle Fuel Dump</desc>
+				<binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
+			</key>
+			<key n="17">
+				<name>Ctrl-Q</name>
+				<desc>Cycle APG-81 Radar Mode</desc>
+				<binding><command>nasal</command><script>f35.APG81.cycle_mode();</script></binding>
+			</key>
+			<key n="60">
+				<name>&lt;</name>
+				<desc>TSD Map / APG-81 Zoom In (Decrease Range)</desc>
+				<binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
+			</key>
+			<key n="62">
+				<name>&gt;</name>
+				<desc>TSD Map / APG-81 Zoom Out (Increase Range)</desc>
+				<binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
+			</key>
+			<key n="23">
+				<name>Ctrl-W</name>
+				<desc>Toggle Internal Weapons Bay Doors</desc>
+				<binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
+			</key>
+			<key n="13">
+				<name>Ctrl-M</name>
+				<desc>Toggle Master Arm</desc>
+				<binding><command>nasal</command><script>f35.toggle_master_arm();</script></binding>
+			</key>
 			<key n="127">
 				<name>Delete</name>
-				<desc>FBW override</desc>
+				<desc>Toggle FBW Override</desc>
 				<binding>
 					<command>property-toggle</command>
 					<property>/fdm/jsbsim/fcs/fbw-override</property>
@@ -683,157 +729,12 @@
 				<binding>
 					<command>nasal</command>
 					<script>
-						var FBWOR = getprop("/fdm/jsbsim/fcs/fbw-override");
-						var fbw_or="FBW override OFF";
-						if (FBWOR == 1)
-						{
-						fbw_or="FBW override ON";
-						}
-						else
-						{
-						fbw_or="FBW override OFF";
-						}
-						screen.log.write(fbw_or,1,1,1);
+						var ov = getprop("/fdm/jsbsim/fcs/fbw-override") or 0;
+						gui.popupTip(ov ? "FBW OVERRIDE: ACTIVE" : "FBW: NORMAL");
 					</script>
 				</binding>
 			</key>
-
-		
-    <key n="125">
-      <name>}</name>
-      <desc>F-35B Pro Autostart</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.quickstart();</script>
-      </binding>
-    </key>
-    <key n="83">
-      <name>S</name>
-      <desc>Toggle STOVL Mode (CTOL/STOVL)</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.toggle_stovl();</script>
-      </binding>
-    </key>
-    <key n="72">
-      <name>H</name>
-      <desc>Toggle STOVL Auto-Hover</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.toggle_hover();</script>
-      </binding>
-    </key>
-  
-    <key n="8">
-      <name>Ctrl-H</name>
-      <desc>Toggle F-35B HMDS Visor HUD</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.HMDS.toggle();</script>
-      </binding>
-    </key>
-  
-    <key n="16">
-      <name>Ctrl-P</name>
-      <desc>Toggle F-35B Panoramic Cockpit Display (PCD)</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.PCD.toggle();</script>
-      </binding>
-    </key>
-  
-    <key n="123">
-      <name>{</name>
-      <desc>F-35B Pro Cold &amp; Dark Shutdown</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.shutdown();</script>
-      </binding>
-    </key>
-    <key n="6">
-      <name>Ctrl-F</name>
-      <desc>Toggle Fuel Dump (STOVL Weight Reduction)</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.toggle_fuel_dump();</script>
-      </binding>
-    </key>
-  
-    <key n="81">
-      <name>Q</name>
-      <desc>APG-81 Radar Cycle Mode</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.APG81.cycle_mode();</script>
-      </binding>
-    </key>
-    <key n="69">
-      <name>E</name>
-      <desc>APG-81 Radar Decrease Range</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.APG81.dec_range();</script>
-      </binding>
-    </key>
-    <key n="82">
-      <name>R</name>
-      <desc>APG-81 Radar Increase Range</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.APG81.inc_range();</script>
-      </binding>
-    </key>
-    <key n="2">
-      <name>Ctrl-B</name>
-      <desc>Toggle Speedbrakes (Airbrake)</desc>
-      <binding>
-        <command>nasal</command>
-        <script>
-          var sb = (getprop("/controls/flight/speedbrake") or 0) > 0.1 ? 0.0 : 1.0;
-          setprop("/controls/flight/speedbrake", sb);
-          gui.popupTip(sb > 0.5 ? "SPEEDBRAKE: EXTENDED" : "SPEEDBRAKE: RETRACTED");
-        </script>
-      </binding>
-    </key>
-    <key n="106">
-      <name>j</name>
-      <desc>Retract Speedbrakes</desc>
-      <binding>
-        <command>property-adjust</command>
-        <property>/controls/flight/speedbrake</property>
-        <step type="double">-0.25</step>
-        <min type="double">0</min>
-        <max type="double">1</max>
-      </binding>
-    </key>
-    <key n="107">
-      <name>k</name>
-      <desc>Extend Speedbrakes</desc>
-      <binding>
-        <command>property-adjust</command>
-        <property>/controls/flight/speedbrake</property>
-        <step type="double">0.25</step>
-        <min type="double">0</min>
-        <max type="double">1</max>
-      </binding>
-    </key>
-    <key n="66">
-      <name>B</name>
-      <desc>Toggle Internal Weapons Bay Doors (Shift+B)</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.toggle_bay_doors();</script>
-      </binding>
-    </key>
-    <key n="13">
-      <name>Ctrl-M</name>
-      <desc>Toggle Master Arm</desc>
-      <binding>
-        <command>nasal</command>
-        <script>f35.toggle_master_arm();</script>
-      </binding>
-    </key>
-  </keyboard>
+		</keyboard>
 	</input>
 
 	<limits>

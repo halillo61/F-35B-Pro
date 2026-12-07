@@ -148,16 +148,44 @@
 		<texture>Liveries/Default.png</texture>
 	</animation>
 	
-	<!-- Shaders -->
+	<!-- ALS Shaders: Have Glass V metallic stealth fuselage + interior/exterior canopy glass -->
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_fuselage</inherits-from>
+		<object-name>fuselage</object-name>
+		<object-name>arch</object-name>
+		<object-name>fuel top</object-name>
+		<object-name>elevators</object-name>
+		<object-name>tail</object-name>
+		<object-name>rudderL</object-name>
+		<object-name>rudderR</object-name>
+		<object-name>flaperonL</object-name>
+		<object-name>flaperonR</object-name>
+		<object-name>spoilerL</object-name>
+		<object-name>spoilerR</object-name>
+		<object-name>door engineL</object-name>
+		<object-name>door engineR</object-name>
+		<object-name>door bayLI</object-name>
+		<object-name>door bayLO</object-name>
+		<object-name>door bayRI</object-name>
+		<object-name>door bayRO</object-name>
+		<object-name>doorFL</object-name>
+		<object-name>doorFR</object-name>
+		<object-name>door fan</object-name>
+		<object-name>door fanL</object-name>
+		<object-name>door fanR</object-name>
+		<object-name>door topL</object-name>
+		<object-name>door topR</object-name>
+		<object-name>doorB1L</object-name>
+		<object-name>doorB2L</object-name>
+		<object-name>doorB1R</object-name>
+		<object-name>doorB2R</object-name>
+	</effect>
 
-	<animation>
-		<type>shader</type>
-		<shader>chrome</shader>
-		<texture>Aircraft/F-35B-Pro/Models/Glass.png</texture>
-		<object-name>eots</object-name>
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_canopy_glass</inherits-from>
 		<object-name>canopy</object-name>
-		<object-name>plume</object-name>
-	</animation>
+		<object-name>eots</object-name>
+	</effect>
 
 	<!-- Animations -->
     

@@ -47,9 +47,9 @@
  </metrics>
 
  <mass_balance>
-   <ixx unit="SLUG*FT2">     24500 </ixx>
-   <iyy unit="SLUG*FT2">    105000 </iyy>
-   <izz unit="SLUG*FT2">    125000 </izz>
+   <ixx unit="SLUG*FT2">     14200 </ixx>
+   <iyy unit="SLUG*FT2">     66000 </iyy>
+   <izz unit="SLUG*FT2">     78000 </izz>
    <ixz unit="SLUG*FT2">      -1200 </ixz>
    <emptywt unit="LBS" >     32000 </emptywt>
    <location name="CG" unit="IN">
@@ -3628,7 +3628,7 @@
     <channel name="Throttle">
 
         <!-- F135-PW-600 FADEC linear-thrust throttle response (strong 50% takeoff/climb like F-16) -->
-        <fcs_function name="throttle-pos-norm">
+        <fcs_function name="fcs/fadec-throttle">
             <function>
                 <table>
                     <independentVar lookup="row">fcs/throttle-cmd-norm</independentVar>
@@ -3643,26 +3643,16 @@
                     </tableData>
                 </table>
             </function>
-            <output>fcs/throttle-pos-norm</output>
         </fcs_function>
 
-        <pure_gain name="throttle-pos-norm[1]">
-            <input>fcs/throttle1</input>
-            <gain>1</gain>
-            <output>fcs/throttle-pos-norm[1]</output>
-        </pure_gain>
-
-        <pure_gain name="throttle-pos-norm[2]">
-            <input>fcs/throttle2</input>
-            <gain>1</gain>
-            <output>fcs/throttle-pos-norm[2]</output>
-        </pure_gain>
-
-        <pure_gain name="throttle-pos-norm[3]">
-            <input>fcs/throttle3</input>
-            <gain>1</gain>
-            <output>fcs/throttle-pos-norm[3]</output>
-        </pure_gain>
+        <!-- Auto-Hover overrides main engine throttle cleanly; otherwise FADEC CTOL/STOVL -->
+        <switch name="throttle-pos-norm">
+            <default value="fcs/fadec-throttle"/>
+            <test value="fcs/hover-throttle-out">
+                fcs/auto-hover-active GT 0.5
+            </test>
+            <output>fcs/throttle-pos-norm</output>
+        </switch>
 
         <pure_gain name="fcs/throttle-cmd-deg">
             <input>fcs/throttle-cmd-norm</input>

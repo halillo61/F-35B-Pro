@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <name>f35_fuselage</name>
+  <inherits-from>Effects/model-combined-deferred</inherits-from>
+  <parameters>
+    <rain-enabled type="int">2</rain-enabled>
+    <ambient-correction type="float">0.05</ambient-correction>
+    <normalmap-enabled type="int">0</normalmap-enabled>
+    <lightmap-enabled type="int">0</lightmap-enabled>
+    <reflection-enabled type="int">1</reflection-enabled>
+    <reflection-type type="int">1</reflection-type>
+    <reflection-dynamic type="int">1</reflection-dynamic>
+    <reflection-fresnel type="float">0.28</reflection-fresnel>
+    <reflection-rainbow type="float">0.02</reflection-rainbow>
+    <reflection-noise type="float">0.08</reflection-noise>
+    <reflection-correction type="float">-0.32</reflection-correction>
+    <reflect-map-enabled type="int">0</reflect-map-enabled>
+    <texture n="5">
+      <type>cubemap</type>
+      <images>
+        <positive-x>Aircraft/Generic/Effects/CubeMaps/fair-sky/fair-sky_px.png</positive-x>
+        <negative-x>Aircraft/Generic/Effects/CubeMaps/fair-sky/fair-sky_nx.png</negative-x>
+        <positive-y>Aircraft/Generic/Effects/CubeMaps/fair-sky/fair-sky_py.png</positive-y>
+        <negative-y>Aircraft/Generic/Effects/CubeMaps/fair-sky/fair-sky_ny.png</negative-y>
+        <positive-z>Aircraft/Generic/Effects/CubeMaps/fair-sky/fair-sky_pz.png</positive-z>
+        <negative-z>Aircraft/Generic/Effects/CubeMaps/fair-sky/fair-sky_nz.png</negative-z>
+      </images>
+    </texture>
+  </parameters>
+</PropertyList>

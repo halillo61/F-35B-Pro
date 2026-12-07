@@ -523,6 +523,7 @@ var PCD = {
     },
 
     _last_apt_cnt: 0,
+    _last_rng: 40,
     _last_tgt_cnt: 0,
 
     update: func(d) {
@@ -547,7 +548,8 @@ var PCD = {
         # Left TSD: Rotating compass + live topo contour map + live airports + live AI/MP targets
         var lat = getprop("/position/latitude-deg") or 0.0;
         var lon = getprop("/position/longitude-deg") or 0.0;
-        var rng = getprop("/instrumentation/radar/range") or 40;
+        var rng = getprop("/instrumentation/f35-radar/range-nm") or 40;
+        if (me._last_rng != rng) { me._last_rng = rng; me.topo_row = 0; me.apt_timer = 20; }
 
         me.ui3d.tsd_rose.setRotation(-d.hdg_deg * D2R);
         me.sweep_deg += me.sweep_dir * 4.0;

@@ -91,7 +91,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-stovl</tooltip-id>
-        <label>Toggle STOVL Mode (Shift+S)</label>
+        <label>Toggle STOVL Mode (Ctrl+S)</label>
       </binding>
     </hovered>
   </animation>
@@ -113,7 +113,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-hover</tooltip-id>
-        <label>Toggle Auto-Hover (Shift+H)</label>
+        <label>Toggle Auto-Hover (Ctrl+V)</label>
       </binding>
     </hovered>
   </animation>
@@ -157,7 +157,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-bay</tooltip-id>
-        <label>Toggle Weapon Bay (Ctrl+B)</label>
+        <label>Toggle Weapon Bay (Ctrl+W)</label>
       </binding>
     </hovered>
   </animation>
@@ -240,7 +240,7 @@
       <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-stovl</tooltip-id><label>STOVL Mode Toggle (Shift+S)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>sw-stovl</tooltip-id><label>STOVL Mode Toggle (Ctrl+S)</label></binding>
     </hovered>
   </animation>
 
@@ -255,8 +255,39 @@
       <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-hover</tooltip-id><label>Auto-Hover Toggle (Shift+H)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>sw-hover</tooltip-id><label>Auto-Hover Toggle (Ctrl+V)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Center Pedestal UFCP Knob 0: TSD Map Zoom IN (-) -->
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_0</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-in</tooltip-id><label>TSD Map Zoom IN (Closer Range)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Center Pedestal UFCP Knob 1: TSD Map Zoom OUT (+) -->
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_1</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-out</tooltip-id><label>TSD Map Zoom OUT (Wider Range)</label></binding>
     </hovered>
   </animation>
 </PropertyList>
+
 

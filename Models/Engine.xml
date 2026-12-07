@@ -1,227 +1,202 @@
+<?xml version="1.0"?>
 <PropertyList>
-
 	<path>Engine.ac</path>
-	
-	
+
+	<!-- Afterburner Flame Plume anchored exactly at nozzle exit (X=5.85, Z=0.22) -->
 	<model>
-  <name>plume</name>
-    <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurner.xml</path>
-	<offsets>
-	<x-m> 6.2</x-m>
-     <y-m>0</y-m>
-     <z-m> 6.15</z-m>
-     <pitch-deg>90</pitch-deg>
-	</offsets>
-  </model>
+		<name>plume</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurner.xml</path>
+		<offsets>
+			<x-m>5.85</x-m>
+			<y-m>0.00</y-m>
+			<z-m>0.22</z-m>
+			<pitch-deg>90</pitch-deg>
+		</offsets>
+	</model>
 
-<!-- Petals -->
-<!--
+	<!-- Fix permanently yellow ReheatL: dark titanium when idle/off, progressive red->orange->bright glow with thrust -->
 	<animation>
-		<type>rotate</type>
-		<object-name>NozzlePetal.016</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-1.987</y-m>
-			<z-m>-0.902</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>0.283</y>
-			<z>0.238</z>
-		</axis>
+		<type>material</type>
+		<object-name>ReheatL</object-name>
+		<ambient><red>0.06</red><green>0.06</green><blue>0.07</blue></ambient>
+		<diffuse><red>0.10</red><green>0.10</green><blue>0.12</blue></diffuse>
+		<specular><red>0.25</red><green>0.25</green><blue>0.28</blue></specular>
+		<emission>
+			<red>1.0</red>
+			<green>0.48</green>
+			<blue>0.12</blue>
+			<factor-prop>/f35/engine/reheat-glow</factor-prop>
+		</emission>
 	</animation>
 
+	<!-- Dark metallic titanium finish for nozzle petals -->
 	<animation>
-		<type>rotate</type>
-		<object-name>NozzlePetal.015</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-2.095</y-m>
-			<z-m>-1.200</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>0.126</y>
-			<z>0.317</z>
-		</axis>
-	</animation>
-
-	<animation>
-		<type>rotate</type>
-		<object-name>NozzlePetal.014</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-2.040</y-m>
-			<z-m>-1.513</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-0.064</y>
-			<z>0.364</z>
-		</axis>
-	</animation>
-
-	<animation>
-		<type>rotate</type>
+		<type>material</type>
+		<object-name>NozzlePlug</object-name>
+		<object-name>NozzlePetal.009</object-name>
 		<object-name>NozzlePetal.013</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-1.835</y-m>
-			<z-m>-1.758</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-0.238</y>
-			<z>0.284</z>
-		</axis>
+		<object-name>NozzlePetal.014</object-name>
+		<object-name>NozzlePetal.015</object-name>
+		<object-name>NozzlePetal.016</object-name>
+		<object-name>NozzlePetal.017</object-name>
+		<object-name>NozzlePetal.018</object-name>
+		<object-name>NozzlePetal.019</object-name>
+		<object-name>NozzlePetal.020</object-name>
+		<object-name>NozzlePetal.021</object-name>
+		<object-name>NozzlePetal.022</object-name>
+		<object-name>NozzlePetal.023</object-name>
+		<ambient><red>0.08</red><green>0.085</green><blue>0.095</blue></ambient>
+		<diffuse><red>0.16</red><green>0.17</green><blue>0.19</blue></diffuse>
+		<specular><red>0.45</red><green>0.44</green><blue>0.48</blue></specular>
 	</animation>
 
+	<!-- Dynamic 12-Petal Variable Area Nozzle (Mirage/F-16 style iris response to throttle & AB) -->
 	<animation>
 		<type>rotate</type>
 		<object-name>NozzlePetal.009</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-1.537</y-m>
-			<z-m>-1.866</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-0.347</y>
-			<z>0.126</z>
-		</axis>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>-0.5700</y-m><z-m>0.3722</z-m></center>
+		<axis><x>0.0</x><y>0.2580</y><z>0.9661</z></axis>
 	</animation>
-
 	<animation>
 		<type>rotate</type>
-		<object-name>NozzlePetal.023</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-1.223</y-m>
-			<z-m>-1.811</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-0.364</y>
-			<z>-0.064</z>
-		</axis>
+		<object-name>NozzlePetal.013</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>-0.4173</y-m><z-m>0.6367</z-m></center>
+		<axis><x>0.0</x><y>0.7067</y><z>0.7076</z></axis>
 	</animation>
-
 	<animation>
 		<type>rotate</type>
-		<object-name>NozzlePetal.022</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-0.979</y-m>
-			<z-m>-1.606</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-0.284</y>
-			<z>-0.238</z>
-		</axis>
+		<object-name>NozzlePetal.014</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>-0.1527</y-m><z-m>0.7895</z-m></center>
+		<axis><x>0.0</x><y>0.9659</y><z>0.2590</z></axis>
 	</animation>
-
 	<animation>
 		<type>rotate</type>
-		<object-name>NozzlePetal.021</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-0.871</y-m>
-			<z-m>-1.308</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-0.126</y>
-			<z>-0.347</z>
-		</axis>
+		<object-name>NozzlePetal.015</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>0.1527</y-m><z-m>0.7895</z-m></center>
+		<axis><x>0.0</x><y>0.9659</y><z>-0.2590</z></axis>
 	</animation>
-
 	<animation>
 		<type>rotate</type>
-		<object-name>NozzlePetal.020</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-0.926</y-m>
-			<z-m>-0.994</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>0.064</y>
-			<z>-0.365</z>
-		</axis>
+		<object-name>NozzlePetal.016</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>0.4173</y-m><z-m>0.6367</z-m></center>
+		<axis><x>0.0</x><y>0.7067</y><z>-0.7076</z></axis>
 	</animation>
-
-	<animation>
-		<type>rotate</type>
-		<object-name>NozzlePetal.019</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-1.131</y-m>
-			<z-m>-0.750</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>0.238</y>
-			<z>-0.283</z>
-		</axis>
-	</animation>
-
-	<animation>
-		<type>rotate</type>
-		<object-name>NozzlePetal.018</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-1.429</y-m>
-			<z-m>-0.642</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>0.347</y>
-			<z>-0.126</z>
-		</axis>
-	</animation>
-
 	<animation>
 		<type>rotate</type>
 		<object-name>NozzlePetal.017</object-name>
-		<property>engines/engine[0]/nozzle-pos-norm</property>
-		<factor>-10.0</factor>
-		<center>
-			<x-m>7.754</x-m>
-			<y-m>-1.743</y-m>
-			<z-m>-0.697</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>0.365</y>
-			<z>0.064</z>
-		</axis>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>0.5700</y-m><z-m>0.3722</z-m></center>
+		<axis><x>0.0</x><y>0.2580</y><z>-0.9661</z></axis>
 	</animation>
--->
-<!-- Nozzle -->
+	<animation>
+		<type>rotate</type>
+		<object-name>NozzlePetal.018</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>0.5700</y-m><z-m>0.0667</z-m></center>
+		<axis><x>0.0</x><y>-0.2596</y><z>-0.9657</z></axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>NozzlePetal.019</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>0.4173</y-m><z-m>-0.1978</z-m></center>
+		<axis><x>0.0</x><y>-0.7076</y><z>-0.7067</z></axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>NozzlePetal.020</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>0.1527</y-m><z-m>-0.3505</z-m></center>
+		<axis><x>0.0</x><y>-0.9660</y><z>-0.2586</z></axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>NozzlePetal.021</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>-0.1527</y-m><z-m>-0.3505</z-m></center>
+		<axis><x>0.0</x><y>-0.9660</y><z>0.2586</z></axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>NozzlePetal.022</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>-0.4173</y-m><z-m>-0.1978</z-m></center>
+		<axis><x>0.0</x><y>-0.7076</y><z>0.7067</z></axis>
+	</animation>
+	<animation>
+		<type>rotate</type>
+		<object-name>NozzlePetal.023</object-name>
+		<property>/engines/engine[0]/nozzle-pos-norm</property>
+		<interpolation>
+			<entry><ind>0.0</ind><dep>13.0</dep></entry>
+			<entry><ind>0.6</ind><dep>4.0</dep></entry>
+			<entry><ind>1.0</ind><dep>-5.0</dep></entry>
+		</interpolation>
+		<center><x-m>5.3882</x-m><y-m>-0.5700</y-m><z-m>0.0667</z-m></center>
+		<axis><x>0.0</x><y>-0.2596</y><z>0.9657</z></axis>
+	</animation>
 
+	<!-- 3BSM Nozzle Pitch Vectoring (STOVL) -->
 	<animation>
 		<type>rotate</type>
 		<object-name>ReheatL</object-name>
@@ -239,39 +214,20 @@
 		<object-name>NozzlePetal.021</object-name>
 		<object-name>NozzlePetal.022</object-name>
 		<object-name>NozzlePetal.023</object-name>
-
 		<property>/controls/engines/engine/mixture</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>95</dep>
-			</entry>
-			<entry>
-				<ind>0.5</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
-    			</entry>
+			<entry><ind>0.0</ind><dep>95</dep></entry>
+			<entry><ind>0.5</ind><dep>0</dep></entry>
+			<entry><ind>1.0</ind><dep>0</dep></entry>
 		</interpolation>
-		<center>
-			<x-m>4.5</x-m>
-			<y-m>0</y-m>
-			<z-m>0</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>1</y>
-			<z>0</z>
-		</axis>
+		<center><x-m>4.50</x-m><y-m>0.0</y-m><z-m>0.22</z-m></center>
+		<axis><x>0</x><y>1</y><z>0</z></axis>
 	</animation>
 
+	<!-- 3BSM Nozzle Yaw Vectoring -->
 	<animation>
 		<type>rotate</type>
-		
 		<object-name>ReheatL</object-name>
-		<object-name>FlameModel</object-name>
 		<object-name>plume</object-name>
 		<object-name>NozzlePlug</object-name>
 		<object-name>NozzlePetal.009</object-name>
@@ -288,29 +244,11 @@
 		<object-name>NozzlePetal.023</object-name>
 		<property>/surface-positions/nozzle-yaw</property>
 		<interpolation>
-			<entry>
-				<ind>-1.0</ind>
-				<dep>13</dep>
-			</entry>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>-13</dep>
-    			</entry>
+			<entry><ind>-1.0</ind><dep>13</dep></entry>
+			<entry><ind>0.0</ind><dep>0</dep></entry>
+			<entry><ind>1.0</ind><dep>-13</dep></entry>
 		</interpolation>
-		<center>
-			<x-m>4.5</x-m>
-			<y-m>0</y-m>
-			<z-m>0</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>0</y>
-			<z>1</z>
-		</axis>
+		<center><x-m>4.50</x-m><y-m>0.0</y-m><z-m>0.22</z-m></center>
+		<axis><x>0</x><y>0</y><z>1</z></axis>
 	</animation>
-	
 </PropertyList>
