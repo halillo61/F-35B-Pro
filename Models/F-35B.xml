@@ -8,7 +8,7 @@
 	
 	<model>
 		<usage>interior</usage>
-		<path>Aircraft/F-35B/Models/Cockpit.xml</path>
+		<path>Aircraft/F-35B-Pro/Models/Cockpit.xml</path>
 	</model>
 	
 	<!-- Rembrandt -->
@@ -45,24 +45,24 @@
 	<!-- Lights -->
 	
 	<model>
-		<path>Aircraft/F-35B/Models/Lights.xml</path>
+		<path>Aircraft/F-35B-Pro/Models/Lights.xml</path>
 	</model>
 	
 	<!-- Effects -->
 	<model>
-		<path>Aircraft/F-35B/Models/Effects.xml</path>
+		<path>Aircraft/F-35B-Pro/Models/Effects.xml</path>
 	</model>
 	
 	<!-- MP sound call -->
 	
 	<sound>
-		<path>Aircraft/F-35B/Sounds/MP-Sound.xml</path>
+		<path>Aircraft/F-35B-Pro/Sounds/MP-Sound.xml</path>
 	</sound>
 
 	<!-- Submodels -->
 	
 	<model>
-		<path>Aircraft/F-35B/Models/Engine.xml</path>
+		<path>Aircraft/F-35B-Pro/Models/Engine.xml</path>
 		<offsets>
 			<x-m>0</x-m>
 			<y-m>0</y-m>
@@ -71,7 +71,7 @@
 	</model>
 	
 	<model>
-		<path>Aircraft/F-35B/Models/Gear.xml</path>
+		<path>Aircraft/F-35B-Pro/Models/Gear.xml</path>
 		<offsets>
 			<x-m>0</x-m>
 			<y-m>0</y-m>
@@ -80,7 +80,7 @@
 	</model>
 	
 	<model>
-		<path>Aircraft/F-35B/Models/Payload.xml</path>
+		<path>Aircraft/F-35B-Pro/Models/Payload.xml</path>
 		<offsets>
 			<x-m>0</x-m>
 			<y-m>0</y-m>
@@ -103,7 +103,7 @@
 
 	<nasal>
 		<load>
-			var livery_update = aircraft.livery_update.new("Aircraft/F-35B/Models/Liveries");
+			var livery_update = aircraft.livery_update.new("Aircraft/F-35B-Pro/Models/Liveries");
 		</load>
 		<unload>
 			livery_update.stop();
@@ -153,7 +153,7 @@
 	<animation>
 		<type>shader</type>
 		<shader>chrome</shader>
-		<texture>Aircraft/F-35B/Models/Glass.png</texture>
+		<texture>Aircraft/F-35B-Pro/Models/Glass.png</texture>
 		<object-name>eots</object-name>
 		<object-name>canopy</object-name>
 		<object-name>plume</object-name>

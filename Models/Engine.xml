@@ -5,7 +5,7 @@
 	
 	<model>
   <name>plume</name>
-    <path>Aircraft/F-35B/Models/Effects/Afterburner/AfterBurner.xml</path>
+    <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurner.xml</path>
 	<offsets>
 	<x-m> 6.2</x-m>
      <y-m>0</y-m>

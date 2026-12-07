@@ -10,7 +10,7 @@
   <engine>
    <name>Intake Fans</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-intake.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-intake.wav</path>
    <condition>
      <not>
           <property>/sim/current-view/internal</property>
@@ -47,7 +47,7 @@
   <engine>
    <name>APU Exhaust</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/wing-vents.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/wing-vents.wav</path>
    <condition>
     <property>/engines/engine/running</property>
      	<not>
@@ -85,7 +85,7 @@
   <engine>
    <name>Engine Exhaust</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-exhaust.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-exhaust.wav</path>
    <condition>
     	<property>/engines/engine/running</property>
     	 <not>
@@ -123,7 +123,7 @@
   <engine>
    <name>Engine Thrust LowFreq</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-lowfreq.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-lowfreq.wav</path>
    <condition>
     	<property>/engines/engine/running</property>
      	<not>
@@ -158,7 +158,7 @@
   <engine>
    <name>Reheat</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/reheat.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/reheat.wav</path>
    <condition>
 	 <property>engines/engine/afterburner</property>
     	   <not>
@@ -193,7 +193,7 @@
   <cockpit>
    <name>Cockpit Atmos</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/cockpit.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/cockpit.wav</path>
    <condition>
     	<property>/sim/current-view/internal</property>
    </condition>
@@ -207,7 +207,7 @@
   <thrust>
    <name>Internal Engine Thrust LowFreq</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-lowfreq.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-lowfreq.wav</path>
    <condition>
     	<property>/sim/current-view/internal</property>
 	 <not>
@@ -226,7 +226,7 @@
   <engine>
    <name>Intake Fans Internal</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-intake.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-intake.wav</path>
    <condition>
          <property>/sim/current-view/internal</property>
    </condition>
@@ -247,7 +247,7 @@
   <engine>
    <name>Exhaust Internal</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-exhaust.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-exhaust.wav</path>
    <condition>
 	     <property>/sim/current-view/internal</property>
    </condition>
@@ -272,7 +272,7 @@
 		<rumble>
 			<name>rumble</name>
 			<mode>looped</mode>
-			<path>Aircraft/F-35B/Sounds/Samples/rumble.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/rumble.wav</path>
 			<condition>
 				<or>
 					<property>/gear/gear[0]/wow</property>
@@ -291,7 +291,7 @@
 		<gear>
 			<name>gear</name>
 			<mode>in-transit</mode>
-			<path>Aircraft/F-35B/Sounds/Samples/gear.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear.wav</path>
 			<property>/gear/gear[0]/position-norm</property>
 			<pitch>
 				<internal>dt_play</internal>
@@ -301,7 +301,7 @@
 		</gear>
 		<gear>
 			<name>gear-lock</name>
-			<path>Aircraft/F-35B/Sounds/Samples/gear-lck.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear-lck.wav</path>
 			<condition>
 				<equals>
 					<property>/gear/gear[0]/position-norm</property>
@@ -312,7 +312,7 @@
 		<gear>
 			<name>gear</name>
 			<mode>in-transit</mode>
-			<path>Aircraft/F-35B/Sounds/Samples/gear.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear.wav</path>
 			<property>/gear/gear[1]/position-norm</property>
 			<pitch>
 				<internal>dt_play</internal>
@@ -322,7 +322,7 @@
 		</gear>
 		<gear>
 			<name>gear-lock</name>
-			<path>Aircraft/F-35B/Sounds/Samples/gear-lck.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear-lck.wav</path>
 			<condition>
 				<equals>
 					<property>/gear/gear[1]/position-norm</property>
@@ -333,7 +333,7 @@
 		<gear>
 			<name>gear</name>
 			<mode>in-transit</mode>
-			<path>Aircraft/F-35B/Sounds/Samples/gear.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear.wav</path>
 			<property>/gear/gear[2]/position-norm</property>
 			<pitch>
 				<internal>dt_play</internal>
@@ -343,7 +343,7 @@
 		</gear>
 		<gear>
 			<name>gear-lock</name>
-			<path>Aircraft/F-35B/Sounds/Samples/gear-lck.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear-lck.wav</path>
 			<condition>
 				<equals>
 					<property>/gear/gear[2]/position-norm</property>
@@ -353,7 +353,7 @@
 		</gear>
 		<squeal>
 			<name>squeal</name>
-			<path>Aircraft/F-35B/Sounds/Samples/squeal.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/squeal.wav</path>
 			<condition>
 				<or>
 					<property>/gear/gear[0]/wow</property>
@@ -384,7 +384,7 @@
 		<flap>
 			<name>flaps</name>
 			<mode>in-transit</mode>
-			<path>Aircraft/F-35B/Sounds/Samples/flaps.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
 				<property>/surface-positions/flap-pos-norm</property>
 				<property>/surface-positions/speedbrake-pos-norm</property>
 				<property>/surface-positions/slat-pos-norm</property>
@@ -408,7 +408,7 @@
 		<speedbrake>
 			<name>speedbrake</name>
 			<mode>in-transit</mode>
-			<path>Aircraft/F-35B/Sounds/Samples/flaps.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
 			<property>/surface-positions/speedbrake-pos-norm</property>
 			<volume>
 				<offset>0.25</offset>
@@ -428,7 +428,7 @@
 		<slat>
 			<name>slats</name>
 			<mode>in-transit</mode>
-			<path>Aircraft/F-35B/Sounds/Samples/flaps.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
 			<property>/surface-positions/slats-pos-norm</property>
 			<volume>
 				<offset>0.25</offset>
@@ -451,7 +451,7 @@
     <stall>
         <name>stall</name>
         <mode>looped</mode>
-        <path>Aircraft/F-35B/Sounds/Samples/stall.wav</path>
+        <path>Aircraft/F-35B-Pro/Sounds/Samples/stall.wav</path>
         <condition>
             <less-than>
                 <property>velocities/airspeed-kt</property>
@@ -479,7 +479,7 @@
 <!-- switches -->
 		<click>
 			<name>hook click down</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				   <property>/controls/gear/tailhook</property>
 			</condition>
@@ -490,7 +490,7 @@
 		</click>
 		<click>
 			<name>hook click up</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				<not>
 				      <property>/controls/gear/tailhook</property>
@@ -503,7 +503,7 @@
 		</click>
 		<click>
 			<name>tailwheel-lock click down</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				<property>/controls/gear/tailwheel-lock</property>
 			</condition>
@@ -514,7 +514,7 @@
 		</click>
 		<click>
 			<name>tailwheel-lock click up</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				<not>
 				   <property>controls/gear/tailwheel-lock</property>
@@ -527,7 +527,7 @@
 		</click>
 		<click>
 			<name>canopy click up</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				<less-than>
 				   <property>/controls/canopy/position-norm</property>
@@ -541,7 +541,7 @@
 		</click>
 		<click>
 			<name>canopy click down</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				<greater-than>
 				   <property>/controls/canopy/position-norm</property>
@@ -555,7 +555,7 @@
 		</click>
 		<click>
 			<name>Gear Stick down</name>
-			<path>Aircraft/F-35B/Sounds/Samples/shlock.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/shlock.wav</path>
 			<condition>
 				<property>/controls/gear/gear-down</property>
 			</condition>
@@ -566,7 +566,7 @@
 		</click>
 		<click>
 			<name>Gear Stick up</name>
-			<path>Aircraft/F-35B/Sounds/Samples/shlock.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/shlock.wav</path>
 			<condition>
 				<not>
 				   <property>/controls/gear/gear-down</property>
@@ -579,7 +579,7 @@
 		</click>
 		<click>
 			<name>Parking brakes down</name>
-			<path>Aircraft/F-35B/Sounds/Samples/slide.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/slide.wav</path>
 			<condition>
 				<property>controls/gear/brake-parking</property>
 			</condition>
@@ -590,7 +590,7 @@
 		</click>
 		<click>
 			<name>Parking brakes up</name>
-			<path>Aircraft/F-35B/Sounds/Samples/slide.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/slide.wav</path>
 			<condition>
 				<not>
 				   <property>controls/gear/brake-parking</property>
@@ -603,7 +603,7 @@
 		</click>
 		<click>
 			<name>Reverser down</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				<property>/controls/engines/engine[0]/reverser</property>
 				<!--property>/controls/engines/engine[1]/reverser</property-->
@@ -615,7 +615,7 @@
 		</click>
 		<click>
 			<name>Reverser brakes up</name>
-			<path>Aircraft/F-35B/Sounds/Samples/click.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
 				<not>
 				   <property>/controls/engines/engine[0]/reverser</property>
@@ -635,7 +635,7 @@
 
 		<canopy> <!-- Sound from A-6E-->
 			<name>closed canopy</name>
-			<path>Aircraft/F-35B/Sounds/Samples/canopy-close2.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/canopy-close2.wav</path>
 			<condition>
 				<less-than>
 				   <property>controls/canopy/position-norm</property>
@@ -667,7 +667,7 @@
 <guns>
       <name>gunfire</name>
       <mode>looped</mode>
-      <path>Aircraft/F-35B/Sounds/gunfire.wav</path>
+      <path>Aircraft/F-35B-Pro/Sounds/gunfire.wav</path>
       <condition> 
         <property>controls/armament/trigger</property>
         <property>ai/submodels/submodel/count</property>
@@ -683,7 +683,7 @@
 	
 	<voice>
   <name>Geforce-breath-vox</name>
-  <path>Aircraft/F-35B/Sounds/Geforce.wav</path>
+  <path>Aircraft/F-35B-Pro/Sounds/Geforce.wav</path>
   <condition>
    <greater-than>
     <property>/accelerations/pilot/z-accel-fps_sec</property>
@@ -697,7 +697,7 @@
 
 <voice>
   <name>Geforce-vox</name>
-  <path>Aircraft/F-35B/Sounds/geforce1.wav</path>
+  <path>Aircraft/F-35B-Pro/Sounds/geforce1.wav</path>
   <condition>
    <less-than>
     <property>/accelerations/pilot/z-accel-fps_sec</property>
@@ -713,7 +713,7 @@
   <sonicboom>
    <name>Sonic Boom</name>
 	<mode>once</mode>
-   <path>Aircraft/F-35B/Sounds/sonicboom.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/sonicboom.wav</path>
    <condition>
    <and>
 	    <greater-than>
@@ -731,7 +731,7 @@
    <low-fuel>
   <name>low-fuel</name>
   <mode>once</mode>
-  <path>Aircraft/F-35B/Sounds/fuellow.wav</path>
+  <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
      <property>/consumables/fuel/total-fuel-gals</property>
@@ -744,7 +744,7 @@
 <low-fuel2>
   <name>low-fuel2</name>
   <mode>once</mode>
-  <path>Aircraft/F-35B/Sounds/fuellow.wav</path>
+  <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
      <property>/consumables/fuel/total-fuel-gals</property>
@@ -757,7 +757,7 @@
 <low-fuel3>
   <name>low-fuel3</name>
   <mode>once</mode>
-  <path>Aircraft/F-35B/Sounds/fuellow.wav</path>
+  <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
      <property>/consumables/fuel/total-fuel-gals</property>
@@ -770,7 +770,7 @@
 <low-fuel4>
   <name>low-fuel4</name>
   <mode>once</mode>
-  <path>Aircraft/F-35B/Sounds/fuellow.wav</path>
+  <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
      <property>/consumables/fuel/total-fuel-gals</property>
@@ -785,7 +785,7 @@
 		<flyby>
 			<name>fly-by</name>
 			<mode>once</mode>
-			<path>Aircraft/F-35B/Sounds/flyby.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/flyby.wav</path>
 			<condition>
 			<and>
 	    <greater-than>

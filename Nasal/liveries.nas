@@ -1,2 +1,2 @@
-aircraft.livery.init("Aircraft/F-35B/Models/Liveries");
+aircraft.livery.init("Aircraft/F-35B-Pro/Models/Liveries");
 

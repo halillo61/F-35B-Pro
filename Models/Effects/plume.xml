@@ -1,6 +1,6 @@
 <PropertyList>
 
-<path>Aircraft/F-35B/Models/Effects/Afterburner/Afterburner.xml</path>
+<path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/Afterburner.xml</path>
     <x-m> 2.18</x-m>
      <y-m>0</y-m>
      <z-m> 0</z-m>

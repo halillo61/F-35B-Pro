@@ -4,7 +4,7 @@
  
  <submodel>
     <name>Tracer</name> 
-    <model>Aircraft/F-35B/Models/Effects/tracer.xml</model>
+    <model>Aircraft/F-35B-Pro/Models/Effects/tracer.xml</model>
     <trigger>controls/armament/trigger</trigger>
     <speed>2500</speed>
     <repeat>true</repeat>
@@ -23,7 +23,7 @@
 
    <submodel>
     <name>Round</name>
-    <model>Aircraft/F-35B/Models/Effects/null.ac</model>
+    <model>Aircraft/F-35B-Pro/Models/Effects/null.ac</model>
     <trigger>controls/armament/trigger</trigger>
     <speed>2041</speed>
     <repeat>true</repeat>
@@ -42,12 +42,12 @@
     <collision-report>sim/ai/aircraft/collision/bullet</collision-report>
     <impact>true</impact>
     <impact-report>sim/ai/aircraft/impact/bullet</impact-report>
-    <submodel-path>Aircraft/F-35B/Models/Effects/submodels.xml</submodel-path>
+    <submodel-path>Aircraft/F-35B-Pro/Models/Effects/submodels.xml</submodel-path>
   </submodel>
   
   <submodel> 
     <name>smoke</name>
-    <model>Aircraft/F-35B/Models/Effects/smoke.xml</model>
+    <model>Aircraft/F-35B-Pro/Models/Effects/smoke.xml</model>
     <trigger>controls/armament/trigger</trigger>
     <speed>10</speed>
     <repeat>true</repeat>

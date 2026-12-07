@@ -11,7 +11,7 @@
   <engine>
    <name>Intake Fans</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-intake.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-intake.wav</path>
    <condition>
      <not>
           <property>/sim/current-view/internal</property>
@@ -50,7 +50,7 @@
   <engine>
    <name>APU Exhaust</name>
    <mode>looped</mode>
-  <path>Aircraft/F-35B/Sounds/Samples/wing-vents.wav</path>
+  <path>Aircraft/F-35B-Pro/Sounds/Samples/wing-vents.wav</path>
    <condition>
     <property>/engines/engine/running</property>
      	<not>
@@ -90,7 +90,7 @@
   <engine>
    <name>Engine Exhaust</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-exhaust.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-exhaust.wav</path>
    <condition>
     	<property>/engines/engine/running</property>
     	 <not>
@@ -130,7 +130,7 @@
   <engine>
    <name>Engine Thrust LowFreq</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B/Sounds/Samples/engine-lowfreq.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-lowfreq.wav</path>
    <condition>
     	<property>/engines/engine/running</property>
      	<not>
@@ -167,7 +167,7 @@
   <engine>
    <name>Reheat</name>
    <mode>looped</mode>
-    <path>Aircraft/F-35B/Sounds/Samples/reheat.wav</path>
+    <path>Aircraft/F-35B-Pro/Sounds/Samples/reheat.wav</path>
    <condition>
 	 <property>engines/engine/afterburner</property>
     	   <not>
@@ -203,7 +203,7 @@
   <sonicboom>
    <name>Sonic Boom</name>
 	<mode>once</mode>
-   <path>Aircraft/F-35B/Sounds/sonicboom.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/sonicboom.wav</path>
    <condition>
    <and>
 	    <greater-than>
@@ -225,7 +225,7 @@
 		<flyby>
 			<name>fly-by</name>
 			<mode>once</mode>
-			<path>Aircraft/F-35B/Sounds/flyby.wav</path>
+			<path>Aircraft/F-35B-Pro/Sounds/flyby.wav</path>
 			<condition>
 			<and>
 	    <greater-than>
@@ -253,7 +253,7 @@
 <guns>
       <name>gunfire</name>
       <mode>looped</mode>
-      <path>Aircraft/F-35B/Sounds/gunfire.wav</path>
+      <path>Aircraft/F-35B-Pro/Sounds/gunfire.wav</path>
       <condition> 
         <property>controls/armament/trigger</property>
         <property>ai/submodels/submodel/count</property>
