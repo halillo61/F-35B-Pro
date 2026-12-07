@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <path>AIM-120.ac</path>
+
+  <!-- AIM-120C Solid Rocket Motor Exhaust Smoke Trail -->
+  <particlesystem>
+    <name>AIM120Smoke</name>
+    <texture>../../Effects/smoke.png</texture>
+    <emissive>false</emissive>
+    <lighting>true</lighting>
+    <offsets><x-m>1.85</x-m><y-m>0.0</y-m><z-m>0.0</z-m></offsets>
+    <attach>world</attach>
+    <placer><type>point</type></placer>
+    <shooter>
+      <theta-min-deg>0</theta-min-deg><theta-max-deg>12</theta-max-deg>
+      <phi-min-deg>0</phi-min-deg><phi-max-deg>360</phi-max-deg>
+      <speed-mps><value>2</value><spread>2</spread></speed-mps>
+    </shooter>
+    <counter><particles-per-sec><value>65</value><spread>10</spread></particles-per-sec></counter>
+    <align>billboard</align>
+    <particle>
+      <start>
+        <color><red><value>0.95</value></red><green><value>0.95</value></green><blue><value>0.95</value></blue><alpha><value>0.75</value></alpha></color>
+        <size><value>0.45</value></size>
+      </start>
+      <end>
+        <color><red><value>0.70</value></red><green><value>0.72</value></green><blue><value>0.75</value></blue><alpha><value>0.0</value></alpha></color>
+        <size><value>3.8</value></size>
+      </end>
+      <life-sec><value>3.2</value></life-sec>
+      <mass-kg>0.05</mass-kg>
+      <radius-m>0.1</radius-m>
+    </particle>
+    <program><fluid>air</fluid><gravity type="bool">false</gravity><wind type="bool">true</wind></program>
+  </particlesystem>
+
+  <!-- Rocket Motor Flame Core -->
+  <particlesystem>
+    <name>AIM120Flame</name>
+    <texture>../../Effects/Engine/Fire.png</texture>
+    <emissive>true</emissive>
+    <lighting>false</lighting>
+    <offsets><x-m>1.75</x-m><y-m>0.0</y-m><z-m>0.0</z-m></offsets>
+    <attach>world</attach>
+    <placer><type>point</type></placer>
+    <shooter>
+      <theta-min-deg>0</theta-min-deg><theta-max-deg>6</theta-max-deg>
+      <phi-min-deg>0</phi-min-deg><phi-max-deg>360</phi-max-deg>
+      <speed-mps><value>1</value><spread>1</spread></speed-mps>
+    </shooter>
+    <counter><particles-per-sec><value>45</value><spread>5</spread></particles-per-sec></counter>
+    <align>billboard</align>
+    <particle>
+      <start>
+        <color><red><value>1.0</value></red><green><value>0.85</value></green><blue><value>0.45</value></blue><alpha><value>0.95</value></alpha></color>
+        <size><value>0.38</value></size>
+      </start>
+      <end>
+        <color><red><value>1.0</value></red><green><value>0.35</value></green><blue><value>0.05</value></blue><alpha><value>0.0</value></alpha></color>
+        <size><value>0.85</value></size>
+      </end>
+      <life-sec><value>0.12</value></life-sec>
+      <mass-kg>0.01</mass-kg>
+      <radius-m>0.05</radius-m>
+    </particle>
+    <program><fluid>air</fluid><gravity type="bool">false</gravity><wind type="bool">false</wind></program>
+  </particlesystem>
+</PropertyList>

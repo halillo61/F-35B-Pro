@@ -65,4 +65,53 @@
     <life>1</life>
   </submodel>
 
+
+  <!-- Live 3D AIM-120C AMRAAM Missile Launch from Internal Weapons Bay -->
+  <submodel>
+    <name>AIM-120C_Launch</name>
+    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120-live.xml</model>
+    <trigger>controls/armament/fire-aim120</trigger>
+    <speed>1150.0</speed>
+    <repeat>false</repeat>
+    <delay>0.5</delay>
+    <count>4</count>
+    <x-offset>0.0</x-offset>
+    <y-offset>-2.2</y-offset>
+    <z-offset>-3.2</z-offset>
+    <pitch-offset>0.5</pitch-offset>
+    <life>22.0</life>
+    <wind>false</wind>
+    <weight>335.0</weight>
+    <cd>0.12</cd>
+    <eda>0.35</eda>
+    <buoyancy>32.15</buoyancy>
+    <aero-stabilised>true</aero-stabilised>
+    <impact>true</impact>
+    <impact-report>sim/ai/aircraft/impact/aim120</impact-report>
+  </submodel>
+
+  <!-- Live 3D GBU-32 JDAM Bomb Drop from Internal Weapons Bay -->
+  <submodel>
+    <name>GBU-32_Drop</name>
+    <model>Aircraft/F-35B-Pro/Models/Payload/gbu12/gbu12.xml</model>
+    <trigger>controls/armament/fire-gbu32</trigger>
+    <speed>0.0</speed>
+    <repeat>false</repeat>
+    <delay>0.5</delay>
+    <count>2</count>
+    <x-offset>0.0</x-offset>
+    <y-offset>2.2</y-offset>
+    <z-offset>-3.4</z-offset>
+    <pitch-offset>-2.0</pitch-offset>
+    <life>35.0</life>
+    <wind>true</wind>
+    <weight>1000.0</weight>
+    <cd>0.18</cd>
+    <eda>0.50</eda>
+    <buoyancy>0.0</buoyancy>
+    <aero-stabilised>true</aero-stabilised>
+    <impact>true</impact>
+    <impact-report>sim/ai/aircraft/impact/gbu32</impact-report>
+  </submodel>
+
 </PropertyList>

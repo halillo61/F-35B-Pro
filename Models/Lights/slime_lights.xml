@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <path>slime_lights.ac</path>
+
+  <animation>
+    <type>select</type>
+    <object-name>slime_nose_L</object-name>
+    <object-name>slime_nose_R</object-name>
+    <object-name>slime_wing_L</object-name>
+    <object-name>slime_wing_R</object-name>
+    <object-name>slime_tail_L</object-name>
+    <object-name>slime_tail_R</object-name>
+    <condition>
+      <property>/controls/electric/battery-switch</property>
+    </condition>
+  </animation>
+
+  <animation>
+    <type>material</type>
+    <object-name>slime_nose_L</object-name>
+    <object-name>slime_nose_R</object-name>
+    <object-name>slime_wing_L</object-name>
+    <object-name>slime_wing_R</object-name>
+    <object-name>slime_tail_L</object-name>
+    <object-name>slime_tail_R</object-name>
+    <emission>
+      <red>0.42</red>
+      <green>1.00</green>
+      <blue>0.32</blue>
+      <factor-prop>/controls/electric/battery-switch</factor-prop>
+    </emission>
+  </animation>
+</PropertyList>

@@ -7,6 +7,8 @@ var SMS = {
 
     init: func() {
         setprop("/controls/armament/master-arm", 0);
+        setprop("/controls/armament/fire-aim120", 0);
+        setprop("/controls/armament/fire-gbu32", 0);
         setprop("/controls/armament/bay-doors", 0);
         setprop("/controls/f35/bay-doors", 0);
         setprop("/controls/doors/bay-doors", 0);
@@ -55,6 +57,8 @@ var SMS = {
             }
             rem -= 1;
             setprop("/controls/armament/aim120-count", rem);
+            setprop("/controls/armament/fire-aim120", 1);
+            settimer(func() { setprop("/controls/armament/fire-aim120", 0); }, 0.25);
             var msg = (tgt != "NONE" and tgt != "STBY")
                 ? sprintf("FOX-3! AIM-120C -> %s (%.1f NM) [REM %d]", tgt, dst, rem)
                 : sprintf("FOX-3! AIM-120C MADDOG LAUNCH [REM %d]", rem);
@@ -71,6 +75,8 @@ var SMS = {
             }
             rem -= 1;
             setprop("/controls/armament/gbu32-count", rem);
+            setprop("/controls/armament/fire-gbu32", 1);
+            settimer(func() { setprop("/controls/armament/fire-gbu32", 0); }, 0.25);
             var msg = sprintf("PICKLE! GBU-32 JDAM RELEASED [REM %d]", rem);
             setprop("/controls/armament/last-event", msg);
             setprop("/f35/icaws/msg", msg);
