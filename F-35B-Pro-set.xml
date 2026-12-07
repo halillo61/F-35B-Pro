@@ -695,6 +695,15 @@
         <script>f35.HMDS.toggle();</script>
       </binding>
     </key>
+  
+    <key n="16">
+      <name>Ctrl-P</name>
+      <desc>Toggle F-35B Panoramic Cockpit Display (PCD)</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.PCD.toggle();</script>
+      </binding>
+    </key>
   </keyboard>
 	</input>
 
