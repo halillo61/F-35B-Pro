@@ -61,16 +61,31 @@
       </test>
     </switch>
 
-    <!-- Main 3BSM nozzle pitch: 90 deg (1.5708 rad) + closed-loop forward-speed braking in Auto-Hover -->
+    <!-- Auto-Hover 4-Way Precision Translation (F-35B Unified Control Laws):
+         Stick forward/back commands target longitudinal speed (+34 / -24 fps);
+         releasing stick automatically brakes u-fps back to 0 kt! -->
+    <fcs_function name="fcs/hover-target-u-fps">
+      <function>
+        <product>
+          <property>fcs/elevator-cmd-norm</property>
+          <value>34.0</value>
+        </product>
+      </function>
+      <clipto><min>-24.0</min><max>34.0</max></clipto>
+    </fcs_function>
+
     <fcs_function name="fcs/hover-speed-brake-rad">
       <function>
         <product>
           <property>fcs/auto-hover-active</property>
-          <property>velocities/u-fps</property>
-          <value>0.0085</value>
+          <difference>
+            <property>velocities/u-fps</property>
+            <property>fcs/hover-target-u-fps</property>
+          </difference>
+          <value>0.011</value>
         </product>
       </function>
-      <clipto><min>-0.22</min><max>0.26</max></clipto>
+      <clipto><min>-0.28</min><max>0.26</max></clipto>
     </fcs_function>
 
     <switch name="fcs/nozzle-base-rad">
@@ -205,28 +220,35 @@
       <output>fcs/throttle-pos-norm[1]</output>
     </fcs_function>
 
-    <!-- Roll hold + lateral drift damping (v-fps) in Auto-Hover -->
+    <!-- Auto-Hover Lateral Left/Right Translation (Stick roll commands +-24 fps lateral drift; center brakes to 0) -->
+    <fcs_function name="fcs/hover-target-v-fps">
+      <function>
+        <product>
+          <property>fcs/aileron-cmd-norm</property>
+          <value>24.0</value>
+        </product>
+      </function>
+      <clipto><min>-24.0</min><max>24.0</max></clipto>
+    </fcs_function>
+
     <fcs_function name="fcs/hover-lat-roll-cmd">
       <function>
         <product>
           <property>fcs/auto-hover-active</property>
-          <property>velocities/v-fps</property>
-          <value>-0.18</value>
+          <difference>
+            <property>fcs/hover-target-v-fps</property>
+            <property>velocities/v-fps</property>
+          </difference>
+          <value>0.32</value>
         </product>
       </function>
-      <clipto><min>-6.0</min><max>6.0</max></clipto>
+      <clipto><min>-7.5</min><max>7.5</max></clipto>
     </fcs_function>
 
     <fcs_function name="fcs/hover-roll-err">
       <function>
         <difference>
-          <sum>
-            <product>
-              <property>fcs/aileron-cmd-norm</property>
-              <value>8.0</value>
-            </product>
-            <property>fcs/hover-lat-roll-cmd</property>
-          </sum>
+          <property>fcs/hover-lat-roll-cmd</property>
           <property>attitude/phi-deg</property>
         </difference>
       </function>
