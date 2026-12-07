@@ -21,23 +21,24 @@ var HMDS = {
     root: nil,
     elems: {},
 
-    # Delicate holographic laser-on-canopy palette
-    COL_PRI:  [0.22, 1.00, 0.44, 0.82],
-    COL_DIM:  [0.22, 1.00, 0.44, 0.36],
-    COL_EDGE: [0.22, 1.00, 0.44, 0.24],
-    COL_ARM:  [1.00, 0.72, 0.18, 0.88],
-    COL_WARN: [1.00, 0.24, 0.20, 0.92],
-    COL_HVR:  [0.24, 0.96, 0.92, 0.84],
+    # Pure luminous holographic phosphor palette (zero dark fringe with green-alpha background)
+    COL_PRI:  [0.22, 1.00, 0.44, 0.94],
+    COL_DIM:  [0.22, 1.00, 0.44, 0.62],
+    COL_EDGE: [0.22, 1.00, 0.44, 0.32],
+    COL_ARM:  [1.00, 0.74, 0.18, 0.96],
+    COL_WARN: [1.00, 0.24, 0.20, 0.98],
+    COL_HVR:  [0.24, 0.98, 0.94, 0.94],
 
     init: func() {
         me.canvas3d = canvas.new({
             "name": "F35B_HUD_3D",
-            "size": [1024, 512],
+            "size": [2048, 1024],
             "view": [1024, 512],
-            "mipmapping": 1
+            "mipmapping": 0
         });
         me.canvas3d.addPlacement({ "node": "hud_glass" });
-        me.canvas3d.set("background", "rgba(0,0,0,0)");
+        # Transparent HUD-green background eliminates dark bilinear fringes around lines & text!
+        me.canvas3d.set("background", "rgba(56,255,112,0)");
         me.root = me.canvas3d.createGroup();
 
         me._build_hud();
@@ -61,20 +62,20 @@ var HMDS = {
             .moveTo(850, 62).lineTo(868, 62).lineTo(868, 76)
             .moveTo(156, 438).lineTo(156, 452).lineTo(174, 452)
             .moveTo(850, 452).lineTo(868, 452).lineTo(868, 438)
-            .setStrokeLineWidth(0.75).setColor(ce);
+            .setStrokeLineWidth(1.25).setColor(ce);
 
         # --- 1. CLIPPED PITCH LADDER & HORIZON ---
         var lad_clip = me.root.createChild("group");
         lad_clip.set("clip", "rect(108, 742, 412, 282)");
         me.elems.ladder = lad_clip.createChild("group").setTranslation(cx, cy);
 
-        # Hairline wide horizon with generous center gap
+        # Crisp wide horizon with generous center gap
         me.elems.ladder.createChild("path")
             .moveTo(-210, 0).lineTo(-38, 0)
             .moveTo(38, 0).lineTo(210, 0)
-            .setStrokeLineWidth(0.90).setColor(c);
+            .setStrokeLineWidth(1.55).setColor(c);
 
-        # Elite hairline articulated pitch bars (-30..+30 every 5 deg, 9.0 px/deg)
+        # Elite articulated pitch bars (-30..+30 every 5 deg, 9.0 px/deg)
         for (var deg = -30; deg <= 30; deg += 5) {
             if (deg == 0) continue;
             var y = -deg * 9.0;
@@ -83,7 +84,7 @@ var HMDS = {
             var w_out = is10 ? 74 : 48;
             var tk    = (deg > 0) ? 6 : -6;
             var p = me.elems.ladder.createChild("path")
-                .setStrokeLineWidth(is10 ? 0.80 : 0.65)
+                .setStrokeLineWidth(is10 ? 1.45 : 1.25)
                 .setColor(c);
             if (deg > 0) {
                 p.moveTo(-w_out, y).lineTo(-w_in, y).lineTo(-w_in, y + tk)
@@ -109,7 +110,7 @@ var HMDS = {
         # --- 2. DELICATE BORESIGHT (-v-) & LIVE FPM (-o-) ---
         me.root.createChild("path")
             .moveTo(cx - 14, cy).lineTo(cx - 4, cy).lineTo(cx, cy + 4).lineTo(cx + 4, cy).lineTo(cx + 14, cy)
-            .setStrokeLineWidth(0.85).setColor(c);
+            .setStrokeLineWidth(1.45).setColor(c);
 
         me.elems.fpm = me.root.createChild("group").setTranslation(cx, cy);
         me.elems.fpm.createChild("path")
@@ -117,18 +118,18 @@ var HMDS = {
             .moveTo(-20, 0).lineTo(-7, 0)
             .moveTo(7, 0).lineTo(20, 0)
             .moveTo(0, -7).lineTo(0, -15)
-            .setStrokeLineWidth(0.90).setColor(c);
+            .setStrokeLineWidth(1.50).setColor(c);
         me.elems.aoa_brk = me.elems.fpm.createChild("path")
             .moveTo(-28, -14).lineTo(-33, -14).lineTo(-33, 14).lineTo(-28, 14)
             .moveTo(-33, 0).lineTo(-29, 0)
-            .setStrokeLineWidth(0.85).setColor(c).setVisible(0);
+            .setStrokeLineWidth(1.40).setColor(c).setVisible(0);
 
         # --- 3. SLEEK OPEN TOP HEADING TAPE ---
         var hdg_y = 66.0;
         var hdg_clip = me.root.createChild("group");
         hdg_clip.set("clip", "rect(32, 728, 76, 296)");
         me.elems.hdg_tape = hdg_clip.createChild("group").setTranslation(cx, hdg_y);
-        var ht_p = me.elems.hdg_tape.createChild("path").setStrokeLineWidth(0.80).setColor(c);
+        var ht_p = me.elems.hdg_tape.createChild("path").setStrokeLineWidth(1.40).setColor(c);
         for (var d = -90; d <= 450; d += 5) {
             var x = d * 5.0;
             var maj = (math.mod(d + 360, 10) == 0);
@@ -150,7 +151,7 @@ var HMDS = {
             .moveTo(cx, hdg_y + 2).lineTo(cx - 4, hdg_y + 8).moveTo(cx, hdg_y + 2).lineTo(cx + 4, hdg_y + 8)
             .moveTo(cx - 24, hdg_y + 11).lineTo(cx - 24, hdg_y + 30)
             .moveTo(cx + 24, hdg_y + 11).lineTo(cx + 24, hdg_y + 30)
-            .setStrokeLineWidth(0.80).setColor(c);
+            .setStrokeLineWidth(1.40).setColor(c);
         me.elems.hdg = me.root.createChild("text")
             .setTranslation(cx, hdg_y + 21).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(15)
@@ -162,10 +163,10 @@ var HMDS = {
             .moveTo(ias_x, cy - 98).lineTo(ias_x, cy + 98)
             .moveTo(ias_x - 3, cy).lineTo(ias_x - 10, cy - 5)
             .moveTo(ias_x - 3, cy).lineTo(ias_x - 10, cy + 5)
-            .setStrokeLineWidth(0.80).setColor(c);
+            .setStrokeLineWidth(1.40).setColor(c);
         var ias_clip = me.root.createChild("group");
         ias_clip.set("clip", "rect(158, 268, 354, 252)");
-        me.elems.ias_ticks = ias_clip.createChild("path").setStrokeLineWidth(0.70).setColor(cd);
+        me.elems.ias_ticks = ias_clip.createChild("path").setStrokeLineWidth(1.25).setColor(cd);
         for (var i = -11; i <= 11; i += 1) {
             var ty = cy + i * 11;
             me.elems.ias_ticks.moveTo(ias_x, ty).lineTo(math.mod(i + 22, 2) == 0 ? ias_x - 9 : ias_x - 4, ty);
@@ -193,10 +194,10 @@ var HMDS = {
             .moveTo(alt_x, cy - 98).lineTo(alt_x, cy + 98)
             .moveTo(alt_x + 3, cy).lineTo(alt_x + 10, cy - 5)
             .moveTo(alt_x + 3, cy).lineTo(alt_x + 10, cy + 5)
-            .setStrokeLineWidth(0.80).setColor(c);
+            .setStrokeLineWidth(1.40).setColor(c);
         var alt_clip = me.root.createChild("group");
         alt_clip.set("clip", "rect(158, 772, 354, 756)");
-        me.elems.alt_ticks = alt_clip.createChild("path").setStrokeLineWidth(0.70).setColor(cd);
+        me.elems.alt_ticks = alt_clip.createChild("path").setStrokeLineWidth(1.25).setColor(cd);
         for (var j = -11; j <= 11; j += 1) {
             var ay = cy + j * 11;
             me.elems.alt_ticks.moveTo(alt_x, ay).lineTo(math.mod(j + 22, 2) == 0 ? alt_x + 9 : alt_x + 4, ay);
@@ -218,16 +219,16 @@ var HMDS = {
         me.elems.hover_g = me.root.createChild("group").setTranslation(cx, cy).setVisible(0);
         me.elems.hover_g.createChild("path")
             .moveTo(-40, 0).arcSmallCW(40, 40, 0, 80, 0).arcSmallCW(40, 40, 0, -80, 0)
-            .setStrokeLineWidth(0.75).setColor(ch);
+            .setStrokeLineWidth(1.30).setColor(ch);
         me.elems.hover_vec = me.elems.hover_g.createChild("path")
-            .setStrokeLineWidth(1.25).setColor(ch);
+            .setStrokeLineWidth(1.80).setColor(ch);
 
         # --- 7. MASTER ARM COMBAT SYMBOLOGY ---
         me.elems.combat_g = me.root.createChild("group").setVisible(0);
 
         me.elems.ase_ring = me.elems.combat_g.createChild("path")
             .moveTo(-72, 0).arcSmallCW(72, 72, 0, 144, 0).arcSmallCW(72, 72, 0, -144, 0)
-            .setStrokeLineWidth(0.85).setStrokeDashArray([7, 6]).setColor(ca)
+            .setStrokeLineWidth(1.40).setStrokeDashArray([7, 6]).setColor(ca)
             .setTranslation(cx, cy).setVisible(0);
 
         me.elems.gun_ret = me.elems.combat_g.createChild("group").setTranslation(cx, cy).setVisible(0);
@@ -235,20 +236,20 @@ var HMDS = {
             .moveTo(-22, 0).arcSmallCW(22, 22, 0, 44, 0).arcSmallCW(22, 22, 0, -44, 0)
             .moveTo(-30, 0).lineTo(-22, 0).moveTo(22, 0).lineTo(30, 0)
             .moveTo(0, -30).lineTo(0, -22).moveTo(0, 22).lineTo(0, 30)
-            .setStrokeLineWidth(0.90).setColor(ca);
+            .setStrokeLineWidth(1.45).setColor(ca);
 
         me.elems.ccip_path = me.elems.combat_g.createChild("path")
-            .setStrokeLineWidth(0.85).setStrokeDashArray([5, 5]).setColor(ca).setVisible(0);
+            .setStrokeLineWidth(1.40).setStrokeDashArray([5, 5]).setColor(ca).setVisible(0);
 
         me.elems.dlz_g = me.elems.combat_g.createChild("group").setTranslation(alt_x - 22, cy).setVisible(0);
         me.elems.dlz_g.createChild("path")
             .moveTo(0, -64).lineTo(0, 64)
             .moveTo(-7, -64).lineTo(0, -64)
             .moveTo(-8, -10).lineTo(0, -10).lineTo(0, 54).lineTo(-8, 54).close()
-            .setStrokeLineWidth(0.80).setColor(ca);
+            .setStrokeLineWidth(1.35).setColor(ca);
         me.elems.dlz_caret = me.elems.dlz_g.createChild("path")
             .moveTo(-10, 0).lineTo(-17, -4).lineTo(-17, 4).close()
-            .setStrokeLineWidth(0.90).setColor(cw);
+            .setStrokeLineWidth(1.45).setColor(cw);
 
         me.elems.td_box = me.elems.combat_g.createChild("group").setTranslation(cx, cy).setVisible(0);
         me.elems.td_box.createChild("path")
@@ -256,14 +257,14 @@ var HMDS = {
             .moveTo(7, -14).lineTo(14, -14).lineTo(14, -7)
             .moveTo(14, 7).lineTo(14, 14).lineTo(7, 14)
             .moveTo(-7, 14).lineTo(-14, 14).lineTo(-14, 7)
-            .setStrokeLineWidth(1.0).setColor(cw);
+            .setStrokeLineWidth(1.55).setColor(cw);
         me.elems.td_lbl = me.elems.td_box.createChild("text")
             .setTranslation(18, 0).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
             .setColor(cw).setText("");
 
         me.elems.tgt_ptr = me.elems.combat_g.createChild("path")
-            .setStrokeLineWidth(0.95).setColor(cw).setVisible(0);
+            .setStrokeLineWidth(1.50).setColor(cw).setVisible(0);
 
         me.elems.shoot_cue = me.elems.combat_g.createChild("text")
             .setTranslation(cx, 126).setAlignment("center-center")
