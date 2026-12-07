@@ -183,4 +183,80 @@
       </binding>
     </hovered>
   </animation>
+
+  <!-- Right Aux Panel: Red Guarded Master Arm Switch -->
+  <animation>
+    <type>pick</type>
+    <object-name>sw_master_arm</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.SMS.toggle_arm();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>sw-arm</tooltip-id><label>Master Arm Guarded Switch (Ctrl+M)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Right Aux Panel: Battery Master Rotary -->
+  <animation>
+    <type>pick</type>
+    <object-name>sw_right_batt</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>property-toggle</command><property>/controls/electric/battery-switch</property></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>sw-batt</tooltip-id><label>Battery Master ON/OFF</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Left Aux Panel: Yellow-Black Jettison / Fuel Dump Rotary -->
+  <animation>
+    <type>pick</type>
+    <object-name>sw_jettison</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>property-toggle</command><property>/controls/fuel/dump-valve</property></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>sw-jet</tooltip-id><label>Emergency Fuel Dump / Jettison (Ctrl+F)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Left Aux Panel: Red STOVL Switch -->
+  <animation>
+    <type>pick</type>
+    <object-name>sw_left_stovl</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>sw-stovl</tooltip-id><label>STOVL Mode Toggle (Shift+S)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Left Aux Panel: Hook/Hover Button -->
+  <animation>
+    <type>pick</type>
+    <object-name>sw_left_hover</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>sw-hover</tooltip-id><label>Auto-Hover Toggle (Shift+H)</label></binding>
+    </hovered>
+  </animation>
 </PropertyList>
+

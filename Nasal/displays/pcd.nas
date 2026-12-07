@@ -1,146 +1,254 @@
-# F-35B-Pro PCD (Panoramic Cockpit Display) — 20x8 inch 4-Portal Glass Cockpit
-# Renders directly onto 3D cockpit mesh "pcd_screen" AND optional Ctrl+P popup window.
+# F-35B-Pro PCD (20x8" Panoramic Cockpit Display) + SFD (Standby Flight Display)
+# Layout modeled after real Lockheed Martin F-35B Lightning II cockpit:
+#   - Top Bar: ICAWS + Aircraft Status + AP/AT + Fuel/Bus
+#   - Left 50%: TSD (Tactical Situation Display — compass rose, radar sweep, ownship, contacts)
+#   - Right Upper-Left 25%: EFI (Green tactical HUD-style artificial horizon + IAS/ALT)
+#   - Right Upper-Right 25%: ENG / STOVL / SMS telemetry
+#   - Right Lower Strip: Mini HSI + N1 & Fuel vertical bars
+#   - Bottom Strip: 8 backlit softkeys matching 3D bezel buttons
+#   - Center Pedestal SFD: Live blue/brown Standby Attitude Indicator + IAS/ALT/HDG
 
 var PCD = {
     canvas3d: nil,
     root3d: nil,
-    win: nil,
-    root_pop: nil,
     ui3d: {},
+    sfd_canvas: nil,
+    sfd_root: nil,
+    sfd_ui: {},
+    win: nil,
     sweep_deg: -60,
     sweep_dir: 1,
 
-    _build_ui: func(root) {
+    _build_pcd: func(root) {
         var ui = {};
-        # Background
+        # Deep tactical night-vision dark green/charcoal screen background
         root.createChild("path")
             .moveTo(0, 0).lineTo(1024, 0).lineTo(1024, 384).lineTo(0, 384).close()
-            .setColorFill(0.02, 0.035, 0.055, 1.0);
+            .setColorFill(0.015, 0.025, 0.020, 1.0);
 
-        # Portal dividers (4 portals of 256px each, height 336px; bottom 48px = softkey bar)
+        # Portal borders (real F-35 crisp green/cyan thin lines)
         var grid = root.createChild("path")
-            .setStrokeLineWidth(2).setColor(0.15, 0.45, 0.55, 0.9);
-        for (var i = 1; i <= 3; i += 1) {
-            grid.moveTo(i * 256, 0).lineTo(i * 256, 336);
-        }
-        grid.moveTo(0, 336).lineTo(1024, 336);
+            .setStrokeLineWidth(1.5).setColor(0.20, 0.72, 0.35, 0.85);
+        grid.moveTo(0, 30).lineTo(1024, 30);          # Top status bar divider
+        grid.moveTo(512, 30).lineTo(512, 340);        # Center 50/50 split (TSD | Right)
+        grid.moveTo(768, 30).lineTo(768, 256);        # Right upper split (EFI | ENG/SMS)
+        grid.moveTo(512, 256).lineTo(1024, 256);      # Right lower strip divider
+        grid.moveTo(0, 340).lineTo(1024, 340);        # Bottom softkey divider
 
-        # Portal headers
-        var titles = ["PFD / ADI", "APG-81 RADAR", "ENG / STOVL", "SMS / ICAWS"];
-        for (var i = 0; i < 4; i += 1) {
-            root.createChild("path")
-                .moveTo(i*256+2, 2).lineTo((i+1)*256-2, 2).lineTo((i+1)*256-2, 26).lineTo(i*256+2, 26).close()
-                .setColorFill(0.05, 0.14, 0.22, 1.0);
-            root.createChild("text")
-                .setTranslation(i*256 + 128, 14).setAlignment("center-center")
+        # --- TOP STATUS BAR (0..30) ---
+        root.createChild("path")
+            .moveTo(0, 0).lineTo(1024, 0).lineTo(1024, 29).lineTo(0, 29).close()
+            .setColorFill(0.03, 0.07, 0.05, 1.0);
+        ui.top_left = root.createChild("text")
+            .setTranslation(12, 15).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.25, 1.0, 0.45, 1.0).setText("ICAWS: NOMINAL");
+        ui.top_mid = root.createChild("text")
+            .setTranslation(512, 15).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.35, 0.95, 1.0, 1.0).setText("F-35B PRO | CTOL | 28.0V");
+        ui.top_right = root.createChild("text")
+            .setTranslation(1012, 15).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.25, 1.0, 0.45, 1.0).setText("FUEL 100%");
+
+        # --- LEFT 50% PORTAL: TSD (Tactical Situation Display) ---
+        var tcx = 256;
+        var tcy = 190;
+        # Outer & inner range rings
+        var rings = root.createChild("path")
+            .setStrokeLineWidth(1.4).setColor(0.22, 0.85, 0.40, 0.75);
+        foreach (var rr; [48, 96, 138]) {
+            rings.moveTo(tcx + rr, tcy)
+                 .arcSmallCW(rr, rr, 0, -2*rr, 0)
+                 .arcSmallCW(rr, rr, 0,  2*rr, 0);
+        }
+        # Crosshair & azimuth cone
+        rings.moveTo(tcx - 138, tcy).lineTo(tcx + 138, tcy)
+             .moveTo(tcx, tcy - 138).lineTo(tcx, tcy + 138);
+
+        # Rotating compass tick ring
+        ui.tsd_rose = root.createChild("group").setTranslation(tcx, tcy);
+        var ticks = ui.tsd_rose.createChild("path")
+            .setStrokeLineWidth(1.5).setColor(0.35, 1.0, 0.50, 0.9);
+        for (var deg = 0; deg < 360; deg += 15) {
+            var rad = deg * D2R;
+            var r0 = (math.mod(deg, 30) == 0) ? 126 : 132;
+            ticks.moveTo(math.sin(rad)*r0, -math.cos(rad)*r0)
+                 .lineTo(math.sin(rad)*138, -math.cos(rad)*138);
+        }
+        foreach (var card; [[0,"N"], [90,"E"], [180,"S"], [270,"W"]]) {
+            var rad = card[0] * D2R;
+            ui.tsd_rose.createChild("text")
+                .setTranslation(math.sin(rad)*114, -math.cos(rad)*114)
+                .setAlignment("center-center")
                 .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-                .setColor(0.35, 0.95, 1.0, 1.0).setText(titles[i]);
+                .setColor(0.45, 1.0, 0.55, 1.0).setText(card[1]);
         }
 
-        # --- PORTAL 0: PFD (Artificial Horizon + Speed/Alt) ---
-        var pfd_g = root.createChild("group");
-        pfd_g.set("clip", "rect(30, 246, 250, 10)");
-        ui.adi = pfd_g.createChild("group").setTranslation(128, 140);
-        # Sky
-        ui.adi.createChild("path")
-            .moveTo(-220, -220).lineTo(220, -220).lineTo(220, 0).lineTo(-220, 0).close()
-            .setColorFill(0.07, 0.28, 0.55, 1.0);
-        # Ground
-        ui.adi.createChild("path")
-            .moveTo(-220, 0).lineTo(220, 0).lineTo(220, 220).lineTo(-220, 220).close()
-            .setColorFill(0.32, 0.20, 0.09, 1.0);
-        # Horizon + pitch ladder
-        var lad = ui.adi.createChild("path").setStrokeLineWidth(2).setColor(0.9, 1.0, 0.9, 0.9);
-        lad.moveTo(-160, 0).lineTo(160, 0);
-        foreach (var p; [-30, -20, -10, 10, 20, 30]) {
-            var yy = -p * 2.5;
-            lad.moveTo(-32, yy).lineTo(32, yy);
-        }
-        # Fixed aircraft symbol
-        root.createChild("path")
-            .moveTo(96, 140).lineTo(118, 140).lineTo(118, 146)
-            .moveTo(160, 140).lineTo(138, 140).lineTo(138, 146)
-            .moveTo(125, 140).lineTo(131, 140)
-            .setStrokeLineWidth(3).setColor(1.0, 0.9, 0.1, 1.0);
-
-        ui.pfd_txt = root.createChild("text")
-            .setTranslation(12, 266).setAlignment("left-top")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.2, 1.0, 0.45, 1.0).setText("");
-
-        # --- PORTAL 1: APG-81 RADAR ---
-        var rcx = 384;
-        var rcy = 285;
-        var rgrid = root.createChild("path").setStrokeLineWidth(1.2).setColor(0.1, 0.65, 0.25, 0.7);
-        # Range arcs
-        foreach (var rr; [55, 110, 165, 220]) {
-            rgrid.moveTo(rcx - rr*0.866, rcy - rr*0.5)
-                 .arcSmallCW(rr, rr, 0, rr*1.732, 0);
-        }
-        # Azimuth cone lines (-60/+60 deg)
-        rgrid.moveTo(rcx, rcy).lineTo(rcx - 190, rcy - 110)
-             .moveTo(rcx, rcy).lineTo(rcx + 190, rcy - 110)
-             .moveTo(rcx, rcy).lineTo(rcx, rcy - 220);
-
+        # Radar sweep line
         ui.radar_sweep = root.createChild("path")
-            .moveTo(0, 0).lineTo(0, -218)
-            .setStrokeLineWidth(2).setColor(0.2, 1.0, 0.4, 0.85)
-            .setTranslation(rcx, rcy);
+            .moveTo(0, 0).lineTo(0, -136)
+            .setStrokeLineWidth(2).setColor(0.25, 1.0, 0.45, 0.85)
+            .setTranslation(tcx, tcy);
 
-        ui.radar_info = root.createChild("text")
-            .setTranslation(266, 300).setAlignment("left-top")
+        # F-35 Ownship silhouette in center of TSD
+        root.createChild("path")
+            .moveTo(tcx, tcy - 14)
+            .lineTo(tcx + 4, tcy - 4).lineTo(tcx + 14, tcy + 4).lineTo(tcx + 14, tcy + 8)
+            .lineTo(tcx + 4, tcy + 6).lineTo(tcx + 6, tcy + 13).lineTo(tcx, tcy + 10)
+            .lineTo(tcx - 6, tcy + 13).lineTo(tcx - 4, tcy + 6).lineTo(tcx - 14, tcy + 8)
+            .lineTo(tcx - 14, tcy + 4).lineTo(tcx - 4, tcy - 4).close()
+            .setStrokeLineWidth(1.5).setColor(0.95, 1.0, 0.95, 1.0)
+            .setColorFill(0.2, 0.85, 0.4, 0.35);
+
+        # TSD corner labels
+        ui.tsd_tl = root.createChild("text")
+            .setTranslation(12, 42).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.25, 1.0, 0.45, 1.0).setText("TSD  RNG 40");
+        ui.tsd_tr = root.createChild("text")
+            .setTranslation(500, 42).setAlignment("right-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.25, 1.0, 0.45, 1.0).setText("HDG 000");
+        ui.tsd_bl = root.createChild("text")
+            .setTranslation(12, 328).setAlignment("left-bottom")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
-            .setColor(0.2, 1.0, 0.45, 1.0).setText("");
+            .setColor(0.25, 1.0, 0.45, 1.0).setText("TRK 0 | LCK NONE");
 
-        # --- PORTAL 2: ENG / STOVL ---
-        ui.eng_txt = root.createChild("text")
-            .setTranslation(526, 40).setAlignment("left-top")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
-            .setColor(0.3, 0.95, 1.0, 1.0).setText("");
-
-        # N1 bar background & fill
+        # --- RIGHT UPPER-LEFT (512..768, 30..256): EFI (Green Tactical Artificial Horizon) ---
+        var ecx = 640;
+        var ecy = 144;
+        var efi_clip = root.createChild("group");
+        efi_clip.set("clip", "rect(34, 764, 252, 516)");
+        ui.efi_adi = efi_clip.createChild("group").setTranslation(ecx, ecy);
+        # Subtle horizon shading + crisp green pitch ladder (matches photo 5!)
+        var elad = ui.efi_adi.createChild("path")
+            .setStrokeLineWidth(1.8).setColor(0.25, 1.0, 0.45, 0.95);
+        elad.moveTo(-95, 0).lineTo(-22, 0).moveTo(22, 0).lineTo(95, 0);
+        foreach (var p; [-30, -20, -10, 10, 20, 30]) {
+            var yy = -p * 2.6;
+            elad.moveTo(-28, yy).lineTo(-10, yy).moveTo(10, yy).lineTo(28, yy);
+        }
+        # Outer green EFI circle
         root.createChild("path")
-            .moveTo(526, 245).lineTo(748, 245).lineTo(748, 265).lineTo(526, 265).close()
-            .setColorFill(0.08, 0.12, 0.16, 1.0).setColor(0.3, 0.7, 0.8, 1.0).setStrokeLineWidth(1);
-        ui.n1_bar = root.createChild("path")
-            .moveTo(528, 247).lineTo(746, 247).lineTo(746, 263).lineTo(528, 263).close()
-            .setColorFill(0.15, 0.9, 0.4, 1.0);
-
-        # Fuel bar background & fill
+            .moveTo(ecx + 78, ecy).arcSmallCW(78, 78, 0, -156, 0).arcSmallCW(78, 78, 0, 156, 0)
+            .setStrokeLineWidth(1.4).setColor(0.25, 0.95, 0.45, 0.75);
+        # Fixed center FPM/waterline
         root.createChild("path")
-            .moveTo(526, 290).lineTo(748, 290).lineTo(748, 310).lineTo(526, 310).close()
-            .setColorFill(0.08, 0.12, 0.16, 1.0).setColor(0.3, 0.7, 0.8, 1.0).setStrokeLineWidth(1);
-        ui.fuel_bar = root.createChild("path")
-            .moveTo(528, 292).lineTo(746, 292).lineTo(746, 308).lineTo(528, 308).close()
-            .setColorFill(0.2, 0.75, 1.0, 1.0);
+            .moveTo(ecx - 18, ecy).lineTo(ecx - 6, ecy).lineTo(ecx - 6, ecy + 5)
+            .moveTo(ecx + 18, ecy).lineTo(ecx + 6, ecy).lineTo(ecx + 6, ecy + 5)
+            .moveTo(ecx - 2, ecy).lineTo(ecx + 2, ecy)
+            .setStrokeLineWidth(2.2).setColor(0.4, 1.0, 0.55, 1.0);
 
-        # --- PORTAL 3: SMS / ICAWS ---
-        ui.sms_txt = root.createChild("text")
-            .setTranslation(782, 40).setAlignment("left-top")
+        ui.efi_spd = root.createChild("text")
+            .setTranslation(522, 144).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
+            .setColor(0.3, 1.0, 0.5, 1.0).setText("000");
+        ui.efi_alt = root.createChild("text")
+            .setTranslation(758, 144).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
+            .setColor(0.3, 1.0, 0.5, 1.0).setText("00000");
+        ui.efi_sub = root.createChild("text")
+            .setTranslation(640, 244).setAlignment("center-bottom")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+            .setColor(0.3, 1.0, 0.5, 1.0).setText("M 0.00 | G 1.0 | AOA 0.0");
+
+        # --- RIGHT UPPER-RIGHT (768..1024, 30..256): ENG / STOVL / SMS ---
+        root.createChild("text")
+            .setTranslation(896, 44).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.95, 0.85, 0.25, 1.0).setText("");
+            .setColor(0.35, 0.95, 1.0, 1.0).setText("ENG / STOVL / SMS");
+        ui.eng_txt = root.createChild("text")
+            .setTranslation(780, 62).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.25, 1.0, 0.45, 1.0).setText("");
 
-        # --- BOTTOM SOFTKEY STATUS BAR (8 keys aligned with 3D buttons btn_0..btn_7) ---
+        # --- RIGHT LOWER STRIP (512..1024, 256..340): Vertical N1/Fuel Bars + Status ---
+        ui.n1_lbl = root.createChild("text")
+            .setTranslation(560, 328).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.3, 1.0, 0.5, 1.0).setText("N1");
+        root.createChild("path")
+            .moveTo(548, 264).lineTo(572, 264).lineTo(572, 318).lineTo(548, 318).close()
+            .setColor(0.25, 0.8, 0.4, 0.8).setStrokeLineWidth(1.2);
+        ui.n1_bar = root.createChild("path")
+            .moveTo(550, 266).lineTo(570, 266).lineTo(570, 316).lineTo(550, 316).close()
+            .setColorFill(0.20, 0.95, 0.40, 1.0);
+
+        root.createChild("text")
+            .setTranslation(612, 328).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.3, 0.9, 1.0, 1.0).setText("FUEL");
+        root.createChild("path")
+            .moveTo(600, 264).lineTo(624, 264).lineTo(624, 318).lineTo(600, 318).close()
+            .setColor(0.25, 0.8, 0.9, 0.8).setStrokeLineWidth(1.2);
+        ui.fuel_bar = root.createChild("path")
+            .moveTo(602, 266).lineTo(622, 266).lineTo(622, 316).lineTo(602, 316).close()
+            .setColorFill(0.20, 0.80, 1.0, 1.0);
+
+        ui.low_txt = root.createChild("text")
+            .setTranslation(648, 266).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.95, 0.88, 0.25, 1.0).setText("");
+
+        # --- BOTTOM SOFTKEY BAR (340..384): 8 backlit softkeys ---
         var labels = ["BATT", "IPP", "START", "STOVL", "HOVER", "ARM", "BAY", "HMDS"];
         ui.keys = [];
         for (var k = 0; k < 8; k += 1) {
             var kx = k * 128 + 6;
             var box = root.createChild("path")
-                .moveTo(kx, 344).lineTo(kx + 116, 344).lineTo(kx + 116, 378).lineTo(kx, 378).close()
-                .setColorFill(0.06, 0.10, 0.14, 1.0)
-                .setColor(0.25, 0.65, 0.75, 1.0).setStrokeLineWidth(1.5);
+                .moveTo(kx, 346).lineTo(kx + 116, 346).lineTo(kx + 116, 378).lineTo(kx, 378).close()
+                .setColorFill(0.03, 0.06, 0.04, 1.0)
+                .setColor(0.20, 0.75, 0.35, 0.9).setStrokeLineWidth(1.4);
             var txt = root.createChild("text")
-                .setTranslation(kx + 58, 361).setAlignment("center-center")
+                .setTranslation(kx + 58, 362).setAlignment("center-center")
                 .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
-                .setColor(0.7, 0.85, 0.9, 1.0).setText(labels[k]);
+                .setColor(0.55, 0.95, 0.65, 1.0).setText(labels[k]);
             append(ui.keys, { box: box, txt: txt });
         }
 
         return ui;
     },
 
+    _build_sfd: func(root) {
+        # Live Standby Flight Display (blue sky / brown ground, like photo 5 center pedestal!)
+        var ui = {};
+        var clip_g = root.createChild("group");
+        clip_g.set("clip", "rect(4, 252, 220, 4)");
+        ui.adi = clip_g.createChild("group").setTranslation(128, 112);
+        ui.adi.createChild("path")
+            .moveTo(-260, -260).lineTo(260, -260).lineTo(260, 0).lineTo(-260, 0).close()
+            .setColorFill(0.09, 0.44, 0.86, 1.0);
+        ui.adi.createChild("path")
+            .moveTo(-260, 0).lineTo(260, 0).lineTo(260, 260).lineTo(-260, 260).close()
+            .setColorFill(0.46, 0.28, 0.11, 1.0);
+        var lad = ui.adi.createChild("path").setStrokeLineWidth(2.5).setColor(1.0, 1.0, 1.0, 0.95);
+        lad.moveTo(-200, 0).lineTo(200, 0);
+        foreach (var p; [-20, -10, 10, 20]) {
+            var yy = -p * 3.0;
+            lad.moveTo(-36, yy).lineTo(36, yy);
+        }
+        # Fixed yellow aircraft symbol
+        root.createChild("path")
+            .moveTo(86, 112).lineTo(116, 112).lineTo(116, 120)
+            .moveTo(170, 112).lineTo(140, 112).lineTo(140, 120)
+            .moveTo(124, 112).lineTo(132, 112)
+            .setStrokeLineWidth(4).setColor(1.0, 0.92, 0.1, 1.0);
+
+        # Bottom black strip for IAS / HDG / ALT
+        root.createChild("path")
+            .moveTo(0, 220).lineTo(256, 220).lineTo(256, 256).lineTo(0, 256).close()
+            .setColorFill(0.03, 0.04, 0.06, 1.0);
+        ui.txt = root.createChild("text")
+            .setTranslation(128, 238).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(17)
+            .setColor(0.95, 1.0, 0.95, 1.0).setText("000 | 000 | 00000");
+        return ui;
+    },
+
     init: func() {
-        # 1. 3D Embedded Cockpit Screen
+        # 1. Main 20x8" PCD Canvas on 3D mesh "pcd_screen"
         me.canvas3d = canvas.new({
             "name": "F35B_PCD_3D",
             "size": [1024, 384],
@@ -149,7 +257,18 @@ var PCD = {
         });
         me.canvas3d.addPlacement({ "node": "pcd_screen" });
         me.root3d = me.canvas3d.createGroup();
-        me.ui3d = me._build_ui(me.root3d);
+        me.ui3d = me._build_pcd(me.root3d);
+
+        # 2. Standby Flight Display (SFD) Canvas on 3D mesh "sfd_screen"
+        me.sfd_canvas = canvas.new({
+            "name": "F35B_SFD_3D",
+            "size": [256, 256],
+            "view": [256, 256],
+            "mipmapping": 1
+        });
+        me.sfd_canvas.addPlacement({ "node": "sfd_screen" });
+        me.sfd_root = me.sfd_canvas.createGroup();
+        me.sfd_ui = me._build_sfd(me.sfd_root);
 
         f35_bus.register(func(d) { me.update(d); });
     },
@@ -168,13 +287,13 @@ var PCD = {
     _set_key: func(idx, active, col_on) {
         var k = me.ui3d.keys[idx];
         if (active) {
-            k.box.setColorFill(col_on[0]*0.25, col_on[1]*0.25, col_on[2]*0.25, 1.0)
+            k.box.setColorFill(col_on[0]*0.28, col_on[1]*0.28, col_on[2]*0.28, 1.0)
                  .setColor(col_on[0], col_on[1], col_on[2], 1.0);
             k.txt.setColor(col_on[0], col_on[1], col_on[2], 1.0);
         } else {
-            k.box.setColorFill(0.06, 0.10, 0.14, 1.0)
-                 .setColor(0.25, 0.45, 0.55, 0.7);
-            k.txt.setColor(0.65, 0.75, 0.8, 0.8);
+            k.box.setColorFill(0.03, 0.06, 0.04, 1.0)
+                 .setColor(0.18, 0.55, 0.28, 0.75);
+            k.txt.setColor(0.55, 0.85, 0.60, 0.85);
         }
     },
 
@@ -182,67 +301,88 @@ var PCD = {
         if (me.root3d == nil) return;
         var powered = (d.bus_volts >= 18.0);
         me.root3d.setVisible(powered);
+        if (me.sfd_root != nil) me.sfd_root.setVisible(powered);
         if (!powered) return;
 
-        # Portal 0: PFD
-        var py = math.clamp(d.pitch_deg * 2.5, -80, 80);
-        me.ui3d.adi.setTranslation(128, 140 + py);
-        me.ui3d.adi.setRotation(-d.roll_deg * D2R);
-        me.ui3d.pfd_txt.setText(sprintf(
-            "IAS %3d kt  M %.2f  G %+.1f\nALT %5d   AGL %4d ft\nHDG %03d     VS %+5d",
-            int(d.ias+0.5), d.mach, d.g_load,
-            int(d.alt_ft+0.5), int(d.agl_ft),
-            math.mod(int(d.hdg_deg+0.5), 360), int(d.vs_fpm)
-        ));
+        var hdg = math.mod(int(d.hdg_deg + 0.5), 360);
+        var stovl_s = d.stovl > 0.5 ? (d.hover ? "AUTO-HOVER" : "STOVL") : "CTOL";
+        var fuel_pct = math.clamp(d.fuel_lbs / 13500.0, 0.0, 1.0);
+        var n1_pct = math.clamp(d.n1 / 100.0, 0.0, 1.0);
+        var icaws = getprop("/f35/icaws/msg") or "NOMINAL";
 
-        # Portal 1: Radar sweep & contact summary
-        me.sweep_deg += me.sweep_dir * 4.0;
+        # Top Bar
+        me.ui3d.top_left.setText("ICAWS: " ~ icaws);
+        me.ui3d.top_mid.setText(sprintf("F-35B PRO | %s | %.1fV", stovl_s, d.bus_volts));
+        me.ui3d.top_right.setText(sprintf("FUEL %3d%% (%5d lb)", int(fuel_pct*100), int(d.fuel_lbs)));
+
+        # Left TSD: Rotating compass + radar sweep
+        me.ui3d.tsd_rose.setRotation(-d.hdg_deg * D2R);
+        me.sweep_deg += me.sweep_dir * 4.5;
         if (me.sweep_deg >= 60) { me.sweep_deg = 60; me.sweep_dir = -1; }
         if (me.sweep_deg <= -60) { me.sweep_deg = -60; me.sweep_dir = 1; }
         me.ui3d.radar_sweep.setRotation(me.sweep_deg * D2R);
         var rng = getprop("/instrumentation/radar/range") or 40;
         var trk = getprop("/instrumentation/radar/track-count") or 0;
         var lock = getprop("/instrumentation/radar/locked-callsign") or "NONE";
-        me.ui3d.radar_info.setText(sprintf("RNG %d NM | TRK %d | LCK %s", rng, trk, lock));
+        me.ui3d.tsd_tl.setText(sprintf("TSD  RNG %d NM", rng));
+        me.ui3d.tsd_tr.setText(sprintf("HDG %03d", hdg));
+        me.ui3d.tsd_bl.setText(sprintf("TRK %d | LCK %s | GS %3d kt", trk, lock, int(d.gs)));
 
-        # Portal 2: ENG / STOVL
-        var stovl_s = d.stovl > 0.5 ? (d.hover ? "AUTO-HOVER" : "STOVL") : "CTOL";
-        var n1_pct = math.clamp(d.n1 / 100.0, 0.0, 1.0);
-        var fuel_pct = math.clamp(d.fuel_lbs / 13500.0, 0.0, 1.0);
-        me.ui3d.eng_txt.setText(sprintf(
-            "MODE : %s\nF135 : N1 %3d%%\nNOZ  : %2d deg\nFAN  : %s\nFUEL : %5d lb\nBUS  : %.1f V\n%s",
-            stovl_s, int(d.n1), int(d.nozzle_deg),
-            d.stovl > 0.5 ? "ENGAGED" : "STOWED",
-            int(d.fuel_lbs), d.bus_volts,
-            (getprop("/controls/fuel/dump-valve") or 0) ? "!! FUEL DUMP !!" : "FUEL NORM"
-        ));
-        me.ui3d.n1_bar.setScale(math.max(0.01, n1_pct), 1.0);
-        me.ui3d.n1_bar.setTranslation(528 * (1.0 - math.max(0.01, n1_pct)), 0);
-        me.ui3d.fuel_bar.setScale(math.max(0.01, fuel_pct), 1.0);
-        me.ui3d.fuel_bar.setTranslation(528 * (1.0 - math.max(0.01, fuel_pct)), 0);
+        # Right Upper-Left EFI
+        var epy = math.clamp(d.pitch_deg * 2.6, -72, 72);
+        me.ui3d.efi_adi.setTranslation(640, 144 + epy);
+        me.ui3d.efi_adi.setRotation(-d.roll_deg * D2R);
+        me.ui3d.efi_spd.setText(sprintf("%3d", int(d.ias + 0.5)));
+        me.ui3d.efi_alt.setText(sprintf("%5d", int(d.alt_ft + 0.5)));
+        me.ui3d.efi_sub.setText(sprintf("M %.2f | G %+.1f | AOA %.1f", d.mach, d.g_load, d.alpha_deg));
 
-        # Portal 3: SMS / ICAWS
-        var bay = (getprop("/controls/armament/bay-doors") or 0) ? "OPEN" : "CLOSED";
+        # Right Upper-Right ENG / STOVL / SMS
+        var bay = (getprop("/controls/armament/bay-doors") or 0) ? "OPEN" : "CLSD";
         var arm = d.master_arm ? "ARMED" : "SAFE";
         var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
-        var icaws = getprop("/f35/icaws/msg") or "ALL SYSTEMS NOMINAL";
-        me.ui3d.sms_txt.setText(sprintf(
-            "MASTER : %s\nBAY    : %s\nWPN    : %s\nGEAR   : %s\n\nICAWS:\n%s",
-            arm, bay, wpn, d.gear_down ? "DOWN" : "UP", icaws
+        me.ui3d.eng_txt.setText(sprintf(
+            "F135 N1 : %3d%%\nNOZZLE  : %2d deg\nLIFT FAN: %s\nGEAR    : %s\n\nMASTER  : %s\nBAY     : %s\nWEAPON  : %s",
+            int(d.n1), int(d.nozzle_deg),
+            d.stovl > 0.5 ? "ENGAGED" : "STOWED",
+            d.gear_down ? "DOWN" : "UP",
+            arm, bay, wpn
         ));
 
-        # Bottom softkey indicators
+        # Right Lower Strip: Vertical bars (scale from bottom Y=316)
+        var n1_s = math.max(0.02, n1_pct);
+        me.ui3d.n1_bar.setScale(1.0, n1_s);
+        me.ui3d.n1_bar.setTranslation(0, 316 * (1.0 - n1_s));
+
+        var fl_s = math.max(0.02, fuel_pct);
+        me.ui3d.fuel_bar.setScale(1.0, fl_s);
+        me.ui3d.fuel_bar.setTranslation(0, 316 * (1.0 - fl_s));
+
+        me.ui3d.low_txt.setText(sprintf(
+            "VS  %+5d fpm  |  AGL %4d ft\n%s",
+            int(d.vs_fpm), int(d.agl_ft),
+            (getprop("/controls/fuel/dump-valve") or 0) ? "!! FUEL DUMP ACTIVE !!" : "SYSTEMS: ALL GREEN"
+        ));
+
+        # Bottom softkey LEDs
         var batt = getprop("/controls/electric/battery-switch") or 0;
         var ipp  = getprop("/controls/electric/apu-generator") or 0;
         var eng  = getprop("/engines/engine[0]/running") or 0;
         me._set_key(0, batt, [0.2, 1.0, 0.4]);
         me._set_key(1, ipp,  [0.2, 1.0, 0.4]);
-        me._set_key(2, eng,  [0.2, 0.9, 1.0]);
-        me._set_key(3, d.stovl > 0.5, [0.2, 0.9, 1.0]);
+        me._set_key(2, eng,  [0.2, 0.95, 1.0]);
+        me._set_key(3, d.stovl > 0.5, [0.2, 0.95, 1.0]);
         me._set_key(4, d.hover, [1.0, 0.85, 0.1]);
         me._set_key(5, d.master_arm, [1.0, 0.25, 0.2]);
         me._set_key(6, (getprop("/controls/armament/bay-doors") or 0), [1.0, 0.65, 0.1]);
         me._set_key(7, HMDS.enabled, [0.2, 1.0, 0.4]);
+
+        # Update Center Pedestal SFD (Standby Flight Display)
+        if (me.sfd_ui != nil) {
+            var spy = math.clamp(d.pitch_deg * 3.0, -85, 85);
+            me.sfd_ui.adi.setTranslation(128, 112 + spy);
+            me.sfd_ui.adi.setRotation(-d.roll_deg * D2R);
+            me.sfd_ui.txt.setText(sprintf("%3d | %03d | %5d", int(d.ias+0.5), hdg, int(d.alt_ft+0.5)));
+        }
     }
 };
 
