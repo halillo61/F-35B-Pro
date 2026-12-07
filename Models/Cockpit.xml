@@ -5,7 +5,6 @@
 	<path>Cockpit.ac</path>
 	
 	<!-- Pilot -->
-	
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Pilot.xml</path>
 		<offsets>
@@ -20,18 +19,48 @@
 		</condition>
 	</model>
 	
-	<!-- Instruments -->
-	
+	<!-- Live 3D Panoramic Cockpit Display (PCD) + 8 Clickable Softkeys -->
 	<model>
-		<path>Aircraft/F-35B-Pro/Models/Instruments/MFD/MFD.xml</path>
+		<path>Aircraft/F-35B-Pro/Models/Instruments/PCD/pcd_3d.xml</path>
 		<offsets>
-			<x-m>0</x-m>
-			<y-m>0</y-m>
-			<z-m>0</z-m>
-			<pitch-offset>0</pitch-offset>
+			<x-m>-5.585</x-m>
+			<y-m> 0.000</y-m>
+			<z-m> 0.722</z-m>
+			<pitch-deg>-17</pitch-deg>
 		</offsets>
 	</model>
-	
+
+	<!-- Dark tactical carbon/matte F-35 cockpit interior finish + subtle night backlight -->
+	<animation>
+		<type>material</type>
+		<object-name>cockpit</object-name>
+		<object-name>panel</object-name>
+		<object-name>throttle base</object-name>
+		<object-name>seat</object-name>
+		<ambient>
+			<red>0.07</red>
+			<green>0.08</green>
+			<blue>0.09</blue>
+		</ambient>
+		<diffuse>
+			<red>0.12</red>
+			<green>0.13</green>
+			<blue>0.15</blue>
+		</diffuse>
+		<specular>
+			<red>0.18</red>
+			<green>0.19</green>
+			<blue>0.21</blue>
+		</specular>
+		<emission>
+			<red>0.01</red>
+			<green>0.03</green>
+			<blue>0.025</blue>
+			<factor-prop>/controls/electric/battery-switch</factor-prop>
+		</emission>
+	</animation>
+
+	<!-- Animated Sidestick -->
 	<animation>
 		<type>rotate</type>
 		<object-name>stick</object-name>
@@ -66,10 +95,11 @@
 		</axis>
 	</animation>
 	
+	<!-- Animated F135 Throttle (fixed to engine[0]) -->
 	<animation>
 		<type>rotate</type>
 		<object-name>throttle</object-name>
-		<property>controls/engines/engine[1]/throttle</property>
+		<property>controls/engines/engine[0]/throttle</property>
 		<factor>-55</factor>
 		<center>
 			<x-m>-5.03</x-m>
@@ -83,6 +113,7 @@
 		</axis>
 	</animation>
 	
+	<!-- Animated & Clickable Landing Gear Handle -->
 	<animation>
 		<type>rotate</type>
 		<object-name>handle</object-name>
@@ -100,7 +131,29 @@
 			<z>0</z>
 		</axis>
 	</animation>
+
+	<animation>
+		<type>pick</type>
+		<object-name>handle</object-name>
+		<visible>true</visible>
+		<action>
+			<button>0</button>
+			<repeatable>false</repeatable>
+			<binding>
+				<command>nasal</command>
+				<script>controls.gearToggle();</script>
+			</binding>
+		</action>
+		<hovered>
+			<binding>
+				<command>set-tooltip</command>
+				<tooltip-id>gear-handle</tooltip-id>
+				<label>Landing Gear UP/DOWN</label>
+			</binding>
+		</hovered>
+	</animation>
 	
+	<!-- Rudder Pedals -->
 	<animation>
 		<type>translate</type>
 		<object-name>pedal left</object-name>

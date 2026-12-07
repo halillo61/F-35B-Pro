@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+  <path>pcd_3d.ac</path>
+
+  <!-- Softkey 0: Battery -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_0</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>property-toggle</command>
+        <property>/controls/electric/battery-switch</property>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-batt</tooltip-id>
+        <label>Battery Master ON/OFF</label>
+      </binding>
+    </hovered>
+  </animation>
+
+  <!-- Softkey 1: IPP / APU -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_1</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>property-toggle</command>
+        <property>/controls/electric/apu-generator</property>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-ipp</tooltip-id>
+        <label>IPP (APU) ON/OFF</label>
+      </binding>
+    </hovered>
+  </animation>
+
+  <!-- Softkey 2: Engine Autostart / Shutdown -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_2</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>nasal</command>
+        <script>
+          if (getprop("/engines/engine[0]/running") or getprop("/controls/engines/engine[0]/cutoff") == 0) {
+            f35.cold_and_dark();
+          } else {
+            f35.autostart();
+          }
+        </script>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-start</tooltip-id>
+        <label>F135 Autostart / Cold &amp; Dark</label>
+      </binding>
+    </hovered>
+  </animation>
+
+  <!-- Softkey 3: STOVL Mode -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_3</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>nasal</command>
+        <script>f35.toggle_stovl();</script>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-stovl</tooltip-id>
+        <label>Toggle STOVL Mode (Shift+S)</label>
+      </binding>
+    </hovered>
+  </animation>
+
+  <!-- Softkey 4: Auto-Hover -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_4</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>nasal</command>
+        <script>f35.toggle_hover();</script>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-hover</tooltip-id>
+        <label>Toggle Auto-Hover (Shift+H)</label>
+      </binding>
+    </hovered>
+  </animation>
+
+  <!-- Softkey 5: Master Arm -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_5</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>nasal</command>
+        <script>f35.SMS.toggle_arm();</script>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-arm</tooltip-id>
+        <label>Toggle Master Arm (Ctrl+M)</label>
+      </binding>
+    </hovered>
+  </animation>
+
+  <!-- Softkey 6: Weapon Bay Doors -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_6</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>nasal</command>
+        <script>f35.SMS.toggle_bay();</script>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-bay</tooltip-id>
+        <label>Toggle Weapon Bay (Ctrl+B)</label>
+      </binding>
+    </hovered>
+  </animation>
+
+  <!-- Softkey 7: HMDS Visor -->
+  <animation>
+    <type>pick</type>
+    <object-name>btn_7</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>nasal</command>
+        <script>f35.HMDS.toggle();</script>
+      </binding>
+    </action>
+    <hovered>
+      <binding>
+        <command>set-tooltip</command>
+        <tooltip-id>pcd-hmds</tooltip-id>
+        <label>Toggle HMDS Visor (Ctrl+H)</label>
+      </binding>
+    </hovered>
+  </animation>
+</PropertyList>
