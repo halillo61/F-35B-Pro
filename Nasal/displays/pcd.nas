@@ -263,6 +263,17 @@ var PCD = {
         # --- COLD-TO-READY GUIDED STARTUP & ENGINE IGNITION SCREEN (x:0..1024, y:0..384) ---
         me._build_boot_panel(root, ui);
 
+        # --- GCAS PULL UP WARNING OVERLAY (flashing red banner across top of PCD) ---
+        ui.gcas_g = root.createChild("group").setVisible(0);
+        ui.gcas_g.createChild("path")
+            .rect(262, 46, 500, 56)
+            .setColorFill(0.45, 0.02, 0.02, 0.94)
+            .setStrokeLineWidth(2.6).setColor(1.0, 0.22, 0.18, 1.0);
+        ui.gcas_g.createChild("text")
+            .setTranslation(512, 74).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(26)
+            .setColor(1.0, 0.92, 0.20, 1.0).setText("!! PULL UP — TERRAIN !!");
+
         # --- BOTTOM SOFTKEY BAR (340..384): 8 backlit softkeys ---
         var labels = ["BATT", "IPP", "START", "STOVL", "HOVER", "ARM", "BAY", "HMDS"];
         ui.keys = [];
@@ -636,6 +647,13 @@ var PCD = {
             "VS  %+5d fpm  |  AGL %4d ft\n%s",
             int(d.vs_fpm), int(d.agl_ft), st_msg
         ));
+
+        # GCAS flashing PULL UP banner on PCD
+        var gcas_w = getprop("/f35/gcas/warning") or 0;
+        me._boot_blink = math.mod(me._boot_blink + 1, 20);
+        if (me.ui3d.gcas_g != nil) {
+            me.ui3d.gcas_g.setVisible(gcas_w and (me._boot_blink < 11));
+        }
 
         # Bottom softkey LEDs
         var batt = getprop("/controls/electric/battery-switch") or 0;

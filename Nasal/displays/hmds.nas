@@ -280,6 +280,17 @@ var HMDS = {
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(cw).setText("");
 
+        # --- 7b. GCAS BREAK-X + PULL UP WARNING (F-16 / F-35 style) ---
+        me.elems.gcas_g = me.root.createChild("group").setVisible(0);
+        me.elems.gcas_g.createChild("path")
+            .moveTo(cx - 88, cy - 68).lineTo(cx + 88, cy + 68)
+            .moveTo(cx + 88, cy - 68).lineTo(cx - 88, cy + 68)
+            .setStrokeLineWidth(2.6).setColor(cw);
+        me.elems.gcas_g.createChild("text")
+            .setTranslation(cx, cy - 92).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(26)
+            .setColor(cw).setText("PULL UP");
+
         # --- 8. COMPACT BOTTOM MODE STRIP ---
         me.elems.mode = me.root.createChild("text")
             .setTranslation(cx, 434).setAlignment("center-center")
@@ -449,6 +460,10 @@ var HMDS = {
             }
             me.elems.shoot_cue.setVisible(shoot_now and (me._blink_t < 12));
         }
+
+        # 7b. GCAS Break-X + PULL UP flashing alert
+        var gcas_w = getprop("/f35/gcas/warning") or 0;
+        me.elems.gcas_g.setVisible(gcas_w and (me._blink_t < 11));
 
         # 8. Bottom Mode Strip
         var mtxt = armed ? ("ARM [" ~ wpn ~ "]") : "NAV";

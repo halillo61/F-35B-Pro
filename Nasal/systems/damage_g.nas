@@ -54,7 +54,22 @@ var DAMAGE = {
     },
 
     _trigger_crash: func(reason) {
-        if (me.crashed) return;
+        if (me.crashed) {
+            setprop("/f35/gcas/warning", 0);
+            return;
+        }
+
+        # 1b. F-35 / F-16 GCAS (Ground Collision Avoidance System) — Break-X + PULL UP predictor
+        var gcas_warn = 0;
+        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 30.0 and d.agl_ft < 3500.0 and d.ias > 120.0 and d.vs_fpm < -800.0) {
+            var sink_fps = -d.vs_fpm / 60.0;
+            var tti = d.agl_ft / math.max(sink_fps, 1.0);
+            if (tti < 5.5 or (!d.gear_down and d.agl_ft < 250.0 and d.vs_fpm < -1200.0)) {
+                gcas_warn = 1;
+                setprop("/f35/icaws/msg", "PULL UP — TERRAIN");
+            }
+        }
+        setprop("/f35/gcas/warning", gcas_warn);
         me.crashed = 1;
         setprop("/sim/crashed", 1);
         setprop("/controls/engines/engine[0]/cutoff", 1);
