@@ -37,6 +37,21 @@
 		</offsets>
 	</model>
 
+
+	<!-- Live 3D Canopy-Projected HUD Glass -->
+	<model>
+		<path>Aircraft/F-35B-Pro/Models/Instruments/HUD/hud_3d.xml</path>
+		<offsets>
+			<x-m>-5.520</x-m>
+			<y-m> 0.000</y-m>
+			<z-m> 1.045</z-m>
+			<pitch-deg>0</pitch-deg>
+		</offsets>
+		<condition>
+			<property>/sim/current-view/internal</property>
+		</condition>
+	</model>
+
 	<!-- Real F-35B Two-Tone Interior: Gunship Grey Tub + Matte Black Seat/Panels -->
 	<animation>
 		<type>material</type>
