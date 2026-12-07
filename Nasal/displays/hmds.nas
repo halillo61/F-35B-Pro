@@ -38,7 +38,7 @@ var HMDS = {
         });
         me.canvas3d.addPlacement({ "node": "hud_glass" });
         # Transparent HUD-green background eliminates dark bilinear fringes around lines & text!
-        me.canvas3d.set("background", "rgba(56,255,112,0)");
+        me.canvas3d.setColorBackground(0.22, 1.0, 0.44, 0.00);
         me.root = me.canvas3d.createGroup();
 
         me._build_hud();
@@ -98,11 +98,11 @@ var HMDS = {
                 var lbl = sprintf("%d", math.abs(deg));
                 me.elems.ladder.createChild("text")
                     .setTranslation(-w_out - 8, y).setAlignment("right-center")
-                    .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+                    .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(12)
                     .setColor(c).setText(lbl);
                 me.elems.ladder.createChild("text")
                     .setTranslation(w_out + 8, y).setAlignment("left-center")
-                    .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+                    .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(12)
                     .setColor(c).setText(lbl);
             }
         }
@@ -143,7 +143,7 @@ var HMDS = {
                 elsif (nd == 270) hl = "W";
                 me.elems.hdg_tape.createChild("text")
                     .setTranslation(x, -18).setAlignment("center-center")
-                    .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+                    .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(12)
                     .setColor(c).setText(hl);
             }
         }
@@ -154,7 +154,7 @@ var HMDS = {
             .setStrokeLineWidth(1.40).setColor(c);
         me.elems.hdg = me.root.createChild("text")
             .setTranslation(cx, hdg_y + 21).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(15)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(15)
             .setColor(c).setText("000");
 
         # --- 4. LEFT MINIMALIST IAS TAPE + MACH / AOA / G ---
@@ -173,19 +173,19 @@ var HMDS = {
         }
         me.elems.ias = me.root.createChild("text")
             .setTranslation(ias_x - 15, cy).setAlignment("right-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(22)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(22)
             .setColor(c).setText("000");
         me.elems.mach = me.root.createChild("text")
             .setTranslation(ias_x - 15, cy + 118).setAlignment("right-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(c).setText("M 0.00");
         me.elems.aoa = me.root.createChild("text")
             .setTranslation(ias_x - 15, cy + 135).setAlignment("right-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(c).setText("a  0.0");
         me.elems.gload = me.root.createChild("text")
             .setTranslation(ias_x - 15, cy + 152).setAlignment("right-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(c).setText("G  1.0");
 
         # --- 5. RIGHT MINIMALIST ALT TAPE + AGL + VSI ---
@@ -204,15 +204,15 @@ var HMDS = {
         }
         me.elems.alt = me.root.createChild("text")
             .setTranslation(alt_x + 15, cy).setAlignment("left-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(22)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(22)
             .setColor(c).setText("00000");
         me.elems.agl = me.root.createChild("text")
             .setTranslation(alt_x + 15, cy + 118).setAlignment("left-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(c).setText("");
         me.elems.vsi = me.root.createChild("text")
             .setTranslation(alt_x + 15, cy + 135).setAlignment("left-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(c).setText("VS +0");
 
         # --- 6. STOVL / HOVER COMPACT VECTOR ---
@@ -260,7 +260,7 @@ var HMDS = {
             .setStrokeLineWidth(1.55).setColor(cw);
         me.elems.td_lbl = me.elems.td_box.createChild("text")
             .setTranslation(18, 0).setAlignment("left-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(12)
             .setColor(cw).setText("");
 
         me.elems.tgt_ptr = me.elems.combat_g.createChild("path")
@@ -268,26 +268,26 @@ var HMDS = {
 
         me.elems.shoot_cue = me.elems.combat_g.createChild("text")
             .setTranslation(cx, 126).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(18)
+            .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(18)
             .setColor(cw).setText("SHOOT").setVisible(0);
 
         me.elems.wpn_l = me.elems.combat_g.createChild("text")
             .setTranslation(178, 434).setAlignment("left-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(ca).setText("");
         me.elems.wpn_r = me.elems.combat_g.createChild("text")
             .setTranslation(846, 434).setAlignment("right-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(cw).setText("");
 
         # --- 8. COMPACT BOTTOM MODE STRIP ---
         me.elems.mode = me.root.createChild("text")
             .setTranslation(cx, 434).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(13)
             .setColor(c).setText("NAV | CTOL");
         me.elems.status = me.root.createChild("text")
             .setTranslation(cx, 452).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(11)
             .setColor(cd).setText("");
     },
 
