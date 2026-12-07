@@ -19,6 +19,13 @@
 		</condition>
 	</model>
 	
+	<!-- Hide legacy static panel mesh to eliminate Z-fighting with new 3D PCD & glareshield -->
+	<animation>
+		<type>select</type>
+		<object-name>panel</object-name>
+		<condition><false/></condition>
+	</animation>
+
 	<!-- Live 3D Panoramic Cockpit Display (PCD) + 8 Clickable Softkeys -->
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Instruments/PCD/pcd_3d.xml</path>

@@ -23,6 +23,7 @@ var f35_bus = {
             n1:         getprop("/engines/engine[0]/n1") or 0,
             n2:         getprop("/engines/engine[0]/n2") or 0,
             fuel_lbs:   getprop("/consumables/fuel/total-fuel-lbs") or 0,
+            fuel_norm:  getprop("/consumables/fuel/total-fuel-norm") or 0,
             bus_volts:  getprop("/systems/electrical/outputs/main-bus-v") or 28.0,
             master_arm: getprop("/controls/armament/master-arm") or 0,
             gear_down:  (getprop("/gear/gear[0]/position-norm") or 0) > 0.5,

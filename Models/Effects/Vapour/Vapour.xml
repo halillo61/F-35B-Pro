@@ -65,7 +65,7 @@
 	<and>
 		<greater-than>
 		<property>velocities/airspeed-kt</property>
-		<value>180</value>
+		<value>260</value>
 		</greater-than>
 		<less-than>
 		<property>velocities/airspeed-kt</property>
@@ -73,7 +73,7 @@
 		</less-than>
 		<greater-than>
 		<property>accelerations/pilot-g</property>
-		<value>2.7</value>
+		<value>4.5</value>
 		</greater-than>
 		<greater-than>
 		<property>environment/relative-humidity</property>
@@ -169,10 +169,10 @@
 				<red><value>   0.7 </value></red>
 					<green><value> 0.7 </value></green>
 						<blue><value>  0.7 </value></blue>
-						<alpha><value> 0.3 </value></alpha>
+						<alpha><value> 0.14 </value></alpha>
 					</color>
 				<size>
-			<value>2.45</value>
+			<value>0.7</value>
 		</size>
 	</start>
 
@@ -181,10 +181,10 @@
 			<red><value>   1.0 </value></red>
 				<green><value> 1.0 </value></green>
 					<blue><value>  1.0 </value></blue>
-						<alpha><value> 1.0 </value></alpha>
+						<alpha><value> 0.0 </value></alpha>
 					</color>
 				<size>
-			<value>4</value>
+			<value>1.3</value>
 		</size>
 	</end>
 
