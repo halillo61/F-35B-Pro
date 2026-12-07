@@ -357,6 +357,44 @@
 			</default>
 		</menubar>
 
+	
+    <menubar>
+      <default>
+        <menu n="100">
+          <label>F-35B Pro</label>
+          <enabled type="bool">true</enabled>
+          <item>
+            <label>Autostart (})</label>
+            <binding><command>nasal</command><script>f35.quickstart();</script></binding>
+          </item>
+          <item>
+            <label>Cold &amp; Dark Shutdown ({)</label>
+            <binding><command>nasal</command><script>f35.shutdown();</script></binding>
+          </item>
+          <item>
+            <label>Toggle STOVL Mode (Shift+S)</label>
+            <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
+          </item>
+          <item>
+            <label>Toggle Auto-Hover (Shift+H)</label>
+            <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+          </item>
+          <item>
+            <label>Toggle HMDS Visor HUD (Ctrl+H)</label>
+            <binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
+          </item>
+          <item>
+            <label>Toggle PCD Display (Ctrl+P)</label>
+            <binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
+          </item>
+          <item>
+            <label>Toggle Fuel Dump (Ctrl+F)</label>
+            <binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
+          </item>
+        </menu>
+      </default>
+    </menubar>
+
 	</sim>
 
 
