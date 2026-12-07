@@ -7,6 +7,7 @@
 
 		<variant-of>F-35B-yasim</variant-of>
 		<description>Lockheed Martin F-35B Lightning II Pro (JSBSim)</description>
+		<minimum-fg-version>2024.1.0</minimum-fg-version>
 		<author>Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie and Gary Brown</author>
 		<status>0.4.6</status>
 		<rating>
@@ -660,7 +661,32 @@
 				</binding>
 			</key>
 
-		</keyboard>
+		
+    <key n="125">
+      <name>}</name>
+      <desc>F-35B Pro Autostart</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.quickstart();</script>
+      </binding>
+    </key>
+    <key n="83">
+      <name>S</name>
+      <desc>Toggle STOVL Mode (CTOL/STOVL)</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.toggle_stovl();</script>
+      </binding>
+    </key>
+    <key n="72">
+      <name>H</name>
+      <desc>Toggle STOVL Auto-Hover</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.toggle_hover();</script>
+      </binding>
+    </key>
+  </keyboard>
 	</input>
 
 	<limits>

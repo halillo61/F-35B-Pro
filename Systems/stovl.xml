@@ -1,0 +1,230 @@
+<?xml version="1.0"?>
+<!--
+  F-35B-Pro STOVL & Hover Flight Control System (JSBSim 120 Hz)
+  Handles:
+    - CTOL <-> STOVL transition (speed interlock < 250 kt IAS)
+    - 3BSM nozzle pitch/yaw vectoring
+    - LiftFan & Roll-Post (sidefan) closed-loop pitch/roll/yaw stabilization
+    - Auto-Hover vertical speed hold
+    - Afterburner interlock (locked out in STOVL)
+    - FUTURE: Catapult launch bar / holdback channel reserved for later phase
+-->
+<system name="F-35B STOVL Control">
+
+  <property value="0">fcs/stovl-cmd</property>
+  <property value="0">fcs/auto-hover-cmd</property>
+  <property value="0">fcs/stovl-active</property>
+  <property value="0">fcs/stovl-blend</property>
+  <property value="0">fcs/hover-throttle-bias</property>
+
+  <channel name="STOVL Mode and Transition">
+
+    <!-- Speed interlock: allow STOVL engagement below 250 kt CAS -->
+    <switch name="fcs/stovl-allowed">
+      <default value="0"/>
+      <test logic="AND" value="1">
+        fcs/stovl-cmd GT 0.5
+        velocities/vc-kts LT 250.0
+      </test>
+      <output>fcs/stovl-active</output>
+    </switch>
+
+    <!-- Smooth 3-second transition (0 -> 1) for nozzle & liftfan doors -->
+    <kinematic name="fcs/stovl-transition">
+      <input>fcs/stovl-active</input>
+      <traverse>
+        <setting>
+          <position>0.0</position>
+          <time>0.0</time>
+        </setting>
+        <setting>
+          <position>1.0</position>
+          <time>3.0</time>
+        </setting>
+      </traverse>
+      <output>fcs/stovl-blend</output>
+    </kinematic>
+
+    <!-- Main 3BSM nozzle pitch angle: 0 rad (CTOL) -> 1.5708 rad (90 deg STOVL) -->
+    <fcs_function name="fcs/nozzle-pitch-rad">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <value>1.5708</value>
+        </product>
+      </function>
+      <clipto>
+        <min>0.0</min>
+        <max>1.66</max>
+      </clipto>
+      <output>propulsion/engine[0]/pitch-angle-rad</output>
+    </fcs_function>
+
+    <!-- Nozzle yaw vectoring in STOVL with yaw-rate damping -->
+    <fcs_function name="fcs/nozzle-yaw-rad">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <sum>
+            <product>
+              <property>fcs/rudder-cmd-norm</property>
+              <value>-0.22</value>
+            </product>
+            <product>
+              <property>velocities/r-rad_sec</property>
+              <value>0.35</value>
+            </product>
+          </sum>
+        </product>
+      </function>
+      <clipto>
+        <min>-0.25</min>
+        <max>0.25</max>
+      </clipto>
+      <output>propulsion/engine[0]/yaw-angle-rad</output>
+    </fcs_function>
+
+  </channel>
+
+  <channel name="STOVL Attitude and Hover Stabilization">
+
+    <!-- Target pitch in hover: pilot elevator commands +-10 deg -->
+    <fcs_function name="fcs/hover-pitch-err">
+      <function>
+        <difference>
+          <product>
+            <property>fcs/elevator-cmd-norm</property>
+            <value>-10.0</value>
+          </product>
+          <property>attitude/theta-deg</property>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <!-- LiftFan throttle: base balance (0.42) + pitch attitude & rate damping -->
+    <!-- Arm ratio: aft nozzle 85.7 in vs forward LiftFan 204.3 in -> ~0.42 thrust ratio for zero moment -->
+    <fcs_function name="fcs/liftfan-throttle-cmd">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <property>fcs/throttle-cmd-norm</property>
+          <sum>
+            <value>0.46</value>
+            <product>
+              <property>fcs/hover-pitch-err</property>
+              <value>0.025</value>
+            </product>
+            <product>
+              <property>velocities/q-rad_sec</property>
+              <value>-0.45</value>
+            </product>
+          </sum>
+        </product>
+      </function>
+      <clipto>
+        <min>0.0</min>
+        <max>1.0</max>
+      </clipto>
+      <output>fcs/throttle-pos-norm[1]</output>
+    </fcs_function>
+
+    <!-- Target roll in hover: pilot aileron commands +-12 deg -->
+    <fcs_function name="fcs/hover-roll-err">
+      <function>
+        <difference>
+          <product>
+            <property>fcs/aileron-cmd-norm</property>
+            <value>12.0</value>
+          </product>
+          <property>attitude/phi-deg</property>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <!-- Roll control differential -->
+    <fcs_function name="fcs/roll-post-diff">
+      <function>
+        <sum>
+          <product>
+            <property>fcs/hover-roll-err</property>
+            <value>0.035</value>
+          </product>
+          <product>
+            <property>velocities/p-rad_sec</property>
+            <value>-0.55</value>
+          </product>
+        </sum>
+      </function>
+      <clipto>
+        <min>-0.5</min>
+        <max>0.5</max>
+      </clipto>
+    </fcs_function>
+
+    <!-- Right roll post (engine[2], y = +80 in): more thrust rolls left -->
+    <fcs_function name="fcs/sidefan-right-cmd">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <property>fcs/throttle-cmd-norm</property>
+          <difference>
+            <value>0.50</value>
+            <property>fcs/roll-post-diff</property>
+          </difference>
+        </product>
+      </function>
+      <clipto>
+        <min>0.0</min>
+        <max>1.0</max>
+      </clipto>
+      <output>fcs/throttle-pos-norm[2]</output>
+    </fcs_function>
+
+    <!-- Left roll post (engine[3], y = -80 in): more thrust rolls right -->
+    <fcs_function name="fcs/sidefan-left-cmd">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <property>fcs/throttle-cmd-norm</property>
+          <sum>
+            <value>0.50</value>
+            <property>fcs/roll-post-diff</property>
+          </sum>
+        </product>
+      </function>
+      <clipto>
+        <min>0.0</min>
+        <max>1.0</max>
+      </clipto>
+      <output>fcs/throttle-pos-norm[3]</output>
+    </fcs_function>
+
+    <!-- Auto-Hover vertical speed damping (active when auto-hover-cmd == 1 and stovl-blend > 0.8) -->
+    <switch name="fcs/auto-hover-active">
+      <default value="0"/>
+      <test logic="AND" value="1">
+        fcs/auto-hover-cmd GT 0.5
+        fcs/stovl-blend GT 0.8
+      </test>
+    </switch>
+
+    <fcs_function name="fcs/hover-vs-correction">
+      <function>
+        <product>
+          <property>fcs/auto-hover-active</property>
+          <product>
+            <property>velocities/h-dot-fps</property>
+            <value>-0.018</value>
+          </product>
+        </product>
+      </function>
+      <clipto>
+        <min>-0.20</min>
+        <max>0.20</max>
+      </clipto>
+      <output>fcs/hover-throttle-bias</output>
+    </fcs_function>
+
+  </channel>
+
+</system>

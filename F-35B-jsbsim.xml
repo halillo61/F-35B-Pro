@@ -3785,6 +3785,8 @@
 
 
 
+    <system file="stovl"/>
+
 <aerodynamics>
 
 <!-- begin: aerodynamics by Nikolai V. Chr. with elevator modifications by Erik Hofman
