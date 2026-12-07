@@ -2,7 +2,7 @@
 # Provides CTOL + STOVL/Hover symbology, power-gated, toggleable via Ctrl+H
 
 var HMDS = {
-    enabled: 1,
+    enabled: 0,
     brightness: 0.9,
     win: nil,
     root: nil,
