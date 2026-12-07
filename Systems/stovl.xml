@@ -18,14 +18,40 @@
       <output>fcs/stovl-active</output>
     </switch>
 
-    <kinematic name="fcs/stovl-transition">
-      <input>fcs/stovl-active</input>
-      <traverse>
-        <setting><position>0.0</position><time>0.0</time></setting>
-        <setting><position>1.0</position><time>2.0</time></setting>
-      </traverse>
+    <!-- Airborne speed-protected transition:
+         When switching STOVL -> CTOL while slow (<165 kt), keep vertical lift active until wings fly! -->
+    <fcs_function name="fcs/stovl-speed-floor">
+      <function>
+        <table>
+          <independentVar lookup="row">velocities/vc-kts</independentVar>
+          <tableData>
+              0.0  0.85
+             90.0  0.75
+            135.0  0.40
+            165.0  0.00
+          </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
+    <!-- Target vertical lift blend: 1.0 in STOVL; during slow airborne transition stays at speed-floor until 165 kt -->
+    <switch name="fcs/stovl-target-blend">
+      <default value="0.0"/>
+      <test value="1.0">
+        fcs/stovl-active GT 0.5
+      </test>
+      <test logic="AND" value="fcs/stovl-speed-floor">
+        fcs/stovl-blend GT 0.05
+        position/h-agl-ft GT 12.0
+        velocities/vc-kts LT 165.0
+      </test>
+    </switch>
+
+    <lag_filter name="fcs/stovl-transition">
+      <input>fcs/stovl-target-blend</input>
+      <c1>1.2</c1>
       <output>fcs/stovl-blend</output>
-    </kinematic>
+    </lag_filter>
 
     <switch name="fcs/auto-hover-active">
       <default value="0"/>
@@ -47,12 +73,19 @@
       <clipto><min>-0.22</min><max>0.26</max></clipto>
     </fcs_function>
 
+    <switch name="fcs/nozzle-base-rad">
+      <default value="0.72"/>
+      <test value="1.5708">
+        fcs/stovl-active GT 0.5
+      </test>
+    </switch>
+
     <fcs_function name="fcs/nozzle-pitch-rad">
       <function>
         <sum>
           <product>
             <property>fcs/stovl-blend</property>
-            <value>1.5708</value>
+            <property>fcs/nozzle-base-rad</property>
           </product>
           <property>fcs/hover-speed-brake-rad</property>
         </sum>
