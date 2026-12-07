@@ -63,6 +63,7 @@ var quickstart = func() {
     }
     setprop("/controls/electric/battery-switch", 1);
     setprop("/controls/electric/engine[0]/generator", 1);
+    setprop("/systems/f35/ipp-running", 1);
     stovl_cmd_prop.setValue(0);
     hover_cmd_prop.setValue(0);
     screen.log.write("F-35B Pro: Autostart (F135-PW-600) baslatildi", 0.3, 1, 0.4);

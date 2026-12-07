@@ -71,10 +71,17 @@ var _sys_timer = maketimer(0.25, func() {
 });
 
 setlistener("/sim/signals/fdm-initialized", func() {
-    batt_sw.setBoolValue(1);
-    gen_sw.setBoolValue(1);
-    ipp_sw.setBoolValue(1);
+    # Cold & Dark startup: engines off, pilot starts manually (s or PCD BATT/IPP/START)
+    for (var i = 0; i < 4; i += 1) {
+        setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 1);
+        setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
+        setprop("/engines/engine[" ~ i ~ "]/running", 0);
+    }
+    batt_sw.setBoolValue(0);
+    gen_sw.setBoolValue(0);
+    ipp_sw.setBoolValue(0);
     dump_sw.setBoolValue(0);
-    bus_v.setValue(28.0);
+    bus_v.setValue(0.0);
     _sys_timer.start();
+    screen.log.write("F-35B Pro: Cold & Dark (Baslatma: s tusu veya PCD BATT->IPP->START)", 0.3, 0.9, 1.0);
 });

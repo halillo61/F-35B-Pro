@@ -418,19 +418,19 @@
 	<engines>
 		<engine>
 			<rpm type="double">700</rpm>
-			<running>true</running>
+			<running>false</running>
 		</engine>
 		<engine n="1">
 			<rpm type="double">500</rpm>
-			<running>true</running>
+			<running>false</running>
 		</engine>
 		<engine n="2">
 			<rpm type="double">500</rpm>
-			<running>true</running>
+			<running>false</running>
 		</engine>
 		<engine n="3">
 			<rpm type="double">500</rpm>
-			<running>true</running>
+			<running>false</running>
 		</engine>
 	</engines>
 
