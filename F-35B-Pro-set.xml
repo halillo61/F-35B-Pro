@@ -321,20 +321,20 @@
 			<key><name>{</name><desc>Cold &amp; Dark Shutdown</desc></key>
 			<key><name>Ctrl-B</name><desc>Toggle Speedbrake (Airbrake)</desc></key>
 			<key><name>k / j</name><desc>Extend / Retract Speedbrake</desc></key>
-			<key><name>Ctrl-S</name><desc>Toggle STOVL Mode (&lt; 250 kt)</desc></key>
-			<key><name>Ctrl-V</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
+			<key><name>Ctrl-L</name><desc>Toggle STOVL Mode (&lt; 250 kt)</desc></key>
+			<key><name>Ctrl-D</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
 			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
 			<key><name>Ctrl-Q</name><desc>Cycle APG-81 Radar Mode</desc></key>
-			<key><name>Ctrl-H</name><desc>Toggle HMDS Visor HUD</desc></key>
-			<key><name>Ctrl-P</name><desc>Toggle 2D PCD Popup Window</desc></key>
-			<key><name>Ctrl-W</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
-			<key><name>Ctrl-M</name><desc>Toggle Master Arm</desc></key>
+			<key><name>Ctrl-E</name><desc>Toggle HMDS Visor HUD</desc></key>
+			<key><name>Ctrl-Y</name><desc>Toggle 2D PCD Popup Window</desc></key>
+			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
+			<key><name>Ctrl-K</name><desc>Toggle Master Arm</desc></key>
 			<key><name>Ctrl-F</name><desc>Toggle Fuel Dump</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
 			<line>---</line>
-			<line>3D Cockpit: Click PCD bottom softkeys, UFCP Zoom knobs (left 2 knobs), and side aux switches.</line>
-			<line>Auto-Hover: Slow below 250 kt, press Ctrl-V (engages STOVL + Auto-Hover). Throttle 50% holds altitude.</line>
+			<line>Zero conflicts with FGFS default keys (Ctrl-V view, Ctrl-M map, Ctrl-H/S/P autopilot all preserved).</line>
+			<line>Auto-Hover: Slow below 250 kt, press Ctrl-D (engages STOVL + Auto-Hover). Throttle 50% holds altitude.</line>
 		</help>
 
 		<menubar>
@@ -368,19 +368,19 @@
             <binding><command>nasal</command><script>f35.shutdown();</script></binding>
           </item>
           <item>
-            <label>Toggle STOVL Mode (Ctrl+S)</label>
+            <label>Toggle STOVL Mode (Ctrl+L)</label>
             <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
           </item>
           <item>
-            <label>Toggle Auto-Hover (Ctrl+V)</label>
+            <label>Toggle Auto-Hover (Ctrl+D)</label>
             <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
           </item>
           <item>
-            <label>Toggle HMDS Visor HUD (Ctrl+H)</label>
+            <label>Toggle HMDS Visor HUD (Ctrl+E)</label>
             <binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
           </item>
           <item>
-            <label>Toggle PCD Display (Ctrl+P)</label>
+            <label>Toggle PCD Display (Ctrl+Y)</label>
             <binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
           </item>
           <item>
@@ -669,23 +669,23 @@
 					<max type="double">1</max>
 				</binding>
 			</key>
-			<key n="19">
-				<name>Ctrl-S</name>
+			<key n="12">
+				<name>Ctrl-L</name>
 				<desc>Toggle STOVL Mode (CTOL/STOVL)</desc>
 				<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
 			</key>
-			<key n="22">
-				<name>Ctrl-V</name>
+			<key n="4">
+				<name>Ctrl-D</name>
 				<desc>Toggle STOVL Auto-Hover</desc>
 				<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
 			</key>
-			<key n="8">
-				<name>Ctrl-H</name>
+			<key n="5">
+				<name>Ctrl-E</name>
 				<desc>Toggle F-35B HMDS Visor HUD</desc>
 				<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
 			</key>
-			<key n="16">
-				<name>Ctrl-P</name>
+			<key n="25">
+				<name>Ctrl-Y</name>
 				<desc>Toggle F-35B PCD 2D Popup</desc>
 				<binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
 			</key>
@@ -709,13 +709,13 @@
 				<desc>TSD Map / APG-81 Zoom Out (Increase Range)</desc>
 				<binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
 			</key>
-			<key n="23">
-				<name>Ctrl-W</name>
+			<key n="15">
+				<name>Ctrl-O</name>
 				<desc>Toggle Internal Weapons Bay Doors</desc>
 				<binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
 			</key>
-			<key n="13">
-				<name>Ctrl-M</name>
+			<key n="11">
+				<name>Ctrl-K</name>
 				<desc>Toggle Master Arm</desc>
 				<binding><command>nasal</command><script>f35.toggle_master_arm();</script></binding>
 			</key>

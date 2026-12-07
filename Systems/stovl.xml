@@ -22,7 +22,7 @@
       <input>fcs/stovl-active</input>
       <traverse>
         <setting><position>0.0</position><time>0.0</time></setting>
-        <setting><position>1.0</position><time>2.2</time></setting>
+        <setting><position>1.0</position><time>2.0</time></setting>
       </traverse>
       <output>fcs/stovl-blend</output>
     </kinematic>
@@ -31,20 +31,20 @@
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/auto-hover-cmd GT 0.5
-        fcs/stovl-blend GT 0.75
+        fcs/stovl-blend GT 0.70
       </test>
     </switch>
 
-    <!-- Main 3BSM nozzle pitch: 0 (CTOL) -> 90 deg (STOVL) + forward-speed braking in Auto-Hover -->
+    <!-- Main 3BSM nozzle pitch: 90 deg (1.5708 rad) + closed-loop forward-speed braking in Auto-Hover -->
     <fcs_function name="fcs/hover-speed-brake-rad">
       <function>
         <product>
           <property>fcs/auto-hover-active</property>
           <property>velocities/u-fps</property>
-          <value>0.0045</value>
+          <value>0.0085</value>
         </product>
       </function>
-      <clipto><min>-0.16</min><max>0.20</max></clipto>
+      <clipto><min>-0.22</min><max>0.26</max></clipto>
     </fcs_function>
 
     <fcs_function name="fcs/nozzle-pitch-rad">
@@ -57,7 +57,7 @@
           <property>fcs/hover-speed-brake-rad</property>
         </sum>
       </function>
-      <clipto><min>0.0</min><max>1.76</max></clipto>
+      <clipto><min>0.0</min><max>1.82</max></clipto>
       <output>propulsion/engine[0]/pitch-angle-rad</output>
     </fcs_function>
 
@@ -69,11 +69,11 @@
           <sum>
             <product>
               <property>fcs/rudder-cmd-norm</property>
-              <value>-0.25</value>
+              <value>-0.24</value>
             </product>
             <product>
               <property>velocities/r-rad_sec</property>
-              <value>0.55</value>
+              <value>0.85</value>
             </product>
           </sum>
         </product>
@@ -86,38 +86,47 @@
 
   <channel name="STOVL Attitude and Auto-Hover Vertical Control">
 
-    <!-- Auto-Hover Vertical Speed Hold:
-         Throttle at 0.50 commands 0 fps (rock-solid hover).
-         Throttle > 0.50 climbs smoothly; < 0.50 descends smoothly. -->
-    <fcs_function name="fcs/hover-vs-target-fps">
+    <!-- Auto-Hover Vertical Speed Target:
+         Throttle at 0.50 -> 0 fps (rock-solid hover).
+         Throttle > 0.50 -> smooth climb; < 0.50 -> smooth vertical descent. -->
+    <fcs_function name="fcs/hover-vs-err-fps">
       <function>
         <product>
+          <property>fcs/auto-hover-active</property>
           <difference>
-            <property>fcs/throttle-cmd-norm</property>
-            <value>0.50</value>
+            <product>
+              <difference>
+                <property>fcs/throttle-cmd-norm</property>
+                <value>0.50</value>
+              </difference>
+              <value>24.0</value>
+            </product>
+            <property>velocities/h-dot-fps</property>
           </difference>
-          <value>28.0</value>
         </product>
       </function>
     </fcs_function>
 
+    <!-- Integral PID automatically trims out aircraft fuel weight for zero vertical drift -->
+    <pid name="fcs/hover-vs-pid">
+      <input>fcs/hover-vs-err-fps</input>
+      <kp>0.026</kp>
+      <ki>0.012</ki>
+      <kd>0.004</kd>
+      <trigger>fcs/auto-hover-active</trigger>
+      <clipto><min>-0.35</min><max>0.20</max></clipto>
+    </pid>
+
     <fcs_function name="fcs/hover-auto-thr">
       <function>
         <sum>
-          <value>0.83</value>
-          <product>
-            <difference>
-              <property>fcs/hover-vs-target-fps</property>
-              <property>velocities/h-dot-fps</property>
-            </difference>
-            <value>0.022</value>
-          </product>
+          <value>0.84</value>
+          <property>fcs/hover-vs-pid</property>
         </sum>
       </function>
-      <clipto><min>0.42</min><max>0.97</max></clipto>
+      <clipto><min>0.38</min><max>0.98</max></clipto>
     </fcs_function>
 
-    <!-- Effective vertical throttle: Auto-Hover PID when active, direct pilot throttle in manual STOVL -->
     <switch name="fcs/stovl-eff-throttle">
       <default value="fcs/throttle-cmd-norm"/>
       <test value="fcs/hover-auto-thr">
@@ -126,34 +135,35 @@
       <output>fcs/hover-throttle-out</output>
     </switch>
 
-    <!-- Pitch hold in hover (+-8 deg stick command, strong pitch-rate damping) -->
+    <!-- Exact Pitch Moment Balance:
+         Aft nozzle arm = +85.7 in (28,000 lbf), LiftFan arm = -204.3 in (26,000 lbf)
+         Zero-moment ratio = (85.7 / 204.3) * (28000 / 26000) = 0.452 -->
     <fcs_function name="fcs/hover-pitch-err">
       <function>
         <difference>
           <product>
             <property>fcs/elevator-cmd-norm</property>
-            <value>-8.0</value>
+            <value>-6.0</value>
           </product>
           <property>attitude/theta-deg</property>
         </difference>
       </function>
     </fcs_function>
 
-    <!-- LiftFan (engine[1]) balanced against aft nozzle moment arm + pitch PID -->
     <fcs_function name="fcs/liftfan-throttle-cmd">
       <function>
         <product>
           <property>fcs/stovl-blend</property>
           <property>fcs/stovl-eff-throttle</property>
           <sum>
-            <value>0.64</value>
+            <value>0.452</value>
             <product>
               <property>fcs/hover-pitch-err</property>
               <value>0.045</value>
             </product>
             <product>
               <property>velocities/q-rad_sec</property>
-              <value>-0.75</value>
+              <value>-1.25</value>
             </product>
           </sum>
         </product>
@@ -162,14 +172,28 @@
       <output>fcs/throttle-pos-norm[1]</output>
     </fcs_function>
 
-    <!-- Roll hold in hover (+-10 deg stick command, strong roll-rate damping) -->
+    <!-- Roll hold + lateral drift damping (v-fps) in Auto-Hover -->
+    <fcs_function name="fcs/hover-lat-roll-cmd">
+      <function>
+        <product>
+          <property>fcs/auto-hover-active</property>
+          <property>velocities/v-fps</property>
+          <value>-0.18</value>
+        </product>
+      </function>
+      <clipto><min>-6.0</min><max>6.0</max></clipto>
+    </fcs_function>
+
     <fcs_function name="fcs/hover-roll-err">
       <function>
         <difference>
-          <product>
-            <property>fcs/aileron-cmd-norm</property>
-            <value>10.0</value>
-          </product>
+          <sum>
+            <product>
+              <property>fcs/aileron-cmd-norm</property>
+              <value>8.0</value>
+            </product>
+            <property>fcs/hover-lat-roll-cmd</property>
+          </sum>
           <property>attitude/phi-deg</property>
         </difference>
       </function>
@@ -180,11 +204,11 @@
         <sum>
           <product>
             <property>fcs/hover-roll-err</property>
-            <value>0.055</value>
+            <value>0.060</value>
           </product>
           <product>
             <property>velocities/p-rad_sec</property>
-            <value>-0.85</value>
+            <value>-1.35</value>
           </product>
         </sum>
       </function>
