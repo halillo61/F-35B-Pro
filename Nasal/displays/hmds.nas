@@ -92,11 +92,20 @@ var HMDS = {
         f35_bus.register(func(d) { me.update(d); });
     },
 
+    _last_shown: -1,
+
     _set_shown: func(show) {
-        if (me.root != nil) me.root.setVisible(show);
+        var b = show ? 1 : 0;
+        if (b == me._last_shown) return;
+        me._last_shown = b;
+        if (me.root != nil) me.root.setVisible(b);
         if (me.win != nil) {
-            if (show) me.win.show();
-            else me.win.hide();
+            if (b) {
+                me.win.show();
+                me.win.clearFocus();
+            } else {
+                me.win.hide();
+            }
         }
     },
 
