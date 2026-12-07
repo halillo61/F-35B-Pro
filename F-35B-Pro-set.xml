@@ -686,6 +686,15 @@
         <script>f35.toggle_hover();</script>
       </binding>
     </key>
+  
+    <key n="8">
+      <name>Ctrl-H</name>
+      <desc>Toggle F-35B HMDS Visor HUD</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.HMDS.toggle();</script>
+      </binding>
+    </key>
   </keyboard>
 	</input>
 
