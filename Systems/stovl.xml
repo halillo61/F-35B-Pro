@@ -110,21 +110,21 @@
     <!-- Integral PID automatically trims out aircraft fuel weight for zero vertical drift -->
     <pid name="fcs/hover-vs-pid">
       <input>fcs/hover-vs-err-fps</input>
-      <kp>0.026</kp>
-      <ki>0.012</ki>
+      <kp>0.045</kp>
+      <ki>0.025</ki>
       <kd>0.004</kd>
       <trigger>fcs/auto-hover-active</trigger>
-      <clipto><min>-0.40</min><max>0.25</max></clipto>
+      <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
 
     <fcs_function name="fcs/hover-auto-thr">
       <function>
         <sum>
-          <value>0.91</value>
+          <value>0.98</value>
           <property>fcs/hover-vs-pid</property>
         </sum>
       </function>
-      <clipto><min>0.45</min><max>1.00</max></clipto>
+      <clipto><min>0.45</min><max>1.38</max></clipto>
     </fcs_function>
 
     <switch name="fcs/stovl-eff-throttle">
@@ -156,7 +156,7 @@
           <property>fcs/stovl-blend</property>
           <property>fcs/stovl-eff-throttle</property>
           <sum>
-            <value>0.74</value>
+            <value>0.82</value>
             <product>
               <property>fcs/hover-pitch-err</property>
               <value>0.045</value>
@@ -221,7 +221,7 @@
           <property>fcs/stovl-blend</property>
           <property>fcs/stovl-eff-throttle</property>
           <difference>
-            <value>0.76</value>
+            <value>0.82</value>
             <property>fcs/roll-post-diff</property>
           </difference>
         </product>
@@ -236,7 +236,7 @@
           <property>fcs/stovl-blend</property>
           <property>fcs/stovl-eff-throttle</property>
           <sum>
-            <value>0.76</value>
+            <value>0.82</value>
             <property>fcs/roll-post-diff</property>
           </sum>
         </product>
