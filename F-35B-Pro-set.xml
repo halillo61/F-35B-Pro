@@ -37,6 +37,11 @@
 				<splash type="bool">false</splash>
 				<path>Previews/preview-vapor.jpg</path>
 			</preview>
+			<preview>
+				<type>panel</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-cockpit.jpg</path>
+			</preview>
 		</previews>
 
 
