@@ -345,6 +345,7 @@ var PCD = {
         me.canvas3d.set("background", "rgba(3,4,6,1)");
         me.root3d = me.canvas3d.createGroup();
         me.ui3d = me._build_pcd(me.root3d);
+        me.root3d.setVisible(0);
 
         # 2. Standby Flight Display (SFD) Canvas on 3D mesh "sfd_screen"
         me.sfd_canvas = canvas.new({
@@ -357,6 +358,7 @@ var PCD = {
         me.sfd_canvas.set("background", "rgba(3,4,6,1)");
         me.sfd_root = me.sfd_canvas.createGroup();
         me.sfd_ui = me._build_sfd(me.sfd_root);
+        me.sfd_root.setVisible(0);
 
         f35_bus.register(func(d) { me.update(d); });
     },
