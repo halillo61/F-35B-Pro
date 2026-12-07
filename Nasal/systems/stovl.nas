@@ -113,13 +113,27 @@ var _stovl_loop = maketimer(0.05, func() {
     }
     glow_prop.setValue(math.clamp(glow, 0.0, 1.0));
 
-    # Dynamic afterburner flame length + subtle high-freq combustion flicker
+    # Volumetric Mach shock-diamond flame chemistry (Mirage / F-16 style):
+    # 72..85% Mil Power -> subtle blue-violet core; 85..100% AB -> blazing orange-white shock diamonds!
+    _flicker += 3.1;
+    var flk = math.sin(_flicker) * 0.045 + math.cos(_flicker * 1.7) * 0.025;
     if (ab_on) {
-        _flicker += 2.7;
         var stage = math.clamp((thr - 0.85) / 0.15, 0.0, 1.0);
-        ab_scl_prop.setValue(0.35 + stage * 0.95 + math.sin(_flicker) * 0.04);
+        ab_scl_prop.setValue(0.45 + stage * 0.90 + flk);
+        setprop("/f35/engine/ab-density", 0.42 + stage * 0.56 + flk * 0.6);
+        setprop("/f35/engine/ab-r", 0.98);
+        setprop("/f35/engine/ab-g", 0.42 + stage * 0.24);
+        setprop("/f35/engine/ab-b", 0.18 - stage * 0.08);
+    } elsif (run and blend < 0.25 and thr > 0.72) {
+        var mil_f = math.clamp((thr - 0.72) / 0.13, 0.0, 1.0);
+        ab_scl_prop.setValue(0.18 + mil_f * 0.18);
+        setprop("/f35/engine/ab-density", mil_f * 0.16);
+        setprop("/f35/engine/ab-r", 0.35);
+        setprop("/f35/engine/ab-g", 0.48);
+        setprop("/f35/engine/ab-b", 0.95);
     } else {
         ab_scl_prop.setValue(0.0);
+        setprop("/f35/engine/ab-density", 0.0);
     }
 });
 

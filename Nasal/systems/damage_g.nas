@@ -15,6 +15,8 @@ var DAMAGE = {
     vne_sec: 0.0,
     base_view_x: nil,
     base_view_y: nil,
+    base_view_z: nil,
+    seat_push: 0.0,
     buffet_phase: 0.0,
     gnd_dist_m: 0.0,
     td_jolt: 0.0,
@@ -160,6 +162,7 @@ var DAMAGE = {
             if (me.base_view_x == nil) {
                 me.base_view_x = getprop("/sim/current-view/x-offset-m") or 0.0;
                 me.base_view_y = getprop("/sim/current-view/y-offset-m") or 0.99;
+                me.base_view_z = getprop("/sim/current-view/z-offset-m") or -4.70;
             }
             var amp_x = 0.0;
             var amp_y = 0.0;
@@ -216,6 +219,21 @@ var DAMAGE = {
                 } else {
                     me.td_jolt = 0.0;
                 }
+            }
+            # Cockpit F135-PW-600 high-thrust / afterburner acoustic rumble + seat pushback inertia
+            var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
+            var ab_on = getprop("/f35/engine/ab-active") or 0;
+            var eng_run = (getprop("/engines/engine[0]/running") or 0) and (d.n2 > 45.0);
+            if (eng_run and thr > 0.65) {
+                var eng_amp = ((thr - 0.65) / 0.35) * (ab_on ? 0.0028 : 0.0011);
+                me.buffet_phase += ab_on ? 2.6 : 1.7;
+                amp_x += math.sin(me.buffet_phase * 4.3) * eng_amp;
+                amp_y += math.cos(me.buffet_phase * 5.1) * eng_amp;
+            }
+            var target_push = eng_run ? ((thr * 0.009) + (ab_on ? 0.014 : 0.0)) : 0.0;
+            me.seat_push += (target_push - me.seat_push) * 0.12;
+            if (me.base_view_z != nil) {
+                setprop("/sim/current-view/z-offset-m", me.base_view_z + me.seat_push);
             }
             if (math.abs(amp_x) > 0.0001 or math.abs(amp_y) > 0.0001) {
                 setprop("/sim/current-view/x-offset-m", me.base_view_x + amp_x);
