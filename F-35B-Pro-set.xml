@@ -704,6 +704,23 @@
         <script>f35.PCD.toggle();</script>
       </binding>
     </key>
+  
+    <key n="123">
+      <name>{</name>
+      <desc>F-35B Pro Cold &amp; Dark Shutdown</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.shutdown();</script>
+      </binding>
+    </key>
+    <key n="6">
+      <name>Ctrl-F</name>
+      <desc>Toggle Fuel Dump (STOVL Weight Reduction)</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.toggle_fuel_dump();</script>
+      </binding>
+    </key>
   </keyboard>
 	</input>
 
