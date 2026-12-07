@@ -61,28 +61,63 @@
       </test>
     </switch>
 
+    <!-- JSBSim PID trigger convention: 0 = integrate, < 0 = reset integrator to 0, > 0 = hold -->
+    <switch name="fcs/hover-pid-trigger">
+      <default value="-1"/>
+      <test value="0">
+        fcs/auto-hover-active GT 0.5
+      </test>
+    </switch>
+
+    <switch name="fcs/stovl-pid-trigger">
+      <default value="-1"/>
+      <test value="0">
+        fcs/stovl-blend GT 0.5
+      </test>
+    </switch>
+
+    <!-- Deadzoned stick inputs for Auto-Hover (ignores +/-0.03 centering jitter) -->
+    <deadband name="fcs/hover-elev-dz">
+      <input>fcs/elevator-cmd-norm</input>
+      <width>0.06</width>
+    </deadband>
+
+    <deadband name="fcs/hover-ail-dz">
+      <input>fcs/aileron-cmd-norm</input>
+      <width>0.06</width>
+    </deadband>
+
     <!-- Auto-Hover 4-Way Precision Translation (F-35B Unified Control Laws):
-         Stick forward/back commands target longitudinal speed (+34 / -24 fps);
-         releasing stick automatically brakes u-fps back to 0 kt! -->
+         Stick forward (+1) commands +34 fps forward; stick back (-1) commands -24 fps backward;
+         centered stick commands exact 0.0 fps with both nozzle vectoring and pitch-trim hold. -->
     <fcs_function name="fcs/hover-target-u-fps">
       <function>
         <product>
-          <property>fcs/elevator-cmd-norm</property>
+          <property>fcs/hover-elev-dz</property>
           <value>34.0</value>
         </product>
       </function>
       <clipto><min>-24.0</min><max>34.0</max></clipto>
     </fcs_function>
 
-    <fcs_function name="fcs/hover-speed-brake-rad">
+    <fcs_function name="fcs/hover-u-err-fps">
       <function>
         <product>
           <property>fcs/auto-hover-active</property>
           <difference>
-            <property>velocities/u-fps</property>
             <property>fcs/hover-target-u-fps</property>
+            <property>velocities/u-fps</property>
           </difference>
-          <value>0.011</value>
+        </product>
+      </function>
+    </fcs_function>
+
+    <!-- Positive u-err (need forward push) -> negative nozzle delta (tilt aft nozzle forward from 90 deg) -->
+    <fcs_function name="fcs/hover-speed-brake-rad">
+      <function>
+        <product>
+          <property>fcs/hover-u-err-fps</property>
+          <value>-0.015</value>
         </product>
       </function>
       <clipto><min>-0.28</min><max>0.26</max></clipto>
@@ -161,57 +196,94 @@
       <kp>0.045</kp>
       <ki>0.025</ki>
       <kd>0.004</kd>
-      <trigger>fcs/auto-hover-active</trigger>
+      <trigger>fcs/hover-pid-trigger</trigger>
       <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
 
     <fcs_function name="fcs/hover-auto-thr">
       <function>
         <sum>
-          <value>0.98</value>
+          <value>0.84</value>
           <property>fcs/hover-vs-pid</property>
         </sum>
       </function>
-      <clipto><min>0.45</min><max>1.38</max></clipto>
+      <clipto><min>0.35</min><max>1.35</max></clipto>
     </fcs_function>
 
+    <!-- Manual STOVL follows fcs/fadec-throttle so aft nozzle & liftfan scale 1:1 together -->
     <switch name="fcs/stovl-eff-throttle">
-      <default value="fcs/throttle-cmd-norm"/>
+      <default value="fcs/fadec-throttle"/>
       <test value="fcs/hover-auto-thr">
         fcs/auto-hover-active GT 0.5
       </test>
       <output>fcs/hover-throttle-out</output>
     </switch>
 
-    <!-- Exact Pitch Moment Balance:
-         Aft nozzle arm = +85.7 in (28,000 lbf), LiftFan arm = -204.3 in (26,000 lbf)
-         Zero-moment ratio = (85.7 / 204.3) * (28000 / 26000) = 0.452 -->
+    <!-- Target Pitch Angle in STOVL / Auto-Hover:
+         Manual STOVL: stick directly commands +/-6 deg pitch (0 deg when centered).
+         Auto-Hover: longitudinal speed error tilts nose gently (+/-6 deg) to hold exact 0.0 kt! -->
+    <fcs_function name="fcs/hover-lon-pitch-cmd">
+      <function>
+        <product>
+          <property>fcs/hover-u-err-fps</property>
+          <value>-0.18</value>
+        </product>
+      </function>
+      <clipto><min>-6.0</min><max>6.0</max></clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/manual-stovl-pitch-cmd">
+      <function>
+        <product>
+          <property>fcs/hover-elev-dz</property>
+          <value>-6.0</value>
+        </product>
+      </function>
+      <clipto><min>-6.0</min><max>6.0</max></clipto>
+    </fcs_function>
+
+    <switch name="fcs/hover-target-theta-deg">
+      <default value="fcs/manual-stovl-pitch-cmd"/>
+      <test value="fcs/hover-lon-pitch-cmd">
+        fcs/auto-hover-active GT 0.5
+      </test>
+    </switch>
+
     <fcs_function name="fcs/hover-pitch-err">
       <function>
-        <difference>
-          <product>
-            <property>fcs/elevator-cmd-norm</property>
-            <value>-6.0</value>
-          </product>
-          <property>attitude/theta-deg</property>
-        </difference>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <difference>
+            <property>fcs/hover-target-theta-deg</property>
+            <property>attitude/theta-deg</property>
+          </difference>
+        </product>
       </function>
     </fcs_function>
 
+    <pid name="fcs/hover-pitch-pid">
+      <input>fcs/hover-pitch-err</input>
+      <kp>0.030</kp>
+      <ki>0.012</ki>
+      <kd>0.0</kd>
+      <trigger>fcs/stovl-pid-trigger</trigger>
+      <clipto><min>-0.25</min><max>0.25</max></clipto>
+    </pid>
+
+    <!-- Exact Pitch Moment Balance:
+         CG x ~ 367.3 in; Aft nozzle arm = +86.9 in (28,000 lbf MIL); LiftFan arm = -203.1 in (38,000 lbf MIL)
+         Zero-moment throttle ratio = (86.9 / 203.1) * (28000 / 38000) = 0.315 -->
     <fcs_function name="fcs/liftfan-throttle-cmd">
       <function>
         <product>
           <property>fcs/stovl-blend</property>
           <property>fcs/stovl-eff-throttle</property>
           <sum>
-            <value>0.82</value>
-            <product>
-              <property>fcs/hover-pitch-err</property>
-              <value>0.045</value>
-            </product>
+            <value>0.315</value>
+            <property>fcs/hover-pitch-pid</property>
             <product>
               <property>velocities/q-rad_sec</property>
-              <value>-1.25</value>
+              <value>-1.10</value>
             </product>
           </sum>
         </product>
@@ -224,7 +296,7 @@
     <fcs_function name="fcs/hover-target-v-fps">
       <function>
         <product>
-          <property>fcs/aileron-cmd-norm</property>
+          <property>fcs/hover-ail-dz</property>
           <value>24.0</value>
         </product>
       </function>

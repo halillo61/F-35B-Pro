@@ -2,76 +2,149 @@
 
 <PropertyList>
 
-<!-- Lights -->
-
+	<!-- Wingtip Navigation Light Halos -->
 	<model>
 		<name>greenlight</name>
 		<path>Aircraft/F-35B-Pro/Models/Lights/GreenLight.xml</path>
-		<name>Greenlight</name>
 		<offsets>
 			<x-m> 2.87 </x-m>
-			<y-m> 5.52</y-m>
-			<z-m> 0.53</z-m>
-		</offsets>
-	</model>
-
-	<model>
-		<name>GreenLight2</name>
-		<path>Aircraft/F-35B-Pro/Models/Effects/lightsR/NavLightR.xml</path>
-		<offsets>
-			<x-m> 2.87 </x-m>
-			<y-m> 5.52</y-m>
-			<z-m> 0.53</z-m>
+			<y-m> 5.52 </y-m>
+			<z-m> 0.53 </z-m>
 		</offsets>
 	</model>
 
 	<model>
 		<name>redlight</name>
 		<path>Aircraft/F-35B-Pro/Models/Lights/RedLight.xml</path>
-		<name>Redlight</name>
 		<offsets>
-			<x-m> 2.87</x-m>
-			<y-m>-5.52</y-m>
-			<z-m> 0.53</z-m>
+			<x-m> 2.87 </x-m>
+			<y-m>-5.52 </y-m>
+			<z-m> 0.53 </z-m>
 		</offsets>
 	</model>
 
-	<model>
-		<name>RedLight2</name>
-		<path>Aircraft/F-35B-Pro/Models/Effects/lightsR/NavLightL.xml</path>
-		<offsets>
-			<x-m> 2.87</x-m>
-			<y-m>-5.52</y-m>
-			<z-m> 0.53</z-m>
-		</offsets>
-	</model>
-
-
-	<model>
-		<name>Taxi-Light-LeftR</name>
-		<path>Aircraft/F-35B-Pro/Models/Effects/lightsR/LandingLight.xml</path>
-		<offsets>
-			<x-m>-5.5</x-m>
-			<y-m>0</y-m>
-			<z-m>-0.6</z-m>
-			<pitch-deg> -9.13</pitch-deg>
-			<heading-deg>0</heading-deg>
-		</offsets>
-	</model>
+	<!-- FlightGear Compositor Dynamic Landing/Taxi Spotlight (replaces legacy Rembrandt light-volume mesh) -->
+	<light>
+		<name>CompositorLandingLight</name>
+		<type>spot</type>
+		<position>
+			<x-m>-5.50</x-m>
+			<y-m> 0.00</y-m>
+			<z-m>-0.60</z-m>
+		</position>
+		<direction>
+			<lookat-x-m>-35.00</lookat-x-m>
+			<lookat-y-m>  0.00</lookat-y-m>
+			<lookat-z-m> -4.80</lookat-z-m>
+		</direction>
+		<ambient>
+			<r>0.95</r>
+			<g>0.95</g>
+			<b>0.95</b>
+			<a>1.0</a>
+		</ambient>
+		<diffuse>
+			<r>0.95</r>
+			<g>0.95</g>
+			<b>0.95</b>
+			<a>1.0</a>
+		</diffuse>
+		<specular>
+			<r>0.95</r>
+			<g>0.95</g>
+			<b>0.95</b>
+			<a>1.0</a>
+		</specular>
+		<attenuation>
+			<c>1.0</c>
+			<l>0.012</l>
+			<q>0.0005</q>
+		</attenuation>
+		<spot-exponent>18</spot-exponent>
+		<spot-cutoff>42</spot-cutoff>
+		<range-m>280</range-m>
+	</light>
 
 	<animation>
 		<type>select</type>
-		<object-name>Taxi-Light-Left</object-name>
-		<object-name>Taxi-Light-LeftR</object-name>
-		<object-name>LandingLights</object-name>
+		<object-name>CompositorLandingLight</object-name>
+		<nopreview/>
 		<condition>
-			<equals>
+			<greater-than>
 				<property>gear/gear[0]/position-norm</property>
-				<value> 1 </value>
-			</equals>
+				<value>0.95</value>
+			</greater-than>
 		</condition>
 	</animation>
-	
+
+	<!-- Compositor Subtle Wingtip Nav Point Lights -->
+	<light>
+		<name>CompositorNavLightR</name>
+		<type>point</type>
+		<position>
+			<x-m> 2.87</x-m>
+			<y-m> 5.58</y-m>
+			<z-m> 0.53</z-m>
+		</position>
+		<ambient>
+			<r>0.0</r>
+			<g>0.2</g>
+			<b>0.0</b>
+			<a>1.0</a>
+		</ambient>
+		<diffuse>
+			<r>0.0</r>
+			<g>0.85</g>
+			<b>0.1</b>
+			<a>1.0</a>
+		</diffuse>
+		<specular>
+			<r>0.0</r>
+			<g>0.5</g>
+			<b>0.0</b>
+			<a>1.0</a>
+		</specular>
+		<attenuation>
+			<c>1.0</c>
+			<l>0.4</l>
+			<q>0.5</q>
+		</attenuation>
+		<range-m>4.0</range-m>
+	</light>
+
+	<light>
+		<name>CompositorNavLightL</name>
+		<type>point</type>
+		<position>
+			<x-m> 2.87</x-m>
+			<y-m>-5.58</y-m>
+			<z-m> 0.53</z-m>
+		</position>
+		<ambient>
+			<r>0.2</r>
+			<g>0.0</g>
+			<b>0.0</b>
+			<a>1.0</a>
+		</ambient>
+		<diffuse>
+			<r>0.85</r>
+			<g>0.05</g>
+			<b>0.0</b>
+			<a>1.0</a>
+		</diffuse>
+		<specular>
+			<r>0.5</r>
+			<g>0.0</g>
+			<b>0.0</b>
+			<a>1.0</a>
+		</specular>
+		<attenuation>
+			<c>1.0</c>
+			<l>0.4</l>
+			<q>0.5</q>
+		</attenuation>
+		<range-m>4.0</range-m>
+	</light>
 
 	<!-- F-35B Green Electroluminescent Formation "Slime Lights" -->
 	<model>
@@ -80,4 +153,3 @@
 	</model>
 
 </PropertyList>
-
