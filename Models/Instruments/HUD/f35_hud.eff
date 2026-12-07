@@ -21,6 +21,6 @@
     <glass-tint type="vec4d" n="0">1.0 1.0 1.0 1.0</glass-tint>
     <sample-res type="float">0.00045</sample-res>
     <sample-far type="float">2.0</sample-far>
-    <hud-brightness type="float">1.0</hud-brightness>
+    <hud-brightness type="float">2.6</hud-brightness>
   </parameters>
 </PropertyList>
