@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PropertyList>
   <path>pcd_3d.ac</path>
+  <!-- Power off screen backlighting completely in Cold & Dark -->
+  <animation>
+    <type>material</type>
+    <object-name>pcd_screen</object-name>
+    <object-name>sfd_screen</object-name>
+    <emission>
+      <red>0.96</red><green>0.96</green><blue>0.96</blue>
+      <factor-prop>/controls/electric/battery-switch</factor-prop>
+    </emission>
+  </animation>
+
 
   <!-- Softkey 0: Battery -->
   <animation>

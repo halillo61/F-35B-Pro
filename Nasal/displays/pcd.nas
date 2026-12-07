@@ -260,6 +260,9 @@ var PCD = {
         # --- STOVL / HOVER LANDING OVERLAY (Auto-activates in STOVL/Hover, x:0..1024, y:32..338) ---
         me._build_hover_panel(root, ui);
 
+        # --- COLD-TO-READY GUIDED STARTUP & ENGINE IGNITION SCREEN (x:0..1024, y:0..384) ---
+        me._build_boot_panel(root, ui);
+
         # --- BOTTOM SOFTKEY BAR (340..384): 8 backlit softkeys ---
         var labels = ["BATT", "IPP", "START", "STOVL", "HOVER", "ARM", "BAY", "HMDS"];
         ui.keys = [];
@@ -328,6 +331,7 @@ var PCD = {
             "mipmapping": 1
         });
         me.canvas3d.addPlacement({ "node": "pcd_screen" });
+        me.canvas3d.set("background", "rgba(3,4,6,1)");
         me.root3d = me.canvas3d.createGroup();
         me.ui3d = me._build_pcd(me.root3d);
 
@@ -339,6 +343,7 @@ var PCD = {
             "mipmapping": 1
         });
         me.sfd_canvas.addPlacement({ "node": "sfd_screen" });
+        me.sfd_canvas.set("background", "rgba(3,4,6,1)");
         me.sfd_root = me.sfd_canvas.createGroup();
         me.sfd_ui = me._build_sfd(me.sfd_root);
 
@@ -653,8 +658,18 @@ var PCD = {
             me.sfd_ui.txt.setText(sprintf("%3d | %03d | %5d", int(d.ias+0.5), hdg, int(d.alt_ft+0.5)));
         }
 
-        # Switch PCD workspace automatically to EOTS Downward Landing Camera in STOVL / Hover!
-        var show_hvr = (d.stovl > 0.35) ? 1 : 0;
+        # Guided Startup & Engine Ignition Screen (stages 1..4 -> full status screen; stage 5 -> normal flight PCD)
+        var st_stage = getprop("/systems/f35/startup-stage") or 0;
+        var show_boot = (st_stage >= 1 and st_stage <= 4) ? 1 : 0;
+        if (me.ui3d.boot_g != nil) {
+            me.ui3d.boot_g.setVisible(show_boot);
+            if (show_boot) {
+                me._update_boot_panel(d, st_stage);
+            }
+        }
+
+        # Switch PCD workspace automatically to EOTS Downward Landing Camera in STOVL / Hover (only in flight stage)
+        var show_hvr = (!show_boot and d.stovl > 0.35) ? 1 : 0;
         if (show_hvr != me._in_hover_ui) {
             me._in_hover_ui = show_hvr;
             if (me.ui3d.hvr_g != nil) me.ui3d.hvr_g.setVisible(show_hvr);
@@ -1157,6 +1172,236 @@ var PCD = {
         var surf_names = ["WATER", "RUNWAY/TARMAC", "FLAT GROUND", "SLOPE/ROUGH"];
         ui.hvr_stat3.setText(sprintf("UNDER AC: %s | N1 %3d%% | FUEL %2.0f%%",
             surf_names[ac_res[0]], int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0));
+    },
+
+    _boot_blink: 0,
+
+    _build_boot_panel: func(root, ui) {
+        var bg = root.createChild("group").setVisible(0);
+        ui.boot_g = bg;
+
+        # Full-screen sleek dark avionics startup backdrop (covers y:0..338, softkeys stay visible below)
+        bg.createChild("path")
+            .rect(0, 0, 1024, 338)
+            .setColorFill(0.012, 0.022, 0.026, 1.0)
+            .setStrokeLineWidth(0);
+
+        # Header strip & vertical split
+        bg.createChild("path")
+            .rect(0, 0, 1024, 38)
+            .setColorFill(0.024, 0.055, 0.060, 1.0)
+            .setStrokeLineWidth(0);
+        bg.createChild("path")
+            .moveTo(0, 38).lineTo(1024, 38)
+            .moveTo(512, 38).lineTo(512, 338)
+            .moveTo(0, 338).lineTo(1024, 338)
+            .setStrokeLineWidth(1.5).setColor(0.20, 0.85, 0.75, 0.85);
+
+        bg.createChild("text")
+            .setTranslation(20, 19).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
+            .setColor(0.30, 0.98, 1.0, 0.98).setText("F-35B PRO — SISTEM ACILIS & MOTOR BASLATMA (BIT)");
+        ui.boot_volt_hdr = bg.createChild("text")
+            .setTranslation(1004, 19).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
+            .setColor(0.28, 1.0, 0.50, 0.98).setText("BUS: 27.8V");
+
+        # --- LEFT 50%: ELECTRICAL & SYSTEM CHECKLIST ---
+        bg.createChild("text")
+            .setTranslation(24, 62).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.55, 0.90, 0.95, 0.90).setText("1. ELEKTRIK & AVIONIK DURUMU");
+
+        ui.boot_rows = [];
+        var r_labels = [
+            "MAIN BATTERY 28V BUS",
+            "IPP / APU GENERATOR",
+            "AVIONICS / PCD / SFD",
+            "FUEL BOOST & HYD 3000",
+            "F135-PW-600 ENGINE"
+        ];
+        for (var i = 0; i < 5; i += 1) {
+            var ry = 94 + i * 32;
+            bg.createChild("text")
+                .setTranslation(28, ry).setAlignment("left-center")
+                .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+                .setColor(0.80, 0.92, 0.88, 0.92).setText(r_labels[i]);
+            var val_t = bg.createChild("text")
+                .setTranslation(488, ry).setAlignment("right-center")
+                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+                .setColor(0.60, 0.70, 0.65, 0.95).setText("WAIT");
+            append(ui.boot_rows, val_t);
+        }
+
+        # Big unmistakable action banner (bottom-left)
+        ui.boot_banner_box = bg.createChild("path")
+            .rect(20, 260, 472, 62)
+            .setColorFill(0.05, 0.14, 0.08, 0.95)
+            .setStrokeLineWidth(2.0).setColor(0.25, 1.0, 0.50, 0.95);
+        ui.boot_banner_txt = bg.createChild("text")
+            .setTranslation(256, 282).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
+            .setColor(0.30, 1.0, 0.55, 0.98).setText("ELEKTRIK BASLATILIYOR...");
+        ui.boot_banner_sub = bg.createChild("text")
+            .setTranslation(256, 306).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+            .setColor(0.85, 0.95, 0.85, 0.92).setText("Lutfen bekleyin...");
+
+        # --- RIGHT 50%: LIVE F135-PW-600 IGNITION & SPOOL-UP TELEMETRY ---
+        bg.createChild("text")
+            .setTranslation(536, 62).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.55, 0.90, 0.95, 0.90).setText("2. F135-PW-600 ATESLEME & DEVREYE ALMA");
+
+        # N2 Progress Bar (Target Idle 60%)
+        bg.createChild("text")
+            .setTranslation(536, 98).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+            .setColor(0.85, 0.96, 0.92, 0.95).setText("N2 CORE RPM (IDLE 60%)");
+        ui.boot_n2_txt = bg.createChild("text")
+            .setTranslation(996, 98).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
+            .setColor(0.30, 1.0, 0.55, 0.98).setText("0%");
+        bg.createChild("path")
+            .rect(536, 112, 460, 22)
+            .setColorFill(0.03, 0.06, 0.05, 1.0)
+            .setStrokeLineWidth(1.2).setColor(0.25, 0.75, 0.60, 0.85);
+        ui.boot_n2_bar = bg.createChild("path")
+            .rect(538, 114, 456, 18)
+            .setColorFill(0.20, 0.95, 0.50, 0.95)
+            .setStrokeLineWidth(0);
+        # Idle 60% tick mark on N2 bar
+        bg.createChild("path")
+            .moveTo(538 + 456 * 0.60, 110).lineTo(538 + 456 * 0.60, 136)
+            .setStrokeLineWidth(1.6).setColor(1.0, 0.85, 0.20, 0.95);
+
+        # N1 Progress Bar (Target Idle 30%)
+        bg.createChild("text")
+            .setTranslation(536, 160).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+            .setColor(0.85, 0.96, 0.92, 0.95).setText("N1 FAN RPM  (IDLE 30%)");
+        ui.boot_n1_txt = bg.createChild("text")
+            .setTranslation(996, 160).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
+            .setColor(0.30, 0.95, 1.0, 0.98).setText("0%");
+        bg.createChild("path")
+            .rect(536, 174, 460, 22)
+            .setColorFill(0.03, 0.06, 0.05, 1.0)
+            .setStrokeLineWidth(1.2).setColor(0.25, 0.75, 0.60, 0.85);
+        ui.boot_n1_bar = bg.createChild("path")
+            .rect(538, 176, 456, 18)
+            .setColorFill(0.20, 0.85, 1.0, 0.95)
+            .setStrokeLineWidth(0);
+        bg.createChild("path")
+            .moveTo(538 + 456 * 0.30, 172).lineTo(538 + 456 * 0.30, 198)
+            .setStrokeLineWidth(1.6).setColor(1.0, 0.85, 0.20, 0.95);
+
+        # 4 Live Ignition Status Pills (STARTER | FUEL | IGNITION | ENGINE)
+        ui.boot_pills = [];
+        var p_names = ["STARTER", "FUEL VALVE", "IGNITERS", "ENGINE"];
+        for (var k = 0; k < 4; k += 1) {
+            var px = 536 + k * 116;
+            var pb = bg.createChild("path")
+                .rect(px, 214, 108, 36)
+                .setColorFill(0.04, 0.06, 0.06, 1.0)
+                .setStrokeLineWidth(1.3).setColor(0.35, 0.45, 0.45, 0.8);
+            var pt = bg.createChild("text")
+                .setTranslation(px + 54, 226).setAlignment("center-center")
+                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
+                .setColor(0.65, 0.75, 0.75, 0.9).setText(p_names[k]);
+            var pv = bg.createChild("text")
+                .setTranslation(px + 54, 241).setAlignment("center-center")
+                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(11)
+                .setColor(0.55, 0.60, 0.60, 0.95).setText("OFF");
+            append(ui.boot_pills, { box: pb, val: pv });
+        }
+
+        # Bottom-right live step readout
+        bg.createChild("path")
+            .rect(536, 260, 460, 62)
+            .setColorFill(0.02, 0.04, 0.05, 0.95)
+            .setStrokeLineWidth(1.3).setColor(0.25, 0.75, 0.80, 0.85);
+        ui.boot_step_txt = bg.createChild("text")
+            .setTranslation(766, 282).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+            .setColor(1.0, 0.82, 0.22, 0.98).setText("BEKLEMEDE");
+        ui.boot_step_sub = bg.createChild("text")
+            .setTranslation(766, 306).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
+            .setColor(0.75, 0.92, 0.90, 0.92).setText("EGT: -- C  |  OIL: -- PSI  |  HYD: 3000 PSI");
+    },
+
+    _set_pill: func(idx, txt, col) {
+        var p = me.ui3d.boot_pills[idx];
+        p.val.setText(txt).setColor(col);
+        p.box.setColor(col);
+    },
+
+    _update_boot_panel: func(d, st) {
+        var ui = me.ui3d;
+        me._boot_blink = math.mod(me._boot_blink + 1, 20);
+        var bp  = getprop("/systems/f35/boot-progress") or 0.0;
+        var run = getprop("/engines/engine[0]/running") or 0;
+        var st_on = getprop("/controls/engines/engine[0]/starter") or 0;
+        var cut   = getprop("/controls/engines/engine[0]/cutoff") or 0;
+        var st_msg = getprop("/systems/f35/startup-status") or "";
+
+        var col_ok  = [0.25, 1.00, 0.48, 0.98];
+        var col_amb = [1.00, 0.78, 0.18, 0.98];
+        var col_cyn = [0.28, 0.95, 1.00, 0.98];
+        var col_dim = [0.50, 0.58, 0.56, 0.90];
+
+        ui.boot_volt_hdr.setText(sprintf("BUS: %.1fV", d.bus_volts));
+
+        # Left checklist rows
+        ui.boot_rows[0].setText(sprintf("ONLINE (%.1fV)", d.bus_volts)).setColor(col_ok);
+        ui.boot_rows[1].setText(bp >= 0.35 or st >= 2 ? "RUNNING 100%" : "STARTING...").setColor(bp >= 0.35 or st >= 2 ? col_ok : col_amb);
+        ui.boot_rows[2].setText(bp >= 0.65 or st >= 2 ? "BIT PASSED" : "SELF-TEST...").setColor(bp >= 0.65 or st >= 2 ? col_ok : col_cyn);
+        ui.boot_rows[3].setText(bp >= 0.90 or st >= 2 ? "ARMED / 3000 PSI" : "CHECKING...").setColor(bp >= 0.90 or st >= 2 ? col_ok : col_amb);
+
+        if (st == 1) {
+            ui.boot_rows[4].setText("OFF (WAIT BIT)").setColor(col_dim);
+            ui.boot_banner_box.setColor(col_cyn);
+            ui.boot_banner_txt.setText("ELEKTRIK SISTEMI AYAGA KALKIYOR...").setColor(col_cyn);
+            ui.boot_banner_sub.setText(sprintf("Avionik & Bus Testi %%%d", int(bp * 100)));
+        } elsif (st == 2) {
+            ui.boot_rows[4].setText("HAZIR — [s] BASIN").setColor(col_amb);
+            var bcol = (me._boot_blink < 12) ? col_ok : col_amb;
+            ui.boot_banner_box.setColor(bcol);
+            ui.boot_banner_txt.setText("ELEKTRIK HAZIR — [s] ILE MOTORU BASLAT").setColor(bcol);
+            ui.boot_banner_sub.setText("Atesleme ve yakit icin klavyeden [s] tusuna basin");
+        } elsif (st == 3) {
+            ui.boot_rows[4].setText(sprintf("BASLATILIYOR (N2 %2.0f%%)", d.n2)).setColor(col_amb);
+            ui.boot_banner_box.setColor(col_amb);
+            ui.boot_banner_txt.setText("F135-PW-600 ATESLEME DEVREDE").setColor(col_amb);
+            ui.boot_banner_sub.setText(st_msg);
+        } else {
+            ui.boot_rows[4].setText("IDLE ONLINE").setColor(col_ok);
+            ui.boot_banner_box.setColor(col_ok);
+            ui.boot_banner_txt.setText("MOTOR HAZIR — UCUS PANELINE GECILIYOR").setColor(col_ok);
+            ui.boot_banner_sub.setText("F135-PW-600 calisiyor | Tum sistemler yesil");
+        }
+
+        # Right N2 & N1 live bars (scale cleanly from left x=538)
+        var n2_f = math.clamp(d.n2 / 100.0, 0.01, 1.0);
+        var n1_f = math.clamp(d.n1 / 100.0, 0.01, 1.0);
+        ui.boot_n2_bar.setScale(n2_f, 1.0).setTranslation(538.0 * (1.0 - n2_f), 0);
+        ui.boot_n1_bar.setScale(n1_f, 1.0).setTranslation(538.0 * (1.0 - n1_f), 0);
+        ui.boot_n2_txt.setText(sprintf("%3.0f%%", d.n2));
+        ui.boot_n1_txt.setText(sprintf("%3.0f%%", d.n1));
+
+        # 4 Status Pills
+        me._set_pill(0, st_on ? "ACTIVE" : "OFF", st_on ? col_amb : col_dim);
+        me._set_pill(1, !cut ? "OPEN" : "CUTOFF", !cut ? col_ok : col_dim);
+        var ign = (st == 3 and d.n2 >= 12.0 and d.n2 < 56.0);
+        me._set_pill(2, ign ? "FIRING" : (run ? "DONE" : "STBY"), ign ? col_amb : (run ? col_ok : col_dim));
+        me._set_pill(3, run ? "RUNNING" : (st == 3 ? "SPOOL" : "OFF"), run ? col_ok : (st == 3 ? col_amb : col_dim));
+
+        # Right status readout
+        var egt = int(getprop("/engines/engine[0]/egt-degf") or (65 + d.n2 * 11.5));
+        var oil = int(d.n2 * 0.95);
+        ui.boot_step_txt.setText(st_msg).setColor(st == 4 ? col_ok : (st == 3 ? col_amb : col_cyn));
+        ui.boot_step_sub.setText(sprintf("EGT: %3d F  |  OIL: %2d PSI  |  HYD: 3000 PSI", egt, oil));
     },
 };
 

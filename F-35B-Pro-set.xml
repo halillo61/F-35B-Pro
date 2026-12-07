@@ -317,7 +317,8 @@
 
 		<help>
 			<title>Lockheed Martin F-35B Lightning II Pro</title>
-			<key><name>}</name><desc>Autostart (F135-PW-600 + Battery + Gen)</desc></key>
+			<key><name>}</name><desc>Power ON Battery &amp; Electrical (IPP/APU)</desc></key>
+			<key><name>s</name><desc>Ignition &amp; Start F135-PW-600 Engine</desc></key>
 			<key><name>{</name><desc>Cold &amp; Dark Shutdown</desc></key>
 			<key><name>Ctrl-B</name><desc>Toggle Speedbrake (Airbrake)</desc></key>
 			<key><name>k / j</name><desc>Extend / Retract Speedbrake</desc></key>
@@ -362,8 +363,12 @@
           <label>F-35B Pro</label>
           <enabled type="bool">true</enabled>
           <item>
-            <label>Autostart (})</label>
-            <binding><command>nasal</command><script>f35.quickstart();</script></binding>
+            <label>1. Electrical Power ON (})</label>
+            <binding><command>nasal</command><script>f35.power_up_electrical();</script></binding>
+          </item>
+          <item>
+            <label>2. Start F135 Engine (s)</label>
+            <binding><command>nasal</command><script>f35.start_engine();</script></binding>
           </item>
           <item>
             <label>Cold &amp; Dark Shutdown ({)</label>
@@ -414,6 +419,19 @@
 			<use-cloud-turbulence>true</use-cloud-turbulence>
 		</turbulence>
 	</environment>
+
+	<controls>
+		<electric>
+			<battery-switch type="bool">false</battery-switch>
+			<apu-generator type="bool">false</apu-generator>
+		</electric>
+		<engines>
+			<engine n="0"><cutoff type="bool">true</cutoff><starter type="bool">false</starter></engine>
+			<engine n="1"><cutoff type="bool">true</cutoff><starter type="bool">false</starter></engine>
+			<engine n="2"><cutoff type="bool">true</cutoff><starter type="bool">false</starter></engine>
+			<engine n="3"><cutoff type="bool">true</cutoff><starter type="bool">false</starter></engine>
+		</engines>
+	</controls>
 
 	<engines>
 		<engine>
@@ -624,8 +642,13 @@
 		<keyboard>
 			<key n="125">
 				<name>}</name>
-				<desc>F-35B Pro Autostart</desc>
-				<binding><command>nasal</command><script>f35.quickstart();</script></binding>
+				<desc>Power ON Battery and Electrical Bus (IPP/APU)</desc>
+				<binding><command>nasal</command><script>f35.power_up_electrical();</script></binding>
+			</key>
+			<key n="115">
+				<name>s</name>
+				<desc>Ignition and Start F135-PW-600 Engine</desc>
+				<binding><command>nasal</command><script>f35.start_engine();</script></binding>
 			</key>
 			<key n="123">
 				<name>{</name>

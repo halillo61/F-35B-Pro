@@ -38,17 +38,22 @@
 	</model>
 
 
-	<!-- Live 3D Canopy-Projected HUD Glass -->
+	<!-- Live 3D Canopy-Projected HUD Glass (exact inner windshield mesh from F-35B.ac) -->
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Instruments/HUD/hud_3d.xml</path>
 		<offsets>
-			<x-m>-5.550</x-m>
-			<y-m> 0.000</y-m>
-			<z-m> 1.065</z-m>
-			<pitch-deg>0</pitch-deg>
+			<x-m>0.0</x-m>
+			<y-m>0.0</y-m>
+			<z-m>0.0</z-m>
 		</offsets>
 		<condition>
-			<property>/sim/current-view/internal</property>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<less-than>
+					<property>canopy/position-norm</property>
+					<value>0.05</value>
+				</less-than>
+			</and>
 		</condition>
 	</model>
 
