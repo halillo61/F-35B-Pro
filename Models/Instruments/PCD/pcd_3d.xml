@@ -69,7 +69,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-start</tooltip-id>
-        <label>F135 Autostart / Cold &amp; Dark</label>
+        <label>F135 Autostart (}) / Shutdown ({)</label>
       </binding>
     </hovered>
   </animation>
@@ -270,7 +270,7 @@
       <binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-in</tooltip-id><label>TSD Map Zoom IN (Closer Range)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-in</tooltip-id><label>TSD Map Zoom IN (&lt;)</label></binding>
     </hovered>
   </animation>
 
@@ -285,9 +285,62 @@
       <binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-out</tooltip-id><label>TSD Map Zoom OUT (Wider Range)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-out</tooltip-id><label>TSD Map Zoom OUT (&gt;)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Center Pedestal UFCP Knob 2: APG-81 Radar Mode (r) -->
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_2</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.APG81.cycle_mode();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ufcp-radar</tooltip-id><label>APG-81 Radar Mode (r)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Center Pedestal UFCP Knob 3: Cycle Weapon (q) -->
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_3</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ufcp-wpn</tooltip-id><label>Cycle Weapon (q) | Fire (e)</label></binding>
+    </hovered>
+  </animation>
+
+  <!-- Center Pedestal UFCP Knob 4: Speedbrake Toggle (Ctrl+B) -->
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_4</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding>
+        <command>nasal</command>
+        <script>
+          var sb = (getprop("/controls/flight/speedbrake") or 0) > 0.1 ? 0.0 : 1.0;
+          setprop("/controls/flight/speedbrake", sb);
+          gui.popupTip(sb > 0.5 ? "SPEEDBRAKE: EXTENDED" : "SPEEDBRAKE: RETRACTED");
+        </script>
+      </binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ufcp-sb</tooltip-id><label>Speedbrake Toggle (Ctrl+B / k / j)</label></binding>
     </hovered>
   </animation>
 </PropertyList>
+
 
 

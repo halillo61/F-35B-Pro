@@ -150,7 +150,7 @@
 			<binding>
 				<command>set-tooltip</command>
 				<tooltip-id>gear-handle</tooltip-id>
-				<label>Landing Gear UP/DOWN</label>
+				<label>Landing Gear UP/DOWN (g)</label>
 			</binding>
 		</hovered>
 	</animation>
