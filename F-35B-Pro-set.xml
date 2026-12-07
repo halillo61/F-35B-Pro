@@ -321,8 +321,8 @@
 			<key><name>{</name><desc>Cold &amp; Dark Shutdown</desc></key>
 			<key><name>Ctrl-B</name><desc>Toggle Speedbrake (Airbrake)</desc></key>
 			<key><name>k / j</name><desc>Extend / Retract Speedbrake</desc></key>
-			<key><name>Ctrl-L</name><desc>Toggle STOVL Mode (&lt; 250 kt)</desc></key>
-			<key><name>Ctrl-D</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
+			<key><name>f</name><desc>Toggle STOVL Mode (&lt; 250 kt)</desc></key>
+			<key><name>d</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
 			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
 			<key><name>r</name><desc>Cycle APG-81 Radar Mode</desc></key>
 			<key><name>Ctrl-E</name><desc>Toggle HMDS Visor HUD</desc></key>
@@ -336,7 +336,7 @@
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
 			<line>---</line>
 			<line>Zero conflicts with FGFS default keys (Ctrl-V view, Ctrl-M map, Ctrl-H/S/P autopilot all preserved).</line>
-			<line>Auto-Hover: Slow below 250 kt, press Ctrl-D (engages STOVL + Auto-Hover). Throttle 50% holds altitude.</line>
+			<line>Auto-Hover: Slow below 250 kt, press d (engages STOVL + Auto-Hover). Throttle 50% holds altitude.</line>
 		</help>
 
 		<menubar>
@@ -370,11 +370,11 @@
             <binding><command>nasal</command><script>f35.shutdown();</script></binding>
           </item>
           <item>
-            <label>Toggle STOVL Mode (Ctrl+L)</label>
+            <label>Toggle STOVL Mode (f)</label>
             <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
           </item>
           <item>
-            <label>Toggle Auto-Hover (Ctrl+D)</label>
+            <label>Toggle Auto-Hover (d)</label>
             <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
           </item>
           <item>
@@ -671,13 +671,13 @@
 					<max type="double">1</max>
 				</binding>
 			</key>
-			<key n="12">
-				<name>Ctrl-L</name>
+			<key n="102">
+				<name>f</name>
 				<desc>Toggle STOVL Mode (CTOL/STOVL)</desc>
 				<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
 			</key>
-			<key n="4">
-				<name>Ctrl-D</name>
+			<key n="100">
+				<name>d</name>
 				<desc>Toggle STOVL Auto-Hover</desc>
 				<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
 			</key>

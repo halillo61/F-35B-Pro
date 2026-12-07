@@ -91,7 +91,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-stovl</tooltip-id>
-        <label>Toggle STOVL Mode (Ctrl+L)</label>
+        <label>Toggle STOVL Mode (f)</label>
       </binding>
     </hovered>
   </animation>
@@ -113,7 +113,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-hover</tooltip-id>
-        <label>Toggle Auto-Hover (Ctrl+D)</label>
+        <label>Toggle Auto-Hover (d)</label>
       </binding>
     </hovered>
   </animation>
@@ -240,7 +240,7 @@
       <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-stovl</tooltip-id><label>STOVL Mode Toggle (Ctrl+L)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>sw-stovl</tooltip-id><label>STOVL Mode Toggle (f)</label></binding>
     </hovered>
   </animation>
 
@@ -255,7 +255,7 @@
       <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-hover</tooltip-id><label>Auto-Hover Toggle (Ctrl+D)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>sw-hover</tooltip-id><label>Auto-Hover Toggle (d)</label></binding>
     </hovered>
   </animation>
 
