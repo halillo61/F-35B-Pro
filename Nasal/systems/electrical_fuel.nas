@@ -79,12 +79,14 @@ var start_engine = func() {
     stage_p.setValue(3);
     status_p.setValue("STARTER & ATESLEME DEVREDE...");
 
-    for (var i = 0; i < 4; i += 1) {
-        setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 0);
-        setprop("/controls/engines/engine[" ~ i ~ "]/starter", 1);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 0);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/starter", 1);
-    }
+    # Force idle throttle & parking brake so jet never leaps on ignition
+    setprop("/controls/engines/engine[0]/throttle", 0.0);
+    setprop("/controls/gear/brake-parking", 1);
+    # Start ONLY main F135-PW-600 (engine[0]); LiftFan/SideFans stay OFF until STOVL!
+    setprop("/controls/engines/engine[0]/cutoff", 0);
+    setprop("/controls/engines/engine[0]/starter", 1);
+    setprop("/fdm/jsbsim/propulsion/engine[0]/cutoff", 0);
+    setprop("/fdm/jsbsim/propulsion/engine[0]/starter", 1);
     screen.log.write("F-35B: F135-PW-600 Atesleme Baslatildi (Starter + Yakit Acik)", 1.0, 0.78, 0.2);
 };
 
@@ -158,16 +160,14 @@ var _sys_timer = maketimer(0.20, func() {
         }
     } elsif (st == 3) {
         _start_elapsed += 0.20;
-        # Keep starter & fuel open across all 4 engines during spool-up
-        for (var i = 0; i < 4; i += 1) {
-            setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 0);
-            setprop("/controls/engines/engine[" ~ i ~ "]/starter", 1);
-        }
+        # Keep starter & fuel open ONLY on main engine[0] during spool-up
+        setprop("/controls/engines/engine[0]/cutoff", 0);
+        setprop("/controls/engines/engine[0]/starter", 1);
 
-        # Guaranteed JSBSim ignition failsafe if starter spool lags or stalls
+        # Guaranteed JSBSim ignition failsafe ONLY for engine[0] (0 = engine 0, NOT -1!)
         if (!_kick_done and _start_elapsed >= 3.2 and n2 < 12.0) {
             _kick_done = 1;
-            setprop("/fdm/jsbsim/propulsion/set-running", -1);
+            setprop("/fdm/jsbsim/propulsion/set-running", 0);
         }
 
         if (n2 < 15.0) {
@@ -180,7 +180,7 @@ var _sys_timer = maketimer(0.20, func() {
 
         # Engine stabilized at idle -> release starter & celebrate ready!
         if ((run and n2 >= 56.0) or _start_elapsed >= 14.0) {
-            if (!run) setprop("/fdm/jsbsim/propulsion/set-running", -1);
+            if (!run) setprop("/fdm/jsbsim/propulsion/set-running", 0);
             for (var j = 0; j < 4; j += 1) {
                 setprop("/controls/engines/engine[" ~ j ~ "]/starter", 0);
                 setprop("/fdm/jsbsim/propulsion/engine[" ~ j ~ "]/starter", 0);
