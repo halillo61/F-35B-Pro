@@ -27,6 +27,15 @@ var PCD = {
     apt_timer: 0,
     tgt_timer: 0,
 
+    # STOVL / Hover Downward EOTS FLIR Landing Camera state (13x13 live ground grid)
+    HVR_N: 13,
+    hvr_row: 0,
+    hvr_apt_timer: 0,
+    hvr_apt_cache: nil,
+    hvr_elev: [],
+    hvr_type: [],
+    _in_hover_ui: -1,
+
     _build_pcd: func(root) {
         var ui = {};
         # Deep tactical night-vision dark green/charcoal screen background
@@ -247,6 +256,9 @@ var PCD = {
             .setTranslation(648, 266).setAlignment("left-top")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
             .setColor(0.95, 0.88, 0.25, 1.0).setText("");
+
+        # --- STOVL / HOVER LANDING OVERLAY (Auto-activates in STOVL/Hover, x:0..1024, y:32..338) ---
+        me._build_hover_panel(root, ui);
 
         # --- BOTTOM SOFTKEY BAR (340..384): 8 backlit softkeys ---
         var labels = ["BATT", "IPP", "START", "STOVL", "HOVER", "ARM", "BAY", "HMDS"];
@@ -640,7 +652,512 @@ var PCD = {
             me.sfd_ui.adi.setRotation(-d.roll_deg * D2R);
             me.sfd_ui.txt.setText(sprintf("%3d | %03d | %5d", int(d.ias+0.5), hdg, int(d.alt_ft+0.5)));
         }
-    }
+
+        # Switch PCD workspace automatically to EOTS Downward Landing Camera in STOVL / Hover!
+        var show_hvr = (d.stovl > 0.35) ? 1 : 0;
+        if (show_hvr != me._in_hover_ui) {
+            me._in_hover_ui = show_hvr;
+            if (me.ui3d.hvr_g != nil) me.ui3d.hvr_g.setVisible(show_hvr);
+            if (show_hvr) {
+                me.hvr_row = 0;
+                me.hvr_apt_timer = 40;
+            }
+        }
+        if (show_hvr) {
+            me._update_hover_panel(d, lat, lon, hdg);
+        }
+    },
+
+    _build_hover_panel: func(root, ui) {
+        var hg = root.createChild("group").setVisible(0);
+        ui.hvr_g = hg;
+
+        # Opaque dark FLIR backdrop covering y:32..338 (keeps top bar & bottom softkeys visible)
+        hg.createChild("path")
+            .rect(0, 32, 1024, 306)
+            .setColorFill(0.010, 0.020, 0.018, 1.0)
+            .setStrokeLineWidth(0);
+
+        # Divider between Left 60% Downward Camera (0..616) and Right 40% Drift/VSI Panel (616..1024)
+        hg.createChild("path")
+            .moveTo(616, 32).lineTo(616, 338)
+            .moveTo(0, 32).lineTo(1024, 32)
+            .moveTo(0, 338).lineTo(1024, 338)
+            .setStrokeLineWidth(1.5).setColor(0.18, 0.72, 0.42, 0.85);
+
+        # --- LEFT 60%: EOTS / DAS DOWNWARD-LOOKING FLIR GROUND CAMERA ---
+        var cam_x0 = 2.0;
+        var cam_y0 = 34.0;
+        var cam_w  = 612.0;
+        var cam_h  = 302.0;
+        var cam_cx = cam_x0 + cam_w * 0.5;
+        var cam_cy = cam_y0 + cam_h * 0.5;
+
+        var cam_clip = hg.createChild("group");
+        cam_clip.set("clip", "rect(34, 614, 336, 2)");
+
+        # 13x13 pre-allocated FLIR terrain/surface cells
+        var N = me.HVR_N;
+        var cw = cam_w / N;
+        var ch = cam_h / N;
+        ui.hvr_cells = [];
+        me.hvr_elev = [];
+        me.hvr_type = [];
+        for (var r = 0; r < N; r += 1) {
+            var row_c = [];
+            var row_e = [];
+            var row_t = [];
+            for (var c = 0; c < N; c += 1) {
+                var px = cam_x0 + c * cw;
+                var py = cam_y0 + r * ch;
+                var cell = cam_clip.createChild("path")
+                    .rect(px, py, cw + 0.8, ch + 0.8)
+                    .setColorFill(0.04, 0.08, 0.06, 1.0)
+                    .setStrokeLineWidth(0);
+                append(row_c, cell);
+                append(row_e, 0.0);
+                append(row_t, 2);
+            }
+            append(ui.hvr_cells, row_c);
+            append(me.hvr_elev, row_e);
+            append(me.hvr_type, row_t);
+        }
+
+        # Live Runway Polygon & Centerline overlay
+        ui.hvr_rwy = cam_clip.createChild("path")
+            .setStrokeLineWidth(1.6).setColor(0.55, 1.0, 0.85, 0.92)
+            .setColorFill(0.28, 0.44, 0.38, 0.55).setVisible(0);
+        ui.hvr_rwy_cl = cam_clip.createChild("path")
+            .setStrokeLineWidth(1.2).setStrokeDashArray([6, 5])
+            .setColor(0.85, 1.0, 0.90, 0.92).setVisible(0);
+
+        # Subtle camera range rings & crosshair reticle
+        cam_clip.createChild("path")
+            .moveTo(cam_cx - 65, cam_cy).arcSmallCW(65, 65, 0, 130, 0).arcSmallCW(65, 65, 0, -130, 0)
+            .moveTo(cam_cx - 130, cam_cy).arcSmallCW(130, 130, 0, 260, 0).arcSmallCW(130, 130, 0, -260, 0)
+            .moveTo(cam_cx - 140, cam_cy).lineTo(cam_cx - 24, cam_cy)
+            .moveTo(cam_cx + 24, cam_cy).lineTo(cam_cx + 140, cam_cy)
+            .moveTo(cam_cx, cam_cy - 140).lineTo(cam_cx, cam_cy - 24)
+            .moveTo(cam_cx, cam_cy + 24).lineTo(cam_cx, cam_cy + 140)
+            .setStrokeLineWidth(0.9).setColor(0.20, 0.92, 0.45, 0.35);
+
+        # Best Flat / Tarmac LZ Diamond marker
+        ui.hvr_lz = cam_clip.createChild("group").setVisible(0);
+        ui.hvr_lz.createChild("path")
+            .moveTo(0, -8).lineTo(8, 0).lineTo(0, 8).lineTo(-8, 0).close()
+            .setStrokeLineWidth(1.6).setColor(0.20, 1.0, 0.45, 0.95);
+        ui.hvr_lz.createChild("text")
+            .setTranslation(11, 0).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
+            .setColor(0.25, 1.0, 0.50, 0.95).setText("LZ");
+
+        # Predicted Touchdown Point (dashed line + crosshair + TD label)
+        ui.hvr_td_line = cam_clip.createChild("path")
+            .setStrokeLineWidth(1.4).setStrokeDashArray([5, 4])
+            .setColor(0.20, 1.0, 0.50, 0.92);
+        ui.hvr_td_g = cam_clip.createChild("group").setTranslation(cam_cx, cam_cy);
+        ui.hvr_td_ring = ui.hvr_td_g.createChild("path")
+            .moveTo(-11, 0).arcSmallCW(11, 11, 0, 22, 0).arcSmallCW(11, 11, 0, -22, 0)
+            .moveTo(-16, 0).lineTo(-6, 0).moveTo(6, 0).lineTo(16, 0)
+            .moveTo(0, -16).lineTo(0, -6).moveTo(0, 6).lineTo(0, 16)
+            .setStrokeLineWidth(1.8).setColor(0.20, 1.0, 0.45, 0.98);
+        ui.hvr_td_lbl = ui.hvr_td_g.createChild("text")
+            .setTranslation(16, -12).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
+            .setColor(0.25, 1.0, 0.50, 0.98).setText("TD");
+
+        # Top-down F-35B Aircraft Silhouette & Gear Footprint at center of camera
+        var ac_g = cam_clip.createChild("group").setTranslation(cam_cx, cam_cy);
+        ac_g.createChild("path")
+            .moveTo(0, -20).lineTo(4, -8).lineTo(18, 2).lineTo(18, 8).lineTo(5, 8)
+            .lineTo(10, 16).lineTo(4, 16).lineTo(0, 13).lineTo(-4, 16).lineTo(-10, 16)
+            .lineTo(-5, 8).lineTo(-18, 8).lineTo(-18, 2).lineTo(-4, -8).close()
+            .setStrokeLineWidth(1.5).setColor(0.95, 1.0, 0.95, 0.92)
+            .setColorFill(0.15, 0.35, 0.25, 0.35);
+
+        # Nearest Airport / Safe Landing Directional Arrow (rim of camera)
+        ui.hvr_apt_arrow = cam_clip.createChild("path")
+            .setStrokeLineWidth(2.2).setColor(0.25, 0.95, 1.0, 0.98).setVisible(0);
+        ui.hvr_apt_lbl = cam_clip.createChild("text")
+            .setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(11)
+            .setColor(0.30, 0.98, 1.0, 0.98).setText("").setVisible(0);
+
+        # Camera Corner Labels (top-left, top-right, bottom-left, bottom-right)
+        ui.hvr_cam_tl = hg.createChild("text")
+            .setTranslation(12, 46).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.30, 1.0, 0.55, 0.95).setText("EOTS DOWN-CAM | FLIR");
+        ui.hvr_cam_tr = hg.createChild("text")
+            .setTranslation(606, 46).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.30, 0.98, 1.0, 0.95).setText("HDG 000");
+        ui.hvr_cam_bl = hg.createChild("text")
+            .setTranslation(12, 326).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.25, 1.0, 0.50, 0.98).setText("TD: CHECKING...");
+        ui.hvr_cam_br = hg.createChild("text")
+            .setTranslation(606, 326).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
+            .setColor(0.65, 0.95, 0.75, 0.90).setText("SPAN 120m");
+
+        # --- RIGHT 40%: 4-WAY DRIFT DIAGRAM + AGL/SINK-RATE BAR + LANDING TELEMETRY ---
+        var dcx = 738.0;
+        var dcy = 140.0;
+        hg.createChild("text")
+            .setTranslation(dcx, 46).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.30, 0.96, 0.92, 0.95).setText("HOVER DRIFT VECTOR");
+        # Concentric 10 kt & 20 kt rings + crosshairs
+        hg.createChild("path")
+            .moveTo(dcx - 36, dcy).arcSmallCW(36, 36, 0, 72, 0).arcSmallCW(36, 36, 0, -72, 0)
+            .moveTo(dcx - 72, dcy).arcSmallCW(72, 72, 0, 144, 0).arcSmallCW(72, 72, 0, -144, 0)
+            .moveTo(dcx - 78, dcy).lineTo(dcx + 78, dcy)
+            .moveTo(dcx, dcy - 78).lineTo(dcx, dcy + 78)
+            .setStrokeLineWidth(1.0).setColor(0.20, 0.85, 0.75, 0.45);
+        # Small center F-35B wireframe in drift diagram
+        hg.createChild("path")
+            .moveTo(dcx, dcy - 14).lineTo(dcx + 12, dcy + 4).lineTo(dcx + 3, dcy + 4)
+            .lineTo(dcx + 6, dcy + 12).lineTo(dcx - 6, dcy + 12).lineTo(dcx - 3, dcy + 4)
+            .lineTo(dcx - 12, dcy + 4).close()
+            .setStrokeLineWidth(1.2).setColor(0.45, 1.0, 0.65, 0.80);
+
+        ui.hvr_drift_vec = hg.createChild("path")
+            .setStrokeLineWidth(2.6).setColor(0.25, 1.0, 0.95, 0.98);
+        ui.hvr_drift_txt = hg.createChild("text")
+            .setTranslation(dcx, 228).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.28, 0.98, 0.94, 0.98).setText("FWD +0 | LAT +0 kt");
+
+        # Vertical AGL & Touchdown Sink-Rate Bar (x: 862..1014)
+        hg.createChild("text")
+            .setTranslation(938, 46).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.30, 1.0, 0.55, 0.95).setText("AGL & SINK");
+        ui.hvr_agl_big = hg.createChild("text")
+            .setTranslation(902, 118).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(22)
+            .setColor(0.25, 1.0, 0.50, 0.98).setText("0 ft");
+        ui.hvr_vsi_big = hg.createChild("text")
+            .setTranslation(902, 150).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.85, 0.95, 0.45, 0.95).setText("+0 fpm");
+
+        # Sink-rate color scale (x: 974..992, y: 66..218; 0 fpm at y=118)
+        # Green safe descent (0..-450 fpm: y=118..156), Amber (-450..-800: y=156..186), Red (<-800: y=186..218)
+        hg.createChild("path").rect(976, 66, 14, 52).setColorFill(0.10, 0.35, 0.45, 0.55).setStrokeLineWidth(0);
+        hg.createChild("path").rect(976, 118, 14, 38).setColorFill(0.12, 0.72, 0.28, 0.65).setStrokeLineWidth(0);
+        hg.createChild("path").rect(976, 156, 14, 30).setColorFill(0.85, 0.58, 0.10, 0.70).setStrokeLineWidth(0);
+        hg.createChild("path").rect(976, 186, 14, 32).setColorFill(0.88, 0.16, 0.14, 0.78).setStrokeLineWidth(0);
+        hg.createChild("path")
+            .rect(976, 66, 14, 152)
+            .moveTo(970, 118).lineTo(996, 118)
+            .setStrokeLineWidth(1.1).setColor(0.70, 0.95, 0.80, 0.85);
+        ui.hvr_vsi_caret = hg.createChild("path")
+            .moveTo(974, 0).lineTo(965, -5).lineTo(965, 5).close()
+            .setColorFill(1.0, 1.0, 1.0, 0.98)
+            .setTranslation(0, 118);
+
+        # Bottom-right STOVL Landing Status Box (x: 626..1014, y: 248..330)
+        hg.createChild("path")
+            .rect(626, 248, 388, 82)
+            .setColorFill(0.02, 0.05, 0.04, 0.95)
+            .setStrokeLineWidth(1.2).setColor(0.20, 0.75, 0.45, 0.80);
+        ui.hvr_stat1 = hg.createChild("text")
+            .setTranslation(638, 266).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.30, 1.0, 0.55, 0.98).setText("");
+        ui.hvr_stat2 = hg.createChild("text")
+            .setTranslation(638, 288).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.30, 0.96, 1.0, 0.98).setText("");
+        ui.hvr_stat3 = hg.createChild("text")
+            .setTranslation(638, 312).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
+            .setColor(0.95, 0.85, 0.30, 0.95).setText("");
+    },
+
+    _classify_geod: func(info, ref_elev_m, cell_m) {
+        if (info == nil) return [0, ref_elev_m];
+        var elev = info[0];
+        var mat  = info[1];
+        if (mat != nil and mat["solid"] != nil and !mat["solid"]) return [0, elev];
+        if (mat != nil and mat["names"] != nil) {
+            foreach (var nm; mat["names"]) {
+                var ln = string.lc(nm);
+                if (find("runway", ln) >= 0 or find("taxiway", ln) >= 0 or find("asphalt", ln) >= 0
+                    or find("tarmac", ln) >= 0 or find("concrete", ln) >= 0 or find("helipad", ln) >= 0
+                    or find("apron", ln) >= 0 or find("pa_", ln) >= 0 or find("pc_", ln) >= 0) {
+                    return [1, elev];
+                }
+                if (find("water", ln) >= 0 or find("ocean", ln) >= 0 or find("lake", ln) >= 0
+                    or find("river", ln) >= 0 or find("sea", ln) >= 0) {
+                    return [0, elev];
+                }
+                if (find("urban", ln) >= 0 or find("town", ln) >= 0 or find("city", ln) >= 0
+                    or find("suburb", ln) >= 0 or find("forest", ln) >= 0 or find("wood", ln) >= 0
+                    or find("industrial", ln) >= 0 or find("cliff", ln) >= 0 or find("rock", ln) >= 0) {
+                    return [3, elev];
+                }
+            }
+        }
+        var slope = math.abs(elev - ref_elev_m) / math.max(cell_m, 6.0);
+        if (slope > 0.11) return [3, elev];
+        return [2, elev];
+    },
+
+    _update_hover_panel: func(d, lat, lon, hdg_int) {
+        var ui = me.ui3d;
+        var N = me.HVR_N;
+        var cam_x0 = 2.0;
+        var cam_y0 = 34.0;
+        var cam_w  = 612.0;
+        var cam_h  = 302.0;
+        var cam_cx = cam_x0 + cam_w * 0.5;
+        var cam_cy = cam_y0 + cam_h * 0.5;
+
+        var agl_m = math.max(d.agl_ft * 0.3048, 0.0);
+        # Dynamic zoom: closer to ground = sharper zoom right under wheels!
+        var half_span_m = math.clamp(agl_m * 1.15, 50.0, 320.0);
+        var px_per_m_x  = (cam_w * 0.5) / half_span_m;
+        var px_per_m_y  = (cam_h * 0.5) / (half_span_m * (cam_h / cam_w));
+        var half_span_y = half_span_m * (cam_h / cam_w);
+        var cell_m = (half_span_m * 2.0) / N;
+
+        var hdg_r = d.hdg_deg * D2R;
+        var sinH  = math.sin(hdg_r);
+        var cosH  = math.cos(hdg_r);
+        var cosLat = math.max(0.1, math.cos(lat * D2R));
+        var m_per_deg_lat = 111320.0;
+        var m_per_deg_lon = 111320.0 * cosLat;
+
+        # Center ground reference elevation directly under aircraft
+        var c_info = geodinfo(lat, lon);
+        var ref_elev = (c_info != nil) ? c_info[0] : (d.alt_ft * 0.3048 - agl_m);
+
+        # Sample 2 rows per tick (13 rows -> full refresh every ~0.35s, zero FPS hit!)
+        var flir_cols = [
+            [0.04, 0.10, 0.24], # 0: WATER (FLIR blue-black)
+            [0.34, 0.50, 0.44], # 1: RUNWAY / TARMAC (bright FLIR grey-green)
+            [0.09, 0.25, 0.15], # 2: FLAT LANDABLE (FLIR olive)
+            [0.34, 0.20, 0.07], # 3: SLOPE / OBSTACLE (FLIR amber-brown)
+        ];
+        for (var step = 0; step < 2; step += 1) {
+            var r = me.hvr_row;
+            var dy_fwd = (0.5 - (r + 0.5) / N) * 2.0 * half_span_y;
+            for (var c = 0; c < N; c += 1) {
+                var dx_rgt = ((c + 0.5) / N - 0.5) * 2.0 * half_span_m;
+                # Rotate (dx_rgt, dy_fwd) by aircraft heading to world (dE, dN)
+                var dN = dy_fwd * cosH - dx_rgt * sinH;
+                var dE = dy_fwd * sinH + dx_rgt * cosH;
+                var glat = lat + dN / m_per_deg_lat;
+                var glon = lon + dE / m_per_deg_lon;
+                var res = me._classify_geod(geodinfo(glat, glon), ref_elev, cell_m);
+                var stype = res[0];
+                me.hvr_type[r][c] = stype;
+                me.hvr_elev[r][c] = res[1];
+                var fc = flir_cols[stype];
+                # Subtle elevation shading for 3D terrain depth perception
+                var shade = math.clamp(1.0 + (res[1] - ref_elev) * 0.015, 0.72, 1.32);
+                ui.hvr_cells[r][c].setColorFill(
+                    math.min(1.0, fc[0] * shade),
+                    math.min(1.0, fc[1] * shade),
+                    math.min(1.0, fc[2] * shade), 1.0);
+            }
+            me.hvr_row = math.mod(me.hvr_row + 1, N);
+        }
+
+        # Find best safe flat/tarmac LZ cell closest to aircraft in current camera view
+        var best_lz_r = -1;
+        var best_lz_c = -1;
+        var best_score = 99999.0;
+        var mid = (N - 1) * 0.5;
+        for (var rr = 1; rr < N - 1; rr += 1) {
+            for (var cc = 1; cc < N - 1; cc += 1) {
+                var tp = me.hvr_type[rr][cc];
+                if (tp == 1 or tp == 2) {
+                    var dist2 = (rr - mid) * (rr - mid) + (cc - mid) * (cc - mid);
+                    # Strongly prefer tarmac/runway (tp==1) over grass (tp==2)
+                    var score = dist2 + (tp == 2 ? 12.0 : 0.0);
+                    if (score < best_score) {
+                        best_score = score;
+                        best_lz_r = rr;
+                        best_lz_c = cc;
+                    }
+                }
+            }
+        }
+        if (best_lz_r >= 0) {
+            ui.hvr_lz.setVisible(1).setTranslation(
+                cam_x0 + (best_lz_c + 0.5) * (cam_w / N),
+                cam_y0 + (best_lz_r + 0.5) * (cam_h / N));
+        } else {
+            ui.hvr_lz.setVisible(0);
+        }
+
+        # Nearest Airport & Runway geometry (refresh every ~1.5s)
+        me.hvr_apt_timer += 1;
+        if (me.hvr_apt_timer >= 30 or me.hvr_apt_cache == nil) {
+            me.hvr_apt_timer = 0;
+            me.hvr_apt_cache = airportinfo();
+        }
+        var apt = me.hvr_apt_cache;
+        var apt_str = "APT: NONE";
+        if (apt != nil) {
+            var my_c  = geo.Coord.new().set_latlon(lat, lon);
+            var apt_c = geo.Coord.new().set_latlon(apt.lat, apt.lon);
+            var d_m   = my_c.distance_to(apt_c);
+            var brg   = my_c.course_to(apt_c);
+            var rel_r = (brg - d.hdg_deg) * D2R;
+            var dist_s = (d_m < 1852.0) ? sprintf("%dm", int(d_m)) : sprintf("%.1fNM", d_m / 1852.0);
+            apt_str = sprintf("APT %s | BRG %03d° | %s", apt.id, int(brg), dist_s);
+
+            # Draw directional guidance arrow on camera rim if airport > 35m away
+            if (d_m > 35.0) {
+                var ux = math.sin(rel_r);
+                var uy = -math.cos(rel_r);
+                var r_in  = 106.0;
+                var r_out = 132.0;
+                var x0 = cam_cx + ux * r_in;
+                var y0 = cam_cy + uy * r_in;
+                var x1 = cam_cx + ux * r_out;
+                var y1 = cam_cy + uy * r_out;
+                var ang = math.atan2(uy, ux);
+                ui.hvr_apt_arrow.reset()
+                    .moveTo(x0, y0).lineTo(x1, y1)
+                    .moveTo(x1 - math.cos(ang - 0.4) * 9, y1 - math.sin(ang - 0.4) * 9)
+                    .lineTo(x1, y1)
+                    .lineTo(x1 - math.cos(ang + 0.4) * 9, y1 - math.sin(ang + 0.4) * 9)
+                    .setVisible(1);
+                ui.hvr_apt_lbl.setTranslation(cam_cx + ux * (r_in - 18), cam_cy + uy * (r_in - 18))
+                    .setText(apt.id ~ " " ~ dist_s).setVisible(1);
+            } else {
+                ui.hvr_apt_arrow.setVisible(0);
+                ui.hvr_apt_lbl.setVisible(0);
+            }
+
+            # Draw actual Runway outline on downward camera if within 2.5 km
+            var drew_rwy = 0;
+            if (d_m < 2500.0 and apt.runways != nil) {
+                foreach (var rname; keys(apt.runways)) {
+                    var rw = apt.runways[rname];
+                    if (rw == nil or rw.lat == nil or rw.lon == nil) continue;
+                    var rw_hdg_r = (rw.heading or 0.0) * D2R;
+                    var rw_len = rw.length or 1500.0;
+                    var rw_hw  = (rw.width or 40.0) * 0.5;
+                    # Threshold & far end in world meters relative to aircraft
+                    var tN = (rw.lat - lat) * m_per_deg_lat;
+                    var tE = (rw.lon - lon) * m_per_deg_lon;
+                    var fN = tN + math.cos(rw_hdg_r) * rw_len;
+                    var fE = tE + math.sin(rw_hdg_r) * rw_len;
+                    var wN = -math.sin(rw_hdg_r) * rw_hw;
+                    var wE =  math.cos(rw_hdg_r) * rw_hw;
+                    # Convert 4 corners into heading-up camera pixels
+                    var corners = [
+                        [tN + wN, tE + wE], [tN - wN, tE - wE],
+                        [fN - wN, fE - wE], [fN + wN, fE + wE]
+                    ];
+                    var pts = [];
+                    foreach (var pt; corners) {
+                        var fwd =  pt[0] * cosH + pt[1] * sinH;
+                        var rgt = -pt[0] * sinH + pt[1] * cosH;
+                        append(pts, [cam_cx + rgt * px_per_m_x, cam_cy - fwd * px_per_m_y]);
+                    }
+                    ui.hvr_rwy.reset()
+                        .moveTo(pts[0][0], pts[0][1]).lineTo(pts[1][0], pts[1][1])
+                        .lineTo(pts[2][0], pts[2][1]).lineTo(pts[3][0], pts[3][1]).close()
+                        .setVisible(1);
+                    var c0_fwd = tN * cosH + tE * sinH;
+                    var c0_rgt = -tN * sinH + tE * cosH;
+                    var c1_fwd = fN * cosH + fE * sinH;
+                    var c1_rgt = -fN * sinH + fE * cosH;
+                    ui.hvr_rwy_cl.reset()
+                        .moveTo(cam_cx + c0_rgt * px_per_m_x, cam_cy - c0_fwd * px_per_m_y)
+                        .lineTo(cam_cx + c1_rgt * px_per_m_x, cam_cy - c1_fwd * px_per_m_y)
+                        .setVisible(1);
+                    drew_rwy = 1;
+                    break;
+                }
+            }
+            if (!drew_rwy) {
+                ui.hvr_rwy.setVisible(0);
+                ui.hvr_rwy_cl.setVisible(0);
+            }
+        }
+
+        # Live Ballistic / Drift Touchdown Predictor ("gaz kessek nereye ineriz?")
+        var u_fps = getprop("/fdm/jsbsim/velocities/u-fps") or 0.0;
+        var v_fps = getprop("/fdm/jsbsim/velocities/v-fps") or 0.0;
+        var u_mps = u_fps * 0.3048;
+        var v_mps = v_fps * 0.3048;
+        var vs_mps = (d.vs_fpm / 60.0) * 0.3048;
+        # Time to touchdown if cutting throttle (controlled ~3.8 m/s^2 vertical settle) or current sink
+        var t_cut = math.sqrt(2.0 * math.max(agl_m, 0.3) / 3.8);
+        var t_td  = (vs_mps < -1.0) ? math.min(t_cut, agl_m / (-vs_mps)) : t_cut;
+        t_td = math.clamp(t_td, 0.25, 10.0);
+
+        var td_fwd_m = u_mps * t_td;
+        var td_rgt_m = v_mps * t_td;
+        var td_x = math.clamp(cam_cx + td_rgt_m * px_per_m_x, cam_x0 + 18, cam_x0 + cam_w - 18);
+        var td_y = math.clamp(cam_cy - td_fwd_m * px_per_m_y, cam_y0 + 18, cam_y0 + cam_h - 18);
+
+        ui.hvr_td_line.reset().moveTo(cam_cx, cam_cy).lineTo(td_x, td_y);
+        ui.hvr_td_g.setTranslation(td_x, td_y);
+
+        # Check exact ground surface at predicted touchdown coordinate!
+        var td_dN = td_fwd_m * cosH - td_rgt_m * sinH;
+        var td_dE = td_fwd_m * sinH + td_rgt_m * cosH;
+        var td_res = me._classify_geod(geodinfo(lat + td_dN / m_per_deg_lat, lon + td_dE / m_per_deg_lon), ref_elev, 12.0);
+        var td_tp = td_res[0];
+        var td_txt = "TD: SAFE FLAT";
+        var td_col = [0.22, 1.0, 0.45, 0.98];
+        if (td_tp == 1) {
+            td_txt = "TD: SAFE RUNWAY / TARMAC";
+            td_col = [0.25, 1.0, 0.65, 0.98];
+        } elsif (td_tp == 0) {
+            td_txt = "TD: WATER — DO NOT LAND!";
+            td_col = [1.0, 0.22, 0.20, 0.98];
+        } elsif (td_tp == 3) {
+            td_txt = "TD: SLOPE / OBSTACLE";
+            td_col = [1.0, 0.72, 0.16, 0.98];
+        }
+        ui.hvr_td_ring.setColor(td_col);
+        ui.hvr_td_line.setColor(td_col);
+        ui.hvr_td_lbl.setColor(td_col).setText(sprintf("TD %.0fs", t_td));
+        ui.hvr_cam_bl.setColor(td_col).setText(td_txt);
+        ui.hvr_cam_tr.setText(sprintf("HDG %03d", hdg_int));
+        ui.hvr_cam_br.setText(sprintf("SPAN %dm", int(half_span_m * 2.0)));
+
+        # --- RIGHT 40%: 4-WAY DRIFT VECTOR + AGL / SINK RATE + TELEMETRY ---
+        var u_kt = u_fps * 0.59248;
+        var v_kt = v_fps * 0.59248;
+        var dcx = 738.0;
+        var dcy = 140.0;
+        var vx = math.clamp(v_kt * 3.5, -70, 70);
+        var vy = math.clamp(-u_kt * 3.5, -70, 70);
+        ui.hvr_drift_vec.reset().moveTo(dcx, dcy).lineTo(dcx + vx, dcy + vy);
+        ui.hvr_drift_txt.setText(sprintf("FWD %+3.0f | LAT %+3.0f kt", u_kt, v_kt));
+
+        ui.hvr_agl_big.setText(sprintf("%d ft", int(d.agl_ft + 0.5)));
+        ui.hvr_vsi_big.setText(sprintf("%+d fpm", int(d.vs_fpm)));
+        # Map VSI (+600..-1200 fpm) onto sink bar (y=66..218; 0 fpm = 118)
+        var vsi_y = math.clamp(118.0 - (d.vs_fpm / 12.0), 68.0, 216.0);
+        ui.hvr_vsi_caret.setTranslation(0, vsi_y);
+        if (d.vs_fpm < -800) ui.hvr_vsi_big.setColor(1.0, 0.25, 0.22, 0.98);
+        elsif (d.vs_fpm < -450) ui.hvr_vsi_big.setColor(1.0, 0.75, 0.18, 0.98);
+        else ui.hvr_vsi_big.setColor(0.28, 1.0, 0.52, 0.98);
+
+        var mode_s = d.hover ? "AUTO-HOVER" : "MANUAL STOVL";
+        var gear_s = d.gear_down ? "GEAR DOWN" : "!! GEAR UP !!";
+        ui.hvr_stat1.setText(sprintf("%s | NOZ %2d° | %s", mode_s, int(d.nozzle_deg), gear_s));
+        ui.hvr_stat1.setColor(d.gear_down ? [0.30, 1.0, 0.55, 0.98] : [1.0, 0.25, 0.22, 0.98]);
+        ui.hvr_stat2.setText(apt_str);
+
+        var ac_res = me._classify_geod(c_info, ref_elev, 12.0);
+        var surf_names = ["WATER", "RUNWAY/TARMAC", "FLAT GROUND", "SLOPE/ROUGH"];
+        ui.hvr_stat3.setText(sprintf("UNDER AC: %s | N1 %3d%% | FUEL %2.0f%%",
+            surf_names[ac_res[0]], int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0));
+    },
 };
 
 setlistener("/sim/signals/fdm-initialized", func() {
