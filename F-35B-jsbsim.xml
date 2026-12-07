@@ -306,6 +306,26 @@
         </tank>
     </propulsion>
 
+    <external_reactions>
+        <force name="stovl_liftfan" frame="BODY">
+            <location unit="IN"><x> 164.20 </x><y>   0.00 </y><z> -15.36 </z></location>
+            <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
+        </force>
+        <force name="stovl_roll_right" frame="BODY">
+            <location unit="IN"><x> 368.52 </x><y>  80.00 </y><z> -15.36 </z></location>
+            <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
+        </force>
+        <force name="stovl_roll_left" frame="BODY">
+            <location unit="IN"><x> 368.52 </x><y> -80.00 </y><z> -15.36 </z></location>
+            <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
+        </force>
+        <force name="stovl_yaw" frame="BODY">
+            <location unit="IN"><x> 454.20 </x><y>   0.00 </y><z> -15.36 </z></location>
+            <direction><x> 0 </x><y> 1 </y><z>  0 </z></direction>
+        </force>
+    </external_reactions>
+
+
     <flight_control name="F-35B FLCS (F-16 Block 15 control laws)">
     <!-- Systems that exist on the F-16 but not here: fixed to "powered / serviceable" values -->
     <property value="28">elec/bus/flcc/a</property>

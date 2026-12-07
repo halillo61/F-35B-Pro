@@ -9,10 +9,12 @@
 
   <channel name="STOVL Mode and Transition">
 
+    <!-- Require main F135-PW-600 running (N2 > 45%) and speed < 250 kt -->
     <switch name="fcs/stovl-allowed">
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/stovl-cmd GT 0.5
+        propulsion/engine[0]/n2 GT 45.0
         velocities/vc-kts LT 250.0
       </test>
       <output>fcs/stovl-active</output>
@@ -46,24 +48,30 @@
 
     <lag_filter name="fcs/stovl-transition">
       <input>fcs/stovl-target-blend</input>
-      <c1>1.2</c1>
+      <c1>2.0</c1>
       <output>fcs/stovl-blend</output>
     </lag_filter>
 
+    <!-- Auto-Hover active when commanded, blended, AND either airborne (>8 ft) OR throttle > 0.52 (0 leap on ground!) -->
     <switch name="fcs/auto-hover-active">
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/auto-hover-cmd GT 0.5
         fcs/stovl-blend GT 0.70
+        position/h-agl-ft GT 8.0
+      </test>
+      <test logic="AND" value="1">
+        fcs/auto-hover-cmd GT 0.5
+        fcs/stovl-blend GT 0.70
+        fcs/throttle-cmd-norm GT 0.52
       </test>
     </switch>
 
-    <!-- Only tilt for horizontal speed hold once airborne (>10 ft AGL) so gear never rocks on liftoff -->
     <switch name="fcs/hover-airborne">
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/auto-hover-active GT 0.5
-        position/h-agl-ft GT 10.0
+        position/h-agl-ft GT 8.0
       </test>
     </switch>
 
@@ -77,8 +85,9 @@
 
     <switch name="fcs/stovl-pid-trigger">
       <default value="-1"/>
-      <test value="0">
-        fcs/stovl-blend GT 0.5
+      <test logic="AND" value="0">
+        fcs/stovl-blend GT 0.70
+        position/h-agl-ft GT 8.0
       </test>
     </switch>
 
@@ -97,7 +106,7 @@
       <width>0.08</width>
     </deadband>
 
-    <!-- Auto-Hover Longitudinal Translation (center = 0.0 fps) -->
+    <!-- Auto-Hover 4-Way Longitudinal Velocity Hold -->
     <fcs_function name="fcs/hover-target-u-fps">
       <function>
         <product>
@@ -124,10 +133,10 @@
       <function>
         <product>
           <property>fcs/hover-u-err-fps</property>
-          <value>-0.010</value>
+          <value>-0.012</value>
         </product>
       </function>
-      <clipto><min>-0.20</min><max>0.20</max></clipto>
+      <clipto><min>-0.22</min><max>0.22</max></clipto>
     </fcs_function>
 
     <switch name="fcs/nozzle-base-rad">
@@ -147,7 +156,7 @@
           <property>fcs/hover-speed-brake-rad</property>
         </sum>
       </function>
-      <clipto><min>0.0</min><max>1.78</max></clipto>
+      <clipto><min>0.0</min><max>1.79</max></clipto>
       <output>propulsion/engine[0]/pitch-angle-rad</output>
     </fcs_function>
 
@@ -157,37 +166,26 @@
       <output>propulsion/engine[0]/yaw-angle-rad</output>
     </pure_gain>
 
-    <!-- Smooth gimbal-lock-free Hover Yaw Control & Damping via differential SideFan pitch -->
-    <fcs_function name="fcs/hover-yaw-cmd">
+    <!-- Pure Gimbal-Lock-Free Hover Yaw Control & Strong Damping -->
+    <fcs_function name="fcs/stovl-yaw-force-lbs">
       <function>
         <product>
           <property>fcs/stovl-blend</property>
           <sum>
             <product>
               <property>fcs/hover-rud-dz</property>
-              <value>-0.09</value>
+              <value>-2200.0</value>
             </product>
             <product>
               <property>velocities/r-rad_sec</property>
-              <value>0.45</value>
+              <value>14000.0</value>
             </product>
           </sum>
         </product>
       </function>
-      <clipto><min>-0.18</min><max>0.18</max></clipto>
+      <clipto><min>-4000.0</min><max>4000.0</max></clipto>
+      <output>external_reactions/stovl_yaw/magnitude</output>
     </fcs_function>
-
-    <pure_gain name="fcs/sidefan-right-pitch-rad">
-      <input>fcs/hover-yaw-cmd</input>
-      <gain>-1.0</gain>
-      <output>propulsion/engine[2]/pitch-angle-rad</output>
-    </pure_gain>
-
-    <pure_gain name="fcs/sidefan-left-pitch-rad">
-      <input>fcs/hover-yaw-cmd</input>
-      <gain>1.0</gain>
-      <output>propulsion/engine[3]/pitch-angle-rad</output>
-    </pure_gain>
 
   </channel>
 
@@ -204,7 +202,7 @@
                 <property>fcs/throttle-cmd-norm</property>
                 <value>0.50</value>
               </difference>
-              <value>16.0</value>
+              <value>20.0</value>
             </product>
             <property>velocities/h-dot-fps</property>
           </difference>
@@ -214,9 +212,9 @@
 
     <pid name="fcs/hover-vs-pid">
       <input>fcs/hover-vs-err-fps</input>
-      <kp>0.032</kp>
-      <ki>0.018</ki>
-      <kd>0.002</kd>
+      <kp>0.035</kp>
+      <ki>0.020</ki>
+      <kd>0.004</kd>
       <trigger>fcs/hover-pid-trigger</trigger>
       <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
@@ -224,30 +222,31 @@
     <fcs_function name="fcs/hover-auto-thr">
       <function>
         <sum>
-          <value>0.88</value>
+          <value>0.78</value>
           <property>fcs/hover-vs-pid</property>
         </sum>
       </function>
-      <clipto><min>0.35</min><max>1.38</max></clipto>
+      <clipto><min>0.20</min><max>1.00</max></clipto>
     </fcs_function>
 
+    <!-- Manual STOVL / Ground Idle uses direct linear throttle (0.0 -> 0.0) -->
     <switch name="fcs/stovl-eff-throttle">
-      <default value="fcs/fadec-throttle"/>
+      <default value="fcs/throttle-cmd-norm"/>
       <test value="fcs/hover-auto-thr">
         fcs/auto-hover-active GT 0.5
       </test>
       <output>fcs/hover-throttle-out</output>
     </switch>
 
-    <!-- Gentle Pitch Attitude Target (0 deg on ground, +/-4 deg in air) -->
+    <!-- Pitch Attitude Control (0 deg on ground, +/-4.5 deg longitudinal trim in air) -->
     <fcs_function name="fcs/hover-lon-pitch-cmd">
       <function>
         <product>
           <property>fcs/hover-u-err-fps</property>
-          <value>-0.12</value>
+          <value>-0.14</value>
         </product>
       </function>
-      <clipto><min>-4.0</min><max>4.0</max></clipto>
+      <clipto><min>-4.5</min><max>4.5</max></clipto>
     </fcs_function>
 
     <fcs_function name="fcs/manual-stovl-pitch-cmd">
@@ -281,42 +280,46 @@
 
     <pid name="fcs/hover-pitch-pid">
       <input>fcs/hover-pitch-err</input>
-      <kp>0.015</kp>
-      <ki>0.004</ki>
+      <kp>650.0</kp>
+      <ki>180.0</ki>
       <kd>0.0</kd>
       <trigger>fcs/stovl-pid-trigger</trigger>
-      <clipto><min>-0.22</min><max>0.22</max></clipto>
+      <clipto><min>-6000.0</min><max>6000.0</max></clipto>
     </pid>
 
-    <!-- Balanced LiftFan feed-forward (0.48 accounts for JSBSim turbine non-linearity) + smooth damping -->
-    <fcs_function name="fcs/liftfan-throttle-cmd">
+    <!-- EXACT Zero-Moment LiftFan Force:
+         Balances Aft 3BSM vertical thrust (T0 * sin(pitch) * 86.9 / 203.1 = 0.4279) identically at every millisecond! -->
+    <fcs_function name="fcs/stovl-liftfan-lbs">
       <function>
         <product>
           <property>fcs/stovl-blend</property>
-          <property>fcs/stovl-eff-throttle</property>
           <sum>
-            <value>0.50</value>
+            <product>
+              <property>propulsion/engine[0]/thrust-lbs</property>
+              <sin><property>propulsion/engine[0]/pitch-angle-rad</property></sin>
+              <value>0.4279</value>
+            </product>
             <property>fcs/hover-pitch-pid</property>
             <product>
               <property>velocities/q-rad_sec</property>
-              <value>-0.45</value>
+              <value>-22000.0</value>
             </product>
           </sum>
         </product>
       </function>
-      <clipto><min>0.0</min><max>1.0</max></clipto>
-      <output>fcs/throttle-pos-norm[1]</output>
+      <clipto><min>0.0</min><max>24000.0</max></clipto>
+      <output>external_reactions/stovl_liftfan/magnitude</output>
     </fcs_function>
 
-    <!-- Auto-Hover Lateral Translation (0 deg roll on ground, +/-4.5 deg in air) -->
+    <!-- Lateral Velocity & Roll Hold -->
     <fcs_function name="fcs/hover-target-v-fps">
       <function>
         <product>
           <property>fcs/hover-ail-dz</property>
-          <value>20.0</value>
+          <value>22.0</value>
         </product>
       </function>
-      <clipto><min>-20.0</min><max>20.0</max></clipto>
+      <clipto><min>-22.0</min><max>22.0</max></clipto>
     </fcs_function>
 
     <fcs_function name="fcs/hover-lat-roll-cmd">
@@ -327,10 +330,10 @@
             <property>fcs/hover-target-v-fps</property>
             <property>velocities/v-fps</property>
           </difference>
-          <value>0.18</value>
+          <value>0.22</value>
         </product>
       </function>
-      <clipto><min>-4.5</min><max>4.5</max></clipto>
+      <clipto><min>-5.0</min><max>5.0</max></clipto>
     </fcs_function>
 
     <fcs_function name="fcs/hover-roll-err">
@@ -342,52 +345,64 @@
       </function>
     </fcs_function>
 
-    <!-- Smooth turbine-lag-safe roll damping (zero wing-rocking oscillation!) -->
-    <fcs_function name="fcs/roll-post-diff">
-      <function>
-        <sum>
-          <product>
-            <property>fcs/hover-roll-err</property>
-            <value>0.022</value>
-          </product>
-          <product>
-            <property>velocities/p-rad_sec</property>
-            <value>-0.35</value>
-          </product>
-        </sum>
-      </function>
-      <clipto><min>-0.35</min><max>0.35</max></clipto>
-    </fcs_function>
-
-    <fcs_function name="fcs/sidefan-right-cmd">
+    <fcs_function name="fcs/roll-post-diff-lbs">
       <function>
         <product>
           <property>fcs/stovl-blend</property>
-          <property>fcs/stovl-eff-throttle</property>
-          <difference>
-            <value>0.85</value>
-            <property>fcs/roll-post-diff</property>
-          </difference>
-        </product>
-      </function>
-      <clipto><min>0.0</min><max>1.0</max></clipto>
-      <output>fcs/throttle-pos-norm[2]</output>
-    </fcs_function>
-
-    <fcs_function name="fcs/sidefan-left-cmd">
-      <function>
-        <product>
-          <property>fcs/stovl-blend</property>
-          <property>fcs/stovl-eff-throttle</property>
           <sum>
-            <value>0.85</value>
-            <property>fcs/roll-post-diff</property>
+            <product>
+              <property>fcs/hover-roll-err</property>
+              <value>750.0</value>
+            </product>
+            <product>
+              <property>velocities/p-rad_sec</property>
+              <value>-12000.0</value>
+            </product>
           </sum>
         </product>
       </function>
-      <clipto><min>0.0</min><max>1.0</max></clipto>
-      <output>fcs/throttle-pos-norm[3]</output>
+      <clipto><min>-6500.0</min><max>6500.0</max></clipto>
     </fcs_function>
+
+    <!-- Right & Left Roll Posts (on CG x=368.52 in -> pure vertical lift + instant roll authority) -->
+    <fcs_function name="fcs/stovl-roll-right-lbs">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <difference>
+            <product>
+              <property>fcs/stovl-eff-throttle</property>
+              <value>15000.0</value>
+            </product>
+            <property>fcs/roll-post-diff-lbs</property>
+          </difference>
+        </product>
+      </function>
+      <clipto><min>0.0</min><max>19000.0</max></clipto>
+      <output>external_reactions/stovl_roll_right/magnitude</output>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-roll-left-lbs">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <sum>
+            <product>
+              <property>fcs/stovl-eff-throttle</property>
+              <value>15000.0</value>
+            </product>
+            <property>fcs/roll-post-diff-lbs</property>
+          </sum>
+        </product>
+      </function>
+      <clipto><min>0.0</min><max>19000.0</max></clipto>
+      <output>external_reactions/stovl_roll_left/magnitude</output>
+    </fcs_function>
+
+    <!-- Keep legacy dummy turbine engines[1..3] at 0 throttle so they never interfere -->
+    <pure_gain name="fcs/legacy-e1-zero"><input>fcs/stovl-blend</input><gain>0.0</gain><output>fcs/throttle-pos-norm[1]</output></pure_gain>
+    <pure_gain name="fcs/legacy-e2-zero"><input>fcs/stovl-blend</input><gain>0.0</gain><output>fcs/throttle-pos-norm[2]</output></pure_gain>
+    <pure_gain name="fcs/legacy-e3-zero"><input>fcs/stovl-blend</input><gain>0.0</gain><output>fcs/throttle-pos-norm[3]</output></pure_gain>
 
   </channel>
 

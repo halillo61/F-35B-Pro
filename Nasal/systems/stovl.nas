@@ -32,12 +32,7 @@ var toggle_stovl = func() {
             screen.log.write("STOVL Kilitli: Once ana motoru (} -> s) calistirin!", 1, 0.4, 0.2);
             return;
         }
-        for (var i = 1; i <= 3; i += 1) {
-            setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 0);
-            setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
-            setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 0);
-            setprop("/fdm/jsbsim/propulsion/set-running", i);
-        }
+        # LiftFan & Roll Posts driven directly by main F135 via JSBSim external_reactions (zero spool spike)
         screen.log.write("F-35B: STOVL Modu AKTIF (LiftFan + 3BSM 90 deg)", 0.2, 0.9, 1);
     }
 };
@@ -56,12 +51,7 @@ var toggle_hover = func() {
             return;
         }
         stovl_cmd_prop.setValue(1);
-        for (var i = 1; i <= 3; i += 1) {
-            setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 0);
-            setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
-            setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 0);
-            setprop("/fdm/jsbsim/propulsion/set-running", i);
-        }
+        # LiftFan & Roll Posts driven directly by main F135 via JSBSim external_reactions (zero spool spike)
     }
     var cur = hover_cmd_prop.getValue() or 0;
     var nxt = cur ? 0 : 1;
