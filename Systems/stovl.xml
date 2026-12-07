@@ -165,11 +165,11 @@
           <sum>
             <product>
               <property>fcs/hover-rud-dz</property>
-              <value>-0.12</value>
+              <value>-0.09</value>
             </product>
             <product>
               <property>velocities/r-rad_sec</property>
-              <value>0.55</value>
+              <value>0.45</value>
             </product>
           </sum>
         </product>
@@ -204,7 +204,7 @@
                 <property>fcs/throttle-cmd-norm</property>
                 <value>0.50</value>
               </difference>
-              <value>24.0</value>
+              <value>16.0</value>
             </product>
             <property>velocities/h-dot-fps</property>
           </difference>
@@ -214,8 +214,8 @@
 
     <pid name="fcs/hover-vs-pid">
       <input>fcs/hover-vs-err-fps</input>
-      <kp>0.038</kp>
-      <ki>0.022</ki>
+      <kp>0.032</kp>
+      <ki>0.018</ki>
       <kd>0.002</kd>
       <trigger>fcs/hover-pid-trigger</trigger>
       <clipto><min>-0.45</min><max>0.45</max></clipto>
@@ -224,7 +224,7 @@
     <fcs_function name="fcs/hover-auto-thr">
       <function>
         <sum>
-          <value>0.95</value>
+          <value>0.88</value>
           <property>fcs/hover-vs-pid</property>
         </sum>
       </function>
@@ -281,8 +281,8 @@
 
     <pid name="fcs/hover-pitch-pid">
       <input>fcs/hover-pitch-err</input>
-      <kp>0.018</kp>
-      <ki>0.006</ki>
+      <kp>0.015</kp>
+      <ki>0.004</ki>
       <kd>0.0</kd>
       <trigger>fcs/stovl-pid-trigger</trigger>
       <clipto><min>-0.22</min><max>0.22</max></clipto>
@@ -295,11 +295,11 @@
           <property>fcs/stovl-blend</property>
           <property>fcs/stovl-eff-throttle</property>
           <sum>
-            <value>0.48</value>
+            <value>0.50</value>
             <property>fcs/hover-pitch-pid</property>
             <product>
               <property>velocities/q-rad_sec</property>
-              <value>-0.65</value>
+              <value>-0.45</value>
             </product>
           </sum>
         </product>
@@ -348,11 +348,11 @@
         <sum>
           <product>
             <property>fcs/hover-roll-err</property>
-            <value>0.028</value>
+            <value>0.022</value>
           </product>
           <product>
             <property>velocities/p-rad_sec</property>
-            <value>-0.55</value>
+            <value>-0.35</value>
           </product>
         </sum>
       </function>

@@ -26,10 +26,17 @@ var toggle_stovl = func() {
         hover_cmd_prop.setValue(0);
         screen.log.write("F-35B: CTOL (Normal Ucus) Modu", 0.3, 1, 0.4);
     } else {
-        # Ensure liftfan & roll posts are lit when entering STOVL
+        # Engage shaft-driven LiftFan clutch & Roll Posts immediately if main F135 is running
+        if (!(getprop("/engines/engine[0]/running") or 0)) {
+            stovl_cmd_prop.setValue(0);
+            screen.log.write("STOVL Kilitli: Once ana motoru (} -> s) calistirin!", 1, 0.4, 0.2);
+            return;
+        }
         for (var i = 1; i <= 3; i += 1) {
             setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 0);
-            setprop("/controls/engines/engine[" ~ i ~ "]/starter", 1);
+            setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
+            setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 0);
+            setprop("/fdm/jsbsim/propulsion/set-running", i);
         }
         screen.log.write("F-35B: STOVL Modu AKTIF (LiftFan + 3BSM 90 deg)", 0.2, 0.9, 1);
     }
@@ -44,10 +51,16 @@ var toggle_hover = func() {
             screen.log.write("Auto-Hover Kilitli: Once hizi 250 kt altina dusurun!", 1, 0.5, 0.2);
             return;
         }
+        if (!(getprop("/engines/engine[0]/running") or 0)) {
+            screen.log.write("Auto-Hover Kilitli: Once ana motoru (} -> s) calistirin!", 1, 0.4, 0.2);
+            return;
+        }
         stovl_cmd_prop.setValue(1);
         for (var i = 1; i <= 3; i += 1) {
             setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 0);
-            setprop("/controls/engines/engine[" ~ i ~ "]/starter", 1);
+            setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
+            setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 0);
+            setprop("/fdm/jsbsim/propulsion/set-running", i);
         }
     }
     var cur = hover_cmd_prop.getValue() or 0;
