@@ -26,14 +26,14 @@ var _kick_done     = 0;
 var toggle_fuel_dump = func() {
     var cur = dump_sw.getValue() or 0;
     dump_sw.setBoolValue(!cur);
-    screen.log.write(!cur ? "F-35B: FUEL DUMP AKTIF" : "F-35B: Fuel Dump Kapali", 1, 0.7, 0.2);
+    screen.log.write(!cur ? "F-35B: FUEL DUMP ACTIVE" : "F-35B: Fuel Dump OFF", 1, 0.7, 0.2);
 };
 
 var toggle_ipp = func() {
     var cur = ipp_sw.getValue() or 0;
     ipp_sw.setBoolValue(!cur);
     apu_sw.setBoolValue(!cur);
-    screen.log.write(!cur ? "F-35B: IPP (APU) Calisiyor" : "F-35B: IPP Kapali", 0.3, 0.9, 1);
+    screen.log.write(!cur ? "F-35B: IPP (APU) Running" : "F-35B: IPP OFF", 0.3, 0.9, 1);
 };
 
 # Step 1: } key — Power up Battery, 28V Bus & IPP/APU
@@ -41,7 +41,7 @@ var power_up_electrical = func() {
     var st = stage_p.getValue() or 0;
     if (st >= 1) {
         if (st == 2) {
-            screen.log.write("Elektrik zaten hazir — Motor atesleme icin [s] tusuna basin!", 0.3, 1.0, 0.5);
+            screen.log.write("Electrical bus ready — Press [s] for engine ignition!", 0.3, 1.0, 0.5);
         }
         return;
     }
@@ -53,8 +53,8 @@ var power_up_electrical = func() {
     _boot_elapsed = 0.0;
     boot_pct.setValue(0.0);
     stage_p.setValue(1);
-    status_p.setValue("ELEKTRIK & AVIONIK TESTI...");
-    screen.log.write("F-35B: Batarya + IPP (APU) ACILDI — Sistem hazirlaniyor...", 0.25, 0.92, 1.0);
+    status_p.setValue("ELECTRICAL & AVIONICS BIT...");
+    screen.log.write("F-35B: Battery + IPP (APU) ONLINE — Running BIT...", 0.25, 0.92, 1.0);
 };
 
 # Step 2: s key — Ignition & F135-PW-600 Engine Start
@@ -62,7 +62,7 @@ var start_engine = func() {
     var st = stage_p.getValue() or 0;
     var v  = bus_v.getValue() or 0.0;
     if (v < 20.0 or st < 1) {
-        screen.log.write("UYARI: Once } tusu ile batarya ve elektrigi acin!", 1.0, 0.45, 0.2);
+        screen.log.write("CAUTION: Power ON battery & electrical first using } key!", 1.0, 0.45, 0.2);
         return;
     }
     if (st == 1) {
@@ -70,14 +70,14 @@ var start_engine = func() {
         boot_pct.setValue(1.0);
     }
     if (st >= 3) {
-        if (st >= 4) screen.log.write("F135-PW-600 motoru zaten calisiyor!", 0.3, 1.0, 0.4);
+        if (st >= 4) screen.log.write("F135-PW-600 engine is already running!", 0.3, 1.0, 0.4);
         return;
     }
 
     _start_elapsed = 0.0;
     _kick_done = 0;
     stage_p.setValue(3);
-    status_p.setValue("STARTER & ATESLEME DEVREDE...");
+    status_p.setValue("STARTER & IGNITION ENGAGED...");
 
     # Force idle throttle & parking brake so jet never leaps on ignition
     setprop("/controls/engines/engine[0]/throttle", 0.0);
@@ -87,7 +87,7 @@ var start_engine = func() {
     setprop("/controls/engines/engine[0]/starter", 1);
     setprop("/fdm/jsbsim/propulsion/engine[0]/cutoff", 0);
     setprop("/fdm/jsbsim/propulsion/engine[0]/starter", 1);
-    screen.log.write("F-35B: F135-PW-600 Atesleme Baslatildi (Starter + Yakit Acik)", 1.0, 0.78, 0.2);
+    screen.log.write("F-35B: F135-PW-600 Ignition Initiated (Starter + Fuel Open)", 1.0, 0.78, 0.2);
 };
 
 var shutdown = func() {
@@ -106,7 +106,7 @@ var shutdown = func() {
     stage_p.setValue(0);
     boot_pct.setValue(0.0);
     status_p.setValue("COLD & DARK");
-    screen.log.write("F-35B Pro: Cold & Dark Shutdown (Tum Sistemler Kapali)", 1, 0.5, 0.3);
+    screen.log.write("F-35B Pro: Cold & Dark Shutdown (All Systems OFF)", 1, 0.5, 0.3);
 };
 
 # Compatibility aliases for PCD bezel buttons / menu
@@ -152,11 +152,11 @@ var _sys_timer = maketimer(0.20, func() {
     if (st == 1) {
         _boot_elapsed += 0.20;
         boot_pct.setValue(math.clamp(_boot_elapsed / 1.6, 0.0, 1.0));
-        status_p.setValue("ELEKTRIK & AVIONIK TESTI...");
+        status_p.setValue("ELECTRICAL & AVIONICS BIT...");
         if (_boot_elapsed >= 1.6) {
             stage_p.setValue(2);
-            status_p.setValue("ELEKTRIK HAZIR — MOTOR ICIN [s] BASIN");
-            screen.log.write("F-35B: Elektrik & IPP HAZIR — Motoru baslatmak icin [s] tusuna basin!", 0.25, 1.0, 0.45);
+            status_p.setValue("ELECTRICAL READY — PRESS [s] TO START ENGINE");
+            screen.log.write("F-35B: Electrical & IPP READY — Press [s] to start engine!", 0.25, 1.0, 0.45);
         }
     } elsif (st == 3) {
         _start_elapsed += 0.20;
@@ -173,9 +173,9 @@ var _sys_timer = maketimer(0.20, func() {
         if (n2 < 15.0) {
             status_p.setValue(sprintf("STARTER CRANKING... N2 %2.0f%%", n2));
         } elsif (n2 < 45.0) {
-            status_p.setValue(sprintf("YAKIT & ATESLEME (LIGHT-OFF)... N2 %2.0f%%", n2));
+            status_p.setValue(sprintf("FUEL FLOW & LIGHT-OFF... N2 %2.0f%%", n2));
         } else {
-            status_p.setValue(sprintf("ROLANTIYE CIKILIYOR... N2 %2.0f%%", n2));
+            status_p.setValue(sprintf("ACCELERATING TO IDLE... N2 %2.0f%%", n2));
         }
 
         # Engine stabilized at idle -> release starter & celebrate ready!
@@ -187,8 +187,8 @@ var _sys_timer = maketimer(0.20, func() {
             }
             _ready_elapsed = 0.0;
             stage_p.setValue(4);
-            status_p.setValue("F135-PW-600 CALISIYOR — UCUSA HAZIR!");
-            screen.log.write("F-35B: F135-PW-600 HAZIR! Normal ucus paneline geciliyor...", 0.25, 1.0, 0.45);
+            status_p.setValue("F135-PW-600 ONLINE — READY FOR FLIGHT!");
+            screen.log.write("F-35B: F135-PW-600 ONLINE! Switching to flight display...", 0.25, 1.0, 0.45);
         }
     } elsif (st == 4) {
         _ready_elapsed += 0.20;
@@ -203,7 +203,7 @@ var _sys_timer = maketimer(0.20, func() {
         var total = getprop("/consumables/fuel/total-fuel-lbs") or 0;
         if (total <= 1500) {
             dump_sw.setBoolValue(0);
-            screen.log.write("F-35B: Fuel Dump durdu (1500 lb rezerv)", 1, 0.8, 0.2);
+            screen.log.write("F-35B: Fuel Dump stopped (1500 lb reserve)", 1, 0.8, 0.2);
         } else {
             for (var t = 0; t < 4; t += 1) {
                 var p = "/consumables/fuel/tank[" ~ t ~ "]/level-lbs";
@@ -239,5 +239,5 @@ setlistener("/sim/signals/fdm-initialized", func() {
     boot_pct.setValue(0.0);
     status_p.setValue("COLD & DARK");
     _sys_timer.start();
-    screen.log.write("F-35B Pro: Cold & Dark — 1) } Elektrik Ac  2) s Motor Baslat", 0.3, 0.9, 1.0);
+    screen.log.write("F-35B Pro: Cold & Dark — 1) } Electrical ON  2) s Start Engine", 0.3, 0.9, 1.0);
 });

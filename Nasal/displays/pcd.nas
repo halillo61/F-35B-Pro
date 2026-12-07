@@ -1201,7 +1201,7 @@ var PCD = {
         bg.createChild("text")
             .setTranslation(20, 19).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
-            .setColor(0.30, 0.98, 1.0, 0.98).setText("F-35B PRO — SISTEM ACILIS & MOTOR BASLATMA (BIT)");
+            .setColor(0.30, 0.98, 1.0, 0.98).setText("F-35B PRO — POWER-UP & ENGINE STARTUP (BIT)");
         ui.boot_volt_hdr = bg.createChild("text")
             .setTranslation(1004, 19).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
@@ -1211,7 +1211,7 @@ var PCD = {
         bg.createChild("text")
             .setTranslation(24, 62).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.55, 0.90, 0.95, 0.90).setText("1. ELEKTRIK & AVIONIK DURUMU");
+            .setColor(0.55, 0.90, 0.95, 0.90).setText("1. ELECTRICAL & AVIONICS STATUS");
 
         ui.boot_rows = [];
         var r_labels = [
@@ -1242,17 +1242,17 @@ var PCD = {
         ui.boot_banner_txt = bg.createChild("text")
             .setTranslation(256, 282).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
-            .setColor(0.30, 1.0, 0.55, 0.98).setText("ELEKTRIK BASLATILIYOR...");
+            .setColor(0.30, 1.0, 0.55, 0.98).setText("POWERING UP ELECTRICAL BUS...");
         ui.boot_banner_sub = bg.createChild("text")
             .setTranslation(256, 306).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
-            .setColor(0.85, 0.95, 0.85, 0.92).setText("Lutfen bekleyin...");
+            .setColor(0.85, 0.95, 0.85, 0.92).setText("Please wait...");
 
         # --- RIGHT 50%: LIVE F135-PW-600 IGNITION & SPOOL-UP TELEMETRY ---
         bg.createChild("text")
             .setTranslation(536, 62).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.55, 0.90, 0.95, 0.90).setText("2. F135-PW-600 ATESLEME & DEVREYE ALMA");
+            .setColor(0.55, 0.90, 0.95, 0.90).setText("2. F135-PW-600 IGNITION & SPOOL-UP");
 
         # N2 Progress Bar (Target Idle 60%)
         bg.createChild("text")
@@ -1325,7 +1325,7 @@ var PCD = {
         ui.boot_step_txt = bg.createChild("text")
             .setTranslation(766, 282).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
-            .setColor(1.0, 0.82, 0.22, 0.98).setText("BEKLEMEDE");
+            .setColor(1.0, 0.82, 0.22, 0.98).setText("STANDBY");
         ui.boot_step_sub = bg.createChild("text")
             .setTranslation(766, 306).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
@@ -1363,24 +1363,24 @@ var PCD = {
         if (st == 1) {
             ui.boot_rows[4].setText("OFF (WAIT BIT)").setColor(col_dim);
             ui.boot_banner_box.setColor(col_cyn);
-            ui.boot_banner_txt.setText("ELEKTRIK SISTEMI AYAGA KALKIYOR...").setColor(col_cyn);
-            ui.boot_banner_sub.setText(sprintf("Avionik & Bus Testi %%%d", int(bp * 100)));
+            ui.boot_banner_txt.setText("ELECTRICAL & AVIONICS BOOTING...").setColor(col_cyn);
+            ui.boot_banner_sub.setText(sprintf("Avionics & Bus BIT %d%%", int(bp * 100)));
         } elsif (st == 2) {
-            ui.boot_rows[4].setText("HAZIR — [s] BASIN").setColor(col_amb);
+            ui.boot_rows[4].setText("READY — PRESS [s]").setColor(col_amb);
             var bcol = (me._boot_blink < 12) ? col_ok : col_amb;
             ui.boot_banner_box.setColor(bcol);
-            ui.boot_banner_txt.setText("ELEKTRIK HAZIR — [s] ILE MOTORU BASLAT").setColor(bcol);
-            ui.boot_banner_sub.setText("Atesleme ve yakit icin klavyeden [s] tusuna basin");
+            ui.boot_banner_txt.setText("ELECTRICAL READY — PRESS [s] FOR IGNITION").setColor(bcol);
+            ui.boot_banner_sub.setText("Press [s] key to engage starter and fuel ignition");
         } elsif (st == 3) {
-            ui.boot_rows[4].setText(sprintf("BASLATILIYOR (N2 %2.0f%%)", d.n2)).setColor(col_amb);
+            ui.boot_rows[4].setText(sprintf("STARTING (N2 %2.0f%%)", d.n2)).setColor(col_amb);
             ui.boot_banner_box.setColor(col_amb);
-            ui.boot_banner_txt.setText("F135-PW-600 ATESLEME DEVREDE").setColor(col_amb);
+            ui.boot_banner_txt.setText("F135-PW-600 IGNITION IN PROGRESS").setColor(col_amb);
             ui.boot_banner_sub.setText(st_msg);
         } else {
             ui.boot_rows[4].setText("IDLE ONLINE").setColor(col_ok);
             ui.boot_banner_box.setColor(col_ok);
-            ui.boot_banner_txt.setText("MOTOR HAZIR — UCUS PANELINE GECILIYOR").setColor(col_ok);
-            ui.boot_banner_sub.setText("F135-PW-600 calisiyor | Tum sistemler yesil");
+            ui.boot_banner_txt.setText("ENGINE ONLINE — ENTERING FLIGHT DISPLAY").setColor(col_ok);
+            ui.boot_banner_sub.setText("F135-PW-600 stabilized at idle | All systems green");
         }
 
         # Right N2 & N1 live bars (scale cleanly from left x=538)

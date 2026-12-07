@@ -17,23 +17,23 @@ var toggle_stovl = func() {
     var cur = stovl_cmd_prop.getValue() or 0;
     var ias = getprop("/velocities/airspeed-kt") or 0;
     if (!cur and ias > 250) {
-        screen.log.write("STOVL Kilitli: Hiz 250 kt altina dusmeli!", 1, 0.4, 0.2);
+        screen.log.write("STOVL INHIBITED: Reduce airspeed below 250 KIAS!", 1, 0.4, 0.2);
         return;
     }
     var nxt = cur ? 0 : 1;
     stovl_cmd_prop.setValue(nxt);
     if (!nxt) {
         hover_cmd_prop.setValue(0);
-        screen.log.write("F-35B: CTOL (Normal Ucus) Modu", 0.3, 1, 0.4);
+        screen.log.write("F-35B: CTOL (Conventional Flight) Mode", 0.3, 1, 0.4);
     } else {
         # Engage shaft-driven LiftFan clutch & Roll Posts immediately if main F135 is running
         if (!(getprop("/engines/engine[0]/running") or 0)) {
             stovl_cmd_prop.setValue(0);
-            screen.log.write("STOVL Kilitli: Once ana motoru (} -> s) calistirin!", 1, 0.4, 0.2);
+            screen.log.write("STOVL INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
             return;
         }
         # LiftFan & Roll Posts driven directly by main F135 via JSBSim external_reactions (zero spool spike)
-        screen.log.write("F-35B: STOVL Modu AKTIF (LiftFan + 3BSM 90 deg)", 0.2, 0.9, 1);
+        screen.log.write("F-35B: STOVL Mode ENGAGED (LiftFan + 3BSM 90 deg)", 0.2, 0.9, 1);
     }
 };
 
@@ -43,11 +43,11 @@ var toggle_hover = func() {
         # Automatically engage STOVL if below 250 kt so Auto-Hover works in one click!
         var ias = getprop("/velocities/airspeed-kt") or 0;
         if (ias > 250) {
-            screen.log.write("Auto-Hover Kilitli: Once hizi 250 kt altina dusurun!", 1, 0.5, 0.2);
+            screen.log.write("AUTO-HOVER INHIBITED: Reduce airspeed below 250 KIAS!", 1, 0.5, 0.2);
             return;
         }
         if (!(getprop("/engines/engine[0]/running") or 0)) {
-            screen.log.write("Auto-Hover Kilitli: Once ana motoru (} -> s) calistirin!", 1, 0.4, 0.2);
+            screen.log.write("AUTO-HOVER INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
             return;
         }
         stovl_cmd_prop.setValue(1);
@@ -56,7 +56,7 @@ var toggle_hover = func() {
     var cur = hover_cmd_prop.getValue() or 0;
     var nxt = cur ? 0 : 1;
     hover_cmd_prop.setValue(nxt);
-    screen.log.write(nxt ? "F-35B: AUTO-HOVER AKTIF (Gaz %50 = Sabit Irtifa)" : "F-35B: Auto-Hover Kapali", 0.2, 1, 0.8);
+    screen.log.write(nxt ? "F-35B: AUTO-HOVER ENGAGED (50% Throttle = Altitude Hold)" : "F-35B: Auto-Hover Disengaged", 0.2, 1, 0.8);
 };
 
 var quickstart = func() {
@@ -69,7 +69,7 @@ var quickstart = func() {
     setprop("/systems/f35/ipp-running", 1);
     stovl_cmd_prop.setValue(0);
     hover_cmd_prop.setValue(0);
-    screen.log.write("F-35B Pro: Autostart (F135-PW-600) baslatildi", 0.3, 1, 0.4);
+    screen.log.write("F-35B Pro: Autostart (F135-PW-600) initiated", 0.3, 1, 0.4);
 };
 
 var _stovl_loop = maketimer(0.05, func() {
