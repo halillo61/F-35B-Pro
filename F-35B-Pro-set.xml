@@ -329,6 +329,8 @@
 			<key><name>Ctrl-Y</name><desc>Toggle 2D PCD Popup Window</desc></key>
 			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
 			<key><name>Ctrl-K</name><desc>Toggle Master Arm</desc></key>
+			<key><name>E</name><desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc></key>
+			<key><name>e</name><desc>Fire Weapon (Stealth Bay Auto-Open + Launch)</desc></key>
 			<key><name>Ctrl-F</name><desc>Toggle Fuel Dump</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
@@ -733,6 +735,16 @@
 						gui.popupTip(ov ? "FBW OVERRIDE: ACTIVE" : "FBW: NORMAL");
 					</script>
 				</binding>
+			</key>
+			<key n="101">
+				<name>e</name>
+				<desc>Fire Selected Weapon (Master Arm Required)</desc>
+				<binding><command>nasal</command><script>f35.fire_weapon();</script></binding>
+			</key>
+			<key n="69">
+				<name>E</name>
+				<desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc>
+				<binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
 			</key>
 		</keyboard>
 	</input>

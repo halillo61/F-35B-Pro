@@ -570,9 +570,13 @@ var PCD = {
             me._last_tgt_cnt = me._update_targets(lat, lon, d.hdg_deg, rng);
         }
 
-        me.ui3d.tsd_tl.setText(sprintf("TSD TOPO %d NM", rng));
+        var rmode = getprop("/instrumentation/f35-radar/mode") or "TWS";
+        me.ui3d.tsd_tl.setText(sprintf("TSD %s %dNM", rmode, rng));
         me.ui3d.tsd_tr.setText(sprintf("HDG %03d", hdg));
-        me.ui3d.tsd_bl.setText(sprintf("APT %d | TRK %d | GS %3d kt", me._last_apt_cnt, me._last_tgt_cnt, int(d.gs)));
+        var lck = getprop("/instrumentation/f35-radar/target-callsign") or "NONE";
+        var ldst = getprop("/instrumentation/f35-radar/target-dist-nm") or 0.0;
+        var lstr = (lck != "NONE" and lck != "STBY") ? sprintf("%s %.0fNM", lck, ldst) : "NO LCK";
+        me.ui3d.tsd_bl.setText(sprintf("APT %d | TRK %d | %s", me._last_apt_cnt, me._last_tgt_cnt, lstr));
 
         # Right Upper-Left EFI
         var epy = math.clamp(d.pitch_deg * 2.6, -72, 72);
@@ -587,11 +591,14 @@ var PCD = {
         var arm = d.master_arm ? "ARMED" : "SAFE";
         var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
         me.ui3d.eng_txt.setText(sprintf(
-            "F135 N1 : %3d%%\nNOZZLE  : %2d deg\nLIFT FAN: %s\nGEAR    : %s\n\nMASTER  : %s\nBAY     : %s\nWEAPON  : %s",
+            "F135 N1 : %3d%%\nNOZZLE  : %2d deg\nLIFT FAN: %s\nGEAR    : %s\nMASTER  : %s | BAY:%s\nWPN     : %s\n120C:%d GBU:%d GUN:%d",
             int(d.n1), int(d.nozzle_deg),
             d.stovl > 0.5 ? "ENGAGED" : "STOWED",
             d.gear_down ? "DOWN" : "UP",
-            arm, bay, wpn
+            arm, bay, wpn,
+            getprop("/controls/armament/aim120-count") or 0,
+            getprop("/controls/armament/gbu32-count") or 0,
+            getprop("/controls/armament/gun-rounds") or 0
         ));
 
         # Right Lower Strip: Vertical bars (scale from bottom Y=316)

@@ -12,7 +12,7 @@
 -->
 
 <turbine_engine name="enginerotated">
-  <milthrust> 3600.0 </milthrust>
+  <milthrust> 9000.0 </milthrust>
   <bypassratio>     0.5 </bypassratio>
   <tsfc>            0.8 </tsfc>
   <bleed>           0.03</bleed>

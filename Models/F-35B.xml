@@ -214,7 +214,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>flaperonL</object-name>
-		<property>surface-positions/aileron-pos-norm</property>
+		<property>surface-positions/left-aileron-pos-norm</property>
 		<factor>-20</factor>
 		<axis>
 			<x1-m> 3.55</x1-m>
@@ -229,7 +229,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>flaperonR</object-name>
-		<property>surface-positions/aileron-pos-norm</property>
+		<property>surface-positions/right-aileron-pos-norm</property>
 		<factor>-20</factor>
 		<axis>
 			<x1-m> 3.55</x1-m>
