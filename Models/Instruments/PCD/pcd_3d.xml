@@ -135,7 +135,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-arm</tooltip-id>
-        <label>Toggle Master Arm (Ctrl+K)</label>
+        <label>Toggle Master Arm (m)</label>
       </binding>
     </hovered>
   </animation>
@@ -195,7 +195,7 @@
       <binding><command>nasal</command><script>f35.SMS.toggle_arm();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-arm</tooltip-id><label>Master Arm Guarded Switch (Ctrl+K)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>sw-arm</tooltip-id><label>Master Arm Guarded Switch (m)</label></binding>
     </hovered>
   </animation>
 

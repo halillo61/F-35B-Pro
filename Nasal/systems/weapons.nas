@@ -94,8 +94,8 @@ var SMS = {
     fire: func() {
         var arm = getprop("/controls/armament/master-arm") or 0;
         if (!arm) {
-            gui.popupTip("MASTER ARM SAFE! Press Ctrl+K first.");
-            screen.log.write("F-35B SMS: Fire inhibited (MASTER ARM SAFE - press Ctrl+K)", 1.0, 0.7, 0.2);
+            gui.popupTip("MASTER ARM SAFE! Press 'm' first.");
+            screen.log.write("F-35B SMS: Fire inhibited (MASTER ARM SAFE - press m)", 1.0, 0.7, 0.2);
             return;
         }
         var w = me.weapons[me.wpn_idx];
