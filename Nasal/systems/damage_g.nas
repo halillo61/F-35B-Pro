@@ -16,6 +16,10 @@ var DAMAGE = {
     base_view_x: nil,
     base_view_y: nil,
     buffet_phase: 0.0,
+    gnd_dist_m: 0.0,
+    td_jolt: 0.0,
+    _surf_rough: 1.0,
+    _surf_tick: 0,
 
     init: func() {
         # Enable FlightGear native G-force Blackout / Redout (F-35B 30-deg reclined seat + ATAGS anti-G suit)
@@ -76,6 +80,8 @@ var DAMAGE = {
             me.last_vs_fpm = d.vs_fpm;
         } elsif (on_ground and me.was_airborne and !me.crashed) {
             me.was_airborne = 0;
+            # Crisp hydraulic touchdown jolt proportional to sink rate
+            me.td_jolt = math.clamp(math.abs(me.last_vs_fpm) / 700.0, 0.25, 1.4);
             if (!d.gear_down and d.gs > 25.0) {
                 me._trigger_crash("BELLY LANDING (GEAR UP)");
             } elsif (math.abs(d.roll_deg) > 22.0 and d.gs > 40.0) {
@@ -140,8 +146,10 @@ var DAMAGE = {
                 me.base_view_x = getprop("/sim/current-view/x-offset-m") or 0.0;
                 me.base_view_y = getprop("/sim/current-view/y-offset-m") or 0.99;
             }
-            var amp = 0.0;
+            var amp_x = 0.0;
+            var amp_y = 0.0;
             if (!on_ground) {
+                var amp = 0.0;
                 if (d.alpha_deg > 13.0 and d.ias > 95.0) {
                     amp += math.clamp((d.alpha_deg - 13.0) * 0.0007, 0.0, 0.008);
                 }
@@ -151,11 +159,52 @@ var DAMAGE = {
                 if (sb > 0.25 and d.ias > 220.0) {
                     amp += sb * math.clamp((d.ias - 220.0) / 350.0, 0.0, 1.0) * 0.0035;
                 }
+                if (amp > 0.0002) {
+                    me.buffet_phase += 1.9;
+                    amp_x = math.sin(me.buffet_phase * 2.3) * amp;
+                    amp_y = math.cos(me.buffet_phase * 3.1) * amp;
+                }
+            } else {
+                # Ground roll: runway concrete-slab thumps + tarmac/grass rumble + touchdown jolt
+                var gs_mps = d.gs * 0.51444;
+                if (gs_mps > 1.5) {
+                    me._surf_tick += 1;
+                    if (me._surf_tick >= 15) {
+                        me._surf_tick = 0;
+                        var gi = geodinfo(getprop("/position/latitude-deg") or 0, getprop("/position/longitude-deg") or 0);
+                        me._surf_rough = 1.0;
+                        if (gi != nil and gi[1] != nil and gi[1]["names"] != nil) {
+                            var is_paved = 0;
+                            foreach (var nm; gi[1]["names"]) {
+                                var ln = string.lc(nm);
+                                if (find("runway", ln) >= 0 or find("taxiway", ln) >= 0 or find("asphalt", ln) >= 0 or find("concrete", ln) >= 0 or find("pa_", ln) >= 0 or find("pc_", ln) >= 0) {
+                                    is_paved = 1;
+                                    break;
+                                }
+                            }
+                            if (!is_paved) me._surf_rough = 2.6;
+                        }
+                    }
+                    me.gnd_dist_m += gs_mps * dt;
+                    me.buffet_phase += 1.4 + math.min(gs_mps * 0.05, 2.8);
+                    var spd_f = math.clamp(gs_mps / 65.0, 0.08, 1.0);
+                    # Rhythmic concrete expansion joint thump every ~15 meters
+                    var slab_pos = math.mod(me.gnd_dist_m, 15.0);
+                    var thump = (slab_pos < 1.1) ? math.sin((slab_pos / 1.1) * 3.14159) * 0.0045 * spd_f : 0.0;
+                    var rumble = 0.0024 * spd_f * me._surf_rough;
+                    amp_x = math.sin(me.buffet_phase * 2.7) * rumble * 0.85;
+                    amp_y = math.cos(me.buffet_phase * 3.9) * rumble - thump;
+                }
+                if (me.td_jolt > 0.02) {
+                    amp_y -= me.td_jolt * 0.012;
+                    me.td_jolt *= 0.78;
+                } else {
+                    me.td_jolt = 0.0;
+                }
             }
-            if (amp > 0.0002) {
-                me.buffet_phase += 1.9;
-                setprop("/sim/current-view/x-offset-m", me.base_view_x + math.sin(me.buffet_phase * 2.3) * amp);
-                setprop("/sim/current-view/y-offset-m", me.base_view_y + math.cos(me.buffet_phase * 3.1) * amp);
+            if (math.abs(amp_x) > 0.0001 or math.abs(amp_y) > 0.0001) {
+                setprop("/sim/current-view/x-offset-m", me.base_view_x + amp_x);
+                setprop("/sim/current-view/y-offset-m", me.base_view_y + amp_y);
             } elsif (me.buffet_phase != 0.0) {
                 me.buffet_phase = 0.0;
                 setprop("/sim/current-view/x-offset-m", me.base_view_x);
