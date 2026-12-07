@@ -32,10 +32,10 @@ var HMDS = {
             "name": "F35B_HUD_3D",
             "size": [2048, 1024],
             "view": [2048, 1024],
-            "mipmapping": 0
+            "mipmapping": 1
         });
         me.canvas3d.addPlacement({ "node": "hud_glass" });
-        me.canvas3d.setColorBackground(0.20, 1.0, 0.38, 0.00);
+        me.canvas3d.setColorBackground(0, 0, 0, 0);
         me.root = me.canvas3d.createGroup();
 
         me._build_hud();

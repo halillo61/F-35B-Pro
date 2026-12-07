@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <name>f35_hud</name>
+  <inherits-from>Effects/hud</inherits-from>
+  <parameters>
+    <splash-x>0</splash-x>
+    <splash-y>0</splash-y>
+    <splash-z>0</splash-z>
+    <rnorm>0</rnorm>
+    <gsnorm>0</gsnorm>
+    <frost-level>0</frost-level>
+    <surface-mapping-scheme type="int">0</surface-mapping-scheme>
+    <fog-level>0</fog-level>
+    <use-wipers>0</use-wipers>
+    <use-overlay type="int">0</use-overlay>
+    <overlay-alpha type="float">0.0</overlay-alpha>
+    <overlay-glare type="float">0.0</overlay-glare>
+    <use-reflection type="int">0</use-reflection>
+    <reflection-strength type="float">0.0</reflection-strength>
+    <use-mask type="int">0</use-mask>
+    <glass-tint type="vec4d" n="0">1.0 1.0 1.0 1.0</glass-tint>
+    <sample-res type="float">0.00045</sample-res>
+    <sample-far type="float">2.0</sample-far>
+    <hud-brightness type="float">1.0</hud-brightness>
+  </parameters>
+</PropertyList>
