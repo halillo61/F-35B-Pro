@@ -225,23 +225,21 @@ var DAMAGE = {
                         var gi = geodinfo(getprop("/position/latitude-deg") or 0, getprop("/position/longitude-deg") or 0);
                         me._surf_rough = 1.0;
                         if (gi != nil and gi[1] != nil and gi[1]["names"] != nil) {
-                            var is_paved = 0;
                             foreach (var nm; gi[1]["names"]) {
                                 var ln = string.lc(nm);
-                                if (find("runway", ln) >= 0 or find("taxiway", ln) >= 0 or find("asphalt", ln) >= 0 or find("concrete", ln) >= 0 or find("pa_", ln) >= 0 or find("pc_", ln) >= 0) {
-                                    is_paved = 1;
+                                if (find("grass", ln) >= 0 or find("dirt", ln) >= 0 or find("meadow", ln) >= 0 or find("crop", ln) >= 0 or find("scrub", ln) >= 0 or find("sand", ln) >= 0) {
+                                    me._surf_rough = 1.85;
                                     break;
                                 }
                             }
-                            if (!is_paved) me._surf_rough = 2.4;
                         }
                     }
                     me.gnd_dist_m += gs_mps * dt;
-                    me.buffet_phase += 1.2 + math.min(gs_mps * 0.04, 2.2);
-                    var spd_f = math.clamp(gs_mps / 70.0, 0.06, 1.0);
-                    var slab_pos = math.mod(me.gnd_dist_m, 15.0);
-                    var thump = (slab_pos < 1.1) ? math.sin((slab_pos / 1.1) * 3.14159) * 0.0040 * spd_f : 0.0;
-                    var rumble = 0.0020 * spd_f * me._surf_rough;
+                    me.buffet_phase += 1.1 + math.min(gs_mps * 0.03, 1.8);
+                    var spd_f = math.clamp(gs_mps / 80.0, 0.05, 0.90);
+                    var slab_pos = math.mod(me.gnd_dist_m, 16.0);
+                    var thump = (slab_pos < 1.1) ? math.sin((slab_pos / 1.1) * 3.14159) * 0.0017 * spd_f : 0.0;
+                    var rumble = 0.00080 * spd_f * me._surf_rough;
                     vib_x = math.sin(me.buffet_phase * 2.3) * rumble * 0.7;
                     vib_y = math.cos(me.buffet_phase * 3.1) * rumble - thump;
                 }

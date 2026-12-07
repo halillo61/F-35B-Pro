@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<PropertyList>
+
+	<path>hud_3d.ac</path>
+
+	<!-- High-contrast daylight black HUD combiner (alpha-blended for crisp visibility against bright sky/clouds) -->
+	<effect>
+		<inherits-from>Effects/model-transparent</inherits-from>
+		<object-name>hud_glass</object-name>
+	</effect>
+
+	<animation>
+		<type>noshadow</type>
+		<object-name>hud_glass</object-name>
+	</animation>
+
+</PropertyList>

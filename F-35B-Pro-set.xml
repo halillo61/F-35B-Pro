@@ -326,7 +326,8 @@
 			<key><name>d</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
 			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
 			<key><name>r</name><desc>Cycle APG-81 Radar Mode</desc></key>
-			<key><name>h</name><desc>Toggle HMDS Visor HUD</desc></key>
+			<key><name>h</name><desc>Toggle Canopy HUD ON/OFF</desc></key>
+			<key><name>Shift-H</name><desc>Toggle HUD Day (Black) / Night (Green) Mode</desc></key>
 			<key><name>Ctrl-Y</name><desc>Toggle 2D PCD Popup Window</desc></key>
 			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
 			<key><name>m</name><desc>Toggle Master Arm</desc></key>
@@ -708,6 +709,11 @@
 				<name>h</name>
 				<desc>Toggle F-35B HMDS Visor HUD</desc>
 				<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
+			</key>
+			<key n="72">
+				<name>H</name>
+				<desc>Toggle HUD Day (Black) / Night (Green) Mode</desc>
+				<binding><command>nasal</command><script>f35.HMDS.toggle_day_mode();</script></binding>
 			</key>
 			<key n="25">
 				<name>Ctrl-Y</name>

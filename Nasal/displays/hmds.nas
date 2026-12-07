@@ -15,6 +15,8 @@ var HMDS = {
     enabled: 1,
     night_boost_enabled: 1,
     _night_active: 0,
+    _day_mode: -1,
+    _day_manual: 0,
     _blink_t: 0,
     canvas3d: nil,
     root: nil,
@@ -38,9 +40,43 @@ var HMDS = {
         me.canvas3d.setColorBackground(0, 0, 0, 0);
         me.root = me.canvas3d.createGroup();
 
-        me._build_hud();
+        var sun_init = getprop("/sim/time/sun-angle-rad") or 0.0;
+        me._apply_theme(sun_init < 1.38 ? 1 : 0);
         me.root.setVisible(0);
         f35_bus.register(func(d) { me.update(d); });
+    },
+
+    _apply_theme: func(is_day) {
+        if (is_day == me._day_mode) return;
+        me._day_mode = is_day;
+        setprop("/f35/hud/day-mode", is_day);
+        if (is_day) {
+            me.COL_PRI  = [0.03, 0.05, 0.04, 0.96];
+            me.COL_DIM  = [0.03, 0.05, 0.04, 0.65];
+            me.COL_ARM  = [0.78, 0.28, 0.02, 0.98];
+            me.COL_WARN = [0.85, 0.06, 0.05, 1.00];
+            me.COL_HVR  = [0.02, 0.22, 0.30, 0.96];
+            if (me.canvas3d != nil) me.canvas3d.setColorBackground(0.03, 0.05, 0.04, 0.00);
+        } else {
+            me.COL_PRI  = [0.18, 1.00, 0.48, 1.00];
+            me.COL_DIM  = [0.18, 1.00, 0.48, 0.72];
+            me.COL_ARM  = [1.00, 0.78, 0.20, 1.00];
+            me.COL_WARN = [1.00, 0.24, 0.18, 1.00];
+            me.COL_HVR  = [0.24, 1.00, 0.96, 1.00];
+            if (me.canvas3d != nil) me.canvas3d.setColorBackground(0, 0, 0, 0);
+        }
+        if (me.root != nil) {
+            me.root.removeAllChildren();
+            me.elems = {};
+            me._build_hud();
+        }
+    },
+
+    toggle_day_mode: func() {
+        me._day_manual = 1;
+        var nxt = me._day_mode ? 0 : 1;
+        me._apply_theme(nxt);
+        screen.log.write(nxt ? "F-35B HUD: DAY MODE (High-Contrast Black)" : "F-35B HUD: NIGHT MODE (Luminous Green)", 0.3, 0.95, 1.0);
     },
 
     _build_hud: func() {
@@ -322,6 +358,11 @@ var HMDS = {
 
         var internal = getprop("/sim/current-view/internal") or 0;
         me._update_golden_night_clarity(internal);
+        if (!me._day_manual) {
+            var sun_r = getprop("/sim/time/sun-angle-rad") or 0.0;
+            var want_day = (sun_r < 1.38) ? 1 : 0;
+            if (want_day != me._day_mode) me._apply_theme(want_day);
+        }
 
         var st_stage = getprop("/systems/f35/startup-stage") or 0;
         var show = (d.bus_volts >= 18.0) and (st_stage >= 4) and me.enabled and (internal == 1);
