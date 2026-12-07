@@ -61,13 +61,15 @@ refs 4
 kids 0
 OBJECT poly
 name "pcd_screen"
+texture "pcd_placeholder.png"
+texrep 1 1
 numvert 4
 0.00400 -0.10200  0.29500
 0.00400 -0.10200 -0.29500
 0.00400  0.11200 -0.29500
 0.00400  0.11200  0.29500
 numsurf 1
-SURF 0x10
+SURF 0x30
 mat 1
 refs 4
 0 0 0
