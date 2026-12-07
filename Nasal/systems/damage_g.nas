@@ -194,13 +194,26 @@ var DAMAGE = {
 
             var vib_x = 0.0;
             var vib_y = 0.0;
+            var sb = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
             if (!on_ground) {
-                # Only subtle low-freq aerodynamic buffet near deep stall (>18 deg AoA)
-                if (d.alpha_deg > 18.0 and d.ias > 95.0) {
-                    var stall_amp = math.clamp((d.alpha_deg - 18.0) * 0.00035, 0.0, 0.0032);
-                    me.buffet_phase += 1.4;
-                    vib_x = math.sin(me.buffet_phase * 2.1) * stall_amp;
-                    vib_y = math.cos(me.buffet_phase * 2.7) * stall_amp;
+                # Balanced, refined tactile airframe buffet (high AoA / hard G / speedbrake / AB rumble)
+                var amp = 0.0;
+                if (d.alpha_deg > 14.0 and d.ias > 95.0) {
+                    amp += math.clamp((d.alpha_deg - 14.0) * 0.00032, 0.0, 0.0028);
+                }
+                if (d.g_load > 4.5) {
+                    amp += math.clamp((d.g_load - 4.5) * 0.00035, 0.0, 0.0018);
+                }
+                if (sb > 0.25 and d.ias > 180.0) {
+                    amp += sb * math.clamp((d.ias - 180.0) / 320.0, 0.0, 1.0) * 0.0014;
+                }
+                if (ab_on) {
+                    amp += 0.0009;
+                }
+                if (amp > 0.0001) {
+                    me.buffet_phase += 1.5;
+                    vib_x = math.sin(me.buffet_phase * 2.1) * amp;
+                    vib_y = math.cos(me.buffet_phase * 2.7) * amp;
                 }
             } else {
                 # Refined runway slab thumps & touchdown jolt
@@ -227,8 +240,8 @@ var DAMAGE = {
                     me.buffet_phase += 1.2 + math.min(gs_mps * 0.04, 2.2);
                     var spd_f = math.clamp(gs_mps / 70.0, 0.06, 1.0);
                     var slab_pos = math.mod(me.gnd_dist_m, 15.0);
-                    var thump = (slab_pos < 1.1) ? math.sin((slab_pos / 1.1) * 3.14159) * 0.0032 * spd_f : 0.0;
-                    var rumble = 0.0014 * spd_f * me._surf_rough;
+                    var thump = (slab_pos < 1.1) ? math.sin((slab_pos / 1.1) * 3.14159) * 0.0040 * spd_f : 0.0;
+                    var rumble = 0.0020 * spd_f * me._surf_rough;
                     vib_x = math.sin(me.buffet_phase * 2.3) * rumble * 0.7;
                     vib_y = math.cos(me.buffet_phase * 3.1) * rumble - thump;
                 }
