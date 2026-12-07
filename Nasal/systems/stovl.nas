@@ -56,7 +56,13 @@ var toggle_hover = func() {
     var cur = hover_cmd_prop.getValue() or 0;
     var nxt = cur ? 0 : 1;
     hover_cmd_prop.setValue(nxt);
-    screen.log.write(nxt ? "F-35B: AUTO-HOVER ENGAGED (50% Throttle = Altitude Hold)" : "F-35B: Auto-Hover Disengaged", 0.2, 1, 0.8);
+    if (!nxt) {
+        # Exit cleanly to CTOL forward flight so nozzle never stays stuck at 90 deg!
+        stovl_cmd_prop.setValue(0);
+        screen.log.write("F-35B: Auto-Hover Disengaged — Transitioning to CTOL", 0.3, 1.0, 0.5);
+    } else {
+        screen.log.write("F-35B: AUTO-HOVER ENGAGED (50% Throttle = Altitude Hold)", 0.2, 1.0, 0.8);
+    }
 };
 
 var quickstart = func() {
@@ -75,6 +81,13 @@ var quickstart = func() {
 var _stovl_loop = maketimer(0.05, func() {
     var thr   = throttle_prop.getValue() or 0.0;
     var blend = stovl_blend_prop.getValue() or 0.0;
+    var ias   = getprop("/velocities/airspeed-kt") or 0.0;
+    # Safety auto-transition to CTOL above 180 KIAS so STOVL never fights high-speed flight
+    if ((stovl_cmd_prop.getValue() or 0) > 0.5 and ias > 180.0) {
+        stovl_cmd_prop.setValue(0);
+        hover_cmd_prop.setValue(0);
+        screen.log.write("F-35B: Airspeed > 180 KIAS — Auto-Transition to CTOL", 0.3, 0.95, 1.0);
+    }
     var n2    = getprop("/engines/engine[0]/n2") or 0.0;
     var run   = (getprop("/engines/engine[0]/running") or 0) and (n2 > 45.0);
 
@@ -113,24 +126,19 @@ var _stovl_loop = maketimer(0.05, func() {
     }
     glow_prop.setValue(math.clamp(glow, 0.0, 1.0));
 
-    # Volumetric Mach shock-diamond flame chemistry (Mirage / F-16 style):
-    # 72..85% Mil Power -> subtle blue-violet core; 85..100% AB -> blazing orange-white shock diamonds!
-    _flicker += 3.1;
-    var flk = math.sin(_flicker) * 0.045 + math.cos(_flicker * 1.7) * 0.025;
+    # Exact F-16 ambient-light-adapted volumetric Mach shock-diamond afterburner (zero fake Mil paint!)
+    _flicker += 2.9;
+    var flk = math.sin(_flicker) * 0.025;
     if (ab_on) {
         var stage = math.clamp((thr - 0.85) / 0.15, 0.0, 1.0);
-        ab_scl_prop.setValue(0.45 + stage * 0.90 + flk);
-        setprop("/f35/engine/ab-density", 0.42 + stage * 0.56 + flk * 0.6);
-        setprop("/f35/engine/ab-r", 0.98);
-        setprop("/f35/engine/ab-g", 0.42 + stage * 0.24);
-        setprop("/f35/engine/ab-b", 0.18 - stage * 0.08);
-    } elsif (run and blend < 0.25 and thr > 0.72) {
-        var mil_f = math.clamp((thr - 0.72) / 0.13, 0.0, 1.0);
-        ab_scl_prop.setValue(0.18 + mil_f * 0.18);
-        setprop("/f35/engine/ab-density", mil_f * 0.16);
-        setprop("/f35/engine/ab-r", 0.35);
-        setprop("/f35/engine/ab-g", 0.48);
-        setprop("/f35/engine/ab-b", 0.95);
+        var red = getprop("/rendering/scene/diffuse/red") or 0.5;
+        ab_scl_prop.setValue(0.32 + stage * 0.72 + flk);
+        # Subtle translucent glow in daylight, rich luminous shock diamonds at dusk/night (exact F-16 formula)
+        var base_dens = math.clamp(1.0 - red * 0.88, 0.12, 0.92);
+        setprop("/f35/engine/ab-density", base_dens * (0.45 + stage * 0.55));
+        setprop("/f35/engine/ab-r", 0.75 + (0.25 - red * 0.25) * 0.5);
+        setprop("/f35/engine/ab-g", 0.25 + (0.75 - red * 0.75) * 0.5);
+        setprop("/f35/engine/ab-b", 0.20 + (0.40 - red * 0.40) * 0.5);
     } else {
         ab_scl_prop.setValue(0.0);
         setprop("/f35/engine/ab-density", 0.0);

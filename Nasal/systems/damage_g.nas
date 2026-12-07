@@ -1,8 +1,7 @@
-# F-35B-Pro Realistic Flight Physics, G-Load Physiology, Buffet & Structural Damage
-# Modeled to F-16 / Saab Viggen realism standards:
-#   - Anti-G suit Blackout / Redout via FlightGear native redout renderer
-#   - Aerodynamic cockpit buffet at high AoA (>13 deg), high G (>5.5G), or high-speed airbrake
-#   - Structural Over-G, Gear Overspeed, Vne overspeed, and Hard-Impact / Gear-Up Crash detection
+# F-35B-Pro Realistic Flight Physics, G-Load Pressure, Auto-GCAS & Structural Damage
+# - Heavy G-force physical head sink / seat pressure + smooth native greyout/blackout (zero annoying buzzing!)
+# - Real pull-out arc Auto-GCAS (Ground Collision Avoidance) Break-X + PULL UP alert up to 8,000 ft AGL
+# - Refined runway concrete-slab thumps & hydraulic touchdown jolt
 
 var DAMAGE = {
     crashed: 0,
@@ -13,10 +12,13 @@ var DAMAGE = {
     over_g_sec: 0.0,
     gear_over_sec: 0.0,
     vne_sec: 0.0,
+    _gcas_prev: 0,
     base_view_x: nil,
     base_view_y: nil,
     base_view_z: nil,
     seat_push: 0.0,
+    g_sink: 0.0,
+    g_lean: 0.0,
     buffet_phase: 0.0,
     gnd_dist_m: 0.0,
     td_jolt: 0.0,
@@ -24,13 +26,14 @@ var DAMAGE = {
     _surf_tick: 0,
 
     init: func() {
-        # Enable FlightGear native G-force Blackout / Redout (F-35B 30-deg reclined seat + ATAGS anti-G suit)
+        # Smooth, heavy fighter G-load greyout/blackout (F-35B 30-deg reclined seat + ATAGS anti-G suit)
         setprop("/sim/rendering/redout/enabled", 1);
-        setprop("/sim/rendering/redout/parameters/blackout-onset-g", 6.2);
-        setprop("/sim/rendering/redout/parameters/blackout-complete-g", 9.0);
-        setprop("/sim/rendering/redout/parameters/redout-onset-g", -2.5);
-        setprop("/sim/rendering/redout/parameters/redout-complete-g", -4.5);
+        setprop("/sim/rendering/redout/parameters/blackout-onset-g", 5.2);
+        setprop("/sim/rendering/redout/parameters/blackout-complete-g", 8.8);
+        setprop("/sim/rendering/redout/parameters/redout-onset-g", -2.2);
+        setprop("/sim/rendering/redout/parameters/redout-complete-g", -4.2);
         setprop("/sim/crashed", 0);
+        setprop("/f35/gcas/warning", 0);
 
         me.crashed = 0;
         me.gear_damaged = 0;
@@ -39,6 +42,7 @@ var DAMAGE = {
         me.over_g_sec = 0.0;
         me.gear_over_sec = 0.0;
         me.vne_sec = 0.0;
+        me._gcas_prev = 0;
 
         f35_bus.register(func(d) { me.update(d); });
     },
@@ -51,29 +55,17 @@ var DAMAGE = {
         me.over_g_sec = 0.0;
         me.gear_over_sec = 0.0;
         me.vne_sec = 0.0;
+        me._gcas_prev = 0;
         setprop("/sim/crashed", 0);
+        setprop("/f35/gcas/warning", 0);
         setprop("/f35/icaws/msg", "NOMINAL");
     },
 
     _trigger_crash: func(reason) {
-        if (me.crashed) {
-            setprop("/f35/gcas/warning", 0);
-            return;
-        }
-
-        # 1b. F-35 / F-16 GCAS (Ground Collision Avoidance System) — Break-X + PULL UP predictor
-        var gcas_warn = 0;
-        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 30.0 and d.agl_ft < 3500.0 and d.ias > 120.0 and d.vs_fpm < -800.0) {
-            var sink_fps = -d.vs_fpm / 60.0;
-            var tti = d.agl_ft / math.max(sink_fps, 1.0);
-            if (tti < 5.5 or (!d.gear_down and d.agl_ft < 250.0 and d.vs_fpm < -1200.0)) {
-                gcas_warn = 1;
-                setprop("/f35/icaws/msg", "PULL UP — TERRAIN");
-            }
-        }
-        setprop("/f35/gcas/warning", gcas_warn);
+        if (me.crashed) return;
         me.crashed = 1;
         setprop("/sim/crashed", 1);
+        setprop("/f35/gcas/warning", 0);
         setprop("/controls/engines/engine[0]/cutoff", 1);
         setprop("/controls/engines/engine[0]/throttle", 0.0);
         setprop("/f35/icaws/msg", "CRASH: " ~ reason);
@@ -83,13 +75,12 @@ var DAMAGE = {
 
     update: func(d) {
         if (getprop("/sim/freeze/replay-state")) return;
-        var dt = 0.05; # 20 Hz Emesary bus
+        var dt = 0.05;
 
         var wow0 = getprop("/gear/gear[0]/wow") or 0;
         var wow1 = getprop("/gear/gear[1]/wow") or 0;
         var wow2 = getprop("/gear/gear[2]/wow") or 0;
         var on_ground = (wow0 or wow1 or wow2);
-        var sb = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
 
         # 1. Crash / Hard-Landing / Belly-Landing Detection
         if (!on_ground and d.agl_ft > 18.0) {
@@ -97,8 +88,7 @@ var DAMAGE = {
             me.last_vs_fpm = d.vs_fpm;
         } elsif (on_ground and me.was_airborne and !me.crashed) {
             me.was_airborne = 0;
-            # Crisp hydraulic touchdown jolt proportional to sink rate
-            me.td_jolt = math.clamp(math.abs(me.last_vs_fpm) / 700.0, 0.25, 1.4);
+            me.td_jolt = math.clamp(math.abs(me.last_vs_fpm) / 800.0, 0.20, 1.2);
             if (!d.gear_down and d.gs > 25.0) {
                 me._trigger_crash("BELLY LANDING (GEAR UP)");
             } elsif (math.abs(d.roll_deg) > 22.0 and d.gs > 40.0) {
@@ -111,14 +101,33 @@ var DAMAGE = {
                 screen.log.write(sprintf("F-35B HARD LANDING (%.0f fpm) - Landing gear stressed!", me.last_vs_fpm), 1.0, 0.7, 0.1);
             }
         }
-        # Terrain impact with gear retracted (low AGL fast contact)
         if (!me.crashed and me.was_airborne and d.agl_ft < 3.5 and !d.gear_down and d.gs > 50.0) {
             me._trigger_crash("TERRAIN IMPACT (GEAR UP)");
         }
 
-        if (me.crashed) return;
+        if (me.crashed) {
+            setprop("/f35/gcas/warning", 0);
+            return;
+        }
 
-        # 2. Structural Over-G Protection & Airframe Failure
+        # 2. F-35 / F-16 Pull-Out Arc Auto-GCAS (reliable up to 8,000 ft AGL in high-speed dives!)
+        var gcas_warn = 0;
+        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.agl_ft < 8000.0 and d.ias > 100.0 and d.vs_fpm < -1000.0) {
+            var sink_fps = -d.vs_fpm / 60.0;
+            # Reaction time (3.5s) + 4G pull-out recovery arc + 200 ft terrain margin
+            var h_warn = sink_fps * 3.5 + (sink_fps * sink_fps) / 160.0 + 200.0;
+            if (d.agl_ft < h_warn or (!d.gear_down and d.agl_ft < 350.0 and d.vs_fpm < -1200.0)) {
+                gcas_warn = 1;
+                setprop("/f35/icaws/msg", "PULL UP — TERRAIN");
+            }
+        }
+        setprop("/f35/gcas/warning", gcas_warn);
+        if (gcas_warn and !me._gcas_prev) {
+            screen.log.write("GCAS WARNING: PULL UP — TERRAIN!", 1.0, 0.20, 0.15);
+        }
+        me._gcas_prev = gcas_warn;
+
+        # 3. Structural Over-G Protection & Airframe Failure
         if (d.g_load > 9.5 or d.g_load < -3.5) {
             me.over_g_sec += dt;
             if (me.over_g_sec > 0.35 and me.over_g_sec < 0.42) {
@@ -134,7 +143,7 @@ var DAMAGE = {
             me.over_g_sec = math.max(0.0, me.over_g_sec - dt * 2.0);
         }
 
-        # 3. Landing Gear Overspeed (>275 kt)
+        # 4. Landing Gear Overspeed (>275 kt) & Vne (>820 KIAS)
         if (!on_ground and d.gear_down and d.ias > 275.0) {
             me.gear_over_sec += dt;
             if (me.gear_over_sec > 2.0 and !me.gear_damaged) {
@@ -146,7 +155,6 @@ var DAMAGE = {
             me.gear_over_sec = 0.0;
         }
 
-        # 4. Vne / Max Mach Overspeed (>820 KIAS or >Mach 1.65)
         if (d.ias > 820.0 or d.mach > 1.65) {
             me.vne_sec += dt;
             if (me.vne_sec > 1.0 and math.mod(int(me.vne_sec * 20), 40) == 0) {
@@ -157,35 +165,47 @@ var DAMAGE = {
             me.vne_sec = 0.0;
         }
 
-        # 5. Aerodynamic Cockpit Buffet (high AoA / high G / high-speed speedbrake)
+        # 5. Smooth Heavy G-Force Body Pressure + Subtle Stall/Ground Feel (NO annoying constant buzz!)
         if ((getprop("/sim/current-view/view-number") or 0) == 0) {
             if (me.base_view_x == nil) {
                 me.base_view_x = getprop("/sim/current-view/x-offset-m") or 0.0;
-                me.base_view_y = getprop("/sim/current-view/y-offset-m") or 0.99;
+                me.base_view_y = getprop("/sim/current-view/y-offset-m") or 1.15;
                 me.base_view_z = getprop("/sim/current-view/z-offset-m") or -4.70;
             }
-            var amp_x = 0.0;
-            var amp_y = 0.0;
+
+            # Smooth physical G-load vertical head compression into ejection seat (+G pushes down, -G lifts up)
+            var target_g_sink = 0.0;
             if (!on_ground) {
-                var amp = 0.0;
-                if (d.alpha_deg > 13.0 and d.ias > 95.0) {
-                    amp += math.clamp((d.alpha_deg - 13.0) * 0.0007, 0.0, 0.008);
-                }
-                if (d.g_load > 5.5) {
-                    amp += math.clamp((d.g_load - 5.5) * 0.0012, 0.0, 0.006);
-                }
-                if (sb > 0.25 and d.ias > 220.0) {
-                    amp += sb * math.clamp((d.ias - 220.0) / 350.0, 0.0, 1.0) * 0.0035;
-                }
-                if (amp > 0.0002) {
-                    me.buffet_phase += 1.9;
-                    amp_x = math.sin(me.buffet_phase * 2.3) * amp;
-                    amp_y = math.cos(me.buffet_phase * 3.1) * amp;
+                target_g_sink = math.clamp(-(d.g_load - 1.0) * 0.0062, -0.048, 0.024);
+            }
+            me.g_sink += (target_g_sink - me.g_sink) * 0.14;
+
+            # Subtle lateral head lean during rapid roll
+            var p_rs = getprop("/fdm/jsbsim/velocities/p-rad_sec") or 0.0;
+            var target_lean = !on_ground ? math.clamp(-p_rs * 0.008, -0.014, 0.014) : 0.0;
+            me.g_lean += (target_lean - me.g_lean) * 0.14;
+
+            # Gentle longitudinal seat pushback on high thrust / afterburner
+            var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
+            var ab_on = getprop("/f35/engine/ab-active") or 0;
+            var eng_run = (getprop("/engines/engine[0]/running") or 0) and (d.n2 > 45.0);
+            var target_push = eng_run ? ((thr * 0.008) + (ab_on ? 0.014 : 0.0)) : 0.0;
+            me.seat_push += (target_push - me.seat_push) * 0.10;
+
+            var vib_x = 0.0;
+            var vib_y = 0.0;
+            if (!on_ground) {
+                # Only subtle low-freq aerodynamic buffet near deep stall (>18 deg AoA)
+                if (d.alpha_deg > 18.0 and d.ias > 95.0) {
+                    var stall_amp = math.clamp((d.alpha_deg - 18.0) * 0.00035, 0.0, 0.0032);
+                    me.buffet_phase += 1.4;
+                    vib_x = math.sin(me.buffet_phase * 2.1) * stall_amp;
+                    vib_y = math.cos(me.buffet_phase * 2.7) * stall_amp;
                 }
             } else {
-                # Ground roll: runway concrete-slab thumps + tarmac/grass rumble + touchdown jolt
+                # Refined runway slab thumps & touchdown jolt
                 var gs_mps = d.gs * 0.51444;
-                if (gs_mps > 1.5) {
+                if (gs_mps > 2.0) {
                     me._surf_tick += 1;
                     if (me._surf_tick >= 15) {
                         me._surf_tick = 0;
@@ -200,49 +220,29 @@ var DAMAGE = {
                                     break;
                                 }
                             }
-                            if (!is_paved) me._surf_rough = 2.6;
+                            if (!is_paved) me._surf_rough = 2.4;
                         }
                     }
                     me.gnd_dist_m += gs_mps * dt;
-                    me.buffet_phase += 1.4 + math.min(gs_mps * 0.05, 2.8);
-                    var spd_f = math.clamp(gs_mps / 65.0, 0.08, 1.0);
-                    # Rhythmic concrete expansion joint thump every ~15 meters
+                    me.buffet_phase += 1.2 + math.min(gs_mps * 0.04, 2.2);
+                    var spd_f = math.clamp(gs_mps / 70.0, 0.06, 1.0);
                     var slab_pos = math.mod(me.gnd_dist_m, 15.0);
-                    var thump = (slab_pos < 1.1) ? math.sin((slab_pos / 1.1) * 3.14159) * 0.0045 * spd_f : 0.0;
-                    var rumble = 0.0024 * spd_f * me._surf_rough;
-                    amp_x = math.sin(me.buffet_phase * 2.7) * rumble * 0.85;
-                    amp_y = math.cos(me.buffet_phase * 3.9) * rumble - thump;
+                    var thump = (slab_pos < 1.1) ? math.sin((slab_pos / 1.1) * 3.14159) * 0.0032 * spd_f : 0.0;
+                    var rumble = 0.0014 * spd_f * me._surf_rough;
+                    vib_x = math.sin(me.buffet_phase * 2.3) * rumble * 0.7;
+                    vib_y = math.cos(me.buffet_phase * 3.1) * rumble - thump;
                 }
                 if (me.td_jolt > 0.02) {
-                    amp_y -= me.td_jolt * 0.012;
+                    vib_y -= me.td_jolt * 0.011;
                     me.td_jolt *= 0.78;
                 } else {
                     me.td_jolt = 0.0;
                 }
             }
-            # Cockpit F135-PW-600 high-thrust / afterburner acoustic rumble + seat pushback inertia
-            var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
-            var ab_on = getprop("/f35/engine/ab-active") or 0;
-            var eng_run = (getprop("/engines/engine[0]/running") or 0) and (d.n2 > 45.0);
-            if (eng_run and thr > 0.65) {
-                var eng_amp = ((thr - 0.65) / 0.35) * (ab_on ? 0.0028 : 0.0011);
-                me.buffet_phase += ab_on ? 2.6 : 1.7;
-                amp_x += math.sin(me.buffet_phase * 4.3) * eng_amp;
-                amp_y += math.cos(me.buffet_phase * 5.1) * eng_amp;
-            }
-            var target_push = eng_run ? ((thr * 0.009) + (ab_on ? 0.014 : 0.0)) : 0.0;
-            me.seat_push += (target_push - me.seat_push) * 0.12;
-            if (me.base_view_z != nil) {
-                setprop("/sim/current-view/z-offset-m", me.base_view_z + me.seat_push);
-            }
-            if (math.abs(amp_x) > 0.0001 or math.abs(amp_y) > 0.0001) {
-                setprop("/sim/current-view/x-offset-m", me.base_view_x + amp_x);
-                setprop("/sim/current-view/y-offset-m", me.base_view_y + amp_y);
-            } elsif (me.buffet_phase != 0.0) {
-                me.buffet_phase = 0.0;
-                setprop("/sim/current-view/x-offset-m", me.base_view_x);
-                setprop("/sim/current-view/y-offset-m", me.base_view_y);
-            }
+
+            setprop("/sim/current-view/x-offset-m", me.base_view_x + me.g_lean + vib_x);
+            setprop("/sim/current-view/y-offset-m", me.base_view_y + me.g_sink + vib_y);
+            setprop("/sim/current-view/z-offset-m", me.base_view_z + me.seat_push);
         }
     }
 };

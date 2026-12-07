@@ -820,7 +820,7 @@ var PCD = {
         ui.hvr_cam_tl = hg.createChild("text")
             .setTranslation(12, 46).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
-            .setColor(0.30, 1.0, 0.55, 0.95).setText("EOTS DOWN-CAM | FLIR");
+            .setColor(0.30, 1.0, 0.55, 0.95).setText("VERTICAL LANDING MAP  [SLATE=RWY  AMBER=SLOPE  BLUE=WATER]");
         ui.hvr_cam_tr = hg.createChild("text")
             .setTranslation(606, 46).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
@@ -890,6 +890,24 @@ var PCD = {
             .moveTo(974, 0).lineTo(965, -5).lineTo(965, 5).close()
             .setColorFill(1.0, 1.0, 1.0, 0.98)
             .setTranslation(0, 118);
+
+        # Live THR % Bar with 50% HOVER neutral line (x: 842..854, y: 66..218)
+        hg.createChild("text")
+            .setTranslation(848, 228).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
+            .setColor(0.30, 0.95, 1.0, 0.92).setText("THR");
+        hg.createChild("path")
+            .rect(842, 66, 12, 152)
+            .setColorFill(0.03, 0.06, 0.05, 1.0)
+            .setStrokeLineWidth(1.0).setColor(0.25, 0.85, 0.85, 0.80);
+        ui.hvr_thr_fill = hg.createChild("path")
+            .rect(844, 68, 8, 148)
+            .setColorFill(0.22, 0.92, 0.96, 0.90)
+            .setStrokeLineWidth(0);
+        # Bright yellow 50% Altitude-Hold reference tick
+        hg.createChild("path")
+            .moveTo(837, 142).lineTo(859, 142)
+            .setStrokeLineWidth(1.8).setColor(1.0, 0.88, 0.18, 0.98);
 
         # Bottom-right STOVL Landing Status Box (x: 626..1014, y: 248..330)
         hg.createChild("path")
@@ -969,11 +987,12 @@ var PCD = {
         var ref_elev = (c_info != nil) ? c_info[0] : (d.alt_ft * 0.3048 - agl_m);
 
         # Sample 2 rows per tick (13 rows -> full refresh every ~0.35s, zero FPS hit!)
+        # Calm high-clarity tactical landing tones (flat ground stays dark & uncluttered; hazards & runways stand out!)
         var flir_cols = [
-            [0.04, 0.10, 0.24], # 0: WATER (FLIR blue-black)
-            [0.34, 0.50, 0.44], # 1: RUNWAY / TARMAC (bright FLIR grey-green)
-            [0.09, 0.25, 0.15], # 2: FLAT LANDABLE (FLIR olive)
-            [0.34, 0.20, 0.07], # 3: SLOPE / OBSTACLE (FLIR amber-brown)
+            [0.03, 0.10, 0.24], # 0: WATER (deep navy)
+            [0.14, 0.25, 0.22], # 1: RUNWAY / TARMAC (sleek tarmac slate)
+            [0.02, 0.05, 0.04], # 2: FLAT LANDABLE (calm dark radar canvas)
+            [0.22, 0.10, 0.03], # 3: SLOPE / OBSTACLE (subtle amber hazard)
         ];
         for (var step = 0; step < 2; step += 1) {
             var r = me.hvr_row;
@@ -991,7 +1010,7 @@ var PCD = {
                 me.hvr_elev[r][c] = res[1];
                 var fc = flir_cols[stype];
                 # Subtle elevation shading for 3D terrain depth perception
-                var shade = math.clamp(1.0 + (res[1] - ref_elev) * 0.015, 0.72, 1.32);
+                var shade = math.clamp(1.0 + (res[1] - ref_elev) * 0.005, 0.88, 1.12);
                 ui.hvr_cells[r][c].setColorFill(
                     math.min(1.0, fc[0] * shade),
                     math.min(1.0, fc[1] * shade),
@@ -1188,7 +1207,11 @@ var PCD = {
 
         var ac_res = me._classify_geod(c_info, ref_elev, 12.0);
         var surf_names = ["WATER", "RUNWAY/TARMAC", "FLAT GROUND", "SLOPE/ROUGH"];
-        var h_thr = int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5);
+        var thr_n = math.clamp(getprop("/controls/engines/engine[0]/throttle") or 0.0, 0.01, 1.0);
+        var h_thr = int(thr_n * 100.0 + 0.5);
+        if (ui.hvr_thr_fill != nil) {
+            ui.hvr_thr_fill.setScale(1.0, thr_n).setTranslation(0, 216.0 * (1.0 - thr_n));
+        }
         ui.hvr_stat3.setText(sprintf("UNDER AC: %s | THR %3d%% | N1 %3d%%",
             surf_names[ac_res[0]], h_thr, int(d.n1)));
     },
