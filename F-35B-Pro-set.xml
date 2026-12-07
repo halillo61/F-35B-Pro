@@ -325,7 +325,7 @@
 			<key><name>d</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
 			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
 			<key><name>r</name><desc>Cycle APG-81 Radar Mode</desc></key>
-			<key><name>Ctrl-E</name><desc>Toggle HMDS Visor HUD</desc></key>
+			<key><name>h</name><desc>Toggle HMDS Visor HUD</desc></key>
 			<key><name>Ctrl-Y</name><desc>Toggle 2D PCD Popup Window</desc></key>
 			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
 			<key><name>m</name><desc>Toggle Master Arm</desc></key>
@@ -378,7 +378,7 @@
             <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
           </item>
           <item>
-            <label>Toggle HMDS Visor HUD (Ctrl+E)</label>
+            <label>Toggle HMDS Visor HUD (h)</label>
             <binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
           </item>
           <item>
@@ -681,8 +681,8 @@
 				<desc>Toggle STOVL Auto-Hover</desc>
 				<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
 			</key>
-			<key n="5">
-				<name>Ctrl-E</name>
+			<key n="104">
+				<name>h</name>
 				<desc>Toggle F-35B HMDS Visor HUD</desc>
 				<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
 			</key>

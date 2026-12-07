@@ -179,7 +179,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-hmds</tooltip-id>
-        <label>Toggle HMDS Visor (Ctrl+E)</label>
+        <label>Toggle HMDS Visor (h)</label>
       </binding>
     </hovered>
   </animation>
