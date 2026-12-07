@@ -5,7 +5,7 @@
 		<livery>
 			<name type="string">Have Glass V (Dark Gunship)</name>
 			<pylons type="bool">false</pylons>
-			<texture>liveries/Default.png</texture>
+			<texture>Liveries/Default.png</texture>
 		</livery>
 	</model>
 </sim>

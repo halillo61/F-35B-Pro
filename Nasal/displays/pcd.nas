@@ -601,10 +601,14 @@ var PCD = {
         me.ui3d.fuel_bar.setScale(1.0, fl_s);
         me.ui3d.fuel_bar.setTranslation(0, 316 * (1.0 - fl_s));
 
+        var sb_pos = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
+        var st_msg = "SYSTEMS: ALL GREEN";
+        if (getprop("/sim/crashed") or 0) st_msg = "!! AIRCRAFT CRASHED !!";
+        elsif (getprop("/controls/fuel/dump-valve") or 0) st_msg = "!! FUEL DUMP ACTIVE !!";
+        elsif (sb_pos > 0.1) st_msg = sprintf(">> SPD BRK %3d%% <<", int(sb_pos * 100));
         me.ui3d.low_txt.setText(sprintf(
             "VS  %+5d fpm  |  AGL %4d ft\n%s",
-            int(d.vs_fpm), int(d.agl_ft),
-            (getprop("/controls/fuel/dump-valve") or 0) ? "!! FUEL DUMP ACTIVE !!" : "SYSTEMS: ALL GREEN"
+            int(d.vs_fpm), int(d.agl_ft), st_msg
         ));
 
         # Bottom softkey LEDs

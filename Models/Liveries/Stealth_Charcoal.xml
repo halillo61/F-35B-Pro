@@ -5,7 +5,7 @@
 		<livery>
 			<name type="string">Stealth Night Charcoal</name>
 			<pylons type="bool">false</pylons>
-			<texture>liveries/Stealth_Charcoal.png</texture>
+			<texture>Liveries/Stealth_Charcoal.png</texture>
 		</livery>
 	</model>
 </sim>

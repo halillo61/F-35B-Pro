@@ -785,7 +785,41 @@
     </key>
     <key n="2">
       <name>Ctrl-B</name>
-      <desc>Toggle Internal Weapons Bay Doors</desc>
+      <desc>Toggle Speedbrakes (Airbrake)</desc>
+      <binding>
+        <command>nasal</command>
+        <script>
+          var sb = (getprop("/controls/flight/speedbrake") or 0) > 0.1 ? 0.0 : 1.0;
+          setprop("/controls/flight/speedbrake", sb);
+          gui.popupTip(sb > 0.5 ? "SPEEDBRAKE: EXTENDED" : "SPEEDBRAKE: RETRACTED");
+        </script>
+      </binding>
+    </key>
+    <key n="106">
+      <name>j</name>
+      <desc>Retract Speedbrakes</desc>
+      <binding>
+        <command>property-adjust</command>
+        <property>/controls/flight/speedbrake</property>
+        <step type="double">-0.25</step>
+        <min type="double">0</min>
+        <max type="double">1</max>
+      </binding>
+    </key>
+    <key n="107">
+      <name>k</name>
+      <desc>Extend Speedbrakes</desc>
+      <binding>
+        <command>property-adjust</command>
+        <property>/controls/flight/speedbrake</property>
+        <step type="double">0.25</step>
+        <min type="double">0</min>
+        <max type="double">1</max>
+      </binding>
+    </key>
+    <key n="66">
+      <name>B</name>
+      <desc>Toggle Internal Weapons Bay Doors (Shift+B)</desc>
       <binding>
         <command>nasal</command>
         <script>f35.toggle_bay_doors();</script>
@@ -823,6 +857,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/systems/electrical_fuel.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/stovl.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/weapons.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/damage_g.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/radar/apg81.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/hmds.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd.nas</file>

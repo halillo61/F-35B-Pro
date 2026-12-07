@@ -5,7 +5,7 @@
 		<livery>
 			<name type="string">Low-Vis Tactical Grey</name>
 			<pylons type="bool">false</pylons>
-			<texture>liveries/LowVis_Tactical.png</texture>
+			<texture>Liveries/LowVis_Tactical.png</texture>
 		</livery>
 	</model>
 </sim>

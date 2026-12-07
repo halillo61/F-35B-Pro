@@ -3627,11 +3627,24 @@
   
     <channel name="Throttle">
 
-        <pure_gain name="throttle-pos-norm">
-            <input>fcs/throttle-cmd-norm</input>
-            <gain>1</gain>
+        <!-- F135-PW-600 FADEC linear-thrust throttle response (strong 50% takeoff/climb like F-16) -->
+        <fcs_function name="throttle-pos-norm">
+            <function>
+                <table>
+                    <independentVar lookup="row">fcs/throttle-cmd-norm</independentVar>
+                    <tableData>
+                        0.00  0.00
+                        0.15  0.35
+                        0.30  0.58
+                        0.50  0.79
+                        0.75  0.94
+                        0.88  0.97
+                        1.00  1.00
+                    </tableData>
+                </table>
+            </function>
             <output>fcs/throttle-pos-norm</output>
-        </pure_gain>
+        </fcs_function>
 
         <pure_gain name="throttle-pos-norm[1]">
             <input>fcs/throttle1</input>
@@ -3666,7 +3679,7 @@
                 <independentVar>gear/gear-cmd-norm</independentVar>
                 <tableData>
                     0    1.0
-                    1    0.7167
+                    1    1.0000
                 </tableData>
             </table>
         </scheduled_gain>
@@ -3675,7 +3688,7 @@
             <input>fcs/speedbrake-scheduler</input>
             <traverse>
                 <setting><position>0</position><time>0</time></setting>
-                <setting><position>60</position><time>1.5</time></setting>
+                <setting><position>60</position><time>0.9</time></setting>
             </traverse>
             <output>fcs/speedbrake-pos-deg</output>
         </kinematic>
@@ -3689,7 +3702,7 @@
 
         <pure_gain name="aero/speedbrake-eff-norm">
             <input>fcs/speedbrake-pos-norm</input>
-            <gain>0.65</gain>
+            <gain>2.20</gain>
         </pure_gain>
     </channel>
 
