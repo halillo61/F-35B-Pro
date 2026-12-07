@@ -31,7 +31,7 @@ var PCD = {
         for (var i = 0; i < 4; i += 1) {
             var x0 = 8 + i * 218;
             var y0 = 34;
-            var g = me.root.createGroup().setTranslation(x0, y0);
+            var g = me.root.createChild("group").setTranslation(x0, y0);
             g.createChild("path")
                 .rect(0, 0, 212, 316)
                 .setColor(0.18, 0.55, 0.72)
@@ -78,7 +78,7 @@ var PCD = {
             return sprintf(
                 "IAS  : %4d kt\nMACH : %.2f\nALT  : %5d ft\nAGL  : %5d ft\nV/S  : %+5d fpm\nHDG  : %03d deg\nPITCH: %+5.1f deg\nROLL : %+5.1f deg\nAOA  : %+5.1f deg\nG    : %4.1f G",
                 int(d.ias), d.mach, int(d.alt_ft), int(d.agl_ft), int(d.vs_fpm),
-                int(d.hdg_deg) % 360, d.pitch_deg, d.roll_deg, d.alpha_deg, d.g_load
+                math.mod(int(d.hdg_deg), 360), d.pitch_deg, d.roll_deg, d.alpha_deg, d.g_load
             );
         }
         if (page == "TSD") {
@@ -87,7 +87,7 @@ var PCD = {
             var rdr_cnt = getprop("/instrumentation/f35-radar/contact-count") or 0;
             return sprintf(
                 "MODE : NAV / TSD\nHDG  : %03d deg\nGS   : %4d kt\nNEXT : %s\nDIST : %5.1f NM\nRDR  : %d contacts\nRNG  : 40 NM\n\n[Click portal to\n cycle pages]",
-                int(d.hdg_deg) % 360, int(d.gs), wp, wpd, rdr_cnt
+                math.mod(int(d.hdg_deg), 360), int(d.gs), wp, wpd, rdr_cnt
             );
         }
         if (page == "ENG") {

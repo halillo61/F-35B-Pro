@@ -820,7 +820,13 @@
 
 	<nasal>
 		<f35>
-			<file>Aircraft/F-35B-Pro/Nasal/fan-yasim.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/core/emesary-init.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/electrical_fuel.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/stovl.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/weapons.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/radar/apg81.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/displays/hmds.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/f35.nas</file>
 			<file>Aircraft/Generic/limits.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/liveries.nas</file>
@@ -835,9 +841,6 @@
 			<file>Aircraft/Generic/aar.nas</file>
 		</aar>
 
-		<rwr>
-			<file>Aircraft/F-35B-Pro/Models/Instruments/bigscreen/radar/rwr.nas</file>
-		</rwr>
 
 		<radardist>
 			<file>Aircraft/Instruments-3d/radardist/radardist.nas</file>
@@ -847,13 +850,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/enav.nas</file>
 		</enav>
 
-		<radar>
-			<file>Aircraft/F-35B-Pro/Models/Instruments/bigscreen/radar/radar.nas</file>
-		</radar>
 
-		<radar2>
-			<file>Aircraft/F-35B-Pro/Models/Instruments/bigscreen/radar/radar2.nas</file>
-		</radar2>
 
 		<terrain-map>
 			<file>Aircraft/F-35B-Pro/Nasal/terrain-map.nas</file>

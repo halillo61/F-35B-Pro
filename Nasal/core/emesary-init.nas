@@ -40,3 +40,4 @@ var _bus_timer = maketimer(0.05, func() { f35_bus.tick(); });
 setlistener("/sim/signals/fdm-initialized", func() {
     _bus_timer.start();
 });
+print("F-35B-Pro core loaded: Emesary + STOVL + HMDS + PCD + APG-81 + SMS");

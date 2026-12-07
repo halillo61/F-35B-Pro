@@ -103,7 +103,7 @@ var HMDS = {
         me.root.setVisible(powered);
         if (!powered) return;
 
-        me.elems.hdg.setText(sprintf("HDG %03d", int(d.hdg_deg + 0.5) % 360));
+        me.elems.hdg.setText(sprintf("HDG %03d", math.mod(int(d.hdg_deg + 0.5), 360)));
         me.elems.ias.setText(sprintf("%3d", int(d.ias + 0.5)));
         me.elems.mach.setText(sprintf("M %.2f", d.mach));
         me.elems.aoa.setText(sprintf("AOA %4.1f", d.alpha_deg));
