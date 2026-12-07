@@ -608,8 +608,8 @@ var PCD = {
         var arm = d.master_arm ? "ARMED" : "SAFE";
         var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
         me.ui3d.eng_txt.setText(sprintf(
-            "F135 N1 : %3d%%\nNOZZLE  : %2d deg\nLIFT FAN: %s\nGEAR    : %s\nMASTER  : %s | BAY:%s\nWPN     : %s\n120C:%d GBU:%d GUN:%d",
-            int(d.n1), int(d.nozzle_deg),
+            "F135 N1 : %3d%%  THR:%3d%%\nNOZZLE  : %2d deg\nLIFT FAN: %s\nGEAR    : %s\nMASTER  : %s | BAY:%s\nWPN     : %s\n120C:%d GBU:%d GUN:%d",
+            int(d.n1), int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5), int(d.nozzle_deg),
             d.stovl > 0.5 ? "ENGAGED" : "STOWED",
             d.gear_down ? "DOWN" : "UP",
             arm, bay, wpn,
@@ -1170,8 +1170,9 @@ var PCD = {
 
         var ac_res = me._classify_geod(c_info, ref_elev, 12.0);
         var surf_names = ["WATER", "RUNWAY/TARMAC", "FLAT GROUND", "SLOPE/ROUGH"];
-        ui.hvr_stat3.setText(sprintf("UNDER AC: %s | N1 %3d%% | FUEL %2.0f%%",
-            surf_names[ac_res[0]], int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0));
+        var h_thr = int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5);
+        ui.hvr_stat3.setText(sprintf("UNDER AC: %s | THR %3d%% | N1 %3d%%",
+            surf_names[ac_res[0]], h_thr, int(d.n1)));
     },
 
     _boot_blink: 0,

@@ -455,8 +455,9 @@ var HMDS = {
         mtxt ~= (d.stovl > 0.1) ? (d.hover ? " | AUTO-HVR" : " | STOVL") : " | CTOL";
         me.elems.mode.setText(mtxt);
         me.elems.mode.setColor(armed ? me.COL_ARM : me.COL_PRI);
-        me.elems.status.setText(sprintf("N1 %3d%% | FUEL %2.0f%%%s%s",
-            int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0,
+        var thr_pct = int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5);
+        me.elems.status.setText(sprintf("THR %3d%% | N1 %3d%% | FUEL %2.0f%%%s%s",
+            thr_pct, int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0,
             d.gear_down ? " | GEAR" : "", me._night_active ? " | GOLD-NV" : ""));
     }
 };
