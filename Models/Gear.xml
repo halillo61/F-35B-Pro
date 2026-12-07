@@ -12,6 +12,16 @@
 		<object-name>gear1.F</object-name>
 		<object-name>gear2.F</object-name>
 		<object-name>gear3.F</object-name>
+		<condition>
+			<greater-than>
+				<property>gear/gear[0]/position-norm</property>
+				<value>0.72</value>
+			</greater-than>
+		</condition>
+	</animation>
+
+	<animation>
+		<type>select</type>
 		<object-name>wheel.L</object-name>
 		<object-name>gear1.L</object-name>
 		<object-name>gear2.L</object-name>
@@ -42,11 +52,11 @@
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
-				<dep>100</dep>
+				<dep>88</dep>
 			</entry>
 			<entry>
 				<ind>0.7</ind>
-				<dep>100</dep>
+				<dep>88</dep>
 			</entry>
 			<entry>
 				<ind>1.0</ind>
