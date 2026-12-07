@@ -1,59 +1,46 @@
+<?xml version="1.0"?>
 <PropertyList>
+  <path>heat.ac</path>
 
-<path>heat.ac</path>
+  <!-- Only visible once thrust exceeds 55% (reheat-glow > 0.05): completely dark at idle/low throttle! -->
+  <animation>
+    <type>select</type>
+    <object-name>heat</object-name>
+    <condition>
+      <greater-than>
+        <property>/f35/engine/reheat-glow</property>
+        <value>0.05</value>
+      </greater-than>
+    </condition>
+  </animation>
 
-<animation>
-<type>select</type>
-<object-name>heat</object-name>
-<condition>
-<property>engines/engine[0]/running</property>
-</condition>
-</animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>heat</object-name>
+    <property>/controls/engines/engine/mixture</property>
+    <interpolation>
+      <entry><ind>0.0</ind><dep>95</dep></entry>
+      <entry><ind>0.5</ind><dep>0</dep></entry>
+      <entry><ind>1.0</ind><dep>0</dep></entry>
+    </interpolation>
+    <center><x-m>4.5</x-m><y-m>0</y-m><z-m>0</z-m></center>
+    <axis><x>0</x><y>1</y><z>0</z></axis>
+  </animation>
 
-<animation>
-<type>rotate</type>
-<object-name>heat</object-name>
-<property>/controls/engines/engine/mixture</property>
-<interpolation>
-<entry>
-<ind>0.0</ind>
-<dep>95</dep>
-</entry>
-<entry>
-<ind>0.5</ind>
-<dep>0</dep>
-</entry>
-<entry>
-<ind>1.0</ind>
-<dep>0</dep>
-</entry>
-</interpolation>
-<center>
-<x-m>4.5</x-m>
-<y-m>0</y-m>
-<z-m>0</z-m>
-</center>
-<axis>
-<x>0</x>
-<y>1</y>
-<z>0</z>
-</axis>
-</animation>
+  <animation>
+    <type>material</type>
+    <object-name>heat</object-name>
+    <emission>
+      <red>1.0</red>
+      <green>0.46</green>
+      <blue>0.12</blue>
+      <factor-prop>/f35/engine/reheat-glow</factor-prop>
+    </emission>
+  </animation>
 
-<animation>
-<type>material</type>
-<object-name>heat</object-name>
-<emission>
-<red>255</red>
-<green>255</green>
-<blue>254</blue>
-</emission>
-</animation>
-
-<animation>
-<type>range</type>
-<min-m>0</min-m>
-<max-m>32000</max-m>
-</animation>
-
+  <animation>
+    <type>range</type>
+    <min-m>0</min-m>
+    <max-m>32000</max-m>
+  </animation>
 </PropertyList>
