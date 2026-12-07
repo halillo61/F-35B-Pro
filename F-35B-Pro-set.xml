@@ -721,6 +721,47 @@
         <script>f35.toggle_fuel_dump();</script>
       </binding>
     </key>
+  
+    <key n="81">
+      <name>Q</name>
+      <desc>APG-81 Radar Cycle Mode</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.APG81.cycle_mode();</script>
+      </binding>
+    </key>
+    <key n="69">
+      <name>E</name>
+      <desc>APG-81 Radar Decrease Range</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.APG81.dec_range();</script>
+      </binding>
+    </key>
+    <key n="82">
+      <name>R</name>
+      <desc>APG-81 Radar Increase Range</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.APG81.inc_range();</script>
+      </binding>
+    </key>
+    <key n="2">
+      <name>Ctrl-B</name>
+      <desc>Toggle Internal Weapons Bay Doors</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.toggle_bay_doors();</script>
+      </binding>
+    </key>
+    <key n="13">
+      <name>Ctrl-M</name>
+      <desc>Toggle Master Arm</desc>
+      <binding>
+        <command>nasal</command>
+        <script>f35.toggle_master_arm();</script>
+      </binding>
+    </key>
   </keyboard>
 	</input>
 
