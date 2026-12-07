@@ -207,9 +207,7 @@ var DAMAGE = {
                 if (sb > 0.25 and d.ias > 180.0) {
                     amp += sb * math.clamp((d.ias - 180.0) / 320.0, 0.0, 1.0) * 0.0014;
                 }
-                if (ab_on) {
-                    amp += 0.0009;
-                }
+                # No continuous shake in level AB cruise (only smooth seat pushback inertia)
                 if (amp > 0.0001) {
                     me.buffet_phase += 1.5;
                     vib_x = math.sin(me.buffet_phase * 2.1) * amp;
