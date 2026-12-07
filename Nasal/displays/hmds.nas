@@ -13,10 +13,10 @@ var HMDS = {
         var sh = getprop("/sim/startup/ysize") or 720;
         var w = 480;
         var h = 360;
-        me.win = canvas.Window.new([w, h], "dialog");
-        me.win.set("title", "F-35B HMDS");
+        me.win = canvas.Window.new([w, h]);
         me.win.setPosition(int((sw - w) / 2), int((sh - h) / 2) - 40);
         me.win.setBool("capture-events", 0);
+        me.win.set("z-index", 10);
 
         var c = me.win.createCanvas();
         c.set("background", "rgba(0,0,0,0)");
@@ -92,15 +92,23 @@ var HMDS = {
         f35_bus.register(func(d) { me.update(d); });
     },
 
+    _set_shown: func(show) {
+        if (me.root != nil) me.root.setVisible(show);
+        if (me.win != nil) {
+            if (show) me.win.show();
+            else me.win.hide();
+        }
+    },
+
     toggle: func() {
         me.enabled = !me.enabled;
-        if (me.root != nil) me.root.setVisible(me.enabled);
+        me._set_shown(me.enabled);
     },
 
     update: func(d) {
         if (me.root == nil) return;
         var powered = (d.bus_volts >= 20.0) and me.enabled;
-        me.root.setVisible(powered);
+        me._set_shown(powered);
         if (!powered) return;
 
         me.elems.hdg.setText(sprintf("HDG %03d", math.mod(int(d.hdg_deg + 0.5), 360)));

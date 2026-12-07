@@ -7,12 +7,12 @@
 
 		<description>Lockheed Martin F-35B Lightning II Pro (JSBSim)</description>
 		<minimum-fg-version>2024.1.0</minimum-fg-version>
-		<author>Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie and Gary Brown</author>
-		<status>0.4.6</status>
+		<author>F-35B Pro Team</author>
+		<status>1.0</status>
 		<rating>
-			<FDM type="int">1</FDM>
-			<systems type="int">2</systems>
-			<cockpit type="int">2</cockpit>
+			<FDM type="int">4</FDM>
+			<systems type="int">4</systems>
+			<cockpit type="int">4</cockpit>
 			<model type="int">5</model>
 		</rating>
 
