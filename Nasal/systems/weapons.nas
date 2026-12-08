@@ -7,6 +7,7 @@ var SMS = {
 
     init: func() {
         setprop("/controls/armament/master-arm", 0);
+        setprop("/controls/armament/drop-aim120", 0);
         setprop("/controls/armament/fire-aim120", 0);
         setprop("/controls/armament/fire-gbu32", 0);
         setprop("/controls/armament/bay-doors", 0);
@@ -74,8 +75,13 @@ var SMS = {
             setprop("/controls/armament/aim120-count", rem);
             if (rem <= 2) setprop("/controls/armament/station[3]/release", 1);
             if (rem <= 0) setprop("/controls/armament/station[4]/release", 1);
-            setprop("/controls/armament/fire-aim120", 1);
-            settimer(func() { setprop("/controls/armament/fire-aim120", 0); }, 0.25);
+            # Two-stage launch: pneumatic drop clear of belly (0.32s) -> rocket motor ignition below fuselage
+            setprop("/controls/armament/drop-aim120", 1);
+            settimer(func() { setprop("/controls/armament/drop-aim120", 0); }, 0.15);
+            settimer(func() {
+                setprop("/controls/armament/fire-aim120", 1);
+                settimer(func() { setprop("/controls/armament/fire-aim120", 0); }, 0.20);
+            }, 0.32);
             var msg = (tgt != "NONE" and tgt != "STBY")
                 ? sprintf("FOX-3! AIM-120C -> %s (%.1f NM) [REM %d]", tgt, dst, rem)
                 : sprintf("FOX-3! AIM-120C MADDOG LAUNCH [REM %d]", rem);
@@ -126,7 +132,7 @@ var SMS = {
             var msg = sprintf("GAU-22 25mm BURST [REM %d]", rds);
             setprop("/controls/armament/last-event", msg);
             gui.popupTip(msg, 1.5);
-            settimer(func() { setprop("/controls/armament/trigger", 0); }, 0.35);
+            settimer(func() { setprop("/controls/armament/trigger", 0); }, 0.38);
             return;
         }
         if (me.firing_busy) return;
@@ -141,6 +147,26 @@ var toggle_bay_doors  = func() { SMS.toggle_bay(); };
 var cycle_weapon      = func() { SMS.cycle_weapon(); };
 var fire_weapon       = func() { SMS.fire(); };
 
+var _spawn_impact_explosion = func(report_path, label) {
+    var path = getprop(report_path) or "";
+    if (size(path) == 0) return;
+    var lat = getprop(path ~ "/impact/latitude-deg");
+    var lon = getprop(path ~ "/impact/longitude-deg");
+    var elev = getprop(path ~ "/impact/elevation-m");
+    if (lat == nil or lon == nil or elev == nil) return;
+    var mdl = geo.put_model("Aircraft/F-35B-Pro/Models/Effects/explosion.xml", lat, lon, elev);
+    screen.log.write("F-35B SMS: " ~ label ~ " IMPACT / DETONATION!", 1.0, 0.45, 0.10);
+    settimer(func() {
+        if (mdl != nil) mdl.remove();
+    }, 8.5);
+};
+
 setlistener("/sim/signals/fdm-initialized", func() {
     SMS.init();
+    setlistener("/sim/ai/aircraft/impact/aim120", func() {
+        _spawn_impact_explosion("/sim/ai/aircraft/impact/aim120", "AIM-120C");
+    }, 0, 0);
+    setlistener("/sim/ai/aircraft/impact/gbu32", func() {
+        _spawn_impact_explosion("/sim/ai/aircraft/impact/gbu32", "GBU-32 JDAM");
+    }, 0, 0);
 });

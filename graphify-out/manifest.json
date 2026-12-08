@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "Models/Liveries/Gear.png": {
-    "mtime": 1796726864.3121824,
-    "seen": 1796769313.7595336,
-    "ast_hash": "a4a79a755f62b410c974e7ad4db427cf",
+    "mtime": 1796770048.7118404,
+    "seen": 1796771128.9692283,
+    "ast_hash": "726df1cbbfa0ce797c3292cf34b4c428",
     "semantic_hash": ""
   },
   "Models/Liveries/LowVis_Tactical.png": {
@@ -507,6 +507,24 @@
     "mtime": 1796726864.4171863,
     "seen": 1796769313.7596278,
     "ast_hash": "427d2ae8af675faa39d9017d88885490",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Matte_NATO_Ghost.png": {
+    "mtime": 1796770043.346638,
+    "seen": 1796771128.969236,
+    "ast_hash": "8ffcf8c41473c1c4eabb756093faac16",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Matte_Night_Graphite.png": {
+    "mtime": 1796770047.353789,
+    "seen": 1796771128.969242,
+    "ast_hash": "ea58d8627d2d17096d93a120ca31fd28",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Matte_USMC_Stealth.png": {
+    "mtime": 1796770039.9135082,
+    "seen": 1796771128.969245,
+    "ast_hash": "d984b4f3a3f7726d4b541ecfcaedf49a",
     "semantic_hash": ""
   }
 }

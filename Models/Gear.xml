@@ -30,7 +30,7 @@
 		<condition>
 			<greater-than>
 				<property>gear/gear[1]/position-norm</property>
-				<value>0.001</value>
+				<value>0.16</value>
 			</greater-than>
 		</condition>
 	</animation>
@@ -45,7 +45,7 @@
 		<condition>
 			<greater-than>
 				<property>gear/gear[2]/position-norm</property>
-				<value>0.001</value>
+				<value>0.16</value>
 			</greater-than>
 		</condition>
 	</animation>
@@ -131,11 +131,11 @@
 				<dep>-90</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.20</ind>
 				<dep>-90</dep>
 			</entry>
 			<entry>
-				<ind>0.9</ind>
+				<ind>0.85</ind>
 				<dep>0</dep>
 			</entry>
 			<entry>
@@ -169,11 +169,11 @@
 				<dep>-90</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.20</ind>
 				<dep>-90</dep>
 			</entry>
 			<entry>
-				<ind>0.9</ind>
+				<ind>0.85</ind>
 				<dep>0</dep>
 			</entry>
 			<entry>
@@ -226,11 +226,11 @@
 				<dep>-90</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.20</ind>
 				<dep>-90</dep>
 			</entry>
 			<entry>
-				<ind>0.9</ind>
+				<ind>0.85</ind>
 				<dep>0</dep>
 			</entry>
 			<entry>
@@ -264,11 +264,11 @@
 				<dep>90</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.20</ind>
 				<dep>90</dep>
 			</entry>
 			<entry>
-				<ind>0.9</ind>
+				<ind>0.85</ind>
 				<dep>0</dep>
 			</entry>
 			<entry>
@@ -324,60 +324,7 @@
 		</axis>
 	</animation>
 	
-<!-- Wheel Spin -->
-
-	<animation>
-		<type>spin</type>
-		<object-name>wheel.F</object-name>
-		<property>gear/gear[0]/rollspeed-ms</property>
-		<factor>32.7</factor>
-		<center>
-			<x-m>-3.745</x-m>
-			<y-m> 0.000</y-m>
-			<z-m>-1.705</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-1</y>
-			<z>0</z>
-		</axis>
-	</animation>
-
-	<animation>
-		<type>spin</type>
-		<object-name>wheel.L</object-name>
-		<property>gear/gear[1]/rollspeed-ms</property>
-		<factor>24.2</factor>
-		<center>
-			<x-m> 1.754</x-m>
-			<y-m>-1.979</y-m>
-			<z-m>-1.602</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-1</y>
-			<z>0</z>
-		</axis>
-	</animation>
-
-	<animation>
-		<type>spin</type>
-		<object-name>wheel.R</object-name>
-		<property>gear/gear[2]/rollspeed-ms</property>
-		<factor>24.2</factor>
-		<center>
-			<x-m> 1.754</x-m>
-			<y-m> 1.979</y-m>
-			<z-m>-1.602</z-m>
-		</center>
-		<axis>
-			<x>0</x>
-			<y>-1</y>
-			<z>0</z>
-		</axis>
-	</animation>
-
-<!-- Gear Compression -->
+<!-- Gear Compression (MUST come before wheel spin so spin stays concentric on wheel axle) -->
 
 	<animation>
 		<type>translate</type>
@@ -418,6 +365,59 @@
 			<x>0</x>
 			<y>0</y>
 			<z>1</z>
+		</axis>
+	</animation>
+
+<!-- Wheel Spin (innermost transform: exact Gear.ac axle centers) -->
+
+	<animation>
+		<type>spin</type>
+		<object-name>wheel.F</object-name>
+		<property>gear/gear[0]/rollspeed-ms</property>
+		<factor>32.7</factor>
+		<center>
+			<x-m>-3.744</x-m>
+			<y-m> 0.000</y-m>
+			<z-m>-1.706</z-m>
+		</center>
+		<axis>
+			<x>0</x>
+			<y>-1</y>
+			<z>0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>spin</type>
+		<object-name>wheel.L</object-name>
+		<property>gear/gear[1]/rollspeed-ms</property>
+		<factor>24.2</factor>
+		<center>
+			<x-m> 1.754</x-m>
+			<y-m>-1.843</y-m>
+			<z-m>-1.603</z-m>
+		</center>
+		<axis>
+			<x>0</x>
+			<y>-1</y>
+			<z>0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>spin</type>
+		<object-name>wheel.R</object-name>
+		<property>gear/gear[2]/rollspeed-ms</property>
+		<factor>24.2</factor>
+		<center>
+			<x-m> 1.754</x-m>
+			<y-m> 1.843</y-m>
+			<z-m>-1.603</z-m>
+		</center>
+		<axis>
+			<x>0</x>
+			<y>-1</y>
+			<z>0</z>
 		</axis>
 	</animation>
 	

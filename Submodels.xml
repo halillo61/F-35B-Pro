@@ -8,7 +8,7 @@
     <trigger>controls/armament/trigger</trigger>
     <speed>2500</speed>
     <repeat>true</repeat>
-    <delay>0.15</delay>
+    <delay>0.025</delay>
     <count>-1</count>
     <x-offset> 21.0 </x-offset>
     <y-offset> 1.50 </y-offset>
@@ -27,7 +27,7 @@
     <trigger>controls/armament/trigger</trigger>
     <speed>2041</speed>
     <repeat>true</repeat>
-    <delay>0.1</delay>
+    <delay>0.025</delay>
     <count>-1</count>
     <x-offset> 21.0</x-offset>
     <y-offset> 1.50 </y-offset>
@@ -51,7 +51,7 @@
     <trigger>controls/armament/trigger</trigger>
     <speed>10</speed>
     <repeat>true</repeat>
-    <delay>0.1</delay>
+    <delay>0.04</delay>
     <count>-1</count>
     <x-offset>-2.50 </x-offset>
     <y-offset> 1.50 </y-offset>
@@ -66,19 +66,41 @@
   </submodel>
 
 
-  <!-- Live 3D AIM-120C AMRAAM Missile Launch from Internal Weapons Bay -->
+  <!-- Stage 1: AIM-120C Pneumatic Ejection Drop clear of Internal Weapons Bay (unlit) -->
+  <submodel>
+    <name>AIM-120C_Drop</name>
+    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120.xml</model>
+    <trigger>controls/armament/drop-aim120</trigger>
+    <speed>0.0</speed>
+    <repeat>false</repeat>
+    <delay>0.05</delay>
+    <count>4</count>
+    <x-offset>0.0</x-offset>
+    <y-offset>-1.7</y-offset>
+    <z-offset>-2.6</z-offset>
+    <pitch-offset>-2.0</pitch-offset>
+    <life>0.34</life>
+    <wind>false</wind>
+    <weight>335.0</weight>
+    <cd>0.12</cd>
+    <eda>0.35</eda>
+    <buoyancy>0.0</buoyancy>
+    <aero-stabilised>true</aero-stabilised>
+  </submodel>
+
+  <!-- Stage 2: Live 3D AIM-120C AMRAAM Rocket Ignition cleanly BELOW fuselage belly -->
   <submodel>
     <name>AIM-120C_Launch</name>
     <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120-live.xml</model>
     <trigger>controls/armament/fire-aim120</trigger>
-    <speed>180.0</speed>
+    <speed>920.0</speed>
     <repeat>false</repeat>
-    <delay>0.1</delay>
+    <delay>0.05</delay>
     <count>4</count>
     <x-offset>0.0</x-offset>
     <y-offset>-1.7</y-offset>
-    <z-offset>-2.2</z-offset>
-    <pitch-offset>-2.5</pitch-offset>
+    <z-offset>-4.5</z-offset>
+    <pitch-offset>-1.5</pitch-offset>
     <life>22.0</life>
     <wind>false</wind>
     <weight>335.0</weight>

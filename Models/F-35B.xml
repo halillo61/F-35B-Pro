@@ -424,11 +424,11 @@
 				<dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.05</ind>
 				<dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.7</ind>
+				<ind>0.18</ind>
 				<dep>85</dep>
 			</entry>
 			<entry>
@@ -456,11 +456,15 @@
 				<dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.05</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>0.16</ind>
 				<dep>-90</dep>
 			</entry>
 			<entry>
-				<ind>0.9</ind>
+				<ind>0.86</ind>
 				<dep>-90</dep>
 			</entry>
 			<entry>
@@ -490,11 +494,11 @@
 				<dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.05</ind>
 				<dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.7</ind>
+				<ind>0.18</ind>
 				<dep>-85</dep>
 			</entry>
 			<entry>
@@ -522,11 +526,15 @@
 				<dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.1</ind>
+				<ind>0.05</ind>
+				<dep>0</dep>
+			</entry>
+			<entry>
+				<ind>0.16</ind>
 				<dep>90</dep>
 			</entry>
 			<entry>
-				<ind>0.9</ind>
+				<ind>0.86</ind>
 				<dep>90</dep>
 			</entry>
 			<entry>
