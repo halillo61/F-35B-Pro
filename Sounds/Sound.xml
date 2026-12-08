@@ -756,6 +756,80 @@
 		</flyby>
 
   
- </fx>
+ 
+<!-- STOVL v2: LiftFan Whine & Ground-Effect Jet Wash -->
+  <engine>
+    <name>STOVL LiftFan Whine</name>
+    <mode>looped</mode>
+    <path>Aircraft/F-35B-Pro/Sounds/Samples/wing-vents.wav</path>
+    <condition>
+      <and>
+        <property>/engines/engine/running</property>
+        <greater-than>
+          <property>/fdm/jsbsim/fcs/stovl-blend</property>
+          <value>0.15</value>
+        </greater-than>
+      </and>
+    </condition>
+    <volume>
+      <property>/fdm/jsbsim/fcs/stovl-blend</property>
+      <factor>0.55</factor>
+      <max>0.65</max>
+    </volume>
+    <pitch>
+      <property>/engines/engine/n2</property>
+      <factor>0.012</factor>
+      <offset>0.65</offset>
+      <max>1.85</max>
+    </pitch>
+  </engine>
+
+  <engine>
+    <name>STOVL Ground Effect Wash</name>
+    <mode>looped</mode>
+    <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-lowfreq.wav</path>
+    <condition>
+      <and>
+        <property>/engines/engine/running</property>
+        <greater-than>
+          <property>/fdm/jsbsim/fcs/stovl-blend</property>
+          <value>0.30</value>
+        </greater-than>
+        <less-than>
+          <property>/position/altitude-agl-ft</property>
+          <value>55.0</value>
+        </less-than>
+      </and>
+    </condition>
+    <volume>
+      <property>/fdm/jsbsim/fcs/stovl-blend</property>
+      <factor>0.65</factor>
+      <max>0.75</max>
+    </volume>
+    <pitch>
+      <offset>0.78</offset>
+    </pitch>
+  </engine>
+
+  <voice>
+    <name>GCAS Pull Up Alert</name>
+    <mode>looped</mode>
+    <path>Aircraft/F-35B-Pro/Sounds/Samples/stall.wav</path>
+    <condition>
+      <greater-than>
+        <property>/f35/gcas/warning</property>
+        <value>0.5</value>
+      </greater-than>
+    </condition>
+    <volume>
+      <offset>0.70</offset>
+      <max>0.85</max>
+    </volume>
+    <pitch>
+      <offset>1.35</offset>
+    </pitch>
+  </voice>
+
+</fx>
 </PropertyList>
 

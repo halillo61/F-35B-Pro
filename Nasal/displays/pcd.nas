@@ -564,7 +564,9 @@ var PCD = {
         if (!powered) return;
 
         var hdg = math.mod(int(d.hdg_deg + 0.5), 360);
-        var stovl_s = d.stovl > 0.5 ? (d.hover ? "AUTO-HOVER" : "STOVL") : "CTOL";
+        var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
+        var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
+        var stovl_s = d.stovl > 0.5 ? (vl_on ? "AUTO-VL" : (d.hover ? (gps_lk ? "HVR-GPS" : "AUTO-HOVER") : "STOVL")) : "CTOL";
         # Sync fuel percentage directly with FlightGear / flight_assist total-fuel-norm
         var fuel_pct = math.clamp(d.fuel_norm, 0.0, 1.0);
         var n1_pct = math.clamp(d.n1 / 100.0, 0.0, 1.0);
@@ -1201,7 +1203,9 @@ var PCD = {
         elsif (d.vs_fpm < -450) ui.hvr_vsi_big.setColor(1.0, 0.75, 0.18, 0.98);
         else ui.hvr_vsi_big.setColor(0.28, 1.0, 0.52, 0.98);
 
-        var mode_s = d.hover ? "AUTO-HOVER" : "MANUAL STOVL";
+        var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
+        var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
+        var mode_s = vl_on ? "AUTO-VL [DESCENT]" : (d.hover ? (gps_lk ? "AUTO-HOVER [GPS LOCK]" : "AUTO-HOVER") : "MANUAL STOVL");
         var gear_s = d.gear_down ? "GEAR DOWN" : "!! GEAR UP !!";
         ui.hvr_stat1.setText(sprintf("%s | NOZ %2d° | %s", mode_s, int(d.nozzle_deg), gear_s));
         ui.hvr_stat1.setColor(d.gear_down ? [0.30, 1.0, 0.55, 0.98] : [1.0, 0.25, 0.22, 0.98]);

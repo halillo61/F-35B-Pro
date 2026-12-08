@@ -495,9 +495,22 @@ var HMDS = {
         var gcas_w = getprop("/f35/gcas/warning") or 0;
         me.elems.gcas_g.setVisible(gcas_w and (me._blink_t < 11));
 
-        # 8. Bottom Status Strip
+        # 8. Bottom Status Strip (with STOVL v2 GPS LOCK, AUTO-VL & Off-Boresight HMDS Look Cue)
         var mtxt = armed ? ("ARM [" ~ wpn ~ "]") : "NAV";
-        mtxt ~= (d.stovl > 0.1) ? (d.hover ? " | AUTO-HVR" : " | STOVL") : " | CTOL";
+        var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
+        var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
+        if (d.stovl > 0.1) {
+            if (vl_on) mtxt ~= " | AUTO-VL [GPS]";
+            elsif (d.hover) mtxt ~= (gps_lk ? " | AUTO-HVR [GPS]" : " | AUTO-HVR");
+            else mtxt ~= " | STOVL";
+        } else {
+            mtxt ~= " | CTOL";
+        }
+        var look_h = getprop("/sim/current-view/heading-offset-deg") or 0.0;
+        if (look_h > 180.0) look_h -= 360.0;
+        if (math.abs(look_h) > 15.0) {
+            mtxt ~= sprintf(" | LOOK %+.0f°", -look_h);
+        }
         me.elems.mode.setText(mtxt);
         me.elems.mode.setColor(armed ? me.COL_ARM : me.COL_PRI);
         var thr_pct = int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5);

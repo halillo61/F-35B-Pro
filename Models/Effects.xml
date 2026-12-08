@@ -238,4 +238,21 @@
 		</offsets>
 	</model>
 	
+
+	<!-- High-G / High-AoA LEX Condensation Vapor (Left & Right) -->
+	<model>
+		<path>Aircraft/F-35B-Pro/Models/Effects/vapor-lex.xml</path>
+		<offsets><x-m> 0.60</x-m><y-m>-1.55</y-m><z-m> 0.35</z-m></offsets>
+	</model>
+	<model>
+		<path>Aircraft/F-35B-Pro/Models/Effects/vapor-lex.xml</path>
+		<offsets><x-m> 0.60</x-m><y-m> 1.55</y-m><z-m> 0.35</z-m></offsets>
+	</model>
+
+	<!-- STOVL / Auto-Hover Ground-Effect Dust Wash -->
+	<model>
+		<path>Aircraft/F-35B-Pro/Models/Effects/stovl-dust.xml</path>
+		<offsets><x-m> 1.50</x-m><y-m> 0.00</y-m><z-m>-2.00</z-m></offsets>
+	</model>
+
 </PropertyList>
