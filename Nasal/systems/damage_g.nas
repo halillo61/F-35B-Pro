@@ -20,6 +20,7 @@ var DAMAGE = {
     g_sink: 0.0,
     g_lean: 0.0,
     buffet_phase: 0.0,
+    _prev_ias: nil,
     gnd_dist_m: 0.0,
     td_jolt: 0.0,
     _surf_rough: 1.0,

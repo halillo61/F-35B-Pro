@@ -373,72 +373,59 @@
 		<menubar>
 			<default>
 				<menu n="100">
-					<label>F-35B</label>
+					<label>F-35B Pro</label>
 					<enabled type="bool">true</enabled>
 					<item>
+						<label>Mission Loadouts (Silah Setleri - 14 Preset)</label>
+						<binding><command>nasal</command><script>f35.open_loadout_dialog();</script></binding>
+					</item>
+					<item>
 						<label>Select Livery</label>
-						<binding>
-							<command>nasal</command>
-							<script>aircraft.livery.dialog.toggle()</script>
-						</binding>
+						<binding><command>nasal</command><script>aircraft.livery.dialog.toggle()</script></binding>
+					</item>
+					<item>
+						<label>Autostart (Battery + F135 Engine)</label>
+						<binding><command>nasal</command><script>f35.autostart();</script></binding>
+					</item>
+					<item>
+						<label>1. Electrical Power ON (})</label>
+						<binding><command>nasal</command><script>f35.power_up_electrical();</script></binding>
+					</item>
+					<item>
+						<label>2. Start F135 Engine (s)</label>
+						<binding><command>nasal</command><script>f35.start_engine();</script></binding>
+					</item>
+					<item>
+						<label>Cold &amp; Dark Shutdown ({)</label>
+						<binding><command>nasal</command><script>f35.shutdown();</script></binding>
+					</item>
+					<item>
+						<label>Toggle STOVL Mode (f)</label>
+						<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
+					</item>
+					<item>
+						<label>Toggle Auto-Hover (d)</label>
+						<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+					</item>
+					<item>
+						<label>Auto Vertical Landing (Shift+D)</label>
+						<binding><command>nasal</command><script>f35.toggle_auto_vl();</script></binding>
+					</item>
+					<item>
+						<label>Toggle HMDS Visor HUD (h)</label>
+						<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
+					</item>
+					<item>
+						<label>Toggle PCD Display (Ctrl+Y)</label>
+						<binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
+					</item>
+					<item>
+						<label>Toggle Fuel Dump (Ctrl+F)</label>
+						<binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
 					</item>
 				</menu>
 			</default>
 		</menubar>
-
-	
-    <menubar>
-      <default>
-        <menu n="100">
-          <label>F-35B Pro</label>
-          <enabled type="bool">true</enabled>
-          <item>
-            <label>Mission Loadouts (Silah Setleri - 14 Preset)</label>
-            <binding><command>nasal</command><script>f35.open_loadout_dialog();</script></binding>
-          </item>
-          <item>
-            <label>Autostart (Battery + F135 Engine)</label>
-            <binding><command>nasal</command><script>f35.autostart();</script></binding>
-          </item>
-          <item>
-            <label>1. Electrical Power ON (})</label>
-            <binding><command>nasal</command><script>f35.power_up_electrical();</script></binding>
-          </item>
-          <item>
-            <label>2. Start F135 Engine (s)</label>
-            <binding><command>nasal</command><script>f35.start_engine();</script></binding>
-          </item>
-          <item>
-            <label>Cold &amp; Dark Shutdown ({)</label>
-            <binding><command>nasal</command><script>f35.shutdown();</script></binding>
-          </item>
-          <item>
-            <label>Toggle STOVL Mode (f)</label>
-            <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
-          </item>
-          <item>
-            <label>Toggle Auto-Hover (d)</label>
-            <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
-          </item>
-          <item>
-            <label>Auto Vertical Landing (Shift+D)</label>
-            <binding><command>nasal</command><script>f35.toggle_auto_vl();</script></binding>
-          </item>
-          <item>
-            <label>Toggle HMDS Visor HUD (h)</label>
-            <binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
-          </item>
-          <item>
-            <label>Toggle PCD Display (Ctrl+Y)</label>
-            <binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
-          </item>
-          <item>
-            <label>Toggle Fuel Dump (Ctrl+F)</label>
-            <binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
-          </item>
-        </menu>
-      </default>
-    </menubar>
 
 	</sim>
 

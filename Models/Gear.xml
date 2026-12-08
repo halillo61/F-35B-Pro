@@ -30,7 +30,7 @@
 		<condition>
 			<greater-than>
 				<property>gear/gear[1]/position-norm</property>
-				<value>0.16</value>
+				<value>0.25</value>
 			</greater-than>
 		</condition>
 	</animation>
@@ -45,7 +45,7 @@
 		<condition>
 			<greater-than>
 				<property>gear/gear[2]/position-norm</property>
-				<value>0.16</value>
+				<value>0.25</value>
 			</greater-than>
 		</condition>
 	</animation>
@@ -115,101 +115,47 @@
 		</axis>
 	</animation>
 
-<!-- Left Gear (retracts cleanly INWARD into belly bay, zero wing/fuselage clipping) -->
+<!-- Left Gear (vertical telescoping retraction straight UP into open wheel bay, zero wing/fuselage clipping) -->
 
 	<animation>
-		<type>rotate</type>
+		<type>translate</type>
 		<object-name>wheel.L</object-name>
 		<object-name>gear1.L</object-name>
 		<object-name>gear2.L</object-name>
 		<object-name>gear3.L</object-name>
-		<object-name>gear4.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>78</dep>
-			</entry>
-			<entry>
-				<ind>0.20</ind>
-				<dep>78</dep>
-			</entry>
-			<entry>
-				<ind>0.85</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>1.05</dep></entry>
+			<entry><ind>0.22</ind><dep>1.05</dep></entry>
+			<entry><ind>0.85</ind><dep>0.00</dep></entry>
+			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<offset-deg>0</offset-deg>
-		<center>
-			<x-m> 1.75</x-m>
-			<y-m>-1.85</y-m>
-			<z-m>-0.55</z-m>
-		</center>
 		<axis>
-			<x>1</x>
+			<x>0</x>
 			<y>0</y>
-			<z>0</z>
+			<z>1</z>
 		</axis>
 	</animation>
 
-	<animation>
-		<type>rotate</type>
-		<object-name>gear2.L</object-name>
-		<property>gear/gear[1]/position-norm</property>
-		<factor>150</factor>
-		<offset-deg>-150</offset-deg>
-		<axis>
-			<x1-m> 1.81</x1-m>
-			<y1-m>-1.88</y1-m>
-			<z1-m>-0.49</z1-m>
-			<x2-m> 1.81</x2-m>
-			<y2-m> 1.88</y2-m>
-			<z2-m>-0.49</z2-m>
-		</axis>
-	</animation>
-
-<!-- Right Gear (retracts cleanly INWARD into belly bay, zero wing/fuselage clipping) -->
+<!-- Right Gear (vertical telescoping retraction straight UP into open wheel bay, zero wing/fuselage clipping) -->
 
 	<animation>
-		<type>rotate</type>
+		<type>translate</type>
 		<object-name>wheel.R</object-name>
 		<object-name>gear1.R</object-name>
 		<object-name>gear2.R</object-name>
 		<object-name>gear3.R</object-name>
-		<object-name>gear4.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>-78</dep>
-			</entry>
-			<entry>
-				<ind>0.20</ind>
-				<dep>-78</dep>
-			</entry>
-			<entry>
-				<ind>0.85</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>1.05</dep></entry>
+			<entry><ind>0.22</ind><dep>1.05</dep></entry>
+			<entry><ind>0.85</ind><dep>0.00</dep></entry>
+			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<offset-deg>0</offset-deg>
-		<center>
-			<x-m> 1.75</x-m>
-			<y-m> 1.85</y-m>
-			<z-m>-0.55</z-m>
-		</center>
 		<axis>
-			<x>1</x>
+			<x>0</x>
 			<y>0</y>
-			<z>0</z>
+			<z>1</z>
 		</axis>
 	</animation>
 	
