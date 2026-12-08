@@ -9,6 +9,12 @@ var pos_v_prop        = props.globals.getNode("/fdm/jsbsim/fcs/hover-pos-hold-v-
 var pos_lock_prop     = props.globals.getNode("/f35/stovl/pos-hold-locked", 1);
 var _gps_lock_lat     = nil;
 var _gps_lock_lon     = nil;
+var _gps_transit      = 0;
+var _gps_tgt_name     = "";
+var _gps_dlg          = nil;
+var gps_tr_prop       = props.globals.getNode("/f35/stovl/gps-transit", 1);
+var gps_dm_prop       = props.globals.getNode("/f35/stovl/gps-dist-m", 1);
+var gps_nm_prop       = props.globals.getNode("/f35/stovl/gps-tgt-name", 1);
 var aug_prop          = props.globals.getNode("/controls/engines/engine[0]/augmentation", 1);
 var throttle_prop     = props.globals.getNode("/controls/engines/engine[0]/throttle", 1);
 var mix_legacy_prop   = props.globals.getNode("/controls/engines/engine[0]/mixture", 1);
@@ -74,29 +80,126 @@ var toggle_hover = func() {
     }
 };
 
-var toggle_auto_vl = func() {
-    var cur = auto_vl_prop.getValue() or 0;
-    if (cur > 0.5) {
-        auto_vl_prop.setValue(0);
-        screen.log.write("F-35B: Auto-VL Aborted — Returning to Auto-Hover", 1.0, 0.85, 0.2);
-        return;
-    }
+var abort_gps_landing = func() {
+    _gps_transit = 0;
+    gps_tr_prop.setBoolValue(0);
+    auto_vl_prop.setValue(0);
+    screen.log.write("F-35B: GPS Landing Aborted — Holding in Auto-Hover", 1.0, 0.85, 0.2);
+};
+
+var fly_and_land_gps = func(lat, lon, label = "GPS") {
     var ias = getprop("/velocities/airspeed-kt") or 0;
     if (ias > 180) {
-        screen.log.write("AUTO-VL INHIBITED: Reduce airspeed below 180 KIAS!", 1, 0.4, 0.2);
+        screen.log.write("GPS-LAND INHIBITED: Reduce airspeed below 180 KIAS!", 1, 0.4, 0.2);
         return;
     }
     if (!(getprop("/engines/engine[0]/running") or 0)) {
-        screen.log.write("AUTO-VL INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
+        screen.log.write("GPS-LAND INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
         return;
     }
     stovl_cmd_prop.setValue(1);
     hover_cmd_prop.setValue(1);
-    auto_vl_prop.setValue(1);
-    _gps_lock_lat = getprop("/position/latitude-deg");
-    _gps_lock_lon = getprop("/position/longitude-deg");
+    _gps_lock_lat = lat;
+    _gps_lock_lon = lon;
+    _gps_tgt_name = label;
     pos_lock_prop.setBoolValue(1);
-    screen.log.write("F-35B: AUTO VERTICAL LANDING (GPS Locked — Soft Touchdown)", 0.2, 1.0, 0.9);
+    gps_nm_prop.setValue(label);
+
+    var cur_lat = getprop("/position/latitude-deg") or lat;
+    var cur_lon = getprop("/position/longitude-deg") or lon;
+    var dN = (lat - cur_lat) * 111320.0;
+    var dE = (lon - cur_lon) * 111320.0 * math.cos(cur_lat * 0.01745329252);
+    var dist = math.sqrt(dN * dN + dE * dE);
+    gps_dm_prop.setDoubleValue(dist);
+
+    if (dist > 6.0) {
+        _gps_transit = 1;
+        gps_tr_prop.setBoolValue(1);
+        auto_vl_prop.setValue(0);
+        throttle_prop.setValue(0.50);
+        screen.log.write(sprintf("F-35B: GPS AUTO-FLY -> %s (%.0f m) then Vertical Land!", label, dist), 0.2, 0.95, 1.0);
+    } else {
+        _gps_transit = 0;
+        gps_tr_prop.setBoolValue(0);
+        auto_vl_prop.setValue(1);
+        screen.log.write("F-35B: AUTO VERTICAL LANDING -> " ~ label, 0.2, 1.0, 0.9);
+    }
+};
+
+var land_nearest_runway = func() {
+    var apt = airportinfo();
+    if (apt == nil) {
+        screen.log.write("GPS-LAND: No nearby airport found!", 1, 0.4, 0.2);
+        return;
+    }
+    var best_rwy = nil;
+    var best_d = 1e9;
+    var clat = getprop("/position/latitude-deg") or 0;
+    var clon = getprop("/position/longitude-deg") or 0;
+    foreach (var rname; keys(apt.runways)) {
+        var r = apt.runways[rname];
+        var dN = (r.lat - clat) * 111320.0;
+        var dE = (r.lon - clon) * 111320.0 * math.cos(clat * 0.01745329252);
+        var d = math.sqrt(dN * dN + dE * dE);
+        if (d < best_d) { best_d = d; best_rwy = r; }
+    }
+    if (best_rwy == nil) {
+        fly_and_land_gps(apt.lat, apt.lon, apt.id);
+    } else {
+        fly_and_land_gps(best_rwy.lat, best_rwy.lon, apt.id ~ " RWY " ~ best_rwy.id);
+    }
+};
+
+var land_route_wp = func() {
+    var wp_idx = getprop("/autopilot/route-manager/current-wp");
+    if (wp_idx == nil or wp_idx < 0) wp_idx = 0;
+    var lat = getprop("/autopilot/route-manager/route/wp[" ~ wp_idx ~ "]/latitude-deg");
+    var lon = getprop("/autopilot/route-manager/route/wp[" ~ wp_idx ~ "]/longitude-deg");
+    var id  = getprop("/autopilot/route-manager/route/wp[" ~ wp_idx ~ "]/id") or "WP";
+    if (lat == nil or lon == nil) {
+        screen.log.write("GPS-LAND: No Route Manager waypoint set! Add one in Route Manager first.", 1, 0.6, 0.2);
+        return;
+    }
+    fly_and_land_gps(lat, lon, id);
+};
+
+var open_gps_land_dialog = func() {
+    if (_gps_dlg != nil) {
+        _gps_dlg.del();
+        _gps_dlg = nil;
+    }
+    _gps_dlg = canvas.Window.new([340, 210], "dialog")
+        .set("title", "F-35B GPS Vertical Landing [Shift+D]");
+    var c = _gps_dlg.createCanvas().set("background", "#101820");
+    var root = c.createGroup();
+    var vbox = canvas.VBoxLayout.new();
+    _gps_dlg.setLayout(vbox);
+
+    var add_btn = func(label, cb) {
+        var b = canvas.gui.widgets.Button.new(root, canvas.style, {})
+            .setText(label);
+        b.listen("clicked", func() {
+            if (_gps_dlg != nil) { _gps_dlg.del(); _gps_dlg = nil; }
+            cb();
+        });
+        vbox.addItem(b);
+    };
+
+    add_btn("1) Land Here (Current Spot)", func() {
+        fly_and_land_gps(getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), "HERE");
+    });
+    add_btn("2) Nearest Runway (Auto-Fly & Land)", func() { land_nearest_runway(); });
+    add_btn("3) Route Waypoint (Auto-Fly & Land)", func() { land_route_wp(); });
+    add_btn("Close", func() {});
+};
+
+var toggle_auto_vl = func() {
+    var cur = auto_vl_prop.getValue() or 0;
+    if (cur > 0.5 or _gps_transit) {
+        abort_gps_landing();
+        return;
+    }
+    open_gps_land_dialog();
 };
 
 var quickstart = func() {
@@ -142,6 +245,8 @@ var _stovl_loop = maketimer(0.05, func() {
     var wow_main  = (getprop("/gear/gear[1]/wow") or 0) and (getprop("/gear/gear[2]/wow") or 0);
 
     if (vl_cmd > 0.5 and wow_main and agl_ft < 6.0) {
+        _gps_transit = 0;
+        gps_tr_prop.setBoolValue(0);
         auto_vl_prop.setValue(0);
         hover_cmd_prop.setValue(0);
         throttle_prop.setValue(0.0);
@@ -163,12 +268,32 @@ var _stovl_loop = maketimer(0.05, func() {
             var hdg_rad = (getprop("/orientation/heading-deg") or 0.0) * 0.01745329252;
             var dN = (_gps_lock_lat - lat) * 111320.0;
             var dE = (_gps_lock_lon - lon) * 111320.0 * math.cos(lat * 0.01745329252);
+            var dist_m = math.sqrt(dN * dN + dE * dE);
+            gps_dm_prop.setDoubleValue(dist_m);
             var dFwd   =  dN * math.cos(hdg_rad) + dE * math.sin(hdg_rad);
             var dRight = -dN * math.sin(hdg_rad) + dE * math.cos(hdg_rad);
-            pos_u_prop.setValue(math.clamp(dFwd * 0.75, -12.0, 12.0));
-            pos_v_prop.setValue(math.clamp(dRight * 0.75, -12.0, 12.0));
+
+            if (_gps_transit) {
+                # Stage 1: Auto-Fly horizontally to chosen GPS target, hold safe altitude
+                throttle_prop.setValue(agl_ft < 55.0 ? 0.62 : 0.50);
+                pos_u_prop.setValue(math.clamp(dFwd * 0.75, -20.0, 28.0));
+                pos_v_prop.setValue(math.clamp(dRight * 0.75, -20.0, 20.0));
+                if (dist_m < 4.0 and gs_kt < 5.0) {
+                    _gps_transit = 0;
+                    gps_tr_prop.setBoolValue(0);
+                    auto_vl_prop.setValue(1);
+                    screen.log.write("F-35B: OVER TARGET (" ~ _gps_tgt_name ~ ") — Starting Vertical Touchdown!", 0.2, 1.0, 0.8);
+                }
+            } else {
+                pos_u_prop.setValue(math.clamp(dFwd * 0.75, -12.0, 12.0));
+                pos_v_prop.setValue(math.clamp(dRight * 0.75, -12.0, 12.0));
+            }
         }
     } else {
+        if (_gps_transit) {
+            _gps_transit = 0;
+            gps_tr_prop.setBoolValue(0);
+        }
         if (_gps_lock_lat != nil) {
             _gps_lock_lat = nil;
             _gps_lock_lon = nil;

@@ -336,9 +336,10 @@ var HMDS = {
             night_f = math.clamp((sun_rad - 1.52) / 0.16, 0.0, 1.0);
         }
         if (night_f > 0.02) {
+            # Crisp night clarity with ZERO gamma washout (prevents milky fog!)
             setprop("/sim/rendering/als-filters/use-filtering", 1);
-            setprop("/sim/rendering/als-filters/brightness", 1.0 + 0.38 * night_f);
-            setprop("/sim/rendering/als-filters/gamma", 0.26 * night_f);
+            setprop("/sim/rendering/als-filters/brightness", 1.0 + 0.12 * night_f);
+            setprop("/sim/rendering/als-filters/gamma", 0.0);
             me._night_active = 1;
         } elsif (me._night_active) {
             setprop("/sim/rendering/als-filters/use-filtering", 0);
@@ -499,8 +500,12 @@ var HMDS = {
         var mtxt = armed ? ("ARM [" ~ wpn ~ "]") : "NAV";
         var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
         var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
+        var gps_tr = (getprop("/f35/stovl/gps-transit") or 0) ? 1 : 0;
+        var gps_dm = getprop("/f35/stovl/gps-dist-m") or 0.0;
+        var gps_nm = getprop("/f35/stovl/gps-tgt-name") or "";
         if (d.stovl > 0.1) {
-            if (vl_on) mtxt ~= " | AUTO-VL [GPS]";
+            if (gps_tr) mtxt ~= sprintf(" | GPS-NAV %s (%.0fm)", gps_nm, gps_dm);
+            elsif (vl_on) mtxt ~= sprintf(" | AUTO-VL [GPS %.0fm]", gps_dm);
             elsif (d.hover) mtxt ~= (gps_lk ? " | AUTO-HVR [GPS]" : " | AUTO-HVR");
             else mtxt ~= " | STOVL";
         } else {
