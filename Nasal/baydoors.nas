@@ -1,7 +1,7 @@
 # used to the animation of the baydoors switch and the baydoors move
 # toggle keystroke or 2 position switch
 
-var cnpy = aircraft.door.new("baydoors", 10);
+var cnpy = aircraft.door.new("baydoors", 0.85);
 var switch = props.globals.getNode("sim/model/F-35B/controls/baydoors/baydoors-switch", 1);
 var pos = props.globals.getNode("baydoors/position-norm", 1);
 

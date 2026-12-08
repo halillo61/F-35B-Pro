@@ -30,9 +30,9 @@
    <vtailarea unit="FT2">   55.16 </vtailarea>
    <vtailarm  unit="FT" >   20.47 </vtailarm>
    <location name="AERORP" unit="IN">
-     <x> 362.24 </x>
+     <x> 364.50 </x>
      <y>   0.00 </y>
-     <z>   0.00 </z>
+     <z> -12.00 </z>
    </location>
    <location name="EYEPOINT" unit="IN">
      <x> 122.84 </x>
@@ -40,7 +40,7 @@
      <z>  36.00 </z>
    </location>
    <location name="VRP" unit="IN">
-     <x>0</x>
+     <x>328.94</x>
      <y>0</y>
      <z>20</z>
    </location>
@@ -74,16 +74,16 @@
 
   <contact type="BOGEY" name="NOSE">
    <location unit="IN">
-     <x>  79.85 </x>
+     <x> 181.50 </x>
      <y>   0.00 </y>
      <z> -58.66 </z>
    </location>
    <static_friction>  0.88 </static_friction>
    <dynamic_friction> 0.62 </dynamic_friction>
    <rolling_friction> 0.032 </rolling_friction>
-   <spring_coeff unit="LBS/FT">       7500.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC">  2600.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 4200.00 </damping_coeff_rebound>
+   <spring_coeff unit="LBS/FT">      12000.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC">  4200.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 6500.00 </damping_coeff_rebound>
    <max_steer unit="DEG"> 52.00 </max_steer>
    <brake_group>NONE</brake_group>
    <retractable>1</retractable>
@@ -91,16 +91,16 @@
 
   <contact type="BOGEY" name="LEFT_MAIN">
    <location unit="IN">
-     <x> 383.26 </x>
+     <x> 398.00 </x>
      <y> -77.92 </y>
      <z> -58.66 </z>
    </location>
    <static_friction>  0.90 </static_friction>
    <dynamic_friction> 0.65 </dynamic_friction>
    <rolling_friction> 0.032 </rolling_friction>
-   <spring_coeff unit="LBS/FT">      21500.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC"> 7200.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 11500.00 </damping_coeff_rebound>
+   <spring_coeff unit="LBS/FT">      35000.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC"> 11000.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 17000.00 </damping_coeff_rebound>
    <max_steer unit="DEG">0</max_steer>
    <brake_group>LEFT</brake_group>
    <retractable>1</retractable>
@@ -108,16 +108,16 @@
 
   <contact type="BOGEY" name="RIGHT_MAIN">
    <location unit="IN">
-     <x> 383.26 </x>
+     <x> 398.00 </x>
      <y>  77.92 </y>
      <z> -58.66 </z>
    </location>
    <static_friction>  0.90 </static_friction>
    <dynamic_friction> 0.65 </dynamic_friction>
    <rolling_friction> 0.032 </rolling_friction>
-   <spring_coeff unit="LBS/FT">      21500.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC"> 7200.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 11500.00 </damping_coeff_rebound>
+   <spring_coeff unit="LBS/FT">      35000.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC"> 11000.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 17000.00 </damping_coeff_rebound>
    <max_steer unit="DEG">0</max_steer>
    <brake_group>RIGHT</brake_group>
    <retractable>1</retractable>
@@ -126,7 +126,7 @@
   <contact type="STRUCTURE" name="LEFT_WING">
     <location unit="IN">
      <x> 368.52 </x>
-     <y> -17.55 </y>
+     <y> -210.60 </y>
      <z> -15.36 </z>
     </location>
     <static_friction>  0.80 </static_friction>
@@ -978,13 +978,10 @@
 
         <switch name="fcs/fly-by-wire/pitch/g-limit-product">
             <description>
+                Keep 0.5 gain on MLG-GND to prevent touchdown pitch-up doubling.
                 The second test is for MPO switch enabled.
-                Source: The Israeli document.
             </description>
             <default value="0.5"/>
-            <test logic="AND" value="1.0">
-                fcs/fly-by-wire/MLG-GND == 1
-            </test>
             <test logic="AND" value="1.0">
                 fcs/fbw-override == 1
                 aero/alpha-deg   gt 29
@@ -3544,7 +3541,6 @@
             <input>fcs/fly-by-wire/lef/lef-pos-deg</input>
             <gain>1</gain>
             <output>fcs/lef-pos-deg</output>
-            <output>fcs/flap-pos-norm</output>
         </pure_gain>
 
         <!-- the below components rounds flaps position in degrees to zero decimal points: -->
@@ -3716,7 +3712,7 @@
 
         <pure_gain name="aero/speedbrake-eff-norm">
             <input>fcs/speedbrake-pos-norm</input>
-            <gain>2.20</gain>
+            <gain>1.15</gain>
         </pure_gain>
     </channel>
 

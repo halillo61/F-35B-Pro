@@ -12,6 +12,11 @@ var SMS = {
         setprop("/controls/armament/bay-doors", 0);
         setprop("/controls/f35/bay-doors", 0);
         setprop("/controls/doors/bay-doors", 0);
+        setprop("/baydoors/position-norm", 0);
+        setprop("/sim/weight[3]/selected", "AIM-120 + GBU-12");
+        setprop("/sim/weight[4]/selected", "AIM-120 + GBU-12");
+        setprop("/controls/armament/station[3]/release", 0);
+        setprop("/controls/armament/station[4]/release", 0);
         setprop("/controls/armament/aim120-count", 4);
         setprop("/controls/armament/gbu32-count", 2);
         setprop("/controls/armament/gun-rounds", 180);
@@ -28,12 +33,22 @@ var SMS = {
         gui.popupTip(nxt ? "MASTER ARM: ARMED" : "MASTER ARM: SAFE");
     },
 
+    _set_bay: func(open_flag) {
+        var v = open_flag ? 1 : 0;
+        setprop("/controls/armament/bay-doors", v);
+        setprop("/controls/f35/bay-doors", v);
+        setprop("/controls/doors/bay-doors", v);
+        if (contains(globals, "baydoors") and baydoors != nil) {
+            baydoors.baydoors_switch(v ? 1 : -1);
+        } else {
+            interpolate("/baydoors/position-norm", v, 0.85);
+        }
+    },
+
     toggle_bay: func() {
         var cur = getprop("/controls/armament/bay-doors") or 0;
         var nxt = cur ? 0 : 1;
-        setprop("/controls/armament/bay-doors", nxt);
-        setprop("/controls/f35/bay-doors", nxt);
-        setprop("/controls/doors/bay-doors", nxt);
+        me._set_bay(nxt);
         screen.log.write(nxt ? "F-35B SMS: Internal Weapons Bay OPEN" : "F-35B SMS: Internal Weapons Bay CLOSED", 0.3, 0.9, 1.0);
     },
 
@@ -57,6 +72,8 @@ var SMS = {
             }
             rem -= 1;
             setprop("/controls/armament/aim120-count", rem);
+            if (rem <= 2) setprop("/controls/armament/station[3]/release", 1);
+            if (rem <= 0) setprop("/controls/armament/station[4]/release", 1);
             setprop("/controls/armament/fire-aim120", 1);
             settimer(func() { setprop("/controls/armament/fire-aim120", 0); }, 0.25);
             var msg = (tgt != "NONE" and tgt != "STBY")
@@ -84,11 +101,9 @@ var SMS = {
             gui.popupTip(msg, 3.0);
         }
         settimer(func() {
-            setprop("/controls/armament/bay-doors", 0);
-            setprop("/controls/f35/bay-doors", 0);
-            setprop("/controls/doors/bay-doors", 0);
+            SMS._set_bay(0);
             SMS.firing_busy = 0;
-        }, 1.8);
+        }, 1.6);
     },
 
     fire: func() {
@@ -116,10 +131,8 @@ var SMS = {
         }
         if (me.firing_busy) return;
         me.firing_busy = 1;
-        setprop("/controls/armament/bay-doors", 1);
-        setprop("/controls/f35/bay-doors", 1);
-        setprop("/controls/doors/bay-doors", 1);
-        settimer(func() { SMS._release_ordnance(w); }, 0.5);
+        me._set_bay(1);
+        settimer(func() { SMS._release_ordnance(w); }, 0.95);
     }
 };
 

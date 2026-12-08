@@ -1,0 +1,512 @@
+{
+  "Docs/F-35B-Pro-Manual.md": {
+    "mtime": 1796726864.25218,
+    "seen": 1796769313.7594304,
+    "ast_hash": "c39c938b03f54bada96016622cb2d8c3",
+    "semantic_hash": ""
+  },
+  "License.txt": {
+    "mtime": 1796726864.2551801,
+    "seen": 1796769313.759458,
+    "ast_hash": "d32239bcb673463ab874e80d47fae504",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796726864.3751848,
+    "seen": 1796769313.7594628,
+    "ast_hash": "c8f762fbed75f3a8fc867503ccd87248",
+    "semantic_hash": ""
+  },
+  "Models/Chrome.png": {
+    "mtime": 1796726864.2551801,
+    "seen": 1796769313.7594655,
+    "ast_hash": "7c812d333c09e9be564d8c2646e00275",
+    "semantic_hash": ""
+  },
+  "Models/Effects/Afterburner/transparent.png": {
+    "mtime": 1796726864.2591803,
+    "seen": 1796769313.7594676,
+    "ast_hash": "a2efc51317ee38676e3fc57e9a0e42ec",
+    "semantic_hash": ""
+  },
+  "Models/Effects/Engine/Fire.png": {
+    "mtime": 1796726864.2591803,
+    "seen": 1796769313.7594697,
+    "ast_hash": "05b900b2aa1d6f762974770e18dc8447",
+    "semantic_hash": ""
+  },
+  "Models/Effects/Engine/Noise.png": {
+    "mtime": 1796726864.2601805,
+    "seen": 1796769313.7594724,
+    "ast_hash": "cf127693ec0b8e201c8f28074b950da5",
+    "semantic_hash": ""
+  },
+  "Models/Effects/Vapour/fx.png": {
+    "mtime": 1796726864.2611804,
+    "seen": 1796769313.7594745,
+    "ast_hash": "acde574c13f8e6d0e85712899923720d",
+    "semantic_hash": ""
+  },
+  "Models/Effects/Vapour/vapour.png": {
+    "mtime": 1796726864.2611804,
+    "seen": 1796769313.7594762,
+    "ast_hash": "779b762e68cb3b941944b91b83ff5e02",
+    "semantic_hash": ""
+  },
+  "Models/Effects/Wash/puff.png": {
+    "mtime": 1796726864.2621806,
+    "seen": 1796769313.7594783,
+    "ast_hash": "ef1e86c52d0c0e8e55f651ad38b3a269",
+    "semantic_hash": ""
+  },
+  "Models/Effects/boom/fx.png": {
+    "mtime": 1796726864.2631805,
+    "seen": 1796769313.75948,
+    "ast_hash": "acde574c13f8e6d0e85712899923720d",
+    "semantic_hash": ""
+  },
+  "Models/Effects/flack.png": {
+    "mtime": 1796726864.2641807,
+    "seen": 1796769313.7594826,
+    "ast_hash": "fe0b8ead0affe3edc5a37a749bfee6fd",
+    "semantic_hash": ""
+  },
+  "Models/Effects/flame.png": {
+    "mtime": 1796726864.2641807,
+    "seen": 1796769313.7594848,
+    "ast_hash": "80d50ff0538eb4d44593f433b96b3248",
+    "semantic_hash": ""
+  },
+  "Models/Effects/heat.png": {
+    "mtime": 1796726864.2641807,
+    "seen": 1796769313.7594867,
+    "ast_hash": "3ebfd9d0ecdeb008f7838727247a239f",
+    "semantic_hash": ""
+  },
+  "Models/Effects/lightsR/interior-lights/colors.png": {
+    "mtime": 1796726864.2651806,
+    "seen": 1796769313.7594886,
+    "ast_hash": "f109770d465c6ccf3b817c841651a5d2",
+    "semantic_hash": ""
+  },
+  "Models/Effects/lightsR/lights.png": {
+    "mtime": 1796726864.2661805,
+    "seen": 1796769313.7594903,
+    "ast_hash": "f67be9dbcde25fd9f811d0f1a721b74b",
+    "semantic_hash": ""
+  },
+  "Models/Effects/lightsR/panel-light/panel-light.png": {
+    "mtime": 1796726864.2671807,
+    "seen": 1796769313.7594924,
+    "ast_hash": "4ca6f6766a3d15e01d30b666dfbf6e3b",
+    "semantic_hash": ""
+  },
+  "Models/Effects/plume.png": {
+    "mtime": 1796726864.2671807,
+    "seen": 1796769313.7594945,
+    "ast_hash": "7bf47a838ed2cea2df1e63a20407e30d",
+    "semantic_hash": ""
+  },
+  "Models/Effects/puff.png": {
+    "mtime": 1796726864.2671807,
+    "seen": 1796769313.7594967,
+    "ast_hash": "adb0c58898425a7cef0cb9a59200e1c3",
+    "semantic_hash": ""
+  },
+  "Models/Effects/smoke.png": {
+    "mtime": 1796726864.2681806,
+    "seen": 1796769313.7594988,
+    "ast_hash": "779b762e68cb3b941944b91b83ff5e02",
+    "semantic_hash": ""
+  },
+  "Models/Glass.png": {
+    "mtime": 1796726864.2801812,
+    "seen": 1796769313.7595005,
+    "ast_hash": "6672671184127229d27928233a9a0784",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/MFD/ai/ati.png": {
+    "mtime": 1796726864.281181,
+    "seen": 1796769313.7595024,
+    "ast_hash": "3b6fc08cc27c47f04ad180aefd1f80c0",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/MFD/alt/flightdeck.png": {
+    "mtime": 1796726864.2821813,
+    "seen": 1796769313.7595048,
+    "ast_hash": "a21b70909bb06e81a93a1748a01e3e2f",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/MFD/alt/stby-alt.png": {
+    "mtime": 1796726864.2821813,
+    "seen": 1796769313.759507,
+    "ast_hash": "156741e9632a4420e64226b0ec20456f",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/MFD/asi/asi-face-1.png": {
+    "mtime": 1796726864.2821813,
+    "seen": 1796769313.7595088,
+    "ast_hash": "23f0c4129ab7e0db8eac37289bc0f028",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/MFD/res/terrain-gradient.png": {
+    "mtime": 1796726864.2851813,
+    "seen": 1796769313.7595108,
+    "ast_hash": "bd4ed89ce4399ecafac8ec90972ec5c0",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/PCD/hazard_stripes.png": {
+    "mtime": 1796726864.2871814,
+    "seen": 1796769313.759513,
+    "ast_hash": "be0198632b1486010183cc58c5b2715c",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/PCD/pcd_placeholder.png": {
+    "mtime": 1796726864.2871814,
+    "seen": 1796769313.7595146,
+    "ast_hash": "9218a1d434dbb7a31966cf29575379ed",
+    "semantic_hash": ""
+  },
+  "Models/Instruments/PCD/sfd_placeholder.png": {
+    "mtime": 1796726864.2871814,
+    "seen": 1796769313.7595165,
+    "ast_hash": "de4652627f55883ee48de8a3f549f0e8",
+    "semantic_hash": ""
+  },
+  "Models/Lights/light-gradient-lamp.png": {
+    "mtime": 1796726864.2881815,
+    "seen": 1796769313.7595184,
+    "ast_hash": "6bf9b905383b07a251d338dc85bebb5a",
+    "semantic_hash": ""
+  },
+  "Models/Lights/lights.png": {
+    "mtime": 1796726864.2881815,
+    "seen": 1796769313.7595203,
+    "ast_hash": "a2a105dd06df2cc38d7049a3a5cff78b",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Arctic_Ghost.png": {
+    "mtime": 1796726864.2981818,
+    "seen": 1796769313.759522,
+    "ast_hash": "7d88d2394083379ad3343cc0b33a1251",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Default-Map.png": {
+    "mtime": 1796726864.3001819,
+    "seen": 1796769313.759524,
+    "ast_hash": "bbbaf8cfba831c9b04fc99191e73b74c",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Default.png": {
+    "mtime": 1796726864.3111823,
+    "seen": 1796769313.7595258,
+    "ast_hash": "9d912e678eba04368e9abb4bdf7430f0",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Engine-Map.png": {
+    "mtime": 1796726864.3121824,
+    "seen": 1796769313.759528,
+    "ast_hash": "e8f019babe934265a12a0716a99d4939",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Engine.png": {
+    "mtime": 1796726864.3121824,
+    "seen": 1796769313.75953,
+    "ast_hash": "beb93e0d81e5a73b5f37b131d9cc6d20",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Gear-Map.png": {
+    "mtime": 1796726864.3121824,
+    "seen": 1796769313.7595317,
+    "ast_hash": "de006aa828be035cf68d7aeced258616",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Gear.png": {
+    "mtime": 1796726864.3121824,
+    "seen": 1796769313.7595336,
+    "ast_hash": "a4a79a755f62b410c974e7ad4db427cf",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/LowVis_Tactical.png": {
+    "mtime": 1796726864.325183,
+    "seen": 1796769313.7595356,
+    "ast_hash": "890dd279baace86fcac2e336832c8884",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Panel.png": {
+    "mtime": 1796726864.325183,
+    "seen": 1796769313.7595375,
+    "ast_hash": "28ea070c00c19889e551e1b4378ffe75",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Pylons.png": {
+    "mtime": 1796726864.325183,
+    "seen": 1796769313.7595391,
+    "ast_hash": "70f04affc11b2bec8131910526bfa50c",
+    "semantic_hash": ""
+  },
+  "Models/Liveries/Stealth_Charcoal.png": {
+    "mtime": 1796726864.3411834,
+    "seen": 1796769313.759541,
+    "ast_hash": "42f8ad08ef9b67f7187360a767672d2b",
+    "semantic_hash": ""
+  },
+  "Models/Payload/Pylons.png": {
+    "mtime": 1796726864.3421834,
+    "seen": 1796769313.7595427,
+    "ast_hash": "70f04affc11b2bec8131910526bfa50c",
+    "semantic_hash": ""
+  },
+  "Models/Payload/Tank/Tank.png": {
+    "mtime": 1796726864.3441834,
+    "seen": 1796769313.7595477,
+    "ast_hash": "dc0dd672db91a1f2a79c04dbfdacc116",
+    "semantic_hash": ""
+  },
+  "Models/Payload/agm65/AGM-65.png": {
+    "mtime": 1796726864.3471837,
+    "seen": 1796769313.7595494,
+    "ast_hash": "5e4a0b44bfa605a53e7ad411d2ab8f01",
+    "semantic_hash": ""
+  },
+  "Models/Payload/aim120/AIM-120.png": {
+    "mtime": 1796726864.3481836,
+    "seen": 1796769313.7595515,
+    "ast_hash": "e7f40d6aed18ac25c79873e76ccad6e0",
+    "semantic_hash": ""
+  },
+  "Models/Payload/aim9/AIM-9.png": {
+    "mtime": 1796726864.3491838,
+    "seen": 1796769313.7595534,
+    "ast_hash": "bf3989d3f843cdd98b2a04d859f844f9",
+    "semantic_hash": ""
+  },
+  "Models/Payload/gbu16/GBU-16.png": {
+    "mtime": 1796726864.3551838,
+    "seen": 1796769313.7595556,
+    "ast_hash": "c14181aa00529eedc9bc0aed4e634dd9",
+    "semantic_hash": ""
+  },
+  "Models/Payload/mk82/mk-82.png": {
+    "mtime": 1796726864.356184,
+    "seen": 1796769313.7595577,
+    "ast_hash": "8253566bb70a6ca1ee5dc1e71cc5d854",
+    "semantic_hash": ""
+  },
+  "Previews/preview-afterburner.jpg": {
+    "mtime": 1796726864.3721845,
+    "seen": 1796769313.7595596,
+    "ast_hash": "4a53c51bc65725e0f01de13407f12c08",
+    "semantic_hash": ""
+  },
+  "Previews/preview-cockpit.jpg": {
+    "mtime": 1796726864.3731847,
+    "seen": 1796769313.7595618,
+    "ast_hash": "5aca539af029693fe85189c3762e01de",
+    "semantic_hash": ""
+  },
+  "Previews/preview-exterior.jpg": {
+    "mtime": 1796726864.3741846,
+    "seen": 1796769313.7595634,
+    "ast_hash": "cfcadeaeb38f452a3a576bc5f02bd796",
+    "semantic_hash": ""
+  },
+  "Previews/preview-stovl.jpg": {
+    "mtime": 1796726864.3751848,
+    "seen": 1796769313.7595654,
+    "ast_hash": "d7815bdfa5b4595927499c0daec1a5f6",
+    "semantic_hash": ""
+  },
+  "Previews/preview-vapor.jpg": {
+    "mtime": 1796726864.3751848,
+    "seen": 1796769313.7595673,
+    "ast_hash": "495f82e3e37b6d6f9d31c30a147a35b9",
+    "semantic_hash": ""
+  },
+  "Splash.png": {
+    "mtime": 1796726864.4211864,
+    "seen": 1796769313.7595692,
+    "ast_hash": "39043e65678bf154ffb8bb7ae6888dc0",
+    "semantic_hash": ""
+  },
+  "thumbnail.jpg": {
+    "mtime": 1796726864.4221864,
+    "seen": 1796769313.7595706,
+    "ast_hash": "4c255a197196318278f9fed0aee59d32",
+    "semantic_hash": ""
+  },
+  "Sounds/Geforce.wav": {
+    "mtime": 1796726864.3781848,
+    "seen": 1796769313.7595727,
+    "ast_hash": "13e162b26fd5870a1f6e1301b8f42b3f",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/canopy-close2.wav": {
+    "mtime": 1796726864.3791847,
+    "seen": 1796769313.7595744,
+    "ast_hash": "49f88d61793e9b8353a924e14b1850f3",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/click.wav": {
+    "mtime": 1796726864.3791847,
+    "seen": 1796769313.7595763,
+    "ast_hash": "ecac1693f00b28d3219fbd9122af119f",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/cockpit.wav": {
+    "mtime": 1796726864.380185,
+    "seen": 1796769313.7595785,
+    "ast_hash": "f9f26b14ca69d6fe6697f224cf1ce94d",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/engine-exhaust.wav": {
+    "mtime": 1796726864.382185,
+    "seen": 1796769313.7595804,
+    "ast_hash": "762abdc821b90886ef6b38606e4cfb82",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/engine-intake.wav": {
+    "mtime": 1796726864.384185,
+    "seen": 1796769313.7595823,
+    "ast_hash": "21c1e8e8bf5640dbfea14bd46e6e47b2",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/engine-lowfreq-old1.wav": {
+    "mtime": 1796726864.3861852,
+    "seen": 1796769313.759584,
+    "ast_hash": "5c1f1664517a981553305dd4e4511049",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/engine-lowfreq.wav": {
+    "mtime": 1796726864.3881853,
+    "seen": 1796769313.759586,
+    "ast_hash": "fd41b9e41dcd6179a87ca9d323f93beb",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/flaps.wav": {
+    "mtime": 1796726864.3921852,
+    "seen": 1796769313.7595878,
+    "ast_hash": "24f17f1543731b434d4939288853230a",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/gear-lck.wav": {
+    "mtime": 1796726864.3921852,
+    "seen": 1796769313.7595894,
+    "ast_hash": "c0d024492730f3807774149a14fbfc4b",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/gear.wav": {
+    "mtime": 1796726864.3961854,
+    "seen": 1796769313.7595913,
+    "ast_hash": "599ef3dabae05d933d22a5ac56a193f4",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/gunfire_1.wav": {
+    "mtime": 1796726864.3961854,
+    "seen": 1796769313.7595932,
+    "ast_hash": "4f38cd6a14d33daa7888f8dbf86c621a",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/jet.wav": {
+    "mtime": 1796726864.3971856,
+    "seen": 1796769313.7595952,
+    "ast_hash": "ab43e3f8d87ee5b6116da753f347eea1",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/reheat-ignite.wav": {
+    "mtime": 1796726864.3981855,
+    "seen": 1796769313.7595973,
+    "ast_hash": "ea2e01991c562dd8cacf4a738dcfc515",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/reheat.wav": {
+    "mtime": 1796726864.3991857,
+    "seen": 1796769313.7595994,
+    "ast_hash": "b9226826dba2b67bd22200098d8255b7",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/rumble.wav": {
+    "mtime": 1796726864.4001856,
+    "seen": 1796769313.7596018,
+    "ast_hash": "433772169e156d0a7036dbdf32148b41",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/shlock.wav": {
+    "mtime": 1796726864.4001856,
+    "seen": 1796769313.759604,
+    "ast_hash": "d7072f28418fbd9ec07bba20ab6b5da2",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/slide.wav": {
+    "mtime": 1796726864.4001856,
+    "seen": 1796769313.7596061,
+    "ast_hash": "948ec609de0dbe150626d2d39f63f577",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/squeal.wav": {
+    "mtime": 1796726864.4001856,
+    "seen": 1796769313.759608,
+    "ast_hash": "7688e7bfcd15f8a75169e360f536b58f",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/stall.wav": {
+    "mtime": 1796726864.4001856,
+    "seen": 1796769313.75961,
+    "ast_hash": "1d4ca14984e03beaadd539ebb1c02244",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/whine.wav": {
+    "mtime": 1796726864.4011858,
+    "seen": 1796769313.7596118,
+    "ast_hash": "6e443fd72b139a119f6406f3b4db91e4",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/wind.wav": {
+    "mtime": 1796726864.4011858,
+    "seen": 1796769313.7596138,
+    "ast_hash": "7736ae2226906fdb2b3a51bd67eaa67a",
+    "semantic_hash": ""
+  },
+  "Sounds/Samples/wing-vents.wav": {
+    "mtime": 1796726864.4031856,
+    "seen": 1796769313.7596157,
+    "ast_hash": "3cd04bd9752376355a67013f25ebba08",
+    "semantic_hash": ""
+  },
+  "Sounds/flyby.wav": {
+    "mtime": 1796726864.409186,
+    "seen": 1796769313.7596178,
+    "ast_hash": "48aaddeb0f4803392cd916606cdc654e",
+    "semantic_hash": ""
+  },
+  "Sounds/fuellow.wav": {
+    "mtime": 1796726864.410186,
+    "seen": 1796769313.75962,
+    "ast_hash": "1a7882027bf51ac1c0e9f0c021f0c651",
+    "semantic_hash": ""
+  },
+  "Sounds/geforce1.wav": {
+    "mtime": 1796726864.411186,
+    "seen": 1796769313.7596216,
+    "ast_hash": "ff00748f95f218b19ce6dbfc03b1c3a6",
+    "semantic_hash": ""
+  },
+  "Sounds/gunfire.wav": {
+    "mtime": 1796726864.413186,
+    "seen": 1796769313.7596238,
+    "ast_hash": "0f143a35de7ed72cd9b3b74a0315aa5c",
+    "semantic_hash": ""
+  },
+  "Sounds/reheat.wav": {
+    "mtime": 1796726864.4141862,
+    "seen": 1796769313.7596257,
+    "ast_hash": "b9226826dba2b67bd22200098d8255b7",
+    "semantic_hash": ""
+  },
+  "Sounds/sonicboom.wav": {
+    "mtime": 1796726864.4171863,
+    "seen": 1796769313.7596278,
+    "ast_hash": "427d2ae8af675faa39d9017d88885490",
+    "semantic_hash": ""
+  }
+}

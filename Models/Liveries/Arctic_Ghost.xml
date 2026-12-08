@@ -1,12 +1,16 @@
 <?xml version="1.0"?>
 <PropertyList>
-<sim>
-	<model>
-		<livery>
-			<name type="string">Arctic Ghost Grey</name>
-			<pylons type="bool">false</pylons>
-			<texture>Liveries/Arctic_Ghost.png</texture>
-		</livery>
-	</model>
-</sim>
+  <sim>
+    <model>
+      <livery>
+        <name type="string">Arctic Ghost Grey</name>
+        <texture type="string">Liveries/Arctic_Ghost.png</texture>
+        <reflection-correction type="float">-0.13</reflection-correction>
+        <reflection-fresnel type="float">0.06</reflection-fresnel>
+        <reflection-fresnel-factor type="float">0.05</reflection-fresnel-factor>
+        <reflection-noise type="float">0.28</reflection-noise>
+      </livery>
+      <pylons type="bool">false</pylons>
+    </model>
+  </sim>
 </PropertyList>

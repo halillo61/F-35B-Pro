@@ -195,19 +195,23 @@ var DAMAGE = {
             var vib_x = 0.0;
             var vib_y = 0.0;
             var sb = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
+            if (me._prev_ias == nil) me._prev_ias = d.ias;
+            var ias_dot = (d.ias - me._prev_ias) / (dt > 0.001 ? dt : 0.05);
+            me._prev_ias = d.ias;
             if (!on_ground) {
-                # Balanced, refined tactile airframe buffet (high AoA / hard G / speedbrake / AB rumble)
+                # Balanced, refined tactile airframe buffet (high AoA / hard G / rapid speedbrake decel)
                 var amp = 0.0;
-                if (d.alpha_deg > 14.0 and d.ias > 95.0) {
-                    amp += math.clamp((d.alpha_deg - 14.0) * 0.00032, 0.0, 0.0028);
+                if (d.alpha_deg > 16.5 and d.ias > 95.0) {
+                    amp += math.clamp((d.alpha_deg - 16.5) * 0.00028, 0.0, 0.0024);
                 }
                 if (d.g_load > 4.5) {
                     amp += math.clamp((d.g_load - 4.5) * 0.00035, 0.0, 0.0018);
                 }
-                if (sb > 0.25 and d.ias > 180.0) {
-                    amp += sb * math.clamp((d.ias - 180.0) / 320.0, 0.0, 1.0) * 0.0014;
+                if (sb > 0.25 and d.ias > 230.0 and ias_dot < -1.5 and thr < 0.65) {
+                    var decel_k = math.clamp((-ias_dot - 1.5) / 10.0, 0.0, 1.0);
+                    amp += sb * decel_k * math.clamp((d.ias - 230.0) / 280.0, 0.0, 1.0) * 0.0012;
                 }
-                # No continuous shake in level AB cruise (only smooth seat pushback inertia)
+                # No continuous shake in level AB cruise or steady-speed flight
                 if (amp > 0.0001) {
                     me.buffet_phase += 1.5;
                     vib_x = math.sin(me.buffet_phase * 2.1) * amp;

@@ -362,23 +362,15 @@
 				</or>
 			</condition>
 			<volume>
-				<property>/velocities/speed-down-fps</property>
-				<factor>0.05</factor>
-				<max>1.0</max>
-			</volume>
-			<volume>
-				<property>/velocities/airspeed-kt</property>
-				<factor>0.01</factor>
-			</volume>
-			<volume>
-				<internal>dt_stop</internal>
-				<factor>0.05</factor>
-				<max>1.0</max>
+				<property>/velocities/groundspeed-kt</property>
+				<factor>0.010</factor>
+				<min>0.25</min>
+				<max>0.95</max>
 			</volume>
 			<pitch>
-				<property>/velocities/airspeed-kt</property>
-				<factor>0.0025</factor>
-				<offset>1.2</offset>
+				<property>/velocities/groundspeed-kt</property>
+				<factor>0.0020</factor>
+				<offset>1.1</offset>
 			</pitch>
 		</squeal>
 		<speedbrake>

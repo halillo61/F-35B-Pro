@@ -27,6 +27,16 @@
 		<object-name>gear2.L</object-name>
 		<object-name>gear3.L</object-name>
 		<object-name>gear4.L</object-name>
+		<condition>
+			<greater-than>
+				<property>gear/gear[1]/position-norm</property>
+				<value>0.001</value>
+			</greater-than>
+		</condition>
+	</animation>
+
+	<animation>
+		<type>select</type>
 		<object-name>wheel.R</object-name>
 		<object-name>gear1.R</object-name>
 		<object-name>gear2.R</object-name>
@@ -34,7 +44,7 @@
 		<object-name>gear4.R</object-name>
 		<condition>
 			<greater-than>
-				<property>gear/gear[0]/position-norm</property>
+				<property>gear/gear[2]/position-norm</property>
 				<value>0.001</value>
 			</greater-than>
 		</condition>
@@ -94,7 +104,7 @@
 				<dep>0</dep>
 			</entry>
 		</interpolation>
-		<offset-deg>110</offset-deg>
+		<offset-deg>0</offset-deg>
 		<axis>   
 			<x1-m>-3.80</x1-m>
 			<y1-m> 1.00</y1-m>
@@ -282,7 +292,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>gear2.R</object-name>
-		<property>gear/gear[1]/position-norm</property>
+		<property>gear/gear[2]/position-norm</property>
 		<factor>150</factor>
 		<offset-deg>-150</offset-deg>
 		<axis>   
@@ -314,12 +324,66 @@
 		</axis>
 	</animation>
 	
+<!-- Wheel Spin -->
+
+	<animation>
+		<type>spin</type>
+		<object-name>wheel.F</object-name>
+		<property>gear/gear[0]/rollspeed-ms</property>
+		<factor>32.7</factor>
+		<center>
+			<x-m>-3.745</x-m>
+			<y-m> 0.000</y-m>
+			<z-m>-1.705</z-m>
+		</center>
+		<axis>
+			<x>0</x>
+			<y>-1</y>
+			<z>0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>spin</type>
+		<object-name>wheel.L</object-name>
+		<property>gear/gear[1]/rollspeed-ms</property>
+		<factor>24.2</factor>
+		<center>
+			<x-m> 1.754</x-m>
+			<y-m>-1.979</y-m>
+			<z-m>-1.602</z-m>
+		</center>
+		<axis>
+			<x>0</x>
+			<y>-1</y>
+			<z>0</z>
+		</axis>
+	</animation>
+
+	<animation>
+		<type>spin</type>
+		<object-name>wheel.R</object-name>
+		<property>gear/gear[2]/rollspeed-ms</property>
+		<factor>24.2</factor>
+		<center>
+			<x-m> 1.754</x-m>
+			<y-m> 1.979</y-m>
+			<z-m>-1.602</z-m>
+		</center>
+		<axis>
+			<x>0</x>
+			<y>-1</y>
+			<z>0</z>
+		</axis>
+	</animation>
+
 <!-- Gear Compression -->
 
 	<animation>
 		<type>translate</type>
 		<object-name>wheel.F</object-name>
-		<object-name>gear1.F</object-name>  
+		<object-name>gear1.F</object-name>
+		<object-name>gear3.F</object-name>
 		<property>gear/gear[0]/compression-norm</property>
 		<factor>0.3048</factor>
 		<axis>

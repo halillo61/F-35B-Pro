@@ -74,27 +74,27 @@
 	<model>
 		<path>Aircraft/Generic/Effects/tyre-smoke-nose.xml</path>
 		<offsets>
-			<x-m> -3.74 </x-m>
-			<y-m>  0.00 </y-m>
-			<z-m>  0.17 </z-m>
+			<x-m> -3.745 </x-m>
+			<y-m>  0.000 </y-m>
+			<z-m> -1.950 </z-m>
 		</offsets>
 	</model>
 
 	<model>
 		<path>Aircraft/Generic/Effects/tyre-smoke-port.xml</path>
 		<offsets>
-			<x-m>  1.45 </x-m>
-			<y-m> -2.04 </y-m>
-			<z-m>  2.16 </z-m>
+			<x-m>  1.754 </x-m>
+			<y-m> -1.979 </y-m>
+			<z-m> -1.950 </z-m>
 		</offsets>
 	</model>
 
 	<model>
-		<path>Aircraft/Generic/Effects/tyre-smoke-port.xml</path>
+		<path>Aircraft/Generic/Effects/tyre-smoke-stbd.xml</path>
 		<offsets>
-			<x-m>  1.45 </x-m>
-			<y-m>  2.04 </y-m>
-			<z-m>  2.16 </z-m>
+			<x-m>  1.754 </x-m>
+			<y-m>  1.979 </y-m>
+			<z-m> -1.950 </z-m>
 		</offsets>
 	</model>
 
