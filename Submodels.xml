@@ -74,7 +74,7 @@
     <speed>0.0</speed>
     <repeat>false</repeat>
     <delay>0.05</delay>
-    <count>4</count>
+    <count>-1</count>
     <x-offset>0.0</x-offset>
     <y-offset>-1.7</y-offset>
     <z-offset>-2.6</z-offset>
@@ -96,36 +96,84 @@
     <speed>920.0</speed>
     <repeat>false</repeat>
     <delay>0.05</delay>
-    <count>4</count>
+    <count>-1</count>
     <x-offset>0.0</x-offset>
     <y-offset>-1.7</y-offset>
     <z-offset>-4.5</z-offset>
     <pitch-offset>-1.5</pitch-offset>
-    <life>22.0</life>
+    <life>25.0</life>
     <wind>false</wind>
     <weight>335.0</weight>
     <cd>0.12</cd>
     <eda>0.35</eda>
-    <buoyancy>32.15</buoyancy>
+    <buoyancy>24.0</buoyancy>
     <aero-stabilised>true</aero-stabilised>
     <impact>true</impact>
     <impact-report>sim/ai/aircraft/impact/aim120</impact-report>
   </submodel>
 
-  <!-- Live 3D GBU-32 JDAM Bomb Drop from Internal Weapons Bay -->
+  <!-- Live 3D AIM-9X Sidewinder Launch (Wingtip Rail) -->
+  <submodel>
+    <name>AIM-9X_Launch</name>
+    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120-live.xml</model>
+    <trigger>controls/armament/fire-aim9</trigger>
+    <speed>850.0</speed>
+    <repeat>false</repeat>
+    <delay>0.05</delay>
+    <count>-1</count>
+    <x-offset>-1.0</x-offset>
+    <y-offset>-14.5</y-offset>
+    <z-offset>-1.2</z-offset>
+    <pitch-offset>-1.0</pitch-offset>
+    <life>20.0</life>
+    <wind>false</wind>
+    <weight>188.0</weight>
+    <cd>0.10</cd>
+    <eda>0.25</eda>
+    <buoyancy>25.0</buoyancy>
+    <aero-stabilised>true</aero-stabilised>
+    <impact>true</impact>
+    <impact-report>sim/ai/aircraft/impact/aim9</impact-report>
+  </submodel>
+
+  <!-- Live 3D AGM-65 Maverick Air-to-Ground Missile -->
+  <submodel>
+    <name>AGM-65_Launch</name>
+    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120-live.xml</model>
+    <trigger>controls/armament/fire-agm65</trigger>
+    <speed>720.0</speed>
+    <repeat>false</repeat>
+    <delay>0.05</delay>
+    <count>-1</count>
+    <x-offset>-1.0</x-offset>
+    <y-offset>9.5</y-offset>
+    <z-offset>-2.6</z-offset>
+    <pitch-offset>-3.5</pitch-offset>
+    <life>28.0</life>
+    <wind>false</wind>
+    <weight>460.0</weight>
+    <cd>0.14</cd>
+    <eda>0.40</eda>
+    <buoyancy>18.0</buoyancy>
+    <aero-stabilised>true</aero-stabilised>
+    <impact>true</impact>
+    <impact-report>sim/ai/aircraft/impact/agm65</impact-report>
+  </submodel>
+
+  <!-- Live 3D GBU-32/12/24/Mk-82 Precision Bomb Drop from Internal Weapons Bay -->
   <submodel>
     <name>GBU-32_Drop</name>
     <model>Aircraft/F-35B-Pro/Models/Payload/gbu12/gbu12.xml</model>
     <trigger>controls/armament/fire-gbu32</trigger>
     <speed>0.0</speed>
     <repeat>false</repeat>
-    <delay>0.1</delay>
-    <count>2</count>
+    <delay>0.05</delay>
+    <count>-1</count>
     <x-offset>0.0</x-offset>
     <y-offset>1.7</y-offset>
-    <z-offset>-2.2</z-offset>
+    <z-offset>-2.8</z-offset>
     <pitch-offset>-2.0</pitch-offset>
-    <life>35.0</life>
+    <life>40.0</life>
     <wind>true</wind>
     <weight>1000.0</weight>
     <cd>0.18</cd>
@@ -134,6 +182,30 @@
     <aero-stabilised>true</aero-stabilised>
     <impact>true</impact>
     <impact-report>sim/ai/aircraft/impact/gbu32</impact-report>
+  </submodel>
+
+  <!-- Live 3D B61-12 Tactical Nuclear Bomb Drop from Internal Weapons Bay -->
+  <submodel>
+    <name>B61-12_Drop</name>
+    <model>Aircraft/F-35B-Pro/Models/Payload/gbu16/gbu16.xml</model>
+    <trigger>controls/armament/fire-b61</trigger>
+    <speed>0.0</speed>
+    <repeat>false</repeat>
+    <delay>0.05</delay>
+    <count>-1</count>
+    <x-offset>0.0</x-offset>
+    <y-offset>1.7</y-offset>
+    <z-offset>-2.8</z-offset>
+    <pitch-offset>-2.0</pitch-offset>
+    <life>45.0</life>
+    <wind>true</wind>
+    <weight>825.0</weight>
+    <cd>0.16</cd>
+    <eda>0.45</eda>
+    <buoyancy>0.0</buoyancy>
+    <aero-stabilised>true</aero-stabilised>
+    <impact>true</impact>
+    <impact-report>sim/ai/aircraft/impact/b61</impact-report>
   </submodel>
 
 </PropertyList>

@@ -1,28 +1,172 @@
-# F-35B-Pro Stores Management System (SMS), Internal Weapons Bay & Firing Simulation
+# F-35B-Pro Stores Management System (SMS), 14 Mission Loadout Presets,
+# Stealth Internal Weapons Bay, 2-Stage Launch & 3D Impact Explosions
+
+var LOADOUT_PRESETS = [
+    {
+        name: "Stealth Precision Strike (Default)",
+        desc: "Internal 2x AIM-120C + 2x GBU-32 + GAU-22 (Clean Stealth)",
+        pylons: 0,
+        st: ["none", "none", "none", "AIM-120 + GBU-12", "AIM-120 + GBU-12", "none", "none", "none"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
+    },
+    {
+        name: "Stealth CAP (Air-to-Air)",
+        desc: "Internal 4x AIM-120C AMRAAM + GAU-22 (Zero RCS)",
+        pylons: 0,
+        st: ["none", "none", "none", "AIM-120", "AIM-120", "none", "none", "none"],
+        ammo: { "AIM-120C": 4, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    },
+    {
+        name: "Stealth Nuclear Deterrence (B61-12)",
+        desc: "Internal 2x B61-12 Tactical Nuclear + 2x AIM-120C",
+        pylons: 0,
+        st: ["none", "none", "none", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "none", "none", "none"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 2, "GAU-22 25mm": 180 }
+    },
+    {
+        name: "Ferry / Long Range (Drop Tanks)",
+        desc: "2x 370-Gal External Tanks + 2x AIM-120C Self-Defense + 100% Fuel",
+        pylons: 1,
+        st: ["none", "none", "370_Gal_Tank", "AIM-120", "AIM-120", "370_Gal_Tank", "none", "none"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
+    },
+    {
+        name: "Clean / Airshow Demo",
+        desc: "No Weapons, Clean Wings, Lightest STOVL Performance",
+        pylons: 0,
+        st: ["none", "none", "none", "none", "none", "none", "none", "none"],
+        ammo: { "AIM-120C": 0, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 0 }
+    },
+    {
+        name: "Stealth Deep Strike (Heavy GBU-16)",
+        desc: "Internal 2x AIM-120C + 2x GBU-16 1000lb Laser Bombs",
+        pylons: 0,
+        st: ["none", "none", "none", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "none", "none", "none"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
+    },
+    {
+        name: "Stealth Iron Strike (Mk-82)",
+        desc: "Internal 2x AIM-120C + 4x Mk-82 + GAU-22",
+        pylons: 0,
+        st: ["none", "none", "none", "AIM-120 + MK-82", "AIM-120 + MK-82", "none", "none", "none"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 4, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    },
+    {
+        name: "Beast Mode: Air Superiority",
+        desc: "2x AIM-9X Wingtip + 6x AIM-120C + GAU-22",
+        pylons: 1,
+        st: ["AIM-9", "none", "none", "AIM-120", "AIM-120", "none", "none", "AIM-9"],
+        ammo: { "AIM-120C": 6, "AIM-9X": 2, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    },
+    {
+        name: "Beast Mode: SEAD / DEAD",
+        desc: "2x AIM-9X + 4x AGM-65 + 2x AGM-154 JSOW + 2x AIM-120C",
+        pylons: 1,
+        st: ["AIM-9", "2xAGM-65", "AGM-154", "AIM-120", "AIM-120", "AGM-154", "2xAGM-65", "AIM-9"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    },
+    {
+        name: "Beast Mode: Heavy CAS (Tank Buster)",
+        desc: "2x AIM-9X + 4x AGM-65 Maverick + 2x GBU-10 + 2x GBU-12 + 300 rds",
+        pylons: 1,
+        st: ["AIM-9", "2xAGM-65", "GBU-10", "AIM-120 + GBU-12", "AIM-120 + GBU-12", "GBU-10", "2xAGM-65", "AIM-9"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 4, "B61-12 NUKE": 0, "GAU-22 25mm": 300 }
+    },
+    {
+        name: "Beast Mode: Bunker Buster (GBU-24)",
+        desc: "2x AIM-9X + 2x GBU-24 2000lb + 4x Mk-82 + 2x AIM-120C",
+        pylons: 1,
+        st: ["AIM-9", "2xMK-82", "GBU-24", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "GBU-24", "2xMK-82", "AIM-9"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 0, "GBU-32": 8, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    },
+    {
+        name: "Beast Mode: Carpet Bombing (Mk-82)",
+        desc: "2x AIM-9X + 6x Mk-82 + 2x GBU-10 + GAU-22",
+        pylons: 1,
+        st: ["AIM-9", "2xMK-82", "GBU-10", "AIM-120 + MK-82", "AIM-120 + MK-82", "GBU-10", "2xMK-82", "AIM-9"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 0, "GBU-32": 8, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    },
+    {
+        name: "Long-Range Strike (Tanks + JDAM)",
+        desc: "2x 370-Gal Tanks + 2x AIM-9X + 4x AGM-65 + Internal JDAM",
+        pylons: 1,
+        st: ["AIM-9", "2xAGM-65", "370_Gal_Tank", "AIM-120 + GBU-12", "AIM-120 + GBU-12", "370_Gal_Tank", "2xAGM-65", "AIM-9"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    },
+    {
+        name: "Maritime / Anti-Ship Strike",
+        desc: "2x AIM-9X + 2x AGM-154 JSOW + 4x AGM-65 + 2x AIM-120C",
+        pylons: 1,
+        st: ["AIM-9", "2xAGM-65", "AGM-154", "AIM-120", "AIM-120", "AGM-154", "2xAGM-65", "AIM-9"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+    }
+];
 
 var SMS = {
-    weapons: ["AIM-120C", "GBU-32", "GAU-22 25mm"],
+    weapons: ["AIM-120C", "AIM-9X", "AGM-65", "GBU-32", "B61-12 NUKE", "GAU-22 25mm"],
     wpn_idx: 0,
     firing_busy: 0,
+    preset_idx: 0,
+
+    _prop_for: func(w) {
+        if (w == "AIM-120C")    return "/controls/armament/aim120-count";
+        if (w == "AIM-9X")      return "/controls/armament/aim9-count";
+        if (w == "AGM-65")      return "/controls/armament/agm65-count";
+        if (w == "GBU-32")      return "/controls/armament/gbu32-count";
+        if (w == "B61-12 NUKE") return "/controls/armament/b61-count";
+        return "/controls/armament/gun-rounds";
+    },
+
+    _needs_bay: func(w) {
+        return (w == "AIM-120C" or w == "GBU-32" or w == "B61-12 NUKE");
+    },
+
+    apply_preset: func(idx) {
+        if (idx < 0 or idx >= size(LOADOUT_PRESETS)) return;
+        me.preset_idx = idx;
+        var p = LOADOUT_PRESETS[idx];
+        setprop("/sim/model/pylons", p.pylons);
+        for (var i = 0; i < 8; i += 1) {
+            setprop("/sim/weight[" ~ i ~ "]/selected", p.st[i]);
+            setprop("/controls/armament/station[" ~ i ~ "]/release", 0);
+        }
+        setprop("/controls/armament/aim120-count", p.ammo["AIM-120C"]);
+        setprop("/controls/armament/aim9-count",   p.ammo["AIM-9X"]);
+        setprop("/controls/armament/agm65-count",  p.ammo["AGM-65"]);
+        setprop("/controls/armament/gbu32-count",  p.ammo["GBU-32"]);
+        setprop("/controls/armament/b61-count",    p.ammo["B61-12 NUKE"]);
+        setprop("/controls/armament/gun-rounds",   p.ammo["GAU-22 25mm"]);
+        setprop("/controls/armament/loadout-name", p.name);
+        me._set_bay(0);
+        me.firing_busy = 0;
+        # Refill internal fuel to 100% on Ferry/Long-Range preset
+        if (find("Ferry", p.name) >= 0 or find("Long-Range", p.name) >= 0) {
+            setprop("/consumables/fuel/tank[0]/level-lbs", 6750.0);
+            setprop("/consumables/fuel/tank[1]/level-lbs", 6750.0);
+        }
+        # Select first available weapon with ammo > 0
+        me.wpn_idx = 0;
+        for (var k = 0; k < size(me.weapons); k += 1) {
+            if ((getprop(me._prop_for(me.weapons[k])) or 0) > 0) {
+                me.wpn_idx = k;
+                break;
+            }
+        }
+        setprop("/controls/armament/selected-weapon", me.weapons[me.wpn_idx]);
+        gui.popupTip("LOADOUT: " ~ p.name, 3.0);
+        screen.log.write("F-35B SMS: Loadout -> " ~ p.name ~ " (" ~ p.desc ~ ")", 0.3, 0.95, 1.0);
+    },
 
     init: func() {
         setprop("/controls/armament/master-arm", 0);
         setprop("/controls/armament/drop-aim120", 0);
         setprop("/controls/armament/fire-aim120", 0);
+        setprop("/controls/armament/fire-aim9", 0);
+        setprop("/controls/armament/fire-agm65", 0);
         setprop("/controls/armament/fire-gbu32", 0);
-        setprop("/controls/armament/bay-doors", 0);
-        setprop("/controls/f35/bay-doors", 0);
-        setprop("/controls/doors/bay-doors", 0);
-        setprop("/baydoors/position-norm", 0);
-        setprop("/sim/weight[3]/selected", "AIM-120 + GBU-12");
-        setprop("/sim/weight[4]/selected", "AIM-120 + GBU-12");
-        setprop("/controls/armament/station[3]/release", 0);
-        setprop("/controls/armament/station[4]/release", 0);
-        setprop("/controls/armament/aim120-count", 4);
-        setprop("/controls/armament/gbu32-count", 2);
-        setprop("/controls/armament/gun-rounds", 180);
-        setprop("/controls/armament/selected-weapon", me.weapons[0]);
+        setprop("/controls/armament/fire-b61", 0);
         setprop("/controls/armament/last-event", "SAFE");
+        me.apply_preset(0);
     },
 
     toggle_arm: func() {
@@ -54,62 +198,82 @@ var SMS = {
     },
 
     cycle_weapon: func() {
-        me.wpn_idx = math.mod(me.wpn_idx + 1, size(me.weapons));
+        # Skip weapons with 0 count unless all are 0
+        for (var tries = 0; tries < size(me.weapons); tries += 1) {
+            me.wpn_idx = math.mod(me.wpn_idx + 1, size(me.weapons));
+            var cand = me.weapons[me.wpn_idx];
+            if ((getprop(me._prop_for(cand)) or 0) > 0) break;
+        }
         var w = me.weapons[me.wpn_idx];
+        var rem = getprop(me._prop_for(w)) or 0;
         setprop("/controls/armament/selected-weapon", w);
-        gui.popupTip("SELECTED WEAPON: " ~ w);
-        screen.log.write("F-35B SMS: Selected " ~ w, 0.3, 0.95, 1.0);
+        gui.popupTip(sprintf("SELECTED: %s [%d]", w, rem));
+        screen.log.write(sprintf("F-35B SMS: Selected %s (REM %d)", w, rem), 0.3, 0.95, 1.0);
     },
 
     _release_ordnance: func(w) {
         var tgt = getprop("/instrumentation/f35-radar/target-callsign") or "NONE";
         var dst = getprop("/instrumentation/f35-radar/target-dist-nm") or 0.0;
+        var prop = me._prop_for(w);
+        var rem = getprop(prop) or 0;
+        if (rem <= 0) {
+            gui.popupTip(w ~ ": EMPTY!");
+            if (me._needs_bay(w)) me._set_bay(0);
+            me.firing_busy = 0;
+            return;
+        }
+        rem -= 1;
+        setprop(prop, rem);
+
+        var msg = "";
         if (w == "AIM-120C") {
-            var rem = getprop("/controls/armament/aim120-count") or 0;
-            if (rem <= 0) {
-                gui.popupTip("AIM-120C: EMPTY!");
-                me.firing_busy = 0;
-                return;
-            }
-            rem -= 1;
-            setprop("/controls/armament/aim120-count", rem);
-            if (rem <= 2) setprop("/controls/armament/station[3]/release", 1);
+            if (rem <= 1) setprop("/controls/armament/station[3]/release", 1);
             if (rem <= 0) setprop("/controls/armament/station[4]/release", 1);
-            # Two-stage launch: pneumatic drop clear of belly (0.32s) -> rocket motor ignition below fuselage
+            # Two-stage launch: unlit drop (0.32s) -> rocket ignition cleanly below belly
             setprop("/controls/armament/drop-aim120", 1);
             settimer(func() { setprop("/controls/armament/drop-aim120", 0); }, 0.15);
             settimer(func() {
                 setprop("/controls/armament/fire-aim120", 1);
-                settimer(func() { setprop("/controls/armament/fire-aim120", 0); }, 0.20);
+                settimer(func() { setprop("/controls/armament/fire-aim120", 0); }, 0.18);
             }, 0.32);
-            var msg = (tgt != "NONE" and tgt != "STBY")
+            msg = (tgt != "NONE" and tgt != "STBY")
                 ? sprintf("FOX-3! AIM-120C -> %s (%.1f NM) [REM %d]", tgt, dst, rem)
-                : sprintf("FOX-3! AIM-120C MADDOG LAUNCH [REM %d]", rem);
-            setprop("/controls/armament/last-event", msg);
-            setprop("/f35/icaws/msg", msg);
-            screen.log.write("F-35B SMS: " ~ msg, 1.0, 0.55, 0.15);
-            gui.popupTip(msg, 3.0);
+                : sprintf("FOX-3! AIM-120C LAUNCH [REM %d]", rem);
+        } elsif (w == "AIM-9X") {
+            if (rem == 1) setprop("/controls/armament/station[0]/release", 1);
+            if (rem == 0) setprop("/controls/armament/station[7]/release", 1);
+            setprop("/controls/armament/fire-aim9", 1);
+            settimer(func() { setprop("/controls/armament/fire-aim9", 0); }, 0.18);
+            msg = sprintf("FOX-2! AIM-9X SIDEWINDER [REM %d]", rem);
+        } elsif (w == "AGM-65") {
+            if (rem <= 2) setprop("/controls/armament/station[1]/release", 1);
+            if (rem <= 0) setprop("/controls/armament/station[6]/release", 1);
+            setprop("/controls/armament/fire-agm65", 1);
+            settimer(func() { setprop("/controls/armament/fire-agm65", 0); }, 0.18);
+            msg = sprintf("RIFLE! AGM-65 MAVERICK [REM %d]", rem);
         } elsif (w == "GBU-32") {
-            var rem = getprop("/controls/armament/gbu32-count") or 0;
-            if (rem <= 0) {
-                gui.popupTip("GBU-32 JDAM: EMPTY!");
-                me.firing_busy = 0;
-                return;
-            }
-            rem -= 1;
-            setprop("/controls/armament/gbu32-count", rem);
             setprop("/controls/armament/fire-gbu32", 1);
-            settimer(func() { setprop("/controls/armament/fire-gbu32", 0); }, 0.25);
-            var msg = sprintf("PICKLE! GBU-32 JDAM RELEASED [REM %d]", rem);
-            setprop("/controls/armament/last-event", msg);
-            setprop("/f35/icaws/msg", msg);
-            screen.log.write("F-35B SMS: " ~ msg, 1.0, 0.70, 0.15);
-            gui.popupTip(msg, 3.0);
+            settimer(func() { setprop("/controls/armament/fire-gbu32", 0); }, 0.18);
+            msg = sprintf("PICKLE! PRECISION BOMB RELEASED [REM %d]", rem);
+        } elsif (w == "B61-12 NUKE") {
+            setprop("/controls/armament/fire-b61", 1);
+            settimer(func() { setprop("/controls/armament/fire-b61", 0); }, 0.18);
+            msg = sprintf("SPECIAL WEAPON RELEASED! B61-12 [REM %d]", rem);
         }
-        settimer(func() {
-            SMS._set_bay(0);
-            SMS.firing_busy = 0;
-        }, 1.6);
+
+        setprop("/controls/armament/last-event", msg);
+        setprop("/f35/icaws/msg", msg);
+        screen.log.write("F-35B SMS: " ~ msg, 1.0, 0.55, 0.15);
+        gui.popupTip(msg, 3.0);
+
+        if (me._needs_bay(w)) {
+            settimer(func() {
+                SMS._set_bay(0);
+                SMS.firing_busy = 0;
+            }, 1.5);
+        } else {
+            settimer(func() { SMS.firing_busy = 0; }, 0.45);
+        }
     },
 
     fire: func() {
@@ -120,16 +284,18 @@ var SMS = {
             return;
         }
         var w = me.weapons[me.wpn_idx];
+        var rem = getprop(me._prop_for(w)) or 0;
+        # Check ammo BEFORE opening bay doors!
+        if (rem <= 0) {
+            gui.popupTip(w ~ ": EMPTY! Press 'q' or change Mission Loadout.");
+            screen.log.write("F-35B SMS: " ~ w ~ " EMPTY — bay doors kept closed.", 1.0, 0.45, 0.2);
+            return;
+        }
         if (w == "GAU-22 25mm") {
-            var rds = getprop("/controls/armament/gun-rounds") or 0;
-            if (rds <= 0) {
-                gui.popupTip("GAU-22 25mm: EMPTY!");
-                return;
-            }
-            rds = math.max(0, rds - 15);
-            setprop("/controls/armament/gun-rounds", rds);
+            var burst = math.min(15, rem);
+            setprop("/controls/armament/gun-rounds", rem - burst);
             setprop("/controls/armament/trigger", 1);
-            var msg = sprintf("GAU-22 25mm BURST [REM %d]", rds);
+            var msg = sprintf("GAU-22 25mm BURST [REM %d]", rem - burst);
             setprop("/controls/armament/last-event", msg);
             gui.popupTip(msg, 1.5);
             settimer(func() { setprop("/controls/armament/trigger", 0); }, 0.38);
@@ -137,36 +303,94 @@ var SMS = {
         }
         if (me.firing_busy) return;
         me.firing_busy = 1;
-        me._set_bay(1);
-        settimer(func() { SMS._release_ordnance(w); }, 0.95);
+        if (me._needs_bay(w)) {
+            me._set_bay(1);
+            settimer(func() { SMS._release_ordnance(w); }, 0.95);
+        } else {
+            me._release_ordnance(w);
+        }
     }
 };
 
-var toggle_master_arm = func() { SMS.toggle_arm(); };
-var toggle_bay_doors  = func() { SMS.toggle_bay(); };
-var cycle_weapon      = func() { SMS.cycle_weapon(); };
-var fire_weapon       = func() { SMS.fire(); };
+# Interactive Canvas Mission Loadouts Dialog (14 F-35B presets)
+var _loadout_dlg = nil;
+var open_loadout_dialog = func() {
+    if (_loadout_dlg != nil) {
+        _loadout_dlg.del();
+        _loadout_dlg = nil;
+    }
+    var dlg = canvas.Window.new([460, 560], "dialog").set("title", "F-35B Mission Loadouts (Silah Setleri)");
+    _loadout_dlg = dlg;
+    var root = dlg.createCanvas().setColorBackground(0.08, 0.10, 0.13, 0.96).createGroup();
+    var vbox = canvas.VBoxLayout.new();
+    dlg.setLayout(vbox);
 
-var _spawn_impact_explosion = func(report_path, label) {
-    var path = getprop(report_path) or "";
+    var hdr = canvas.gui.widgets.Label.new(root, canvas.style, {wordWrap: 1});
+    hdr.setText("Gorev muhimmat setini secin (3D silahlar + SMS aninda guncellenir):");
+    vbox.addItem(hdr);
+
+    for (var i = 0; i < size(LOADOUT_PRESETS); i += 1) {
+        (func(idx) {
+            var p = LOADOUT_PRESETS[idx];
+            var btn = canvas.gui.widgets.Button.new(root, canvas.style, {});
+            var tag = (idx == SMS.preset_idx) ? " [AKTIF]" : "";
+            btn.setText(sprintf("%2d. %s%s", idx + 1, p.name, tag));
+            btn.listen("clicked", func() {
+                SMS.apply_preset(idx);
+                if (_loadout_dlg != nil) {
+                    _loadout_dlg.del();
+                    _loadout_dlg = nil;
+                }
+            });
+            vbox.addItem(btn);
+        })(i);
+    }
+};
+
+# 3D Impact Explosion & Bullet Hit Listeners (F-16 style, with valid null.ac root)
+var _last_bullet_fx = 0.0;
+var _spawn_impact_fx = func(node, effect_xml, label, duration, log_msg) {
+    var path = (node != nil) ? (node.getValue() or "") : "";
     if (size(path) == 0) return;
-    var lat = getprop(path ~ "/impact/latitude-deg");
-    var lon = getprop(path ~ "/impact/longitude-deg");
+    var lat  = getprop(path ~ "/impact/latitude-deg");
+    var lon  = getprop(path ~ "/impact/longitude-deg");
     var elev = getprop(path ~ "/impact/elevation-m");
     if (lat == nil or lon == nil or elev == nil) return;
-    var mdl = geo.put_model("Aircraft/F-35B-Pro/Models/Effects/explosion.xml", lat, lon, elev);
-    screen.log.write("F-35B SMS: " ~ label ~ " IMPACT / DETONATION!", 1.0, 0.45, 0.10);
+    var mdl = geo.put_model(effect_xml, lat, lon, elev);
+    if (log_msg) {
+        screen.log.write("F-35B SMS: " ~ label ~ " IMPACT / DETONATION!", 1.0, 0.45, 0.10);
+    }
     settimer(func() {
         if (mdl != nil) mdl.remove();
-    }, 8.5);
+    }, duration);
 };
+
+var toggle_master_arm   = func() { SMS.toggle_arm(); };
+var toggle_bay_doors    = func() { SMS.toggle_bay(); };
+var cycle_weapon        = func() { SMS.cycle_weapon(); };
+var fire_weapon         = func() { SMS.fire(); };
 
 setlistener("/sim/signals/fdm-initialized", func() {
     SMS.init();
-    setlistener("/sim/ai/aircraft/impact/aim120", func() {
-        _spawn_impact_explosion("/sim/ai/aircraft/impact/aim120", "AIM-120C");
+    setlistener("/sim/ai/aircraft/impact/aim120", func(n) {
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "AIM-120C", 8.0, 1);
     }, 0, 0);
-    setlistener("/sim/ai/aircraft/impact/gbu32", func() {
-        _spawn_impact_explosion("/sim/ai/aircraft/impact/gbu32", "GBU-32 JDAM");
+    setlistener("/sim/ai/aircraft/impact/aim9", func(n) {
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "AIM-9X", 7.0, 1);
+    }, 0, 0);
+    setlistener("/sim/ai/aircraft/impact/agm65", func(n) {
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "AGM-65", 9.0, 1);
+    }, 0, 0);
+    setlistener("/sim/ai/aircraft/impact/gbu32", func(n) {
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "GBU/MK-82", 10.0, 1);
+    }, 0, 0);
+    setlistener("/sim/ai/aircraft/impact/b61", func(n) {
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/nuke-explosion.xml", "B61-12 NUCLEAR", 18.0, 1);
+    }, 0, 0);
+    setlistener("/sim/ai/aircraft/impact/bullet", func(n) {
+        var now = getprop("/sim/time/elapsed-sec") or 0.0;
+        if (now - _last_bullet_fx < 0.06) return;
+        _last_bullet_fx = now;
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/bullet-impact.xml", "25mm", 3.2, 0);
     }, 0, 0);
 });

@@ -1,39 +1,35 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <!-- 3D Ordnance Impact Explosion (Fireball + Shock Smoke Plume) -->
+  <path>null.ac</path>
+
+  <!-- Missile / Bomb Impact Fireball (F-16 style, high visibility) -->
   <particlesystem>
     <name>ExplosionFireball</name>
     <texture>Engine/Fire.png</texture>
-    <emissive>true</emissive>
-    <lighting>false</lighting>
-    <offsets><x-m>0</x-m><y-m>0</y-m><z-m>1.5</z-m></offsets>
+    <emissive type="bool">true</emissive>
+    <lighting type="bool">false</lighting>
+    <offsets><x-m>0</x-m><y-m>0</y-m><z-m>2.0</z-m></offsets>
     <attach>world</attach>
-    <placer>
-      <type>sector</type>
-      <radius-min-m>0.5</radius-min-m>
-      <radius-max-m>4.0</radius-max-m>
-    </placer>
+    <placer><type>point</type></placer>
     <shooter>
-      <theta-min-deg>0</theta-min-deg><theta-max-deg>85</theta-max-deg>
+      <theta-min-deg>0</theta-min-deg><theta-max-deg>90</theta-max-deg>
       <phi-min-deg>0</phi-min-deg><phi-max-deg>360</phi-max-deg>
-      <speed-mps><value>18</value><spread>12</spread></speed-mps>
+      <speed-mps><value>28</value><spread>16</spread></speed-mps>
     </shooter>
-    <counter>
-      <particles-per-sec><value>90</value><spread>20</spread></particles-per-sec>
-    </counter>
+    <counter><particles-per-sec><value>90</value><spread>20</spread></particles-per-sec></counter>
     <align>billboard</align>
     <particle>
       <start>
-        <color><red><value>1.0</value></red><green><value>0.85</value></green><blue><value>0.35</value></blue><alpha><value>1.0</value></alpha></color>
-        <size><value>6.0</value></size>
+        <color><red><value>1.0</value></red><green><value>0.92</value></green><blue><value>0.40</value></blue><alpha><value>1.0</value></alpha></color>
+        <size><value>8.0</value></size>
       </start>
       <end>
-        <color><red><value>0.85</value></red><green><value>0.22</value></green><blue><value>0.02</value></blue><alpha><value>0.0</value></alpha></color>
-        <size><value>28.0</value></size>
+        <color><red><value>0.90</value></red><green><value>0.25</value></green><blue><value>0.03</value></blue><alpha><value>0.0</value></alpha></color>
+        <size><value>36.0</value></size>
       </end>
-      <life-sec><value>1.6</value></life-sec>
-      <mass-kg>0.5</mass-kg>
-      <radius-m>2.0</radius-m>
+      <life-sec><value>1.4</value></life-sec>
+      <mass-kg>1.0</mass-kg>
+      <radius-m>1.5</radius-m>
     </particle>
     <program><fluid>air</fluid><gravity type="bool">false</gravity><wind type="bool">true</wind></program>
   </particlesystem>
@@ -41,36 +37,30 @@
   <particlesystem>
     <name>ExplosionSmoke</name>
     <texture>smoke.png</texture>
-    <emissive>false</emissive>
-    <lighting>true</lighting>
-    <offsets><x-m>0</x-m><y-m>0</y-m><z-m>3.0</z-m></offsets>
+    <emissive type="bool">false</emissive>
+    <lighting type="bool">true</lighting>
+    <offsets><x-m>0</x-m><y-m>0</y-m><z-m>4.0</z-m></offsets>
     <attach>world</attach>
-    <placer>
-      <type>sector</type>
-      <radius-min-m>1.0</radius-min-m>
-      <radius-max-m>6.0</radius-max-m>
-    </placer>
+    <placer><type>point</type></placer>
     <shooter>
-      <theta-min-deg>0</theta-min-deg><theta-max-deg>55</theta-max-deg>
+      <theta-min-deg>0</theta-min-deg><theta-max-deg>45</theta-max-deg>
       <phi-min-deg>0</phi-min-deg><phi-max-deg>360</phi-max-deg>
-      <speed-mps><value>14</value><spread>8</spread></speed-mps>
+      <speed-mps><value>20</value><spread>10</spread></speed-mps>
     </shooter>
-    <counter>
-      <particles-per-sec><value>45</value><spread>10</spread></particles-per-sec>
-    </counter>
+    <counter><particles-per-sec><value>55</value><spread>10</spread></particles-per-sec></counter>
     <align>billboard</align>
     <particle>
       <start>
-        <color><red><value>0.22</value></red><green><value>0.20</value></green><blue><value>0.18</value></blue><alpha><value>0.90</value></alpha></color>
-        <size><value>10.0</value></size>
+        <color><red><value>0.20</value></red><green><value>0.18</value></green><blue><value>0.16</value></blue><alpha><value>0.95</value></alpha></color>
+        <size><value>12.0</value></size>
       </start>
       <end>
-        <color><red><value>0.12</value></red><green><value>0.12</value></green><blue><value>0.12</value></blue><alpha><value>0.0</value></alpha></color>
-        <size><value>48.0</value></size>
+        <color><red><value>0.15</value></red><green><value>0.15</value></green><blue><value>0.15</value></blue><alpha><value>0.0</value></alpha></color>
+        <size><value>60.0</value></size>
       </end>
-      <life-sec><value>6.5</value></life-sec>
-      <mass-kg>0.2</mass-kg>
-      <radius-m>3.0</radius-m>
+      <life-sec><value>6.0</value></life-sec>
+      <mass-kg>0.5</mass-kg>
+      <radius-m>2.0</radius-m>
     </particle>
     <program><fluid>air</fluid><gravity type="bool">false</gravity><wind type="bool">true</wind></program>
   </particlesystem>
