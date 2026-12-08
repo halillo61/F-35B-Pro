@@ -320,8 +320,8 @@
 		<type>translate</type>
 		<object-name>wheel.F</object-name>
 		<object-name>gear1.F</object-name>  
-		<property>gear/gear/compression-m</property>
-		<factor>1</factor>
+		<property>gear/gear[0]/compression-norm</property>
+		<factor>0.3048</factor>
 		<axis>
 			<x>0</x>
 			<y>0</y>
@@ -334,8 +334,8 @@
 		<object-name>wheel.L</object-name>
 		<object-name>gear1.L</object-name>
 		<object-name>gear3.L</object-name> 
-		<property>gear/gear[1]/compression-m</property>
-		<factor>1</factor>
+		<property>gear/gear[1]/compression-norm</property>
+		<factor>0.3048</factor>
 		<axis>
 			<x>0</x>
 			<y>0</y>
@@ -348,8 +348,8 @@
 		<object-name>wheel.R</object-name>
 		<object-name>gear1.R</object-name>
 		<object-name>gear3.R</object-name> 
-		<property>gear/gear[2]/compression-m</property>
-		<factor>1</factor>
+		<property>gear/gear[2]/compression-norm</property>
+		<factor>0.3048</factor>
 		<axis>
 			<x>0</x>
 			<y>0</y>

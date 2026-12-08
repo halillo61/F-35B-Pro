@@ -174,7 +174,7 @@
           <sum>
             <product>
               <property>fcs/hover-rud-dz</property>
-              <value>-2200.0</value>
+              <value>-5500.0</value>
             </product>
             <product>
               <property>velocities/r-rad_sec</property>
@@ -183,7 +183,7 @@
           </sum>
         </product>
       </function>
-      <clipto><min>-4000.0</min><max>4000.0</max></clipto>
+      <clipto><min>-6500.0</min><max>6500.0</max></clipto>
       <output>external_reactions/stovl_yaw/magnitude</output>
     </fcs_function>
 
