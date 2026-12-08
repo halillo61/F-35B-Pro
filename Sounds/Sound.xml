@@ -381,70 +381,16 @@
 				<offset>1.2</offset>
 			</pitch>
 		</squeal>
-		<flap>
-			<name>flaps</name>
-			<mode>in-transit</mode>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
-				<property>/surface-positions/flap-pos-norm</property>
-				<property>/surface-positions/speedbrake-pos-norm</property>
-				<property>/surface-positions/slat-pos-norm</property>
-			<volume>
-				<offset>0.25</offset>
-				<max>0.9</max>
-			</volume>
-		</flap>
-		<flap>
-			<name>flaps</name>
-			<mode>in-transit</mode>
-			<path>Sounds/flaps.wav</path>
-				<property>/surface-positions/flap-pos-norm</property>
-				<property>/surface-positions/speedbrake-pos-norm</property>
-				<property>/surface-positions/slat-pos-norm</property>
-			<volume>
-				<offset>0.25</offset>
-				<max>0.9</max>
-			</volume>
-		</flap>
 		<speedbrake>
 			<name>speedbrake</name>
 			<mode>in-transit</mode>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
 			<property>/surface-positions/speedbrake-pos-norm</property>
 			<volume>
-				<offset>0.25</offset>
-				<max>0.9</max>
+				<offset>0.12</offset>
+				<max>0.35</max>
 			</volume>
 		</speedbrake>
-		<speedbrake>
-			<name>speedbrake</name>
-			<mode>in-transit</mode>
-			<path>Sounds/flaps.wav</path>
-			<property>/surface-positions/speedbrake-pos-norm</property>
-			<volume>
-				<offset>0.25</offset>
-				<max>0.9</max>
-			</volume>
-		</speedbrake>
-		<slat>
-			<name>slats</name>
-			<mode>in-transit</mode>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
-			<property>/surface-positions/slats-pos-norm</property>
-			<volume>
-				<offset>0.25</offset>
-				<max>0.9</max>
-			</volume>
-		</slat>
-		<slat>
-			<name>slats</name>
-			<mode>in-transit</mode>
-			<path>Sounds/flaps.wav</path>
-			<property>/surface-positions/slats-pos-norm</property>
-			<volume>
-				<offset>0.25</offset>
-				<max>0.9</max>
-			</volume>
-		</slat>
 		
 
 <!-- Stall testing from A340 -->
