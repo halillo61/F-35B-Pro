@@ -413,6 +413,10 @@
             <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
           </item>
           <item>
+            <label>Auto Vertical Landing (Shift+D)</label>
+            <binding><command>nasal</command><script>f35.toggle_auto_vl();</script></binding>
+          </item>
+          <item>
             <label>Toggle HMDS Visor HUD (h)</label>
             <binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
           </item>
@@ -733,6 +737,11 @@
 				<name>d</name>
 				<desc>Toggle STOVL Auto-Hover</desc>
 				<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+			</key>
+			<key n="68">
+				<name>D</name>
+				<desc>Toggle Auto Vertical Landing (Auto-VL)</desc>
+				<binding><command>nasal</command><script>f35.toggle_auto_vl();</script></binding>
 			</key>
 			<key n="104">
 				<name>h</name>

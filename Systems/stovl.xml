@@ -6,6 +6,9 @@
   <property value="0">fcs/stovl-active</property>
   <property value="0">fcs/stovl-blend</property>
   <property value="0">fcs/hover-throttle-out</property>
+  <property value="0">fcs/auto-vl-cmd</property>
+  <property value="0">fcs/hover-pos-hold-u-fps</property>
+  <property value="0">fcs/hover-pos-hold-v-fps</property>
 
   <channel name="STOVL Mode and Transition">
 
@@ -65,6 +68,11 @@
         fcs/stovl-blend GT 0.70
         fcs/throttle-cmd-norm GT 0.52
       </test>
+      <test logic="AND" value="1">
+        fcs/auto-vl-cmd GT 0.5
+        fcs/stovl-blend GT 0.70
+        position/h-agl-ft GT 2.8
+      </test>
     </switch>
 
     <switch name="fcs/hover-airborne">
@@ -109,10 +117,13 @@
     <!-- Auto-Hover 4-Way Longitudinal Velocity Hold -->
     <fcs_function name="fcs/hover-target-u-fps">
       <function>
-        <product>
-          <property>fcs/hover-elev-dz</property>
-          <value>30.0</value>
-        </product>
+        <sum>
+          <product>
+            <property>fcs/hover-elev-dz</property>
+            <value>30.0</value>
+          </product>
+          <property>fcs/hover-pos-hold-u-fps</property>
+        </sum>
       </function>
       <clipto><min>-20.0</min><max>30.0</max></clipto>
     </fcs_function>
@@ -191,19 +202,48 @@
 
   <channel name="STOVL Attitude and Auto-Hover Vertical Control">
 
-    <!-- Auto-Hover Vertical Speed Target: Throttle 0.50 -> 0 fps; >0.50 climb; <0.50 descend -->
+    <!-- Auto-VL Altitude-Scheduled Soft Descent Profile (ft/s) -->
+    <fcs_function name="fcs/auto-vl-vs-target-fps">
+      <function>
+        <table>
+          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <tableData>
+              0.0  -1.5
+              8.0  -1.6
+             20.0  -3.2
+             45.0  -5.0
+            150.0  -7.0
+          </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/hover-manual-vs-target-fps">
+      <function>
+        <product>
+          <difference>
+            <property>fcs/throttle-cmd-norm</property>
+            <value>0.50</value>
+          </difference>
+          <value>20.0</value>
+        </product>
+      </function>
+    </fcs_function>
+
+    <switch name="fcs/hover-vs-target-fps">
+      <default value="fcs/hover-manual-vs-target-fps"/>
+      <test value="fcs/auto-vl-vs-target-fps">
+        fcs/auto-vl-cmd GT 0.5
+      </test>
+    </switch>
+
+    <!-- Auto-Hover Vertical Speed Target: Throttle 0.50 -> 0 fps; Auto-VL overrides with soft flare -->
     <fcs_function name="fcs/hover-vs-err-fps">
       <function>
         <product>
           <property>fcs/auto-hover-active</property>
           <difference>
-            <product>
-              <difference>
-                <property>fcs/throttle-cmd-norm</property>
-                <value>0.50</value>
-              </difference>
-              <value>20.0</value>
-            </product>
+            <property>fcs/hover-vs-target-fps</property>
             <property>velocities/h-dot-fps</property>
           </difference>
         </product>
@@ -314,10 +354,13 @@
     <!-- Lateral Velocity & Roll Hold -->
     <fcs_function name="fcs/hover-target-v-fps">
       <function>
-        <product>
-          <property>fcs/hover-ail-dz</property>
-          <value>22.0</value>
-        </product>
+        <sum>
+          <product>
+            <property>fcs/hover-ail-dz</property>
+            <value>22.0</value>
+          </product>
+          <property>fcs/hover-pos-hold-v-fps</property>
+        </sum>
       </function>
       <clipto><min>-22.0</min><max>22.0</max></clipto>
     </fcs_function>

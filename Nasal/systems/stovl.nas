@@ -3,6 +3,12 @@
 var stovl_cmd_prop    = props.globals.getNode("/fdm/jsbsim/fcs/stovl-cmd", 1);
 var hover_cmd_prop    = props.globals.getNode("/fdm/jsbsim/fcs/auto-hover-cmd", 1);
 var stovl_blend_prop  = props.globals.getNode("/fdm/jsbsim/fcs/stovl-blend", 1);
+var auto_vl_prop      = props.globals.getNode("/fdm/jsbsim/fcs/auto-vl-cmd", 1);
+var pos_u_prop        = props.globals.getNode("/fdm/jsbsim/fcs/hover-pos-hold-u-fps", 1);
+var pos_v_prop        = props.globals.getNode("/fdm/jsbsim/fcs/hover-pos-hold-v-fps", 1);
+var pos_lock_prop     = props.globals.getNode("/f35/stovl/pos-hold-locked", 1);
+var _gps_lock_lat     = nil;
+var _gps_lock_lon     = nil;
 var aug_prop          = props.globals.getNode("/controls/engines/engine[0]/augmentation", 1);
 var throttle_prop     = props.globals.getNode("/controls/engines/engine[0]/throttle", 1);
 var mix_legacy_prop   = props.globals.getNode("/controls/engines/engine[0]/mixture", 1);
@@ -61,8 +67,36 @@ var toggle_hover = func() {
         stovl_cmd_prop.setValue(0);
         screen.log.write("F-35B: Auto-Hover Disengaged — Transitioning to CTOL", 0.3, 1.0, 0.5);
     } else {
-        screen.log.write("F-35B: AUTO-HOVER ENGAGED (50% Throttle = Altitude Hold)", 0.2, 1.0, 0.8);
+        _gps_lock_lat = nil;
+        _gps_lock_lon = nil;
+        auto_vl_prop.setValue(0);
+        screen.log.write("F-35B: AUTO-HOVER ENGAGED (Stick Center = Auto GPS Lock | Shift+D = Auto-VL)", 0.2, 1.0, 0.8);
     }
+};
+
+var toggle_auto_vl = func() {
+    var cur = auto_vl_prop.getValue() or 0;
+    if (cur > 0.5) {
+        auto_vl_prop.setValue(0);
+        screen.log.write("F-35B: Auto-VL Aborted — Returning to Auto-Hover", 1.0, 0.85, 0.2);
+        return;
+    }
+    var ias = getprop("/velocities/airspeed-kt") or 0;
+    if (ias > 180) {
+        screen.log.write("AUTO-VL INHIBITED: Reduce airspeed below 180 KIAS!", 1, 0.4, 0.2);
+        return;
+    }
+    if (!(getprop("/engines/engine[0]/running") or 0)) {
+        screen.log.write("AUTO-VL INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
+        return;
+    }
+    stovl_cmd_prop.setValue(1);
+    hover_cmd_prop.setValue(1);
+    auto_vl_prop.setValue(1);
+    _gps_lock_lat = getprop("/position/latitude-deg");
+    _gps_lock_lon = getprop("/position/longitude-deg");
+    pos_lock_prop.setBoolValue(1);
+    screen.log.write("F-35B: AUTO VERTICAL LANDING (GPS Locked — Soft Touchdown)", 0.2, 1.0, 0.9);
 };
 
 var quickstart = func() {
@@ -97,6 +131,52 @@ var _stovl_loop = maketimer(0.05, func() {
     # Sync nozzle yaw for 3D model
     var rud = getprop("/fdm/jsbsim/fcs/rudder-cmd-norm") or 0.0;
     noz_yaw_prop.setValue(rud * blend);
+
+    # User-friendly DJI-style GPS Position Hold + Auto-VL touchdown cutoff
+    var hover_act = getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0;
+    var vl_cmd    = auto_vl_prop.getValue() or 0;
+    var elev_in   = math.abs(getprop("/fdm/jsbsim/fcs/elevator-cmd-norm") or 0.0);
+    var ail_in    = math.abs(getprop("/fdm/jsbsim/fcs/aileron-cmd-norm") or 0.0);
+    var agl_ft    = getprop("/position/altitude-agl-ft") or 0.0;
+    var gs_kt     = getprop("/velocities/groundspeed-kt") or 0.0;
+    var wow_main  = (getprop("/gear/gear[1]/wow") or 0) and (getprop("/gear/gear[2]/wow") or 0);
+
+    if (vl_cmd > 0.5 and wow_main and agl_ft < 6.0) {
+        auto_vl_prop.setValue(0);
+        hover_cmd_prop.setValue(0);
+        throttle_prop.setValue(0.0);
+        pos_u_prop.setValue(0.0);
+        pos_v_prop.setValue(0.0);
+        pos_lock_prop.setBoolValue(0);
+        _gps_lock_lat = nil;
+        _gps_lock_lon = nil;
+        screen.log.write("F-35B: AUTO-VL TOUCHDOWN COMPLETE (Throttle Idle)", 0.3, 1.0, 0.4);
+    } elsif (hover_act > 0.5 and agl_ft > 3.5 and elev_in < 0.06 and ail_in < 0.06) {
+        if (_gps_lock_lat == nil and gs_kt < 12.0) {
+            _gps_lock_lat = getprop("/position/latitude-deg");
+            _gps_lock_lon = getprop("/position/longitude-deg");
+            pos_lock_prop.setBoolValue(1);
+        }
+        if (_gps_lock_lat != nil) {
+            var lat = getprop("/position/latitude-deg") or _gps_lock_lat;
+            var lon = getprop("/position/longitude-deg") or _gps_lock_lon;
+            var hdg_rad = (getprop("/orientation/heading-deg") or 0.0) * 0.01745329252;
+            var dN = (_gps_lock_lat - lat) * 111320.0;
+            var dE = (_gps_lock_lon - lon) * 111320.0 * math.cos(lat * 0.01745329252);
+            var dFwd   =  dN * math.cos(hdg_rad) + dE * math.sin(hdg_rad);
+            var dRight = -dN * math.sin(hdg_rad) + dE * math.cos(hdg_rad);
+            pos_u_prop.setValue(math.clamp(dFwd * 0.75, -12.0, 12.0));
+            pos_v_prop.setValue(math.clamp(dRight * 0.75, -12.0, 12.0));
+        }
+    } else {
+        if (_gps_lock_lat != nil) {
+            _gps_lock_lat = nil;
+            _gps_lock_lon = nil;
+            pos_lock_prop.setBoolValue(0);
+        }
+        pos_u_prop.setValue(0.0);
+        pos_v_prop.setValue(0.0);
+    }
 
     # Afterburner interlock: only when engine running, CTOL mode, and throttle > 0.85
     var ab_on = (run and blend < 0.15 and thr > 0.85) ? 1 : 0;
