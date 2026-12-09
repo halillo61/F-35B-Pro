@@ -16,7 +16,7 @@
         <note>
           The real F-35 aerodynamic database is not public. All coefficients are engineering estimates
           derived from the public F-16 wind tunnel data (scaled to F-35B geometry/mass) and tuned to
-          published performance figures (7 g limit, ~50 deg AoA limit, roll rate, Mach limit).
+          published performance figures (9 g sporty combat envelope, ~50 deg AoA limit, 324 deg/s roll rate, Mach 1.6 limit).
         </note>
     </fileheader>
 
@@ -47,10 +47,10 @@
  </metrics>
 
  <mass_balance>
-   <ixx unit="SLUG*FT2">     14200 </ixx>
-   <iyy unit="SLUG*FT2">     66000 </iyy>
-   <izz unit="SLUG*FT2">     78000 </izz>
-   <ixz unit="SLUG*FT2">      -1200 </ixz>
+   <ixx unit="SLUG*FT2">     18500 </ixx>
+   <iyy unit="SLUG*FT2">     88000 </iyy>
+   <izz unit="SLUG*FT2">    102000 </izz>
+   <ixz unit="SLUG*FT2">     -1200 </ixz>
    <emptywt unit="LBS" >     32000 </emptywt>
    <location name="CG" unit="IN">
      <x> 368.52 </x>
@@ -78,12 +78,12 @@
      <y>   0.00 </y>
      <z> -58.66 </z>
    </location>
-   <static_friction>  0.88 </static_friction>
-   <dynamic_friction> 0.62 </dynamic_friction>
+   <static_friction>  0.80 </static_friction>
+   <dynamic_friction> 0.50 </dynamic_friction>
    <rolling_friction> 0.020 </rolling_friction>
-   <spring_coeff unit="LBS/FT">      14500.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC">  3800.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 5000.00 </damping_coeff_rebound>
+   <spring_coeff unit="LBS/FT">      20000.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC">  4800.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 6500.00 </damping_coeff_rebound>
    <max_steer unit="DEG"> 52.00 </max_steer>
    <brake_group>NONE</brake_group>
    <retractable>1</retractable>
@@ -95,12 +95,12 @@
      <y> -77.92 </y>
      <z> -58.66 </z>
    </location>
-   <static_friction>  0.90 </static_friction>
-   <dynamic_friction> 0.65 </dynamic_friction>
+   <static_friction>  0.82 </static_friction>
+   <dynamic_friction> 0.52 </dynamic_friction>
    <rolling_friction> 0.020 </rolling_friction>
-   <spring_coeff unit="LBS/FT">      35000.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC">  8500.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 11500.00 </damping_coeff_rebound>
+   <spring_coeff unit="LBS/FT">      52000.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC"> 10500.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 14000.00 </damping_coeff_rebound>
    <max_steer unit="DEG">0</max_steer>
    <brake_group>LEFT</brake_group>
    <retractable>1</retractable>
@@ -112,12 +112,12 @@
      <y>  77.92 </y>
      <z> -58.66 </z>
    </location>
-   <static_friction>  0.90 </static_friction>
-   <dynamic_friction> 0.65 </dynamic_friction>
+   <static_friction>  0.82 </static_friction>
+   <dynamic_friction> 0.52 </dynamic_friction>
    <rolling_friction> 0.020 </rolling_friction>
-   <spring_coeff unit="LBS/FT">      35000.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC">  8500.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 11500.00 </damping_coeff_rebound>
+   <spring_coeff unit="LBS/FT">      52000.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC"> 10500.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 14000.00 </damping_coeff_rebound>
    <max_steer unit="DEG">0</max_steer>
    <brake_group>RIGHT</brake_group>
    <retractable>1</retractable>
@@ -4422,12 +4422,10 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
     </function>
 
     <function name="aero/coefficient/CX_t">
-        <description>Total X coefficient (scaled 0.72 on clean Cx to compensate F-35B 459 sqft vs F-16 300 sqft)</description>
+        <description>Total X coefficient (unscaled Cx preserves realistic high-AoA induced drag; +0.009 stealth clean-body CD0 offset)</description>
         <sum>
-            <product>
-                <p>aero/coefficient/Cx</p>
-                <v>0.72</v>
-            </product>
+            <p>aero/coefficient/Cx</p>
+            <v>0.009</v>
             <product>
                 <p>aero/coefficient/dCx_lef</p>
                 <p>fcs/fly-by-wire/lef/lef-pos-r-norm</p>
@@ -6906,7 +6904,7 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                             <p>fcs/fly-by-wire/lef/lef-pos-r-norm</p>
                         </product>
                     </sum>
-                    <product><p>fcs/fly-by-wire/roll/aileron-pos-norm</p><v>2.85</v></product>
+                    <product><p>fcs/fly-by-wire/roll/aileron-pos-norm</p><v>1.45</v></product>
                 </product>
                 <product>
                     <p>aero/coefficient/dCl_dr</p>
