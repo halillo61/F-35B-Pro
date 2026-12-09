@@ -422,6 +422,10 @@
 						<label>Toggle Fuel Dump (Ctrl+F)</label>
 						<binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
 					</item>
+					<item>
+						<label>QA Flight Test Bench (Shift+T)</label>
+						<binding><command>nasal</command><script>f35.QA_BENCH.toggle();</script></binding>
+					</item>
 				</menu>
 			</default>
 		</menubar>
@@ -804,6 +808,11 @@
 				<desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc>
 				<binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
 			</key>
+			<key n="84">
+				<name>T</name>
+				<desc>Toggle QA Flight Test Bench</desc>
+				<binding><command>nasal</command><script>f35.QA_BENCH.toggle();</script></binding>
+			</key>
 		</keyboard>
 	</input>
 
@@ -829,6 +838,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/systems/stovl.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/weapons.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/damage_g.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/qa_bench.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/radar/apg81.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/hmds.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd.nas</file>
