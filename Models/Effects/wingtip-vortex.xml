@@ -48,7 +48,7 @@
       <phi-max-deg>65</phi-max-deg>
       <speed-mps>
         <value>0</value>
-        <spread>15</spread>
+        <spread>1.2</spread>
       </speed-mps>
       <rotation-speed>
         <x-min-deg-sec>45</x-min-deg-sec>
@@ -89,12 +89,12 @@
           <alpha><value>0.001</value></alpha>
         </color>
         <size>
-          <value>1</value>
+          <value>0.32</value>
         </size>
       </end>
 
       <life-sec>
-        <value>0.45</value>
+        <value>0.32</value>
       </life-sec>
        
       <mass-kg>0.001</mass-kg>
