@@ -80,10 +80,10 @@
    </location>
    <static_friction>  0.88 </static_friction>
    <dynamic_friction> 0.62 </dynamic_friction>
-   <rolling_friction> 0.032 </rolling_friction>
-   <spring_coeff unit="LBS/FT">      12000.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC">  4200.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 6500.00 </damping_coeff_rebound>
+   <rolling_friction> 0.020 </rolling_friction>
+   <spring_coeff unit="LBS/FT">      14500.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC">  3800.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 5000.00 </damping_coeff_rebound>
    <max_steer unit="DEG"> 52.00 </max_steer>
    <brake_group>NONE</brake_group>
    <retractable>1</retractable>
@@ -97,10 +97,10 @@
    </location>
    <static_friction>  0.90 </static_friction>
    <dynamic_friction> 0.65 </dynamic_friction>
-   <rolling_friction> 0.032 </rolling_friction>
+   <rolling_friction> 0.020 </rolling_friction>
    <spring_coeff unit="LBS/FT">      35000.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC"> 11000.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 17000.00 </damping_coeff_rebound>
+   <damping_coeff unit="LBS/FT/SEC">  8500.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 11500.00 </damping_coeff_rebound>
    <max_steer unit="DEG">0</max_steer>
    <brake_group>LEFT</brake_group>
    <retractable>1</retractable>
@@ -114,10 +114,10 @@
    </location>
    <static_friction>  0.90 </static_friction>
    <dynamic_friction> 0.65 </dynamic_friction>
-   <rolling_friction> 0.032 </rolling_friction>
+   <rolling_friction> 0.020 </rolling_friction>
    <spring_coeff unit="LBS/FT">      35000.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC"> 11000.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 17000.00 </damping_coeff_rebound>
+   <damping_coeff unit="LBS/FT/SEC">  8500.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC"> 11500.00 </damping_coeff_rebound>
    <max_steer unit="DEG">0</max_steer>
    <brake_group>RIGHT</brake_group>
    <retractable>1</retractable>
@@ -880,11 +880,13 @@
                         <independentVar lookup="row">fcs/fly-by-wire/pitch/stick-force-lbf</independentVar>
                         <tableData>
                             -32.0   -10.86
-                            -6.0    -0.44
-                            -1.75   0.0
-                            1.75    0.0
-                            6.0     0.44
-                            32.0    10.86
+                            -16.0    -4.60
+                             -6.0    -1.10
+                             -1.0     0.0
+                              1.0     0.0
+                              6.0     1.10
+                             16.0     4.60
+                             32.0    10.86
                         </tableData>
                     </table>
                     <table>
@@ -934,10 +936,10 @@
 
         <switch name="fcs/fly-by-wire/pitch/g-limit-clip">
             <description>
-                LJQC: Max g according to 189675.
+                F-16 Block 50 9G combat envelope (8.3 command + 1G level = ~9.0-9.3G crisp pull).
             </description>
-            <default value="8.0"/>
-            <test logic="OR" value="6.45">
+            <default value="8.3"/>
+            <test logic="OR" value="8.3">
                 fcs/fly-by-wire/ada189675 == 1
             </test>
         </switch>
@@ -969,7 +971,7 @@
 
         <lag_filter name="fcs/fly-by-wire/pitch/command-final">
             <input> fcs/fly-by-wire/pitch/g-limit-gain </input>
-            <c1> 14.0 </c1>
+            <c1> 10.5 </c1>
         </lag_filter>
 
         <switch name="fcs/fly-by-wire/pitch/alpha-indicated">
@@ -1645,7 +1647,7 @@
 
         <pure_gain name="fcs/fly-by-wire/pitch/main-error">
             <input>fcs/fly-by-wire/pitch/error</input>
-            <gain> 3.6 </gain>
+            <gain> 3.15 </gain>
         </pure_gain>
 
         <!--<switch name="fcs/fly-by-wire/pitch/loop-schedule">
@@ -2180,7 +2182,7 @@
                 <difference>
                     <ifthen>
                         <p>fcs/fly-by-wire/ada189675</p>
-                        <v>280.0</v>
+                        <v>324.0</v>
                         <v>240.2</v>
                     </ifthen>
                     <p>fcs/fly-by-wire/roll/control-c/scheduled-gain-limited</p>
@@ -2202,7 +2204,7 @@
             <test logic="OR" value="fcs/fly-by-wire/roll/control-c/max-cmd-roll-rate">
                 fcs/fly-by-wire/control-c-actual == 1
             </test>
-            <test logic="OR" value="280.0">
+            <test logic="OR" value="324.0">
                 fcs/fly-by-wire/ada189675 == 1
             </test>
         </switch>
@@ -2214,15 +2216,15 @@
 					<table>
 						<independentVar lookup="row">fcs/fly-by-wire/roll/stick-force-lbf</independentVar>
 						<tableData>
-							-17.57  -280.0
-							-9  -62.4
-							-5  -15.6
-							-1  0.0
+							-17.57  -324.0
+							-9  -105.0
+							-5  -28.0
+							-0.8  0.0
 							0  0.0
-							1  0.0
-							5  15.6
-							9  62.4
-							17.57  280.0
+							0.8  0.0
+							5  28.0
+							9  105.0
+							17.57  324.0
 						</tableData>
 					</table>
 					<table>
@@ -2283,7 +2285,7 @@
 
         <lag_filter name="fcs/fly-by-wire/roll/loop-lag">
             <input> fcs/fly-by-wire/roll/loop-sum </input>
-            <c1> 15 </c1>
+            <c1> 13 </c1>
         </lag_filter>
 
         <summer name="fcs/fly-by-wire/roll/loop-lag-neg">
@@ -2397,7 +2399,7 @@
         <pure_gain name="fcs/fly-by-wire/roll/final">
             <description></description>
             <input>fcs/fly-by-wire/roll/switch-elec</input>
-            <gain> 0.16 </gain>
+            <gain> 0.145 </gain>
             <clipto>
                 <min> -21.5 </min>
                 <max>  21.5 </max>
@@ -4413,9 +4415,12 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
     </function>
 
     <function name="aero/coefficient/CX_t">
-        <description>Total X coefficient</description>
-        <sum>                
-            <p>aero/coefficient/Cx</p>
+        <description>Total X coefficient (scaled 0.72 on clean Cx to compensate F-35B 459 sqft vs F-16 300 sqft)</description>
+        <sum>
+            <product>
+                <p>aero/coefficient/Cx</p>
+                <v>0.72</v>
+            </product>
             <product>
                 <p>aero/coefficient/dCx_lef</p>
                 <p>fcs/fly-by-wire/lef/lef-pos-r-norm</p>
@@ -6894,7 +6899,7 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                             <p>fcs/fly-by-wire/lef/lef-pos-r-norm</p>
                         </product>
                     </sum>
-                    <product><p>fcs/fly-by-wire/roll/aileron-pos-norm</p><v>2.4</v></product>
+                    <product><p>fcs/fly-by-wire/roll/aileron-pos-norm</p><v>2.85</v></product>
                 </product>
                 <product>
                     <p>aero/coefficient/dCl_dr</p>

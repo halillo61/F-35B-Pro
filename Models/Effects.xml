@@ -170,56 +170,59 @@
 	 
 	</animation>
  
-	<!-- High Alpha vapour -->
- 
+	<!-- F-16 style Volumetric GPU Shader LEX Strake Vortices & Over-Wing Condensation (zero beads, exact upper-surface fit) -->
 	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/Vapour.xml</path>
+		<name>f35-strake-vortex-left</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-strake-vortex.xml</path>
 		<offsets>
-			<x-m>-2.0</x-m>
-			<y-m>-1.0</y-m>
-			<z-m>0.9</z-m>
-			<roll-deg>0</roll-deg>
-			<pitch-deg>0</pitch-deg>
-			<heading-deg>-25</heading-deg>
+			<x-m>-2.15</x-m>
+			<y-m>-1.35</y-m>
+			<z-m> 0.94</z-m>
+			<pitch-deg>2.0</pitch-deg>
+			<heading-deg>4.5</heading-deg>
+			<roll-deg>0.0</roll-deg>
 		</offsets>
 	</model>
-	
+
 	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/Vapour.xml</path>
+		<name>f35-strake-vortex-right</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-strake-vortex.xml</path>
 		<offsets>
-			<x-m>-2.0</x-m>
-			<y-m>1.0</y-m>
-			<z-m>0.9</z-m>
-			<roll-deg>0</roll-deg>
-			<pitch-deg>0</pitch-deg>
-			<heading-deg>25</heading-deg>
+			<x-m>-2.15</x-m>
+			<y-m> 1.35</y-m>
+			<z-m> 0.94</z-m>
+			<pitch-deg>2.0</pitch-deg>
+			<heading-deg>-4.5</heading-deg>
+			<roll-deg>0.0</roll-deg>
 		</offsets>
 	</model>
-	
+
 	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/Vapour2.xml</path>
+		<name>f35-wing-vapor-left</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-wing-vapor.xml</path>
 		<offsets>
-			<x-m>1.0</x-m>
-			<y-m>-2</y-m>
-			<z-m>0.9</z-m>
-			<roll-deg>0</roll-deg>
-			<pitch-deg>0</pitch-deg>
-			<heading-deg>45</heading-deg>
+			<x-m> 0.25</x-m>
+			<y-m>-2.65</y-m>
+			<z-m> 0.86</z-m>
+			<pitch-deg>2.0</pitch-deg>
+			<heading-deg>18.0</heading-deg>
+			<roll-deg>5.0</roll-deg>
 		</offsets>
 	</model>
-	
+
 	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/Vapour2.xml</path>
+		<name>f35-wing-vapor-right</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-wing-vapor.xml</path>
 		<offsets>
-			<x-m>1.0</x-m>
-			<y-m>2</y-m>
-			<z-m>0.9</z-m>
-			<roll-deg>0</roll-deg>
-			<pitch-deg>0</pitch-deg>
-			<heading-deg>-45</heading-deg>
+			<x-m> 0.25</x-m>
+			<y-m> 2.65</y-m>
+			<z-m> 0.86</z-m>
+			<pitch-deg>2.0</pitch-deg>
+			<heading-deg>-18.0</heading-deg>
+			<roll-deg>-5.0</roll-deg>
 		</offsets>
 	</model>
-	
+
 	<model>
 		<name>sonicboom</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/boom/fx.xml</path>
@@ -229,17 +232,6 @@
 			<z-m>0</z-m>
 			<pitch-deg>0</pitch-deg>
 		</offsets>
-	</model>
-	
-
-	<!-- High-G / High-AoA LEX Condensation Vapor (Left & Right) -->
-	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/vapor-lex.xml</path>
-		<offsets><x-m> 0.60</x-m><y-m>-1.55</y-m><z-m> 0.35</z-m></offsets>
-	</model>
-	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/vapor-lex.xml</path>
-		<offsets><x-m> 0.60</x-m><y-m> 1.55</y-m><z-m> 0.35</z-m></offsets>
 	</model>
 
 	<!-- STOVL / Auto-Hover Ground-Effect Dust Wash -->
