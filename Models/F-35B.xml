@@ -426,7 +426,7 @@
 			<entry><ind>0.00</ind><dep>0</dep></entry>
 			<entry><ind>0.02</ind><dep>0</dep></entry>
 			<entry><ind>0.26</ind><dep>-90</dep></entry>
-			<entry><ind>0.88</ind><dep>-90</dep></entry>
+			<entry><ind>0.92</ind><dep>-90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<axis>
@@ -469,7 +469,7 @@
 			<entry><ind>0.00</ind><dep>0</dep></entry>
 			<entry><ind>0.02</ind><dep>0</dep></entry>
 			<entry><ind>0.26</ind><dep>90</dep></entry>
-			<entry><ind>0.88</ind><dep>90</dep></entry>
+			<entry><ind>0.92</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<axis>
