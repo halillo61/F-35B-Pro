@@ -14,7 +14,7 @@
           <value>140</value>
         </greater-than>
         <greater-than>
-          <property>/position/gear-agl-ft</property>
+          <property>/position/altitude-agl-ft</property>
           <value>15</value>
         </greater-than>
         <or>
@@ -108,7 +108,7 @@
           <value>140</value>
         </greater-than>
         <greater-than>
-          <property>/position/gear-agl-ft</property>
+          <property>/position/altitude-agl-ft</property>
           <value>15</value>
         </greater-than>
         <or>
