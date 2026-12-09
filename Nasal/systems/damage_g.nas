@@ -40,11 +40,12 @@ var DAMAGE = {
         setprop("/sim/crashed", 0);
         setprop("/f35/gcas/warning", 0);
         setprop("/f35/effects/lex-vapor-density", 0.0);
-        setprop("/f35/effects/lex-vapor-base", 0.0);
         setprop("/f35/effects/lex-vapor-scale", 0.0);
         setprop("/f35/effects/wing-vapor-density", 0.0);
-        setprop("/f35/effects/wing-vapor-base", 0.0);
         setprop("/f35/effects/wing-vapor-scale", 0.0);
+        setprop("/f35/effects/vapor-r", 0.94);
+        setprop("/f35/effects/vapor-g", 0.96);
+        setprop("/f35/effects/vapor-b", 1.00);
 
         me.crashed = 0;
         me.gear_damaged = 0;
@@ -73,11 +74,12 @@ var DAMAGE = {
         setprop("/sim/crashed", 0);
         setprop("/f35/gcas/warning", 0);
         setprop("/f35/effects/lex-vapor-density", 0.0);
-        setprop("/f35/effects/lex-vapor-base", 0.0);
         setprop("/f35/effects/lex-vapor-scale", 0.0);
         setprop("/f35/effects/wing-vapor-density", 0.0);
-        setprop("/f35/effects/wing-vapor-base", 0.0);
         setprop("/f35/effects/wing-vapor-scale", 0.0);
+        setprop("/f35/effects/vapor-r", 0.94);
+        setprop("/f35/effects/vapor-g", 0.96);
+        setprop("/f35/effects/vapor-b", 1.00);
         setprop("/f35/icaws/msg", "NOMINAL");
     },
 
@@ -204,11 +206,18 @@ var DAMAGE = {
         }
         me.lex_vap += (lex_target - me.lex_vap) * 0.22;
         me.wing_vap += (wing_target - me.wing_vap) * 0.20;
-        setprop("/f35/effects/lex-vapor-density", me.lex_vap * 0.95);
-        setprop("/f35/effects/lex-vapor-base", me.lex_vap * 0.11);
+        var sun_d = getprop("/rendering/scene/diffuse/red") or 0.0;
+        if (sun_d < 0.05) {
+            var sun_ang = getprop("/sim/time/sun-angle-rad") or 0.7;
+            sun_d = (sun_ang < 1.55) ? 0.96 : 0.45;
+        }
+        var lit = math.clamp(sun_d * 1.15, 0.42, 1.0);
+        setprop("/f35/effects/vapor-r", lit * 0.95);
+        setprop("/f35/effects/vapor-g", lit * 0.97);
+        setprop("/f35/effects/vapor-b", math.min(1.0, lit * 1.02));
+        setprop("/f35/effects/lex-vapor-density", me.lex_vap * 0.30);
         setprop("/f35/effects/lex-vapor-scale", me.lex_vap);
-        setprop("/f35/effects/wing-vapor-density", me.wing_vap * 0.85);
-        setprop("/f35/effects/wing-vapor-base", me.wing_vap * 0.085);
+        setprop("/f35/effects/wing-vapor-density", me.wing_vap * 0.22);
         setprop("/f35/effects/wing-vapor-scale", me.wing_vap);
 
         # 5. Natural F-16 / JA37 G-Force Body Pressure + Subtle Organic Buffet & Ground Roll

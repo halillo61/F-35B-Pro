@@ -14,7 +14,7 @@
     <condition>
       <greater-than>
         <property>/f35/effects/lex-vapor-density</property>
-        <value>0.02</value>
+        <value>0.01</value>
       </greater-than>
     </condition>
   </animation>
@@ -23,12 +23,12 @@
     <type>scale</type>
     <object-name>StrakeVortexBox</object-name>
     <property>/f35/effects/lex-vapor-scale</property>
-    <x-min>0.65</x-min>
-    <y-min>0.45</y-min>
-    <z-min>0.45</z-min>
-    <x-factor>0.55</x-factor>
-    <y-factor>0.75</y-factor>
-    <z-factor>0.75</z-factor>
+    <x-min>0.85</x-min>
+    <y-min>0.30</y-min>
+    <z-min>0.24</z-min>
+    <x-factor>0.35</x-factor>
+    <y-factor>0.25</y-factor>
+    <z-factor>0.20</z-factor>
   </animation>
 
   <animation>

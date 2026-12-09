@@ -1,5 +1,5 @@
 AC3Db
-MATERIAL "Material" rgb 0.9 0.92 0.96  amb 1 1 1  emis 0 0 0  spec 0.2 0.2 0.2  shi 30  trans 0.5
+MATERIAL "Material" rgb 1 1 1  amb 1 1 1  emis 0 0 0  spec 0 0 0  shi 10  trans 0.5
 OBJECT world
 kids 1
 OBJECT poly
@@ -7,14 +7,14 @@ name "WingVaporBox"
 loc 0 0 0
 crease 90.000000
 numvert 8
-3.40 -0.18 -1.45
-3.40 -0.18  1.45
-0.00 -0.06  0.65
-0.00 -0.06 -0.65
-3.40  0.62 -1.45
-3.40  0.62  1.45
-0.00  0.22  0.65
-0.00  0.22 -0.65
+5.0 -1.0 -1.0
+5.0 -1.0  1.0
+0.0 -1.0  1.0
+0.0 -1.0 -1.0
+5.0  1.0 -1.0
+5.0  1.0  1.0
+0.0  1.0  1.0
+0.0  1.0 -1.0
 numsurf 6
 SURF 0X30
 mat 0

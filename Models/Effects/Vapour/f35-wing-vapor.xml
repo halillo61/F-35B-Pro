@@ -14,7 +14,7 @@
     <condition>
       <greater-than>
         <property>/f35/effects/wing-vapor-density</property>
-        <value>0.02</value>
+        <value>0.01</value>
       </greater-than>
     </condition>
   </animation>
@@ -23,12 +23,12 @@
     <type>scale</type>
     <object-name>WingVaporBox</object-name>
     <property>/f35/effects/wing-vapor-scale</property>
-    <x-min>0.70</x-min>
-    <y-min>0.75</y-min>
-    <z-min>0.35</z-min>
-    <x-factor>0.45</x-factor>
-    <y-factor>0.35</y-factor>
-    <z-factor>0.75</z-factor>
+    <x-min>0.55</x-min>
+    <y-min>1.05</y-min>
+    <z-min>0.14</z-min>
+    <x-factor>0.25</x-factor>
+    <y-factor>0.45</y-factor>
+    <z-factor>0.16</z-factor>
   </animation>
 
   <animation>

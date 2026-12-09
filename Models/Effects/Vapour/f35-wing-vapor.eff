@@ -3,20 +3,23 @@
   <name>F35_Wing_Vapor</name>
   <inherits-from>Effects/thrust-flame</inherits-from>
   <parameters>
-    <flame_color_low_r><use>/rendering/scene/diffuse/red-unbound</use></flame_color_low_r>
-    <flame_color_low_g><use>/rendering/scene/diffuse/green-unbound</use></flame_color_low_g>
-    <flame_color_low_b><use>/rendering/scene/diffuse/blue-unbound</use></flame_color_low_b>
-    <flame_color_high_r><use>/rendering/scene/diffuse/red-unbound</use></flame_color_high_r>
-    <flame_color_high_g><use>/rendering/scene/diffuse/green-unbound</use></flame_color_high_g>
-    <flame_color_high_b><use>/rendering/scene/diffuse/blue-unbound</use></flame_color_high_b>
+    <flame_color_low_r><use>/f35/effects/vapor-r</use></flame_color_low_r>
+    <flame_color_low_g><use>/f35/effects/vapor-g</use></flame_color_low_g>
+    <flame_color_low_b><use>/f35/effects/vapor-b</use></flame_color_low_b>
+    <flame_color_high_r><use>/f35/effects/vapor-r</use></flame_color_high_r>
+    <flame_color_high_g><use>/f35/effects/vapor-g</use></flame_color_high_g>
+    <flame_color_high_b><use>/f35/effects/vapor-b</use></flame_color_high_b>
+    <base_flame_r><use>/f35/effects/vapor-r</use></base_flame_r>
+    <base_flame_g><use>/f35/effects/vapor-g</use></base_flame_g>
+    <base_flame_b><use>/f35/effects/vapor-b</use></base_flame_b>
     <use_shocks type="int">0</use_shocks>
     <use_noise type="int">1</use_noise>
-    <thrust_collimation type="float">0.32</thrust_collimation>
+    <thrust_collimation type="float">0.30</thrust_collimation>
     <thrust_density><use>/f35/effects/wing-vapor-density</use></thrust_density>
-    <base_flame_density><use>/f35/effects/wing-vapor-base</use></base_flame_density>
-    <noise_strength type="float">0.55</noise_strength>
-    <noise_scale type="float">0.40</noise_scale>
-    <deflection_coeff type="float">-0.06</deflection_coeff>
-    <flame_radius_fraction type="float">0.22</flame_radius_fraction>
+    <base_flame_density type="float">0.0</base_flame_density>
+    <noise_strength type="float">0.65</noise_strength>
+    <noise_scale type="float">0.35</noise_scale>
+    <deflection_coeff type="float">-0.03</deflection_coeff>
+    <flame_radius_fraction type="float">0.14</flame_radius_fraction>
   </parameters>
 </PropertyList>
