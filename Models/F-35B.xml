@@ -362,8 +362,8 @@
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0</dep></entry>
-			<entry><ind>0.04</ind><dep>0</dep></entry>
-			<entry><ind>0.24</ind><dep>-90</dep></entry>
+			<entry><ind>0.02</ind><dep>0</dep></entry>
+			<entry><ind>0.28</ind><dep>-90</dep></entry>
 			<entry><ind>1.00</ind><dep>-90</dep></entry>
 		</interpolation>
 		<axis>
@@ -382,8 +382,8 @@
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0</dep></entry>
-			<entry><ind>0.04</ind><dep>0</dep></entry>
-			<entry><ind>0.24</ind><dep>90</dep></entry>
+			<entry><ind>0.02</ind><dep>0</dep></entry>
+			<entry><ind>0.28</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>90</dep></entry>
 		</interpolation>
 		<axis>
@@ -404,8 +404,8 @@
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0</dep></entry>
-			<entry><ind>0.04</ind><dep>0</dep></entry>
-			<entry><ind>0.24</ind><dep>85</dep></entry>
+			<entry><ind>0.02</ind><dep>0</dep></entry>
+			<entry><ind>0.28</ind><dep>85</dep></entry>
 			<entry><ind>1.00</ind><dep>85</dep></entry>
 		</interpolation>
 		<axis>
@@ -424,8 +424,8 @@
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0</dep></entry>
-			<entry><ind>0.04</ind><dep>0</dep></entry>
-			<entry><ind>0.22</ind><dep>-90</dep></entry>
+			<entry><ind>0.02</ind><dep>0</dep></entry>
+			<entry><ind>0.26</ind><dep>-90</dep></entry>
 			<entry><ind>0.88</ind><dep>-90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
@@ -447,8 +447,8 @@
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0</dep></entry>
-			<entry><ind>0.04</ind><dep>0</dep></entry>
-			<entry><ind>0.24</ind><dep>-85</dep></entry>
+			<entry><ind>0.02</ind><dep>0</dep></entry>
+			<entry><ind>0.28</ind><dep>-85</dep></entry>
 			<entry><ind>1.00</ind><dep>-85</dep></entry>
 		</interpolation>
 		<axis>
@@ -467,8 +467,8 @@
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0</dep></entry>
-			<entry><ind>0.04</ind><dep>0</dep></entry>
-			<entry><ind>0.22</ind><dep>90</dep></entry>
+			<entry><ind>0.02</ind><dep>0</dep></entry>
+			<entry><ind>0.26</ind><dep>90</dep></entry>
 			<entry><ind>0.88</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>

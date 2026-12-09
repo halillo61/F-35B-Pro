@@ -69,7 +69,7 @@
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0.18</dep></entry>
-			<entry><ind>0.26</ind><dep>0.18</dep></entry>
+			<entry><ind>0.30</ind><dep>0.18</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
 		<axis><x>0</x><y>0</y><z>1</z></axis>
@@ -83,7 +83,7 @@
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>90</dep></entry>
-			<entry><ind>0.26</ind><dep>90</dep></entry>
+			<entry><ind>0.30</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -100,13 +100,13 @@
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0.45</dep></entry>
-			<entry><ind>0.26</ind><dep>0.45</dep></entry>
+			<entry><ind>0.30</ind><dep>0.45</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
 		<axis><x>0</x><y>0</y><z>1</z></axis>
 	</animation>
 
-<!-- Left Main Gear: Forward-retracting cleanly through open doorB1L/doorB2L bay (X=[+0.15,+1.55], Y=[-2.04,-1.62], Z=[-0.32,+0.47]) -->
+<!-- Left Main Gear: Forward-retracting deep inside doorB1L/doorB2L bay (Y=[-1.72,-1.49], Z=[-0.32,+0.47], 100% hidden behind doors by 0.30) -->
 
 	<animation>
 		<type>translate</type>
@@ -115,11 +115,11 @@
 		<object-name>gear3.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.33</dep></entry>
-			<entry><ind>0.26</ind><dep>0.33</dep></entry>
+			<entry><ind>0.00</ind><dep>0.55</dep></entry>
+			<entry><ind>0.30</ind><dep>0.55</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0.10</x><y>0.14</y><z>0.28</z></axis>
+		<axis><x>0.10</x><y>0.46</y><z>0.28</z></axis>
 	</animation>
 
 	<animation>
@@ -130,7 +130,7 @@
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>90</dep></entry>
-			<entry><ind>0.26</ind><dep>90</dep></entry>
+			<entry><ind>0.30</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -147,14 +147,14 @@
 		<object-name>gear4.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.26</dep></entry>
-			<entry><ind>0.26</ind><dep>0.26</dep></entry>
+			<entry><ind>0.00</ind><dep>0.36</dep></entry>
+			<entry><ind>0.30</ind><dep>0.36</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0</x><y>0</y><z>1</z></axis>
+		<axis><x>0</x><y>0.25</y><z>0.26</z></axis>
 	</animation>
 
-<!-- Right Main Gear: Forward-retracting cleanly through open doorB1R/doorB2R bay (X=[+0.15,+1.55], Y=[+1.62,+2.04], Z=[-0.32,+0.47]) -->
+<!-- Right Main Gear: Forward-retracting deep inside doorB1R/doorB2R bay (Y=[+1.49,+1.72], Z=[-0.32,+0.47], 100% hidden behind doors by 0.30) -->
 
 	<animation>
 		<type>translate</type>
@@ -163,11 +163,11 @@
 		<object-name>gear3.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.33</dep></entry>
-			<entry><ind>0.26</ind><dep>0.33</dep></entry>
+			<entry><ind>0.00</ind><dep>0.55</dep></entry>
+			<entry><ind>0.30</ind><dep>0.55</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0.10</x><y>-0.14</y><z>0.28</z></axis>
+		<axis><x>0.10</x><y>-0.46</y><z>0.28</z></axis>
 	</animation>
 
 	<animation>
@@ -178,7 +178,7 @@
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>90</dep></entry>
-			<entry><ind>0.26</ind><dep>90</dep></entry>
+			<entry><ind>0.30</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -195,11 +195,11 @@
 		<object-name>gear4.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.26</dep></entry>
-			<entry><ind>0.26</ind><dep>0.26</dep></entry>
+			<entry><ind>0.00</ind><dep>0.36</dep></entry>
+			<entry><ind>0.30</ind><dep>0.36</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0</x><y>0</y><z>1</z></axis>
+		<axis><x>0</x><y>-0.25</y><z>0.26</z></axis>
 	</animation>
 
 <!-- Steering -->
