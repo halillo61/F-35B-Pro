@@ -3,8 +3,8 @@
 <PropertyList>
 
 	<path>Gear.ac</path>
-	
-<!-- Landing Gear -->
+
+<!-- Landing Gear Visibility (hide ONLY after doors are 100% shut at <0.01, or if collapsed in crash) -->
 
 	<animation>
 		<type>select</type>
@@ -16,7 +16,7 @@
 			<and>
 				<greater-than>
 					<property>gear/gear[0]/position-norm</property>
-					<value>0.72</value>
+					<value>0.01</value>
 				</greater-than>
 				<not><property>/f35/damage/gear-collapsed</property></not>
 			</and>
@@ -34,7 +34,7 @@
 			<and>
 				<greater-than>
 					<property>gear/gear[1]/position-norm</property>
-					<value>0.08</value>
+					<value>0.01</value>
 				</greater-than>
 				<not><property>/f35/damage/gear-collapsed</property></not>
 			</and>
@@ -52,79 +52,61 @@
 			<and>
 				<greater-than>
 					<property>gear/gear[2]/position-norm</property>
-					<value>0.08</value>
+					<value>0.01</value>
 				</greater-than>
 				<not><property>/f35/damage/gear-collapsed</property></not>
 			</and>
 		</condition>
 	</animation>
 
-<!-- Front Gear -->
+<!-- Authentic F-35B Nose Gear: Forward-retracting into nose bay (1.00->0.26, doors close 0.24->0.04) -->
+
+	<animation>
+		<type>translate</type>
+		<object-name>wheel.F</object-name>
+		<object-name>gear1.F</object-name>
+		<object-name>gear3.F</object-name>
+		<property>gear/gear[0]/position-norm</property>
+		<interpolation>
+			<entry><ind>0.00</ind><dep>0.18</dep></entry>
+			<entry><ind>0.26</ind><dep>0.18</dep></entry>
+			<entry><ind>1.00</ind><dep>0.00</dep></entry>
+		</interpolation>
+		<axis><x>0</x><y>0</y><z>1</z></axis>
+	</animation>
 
 	<animation>
 		<type>rotate</type>
 		<object-name>wheel.F</object-name>
 		<object-name>gear1.F</object-name>
-		<object-name>gear2.F</object-name>
 		<object-name>gear3.F</object-name>
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>88</dep>
-			</entry>
-			<entry>
-				<ind>0.7</ind>
-				<dep>88</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>90</dep></entry>
+			<entry><ind>0.26</ind><dep>90</dep></entry>
+			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
-		<offset-deg>0</offset-deg>
 		<center>
-			<x-m>-3.74 </x-m>
-			<y-m> 0.00 </y-m>
-			<z-m> 0.07 </z-m>
+			<x-m>-3.74</x-m>
+			<y-m> 0.00</y-m>
+			<z-m>-0.25</z-m>
 		</center>
-		<axis>
-			<x>0</x>
-			<y>1</y>
-			<z>0</z>
-		</axis>
+		<axis><x>0</x><y>1</y><z>0</z></axis>
 	</animation>
-	
+
 	<animation>
-		<type>rotate</type>
+		<type>translate</type>
 		<object-name>gear2.F</object-name>
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>110</dep>
-			</entry>
-			<entry>
-				<ind>0.7</ind>
-				<dep>110</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>0.45</dep></entry>
+			<entry><ind>0.26</ind><dep>0.45</dep></entry>
+			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<offset-deg>0</offset-deg>
-		<axis>   
-			<x1-m>-3.80</x1-m>
-			<y1-m> 1.00</y1-m>
-			<z1-m>-0.72</z1-m>
-			<x2-m>-3.80</x2-m>
-			<y2-m>-1.00</y2-m>
-			<z2-m>-0.72</z2-m>
-		</axis>
+		<axis><x>0</x><y>0</y><z>1</z></axis>
 	</animation>
 
-<!-- Left Gear (vertical telescoping retraction strictly inside bay; gear2/gear4 stay inside bay, never poke through wing top) -->
+<!-- Authentic F-35B Left Main Gear: Inward-retracting into centerline bay (Z=[-0.19,+0.23], zero poke-through) -->
 
 	<animation>
 		<type>translate</type>
@@ -133,19 +115,33 @@
 		<object-name>gear3.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.74</dep></entry>
-			<entry><ind>0.12</ind><dep>0.74</dep></entry>
-			<entry><ind>0.85</ind><dep>0.00</dep></entry>
+			<entry><ind>0.00</ind><dep>0.45</dep></entry>
+			<entry><ind>0.26</ind><dep>0.45</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis>
-			<x>0</x>
-			<y>0</y>
-			<z>1</z>
-		</axis>
+		<axis><x>0</x><y>0</y><z>1</z></axis>
 	</animation>
 
-<!-- Right Gear (vertical telescoping retraction strictly inside bay; gear2/gear4 stay inside bay, never poke through wing top) -->
+	<animation>
+		<type>rotate</type>
+		<object-name>wheel.L</object-name>
+		<object-name>gear1.L</object-name>
+		<object-name>gear3.L</object-name>
+		<property>gear/gear[1]/position-norm</property>
+		<interpolation>
+			<entry><ind>0.00</ind><dep>92</dep></entry>
+			<entry><ind>0.26</ind><dep>92</dep></entry>
+			<entry><ind>1.00</ind><dep>0</dep></entry>
+		</interpolation>
+		<center>
+			<x-m> 1.80</x-m>
+			<y-m>-1.85</y-m>
+			<z-m>-0.35</z-m>
+		</center>
+		<axis><x>1</x><y>0</y><z>0</z></axis>
+	</animation>
+
+<!-- Authentic F-35B Right Main Gear: Inward-retracting into centerline bay (Z=[-0.19,+0.23], zero poke-through) -->
 
 	<animation>
 		<type>translate</type>
@@ -154,16 +150,30 @@
 		<object-name>gear3.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.74</dep></entry>
-			<entry><ind>0.12</ind><dep>0.74</dep></entry>
-			<entry><ind>0.85</ind><dep>0.00</dep></entry>
+			<entry><ind>0.00</ind><dep>0.45</dep></entry>
+			<entry><ind>0.26</ind><dep>0.45</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis>
-			<x>0</x>
-			<y>0</y>
-			<z>1</z>
-		</axis>
+		<axis><x>0</x><y>0</y><z>1</z></axis>
+	</animation>
+
+	<animation>
+		<type>rotate</type>
+		<object-name>wheel.R</object-name>
+		<object-name>gear1.R</object-name>
+		<object-name>gear3.R</object-name>
+		<property>gear/gear[2]/position-norm</property>
+		<interpolation>
+			<entry><ind>0.00</ind><dep>-92</dep></entry>
+			<entry><ind>0.26</ind><dep>-92</dep></entry>
+			<entry><ind>1.00</ind><dep>0</dep></entry>
+		</interpolation>
+		<center>
+			<x-m> 1.80</x-m>
+			<y-m> 1.85</y-m>
+			<z-m>-0.35</z-m>
+		</center>
+		<axis><x>1</x><y>0</y><z>0</z></axis>
 	</animation>
 
 <!-- Steering -->
@@ -171,20 +181,20 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>wheel.F</object-name>
-		<object-name>gear1.F</object-name>	 	
+		<object-name>gear1.F</object-name>
 		<property>gear/gear[0]/caster-angle-deg[0]</property>
 		<factor>-1</factor>
 		<offset-deg>0</offset-deg>
 		<axis>
-		 <x1-m>-3.74</x1-m>
-		 <y1-m> 0.00</y1-m>
-		 <z1-m>-0.44</z1-m>
-		 <x2-m>-3.74</x2-m>
-		 <y2-m> 0.00</y2-m>
-		 <z2-m>-1.70</z2-m>
+			<x1-m>-3.74</x1-m>
+			<y1-m> 0.00</y1-m>
+			<z1-m>-0.44</z1-m>
+			<x2-m>-3.74</x2-m>
+			<y2-m> 0.00</y2-m>
+			<z2-m>-1.70</z2-m>
 		</axis>
 	</animation>
-	
+
 <!-- Gear Compression (MUST come before wheel spin so spin stays concentric on wheel axle) -->
 
 	<animation>
@@ -194,39 +204,27 @@
 		<object-name>gear3.F</object-name>
 		<property>gear/gear[0]/compression-norm</property>
 		<factor>0.3048</factor>
-		<axis>
-			<x>0</x>
-			<y>0</y>
-			<z>1</z>
-		</axis>
-	</animation>	
+		<axis><x>0</x><y>0</y><z>1</z></axis>
+	</animation>
 
 	<animation>
 		<type>translate</type>
 		<object-name>wheel.L</object-name>
 		<object-name>gear1.L</object-name>
-		<object-name>gear3.L</object-name> 
+		<object-name>gear3.L</object-name>
 		<property>gear/gear[1]/compression-norm</property>
 		<factor>0.3048</factor>
-		<axis>
-			<x>0</x>
-			<y>0</y>
-			<z>1</z>
-		</axis>
+		<axis><x>0</x><y>0</y><z>1</z></axis>
 	</animation>
 
 	<animation>
 		<type>translate</type>
 		<object-name>wheel.R</object-name>
 		<object-name>gear1.R</object-name>
-		<object-name>gear3.R</object-name> 
+		<object-name>gear3.R</object-name>
 		<property>gear/gear[2]/compression-norm</property>
 		<factor>0.3048</factor>
-		<axis>
-			<x>0</x>
-			<y>0</y>
-			<z>1</z>
-		</axis>
+		<axis><x>0</x><y>0</y><z>1</z></axis>
 	</animation>
 
 <!-- Wheel Spin (innermost transform: exact Gear.ac axle centers) -->
@@ -241,11 +239,7 @@
 			<y-m> 0.000</y-m>
 			<z-m>-1.706</z-m>
 		</center>
-		<axis>
-			<x>0</x>
-			<y>-1</y>
-			<z>0</z>
-		</axis>
+		<axis><x>0</x><y>-1</y><z>0</z></axis>
 	</animation>
 
 	<animation>
@@ -258,11 +252,7 @@
 			<y-m>-1.843</y-m>
 			<z-m>-1.603</z-m>
 		</center>
-		<axis>
-			<x>0</x>
-			<y>-1</y>
-			<z>0</z>
-		</axis>
+		<axis><x>0</x><y>-1</y><z>0</z></axis>
 	</animation>
 
 	<animation>
@@ -275,11 +265,7 @@
 			<y-m> 1.843</y-m>
 			<z-m>-1.603</z-m>
 		</center>
-		<axis>
-			<x>0</x>
-			<y>-1</y>
-			<z>0</z>
-		</axis>
+		<axis><x>0</x><y>-1</y><z>0</z></axis>
 	</animation>
-	
+
 </PropertyList>

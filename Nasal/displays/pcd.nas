@@ -260,6 +260,9 @@ var PCD = {
         # --- STOVL / HOVER LANDING OVERLAY (Auto-activates in STOVL/Hover, x:0..1024, y:32..338) ---
         me._build_hover_panel(root, ui);
 
+        # --- INTEGRATED VL / AUTO-HOVER / 5NM NEAREST LANDING SELECTOR PAGE (x:0..1024, y:32..338) ---
+        me._build_vl_panel(root, ui);
+
         # --- COLD-TO-READY GUIDED STARTUP & ENGINE IGNITION SCREEN (x:0..1024, y:0..384) ---
         me._build_boot_panel(root, ui);
 
@@ -274,20 +277,25 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(26)
             .setColor(1.0, 0.92, 0.20, 1.0).setText("!! PULL UP — TERRAIN !!");
 
-        # --- BOTTOM SOFTKEY BAR (340..384): 8 backlit softkeys ---
-        var labels = ["BATT", "IPP", "START", "STOVL", "HOVER", "ARM", "BAY", "HMDS"];
+        # --- BOTTOM SOFTKEY BAR (340..384): 8 dynamic backlit softkeys (3D bezel + 2D click) ---
+        var self = me;
+        var labels = ["BATT", "IPP", "START", "STOVL", "VL MENU", "ARM", "BAY", "HMDS"];
         ui.keys = [];
         for (var k = 0; k < 8; k += 1) {
-            var kx = k * 128 + 6;
-            var box = root.createChild("path")
-                .moveTo(kx, 346).lineTo(kx + 116, 346).lineTo(kx + 116, 378).lineTo(kx, 378).close()
-                .setColorFill(0.03, 0.06, 0.04, 1.0)
-                .setColor(0.20, 0.75, 0.35, 0.9).setStrokeLineWidth(1.4);
-            var txt = root.createChild("text")
-                .setTranslation(kx + 58, 362).setAlignment("center-center")
-                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
-                .setColor(0.55, 0.95, 0.65, 1.0).setText(labels[k]);
-            append(ui.keys, { box: box, txt: txt });
+            (func(idx) {
+                var kx = idx * 128 + 6;
+                var box = root.createChild("path")
+                    .moveTo(kx, 346).lineTo(kx + 116, 346).lineTo(kx + 116, 378).lineTo(kx, 378).close()
+                    .setColorFill(0.03, 0.06, 0.04, 1.0)
+                    .setColor(0.20, 0.75, 0.35, 0.9).setStrokeLineWidth(1.4);
+                var txt = root.createChild("text")
+                    .setTranslation(kx + 58, 362).setAlignment("center-center")
+                    .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+                    .setColor(0.55, 0.95, 0.65, 1.0).setText(labels[idx]);
+                box.addEventListener("click", func(e) { self.press_key(idx); });
+                txt.addEventListener("click", func(e) { self.press_key(idx); });
+                append(ui.keys, { box: box, txt: txt });
+            })(k);
         }
 
         return ui;
@@ -659,18 +667,34 @@ var PCD = {
             me.ui3d.gcas_g.setVisible(gcas_w and (me._boot_blink < 11));
         }
 
-        # Bottom softkey LEDs
-        var batt = getprop("/controls/electric/battery-switch") or 0;
-        var ipp  = getprop("/controls/electric/apu-generator") or 0;
-        var eng  = getprop("/engines/engine[0]/running") or 0;
-        me._set_key(0, batt, [0.2, 1.0, 0.4]);
-        me._set_key(1, ipp,  [0.2, 1.0, 0.4]);
-        me._set_key(2, eng,  [0.2, 0.95, 1.0]);
-        me._set_key(3, d.stovl > 0.5, [0.2, 0.95, 1.0]);
-        me._set_key(4, d.hover, [1.0, 0.85, 0.1]);
-        me._set_key(5, d.master_arm, [1.0, 0.25, 0.2]);
-        me._set_key(6, (getprop("/controls/armament/bay-doors") or 0), [1.0, 0.65, 0.1]);
-        me._set_key(7, HMDS.enabled, [0.2, 1.0, 0.4]);
+        # Bottom softkey labels & LEDs (context-aware: MAIN page vs integrated VL/STOVL page)
+        var batt   = getprop("/controls/electric/battery-switch") or 0;
+        var ipp    = getprop("/controls/electric/apu-generator") or 0;
+        var eng    = getprop("/engines/engine[0]/running") or 0;
+        var vl_act = ((getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5) or (getprop("/f35/stovl/gps-transit") or 0);
+        if (me.vl_menu_open) {
+            var vl_lbls = ["BACK", "HOVER", "HERE", "NEAR 5NM", "PREV", "NEXT", "GO LAND", vl_act ? "ABORT" : "ROUTE WP"];
+            for (var ki = 0; ki < 8; ki += 1) me.ui3d.keys[ki].txt.setText(vl_lbls[ki]);
+            me._set_key(0, 0, [0.5, 0.8, 0.9]);
+            me._set_key(1, d.hover, [1.0, 0.85, 0.1]);
+            me._set_key(2, 0, [0.2, 0.95, 1.0]);
+            me._set_key(3, size(me.vl_sites) > 0, [0.2, 0.95, 1.0]);
+            me._set_key(4, me.vl_sel > 0, [0.25, 0.95, 0.55]);
+            me._set_key(5, me.vl_sel < size(me.vl_sites) - 1, [0.25, 0.95, 0.55]);
+            me._set_key(6, size(me.vl_sites) > 0, [0.20, 1.0, 0.45]);
+            me._set_key(7, vl_act, vl_act ? [1.0, 0.22, 0.18] : [0.2, 0.85, 1.0]);
+        } else {
+            var main_lbls = ["BATT", "IPP", "START", "STOVL", "VL MENU", "ARM", "BAY", "HMDS"];
+            for (var ki = 0; ki < 8; ki += 1) me.ui3d.keys[ki].txt.setText(main_lbls[ki]);
+            me._set_key(0, batt, [0.2, 1.0, 0.4]);
+            me._set_key(1, ipp,  [0.2, 1.0, 0.4]);
+            me._set_key(2, eng,  [0.2, 0.95, 1.0]);
+            me._set_key(3, d.stovl > 0.5, [0.2, 0.95, 1.0]);
+            me._set_key(4, d.hover or vl_act, [1.0, 0.85, 0.1]);
+            me._set_key(5, d.master_arm, [1.0, 0.25, 0.2]);
+            me._set_key(6, (getprop("/controls/armament/bay-doors") or 0), [1.0, 0.65, 0.1]);
+            me._set_key(7, HMDS.enabled, [0.2, 1.0, 0.4]);
+        }
 
         # Update Center Pedestal SFD (Standby Flight Display)
         if (me.sfd_ui != nil) {
@@ -690,8 +714,17 @@ var PCD = {
             }
         }
 
-        # Switch PCD workspace automatically to EOTS Downward Landing Camera in STOVL / Hover (only in flight stage)
-        var show_hvr = (!show_boot and d.stovl > 0.35) ? 1 : 0;
+        # Integrated PCD VL / Auto-Hover / 5NM Nearest Landing Menu
+        var show_vl = (!show_boot and me.vl_menu_open) ? 1 : 0;
+        if (me.ui3d.vl_g != nil) {
+            me.ui3d.vl_g.setVisible(show_vl);
+            if (show_vl) {
+                me._update_vl_panel(d);
+            }
+        }
+
+        # Switch PCD workspace automatically to EOTS Downward Landing Camera in STOVL / Hover (when VL menu closed)
+        var show_hvr = (!show_boot and !show_vl and d.stovl > 0.35) ? 1 : 0;
         if (show_hvr != me._in_hover_ui) {
             me._in_hover_ui = show_hvr;
             if (me.ui3d.hvr_g != nil) me.ui3d.hvr_g.setVisible(show_hvr);
@@ -1450,6 +1483,268 @@ var PCD = {
         var oil = int(d.n2 * 0.95);
         ui.boot_step_txt.setText(st_msg).setColor(st == 4 ? col_ok : (st == 3 ? col_amb : col_cyn));
         ui.boot_step_sub.setText(sprintf("EGT: %3d F  |  OIL: %2d PSI  |  HYD: 3000 PSI", egt, oil));
+    },
+
+    # =========================================================================
+    # INTEGRATED COCKPIT PCD VL / AUTO-HOVER / 5NM NEAREST LANDING INTERFACE
+    # =========================================================================
+    vl_menu_open: 0,
+    vl_sites: [],
+    vl_sel: 0,
+    vl_scroll: 0,
+    _vl_scan_tick: 0,
+    VL_ROWS: 7,
+
+    open_vl_menu: func() {
+        me.vl_menu_open = 1;
+        me.refresh_vl_sites();
+    },
+
+    close_vl_menu: func() {
+        me.vl_menu_open = 0;
+    },
+
+    toggle_vl_menu: func() {
+        if (me.vl_menu_open) me.close_vl_menu();
+        else me.open_vl_menu();
+    },
+
+    refresh_vl_sites: func() {
+        me.vl_sites = scan_landing_sites_5nm(5.0);
+        if (me.vl_sel >= size(me.vl_sites)) me.vl_sel = math.max(0, size(me.vl_sites) - 1);
+        if (me.vl_scroll > me.vl_sel) me.vl_scroll = me.vl_sel;
+        me._vl_scan_tick = 0;
+    },
+
+    press_key: func(idx) {
+        if (!me.vl_menu_open) {
+            # MAIN PCD PAGE SOFTKEYS
+            if (idx == 0) {
+                setprop("/controls/electric/battery-switch", !(getprop("/controls/electric/battery-switch") or 0));
+            } elsif (idx == 1) {
+                setprop("/controls/electric/apu-generator", !(getprop("/controls/electric/apu-generator") or 0));
+            } elsif (idx == 2) {
+                if ((getprop("/engines/engine[0]/running") or 0) or (getprop("/controls/engines/engine[0]/cutoff") == 0)) {
+                    f35.cold_and_dark();
+                } else {
+                    f35.autostart();
+                }
+            } elsif (idx == 3) {
+                f35.toggle_stovl();
+            } elsif (idx == 4) {
+                me.open_vl_menu();
+            } elsif (idx == 5) {
+                f35.SMS.toggle_arm();
+            } elsif (idx == 6) {
+                f35.SMS.toggle_bay();
+            } elsif (idx == 7) {
+                f35.HMDS.toggle();
+            }
+        } else {
+            # INTEGRATED VL / STOVL / 5NM NEAREST PAGE SOFTKEYS
+            var vl_act = ((getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5) or (getprop("/f35/stovl/gps-transit") or 0);
+            if (idx == 0) {
+                me.close_vl_menu();
+            } elsif (idx == 1) {
+                f35.toggle_hover();
+            } elsif (idx == 2) {
+                f35.fly_and_land_gps(getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), "HERE", -1);
+                me.close_vl_menu();
+            } elsif (idx == 3) {
+                me.refresh_vl_sites();
+                screen.log.write(sprintf("PCD VL: %d landing sites found within 5 NM", size(me.vl_sites)), 0.25, 0.95, 1.0);
+            } elsif (idx == 4) {
+                if (size(me.vl_sites) > 0) {
+                    me.vl_sel = math.max(0, me.vl_sel - 1);
+                    if (me.vl_sel < me.vl_scroll) me.vl_scroll = me.vl_sel;
+                }
+            } elsif (idx == 5) {
+                if (size(me.vl_sites) > 0) {
+                    me.vl_sel = math.min(size(me.vl_sites) - 1, me.vl_sel + 1);
+                    if (me.vl_sel >= me.vl_scroll + me.VL_ROWS) me.vl_scroll = me.vl_sel - me.VL_ROWS + 1;
+                }
+            } elsif (idx == 6) {
+                if (size(me.vl_sites) > 0 and me.vl_sel < size(me.vl_sites)) {
+                    var s = me.vl_sites[me.vl_sel];
+                    f35.fly_and_land_gps(s.lat, s.lon, s.label, s.carrier_idx);
+                    me.close_vl_menu();
+                } else {
+                    screen.log.write("PCD VL: No 5 NM site selected — use HERE or ROUTE WP!", 1.0, 0.65, 0.2);
+                }
+            } elsif (idx == 7) {
+                if (vl_act) {
+                    f35.abort_gps_landing();
+                } else {
+                    f35.land_route_wp();
+                    me.close_vl_menu();
+                }
+            }
+        }
+    },
+
+    _build_vl_panel: func(root, ui) {
+        var vg = root.createChild("group").setVisible(0);
+        ui.vl_g = vg;
+
+        # Dark cockpit tactical backdrop covering y:32..338 (top bar & bottom 8 softkeys stay visible)
+        vg.createChild("path")
+            .rect(0, 32, 1024, 306)
+            .setColorFill(0.010, 0.020, 0.024, 1.0)
+            .setStrokeLineWidth(0);
+
+        # Header & split divider (Left 360px status/controls | Right 664px Nearest 5NM list)
+        vg.createChild("path")
+            .rect(0, 32, 1024, 30)
+            .setColorFill(0.022, 0.055, 0.068, 1.0)
+            .setStrokeLineWidth(0);
+        vg.createChild("path")
+            .moveTo(0, 62).lineTo(1024, 62)
+            .moveTo(364, 62).lineTo(364, 338)
+            .moveTo(0, 338).lineTo(1024, 338)
+            .setStrokeLineWidth(1.5).setColor(0.22, 0.85, 0.95, 0.85);
+
+        vg.createChild("text")
+            .setTranslation(16, 47).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+            .setColor(0.30, 0.98, 1.0, 0.98).setText("STOVL / AUTO-HOVER / VERTICAL LANDING CONTROL");
+        ui.vl_hdr_cnt = vg.createChild("text")
+            .setTranslation(1008, 47).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.35, 1.0, 0.55, 0.98).setText("5 NM SCAN: 0 SITES");
+
+        # Left column: Live flight & active target telemetry
+        ui.vl_mode = vg.createChild("text")
+            .setTranslation(18, 84).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
+            .setColor(0.30, 1.0, 0.55, 0.98).setText("MODE: CTOL");
+        ui.vl_tel = vg.createChild("text")
+            .setTranslation(18, 110).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(13)
+            .setColor(0.82, 0.94, 0.92, 0.95).setText("IAS 0 KT | AGL 0 FT | NOZ 0°");
+        ui.vl_gear = vg.createChild("text")
+            .setTranslation(18, 134).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.30, 1.0, 0.55, 0.95).setText("GEAR: DOWN & LOCKED");
+
+        # Active/Selected target preview box
+        vg.createChild("path")
+            .rect(16, 154, 332, 92)
+            .setColorFill(0.02, 0.045, 0.055, 1.0)
+            .setStrokeLineWidth(1.3).setColor(0.25, 0.80, 0.90, 0.85);
+        vg.createChild("text")
+            .setTranslation(26, 170).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(11)
+            .setColor(0.55, 0.88, 0.95, 0.90).setText("SELECTED / ACTIVE LANDING TARGET");
+        ui.vl_tgt_name = vg.createChild("text")
+            .setTranslation(26, 196).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
+            .setColor(1.0, 0.90, 0.25, 0.98).setText("-- NONE --");
+        ui.vl_tgt_info = vg.createChild("text")
+            .setTranslation(26, 222).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+            .setColor(0.85, 0.96, 0.92, 0.92).setText("Select runway/carrier on right -> GO LAND");
+
+        # Softkey legend hint (bottom-left)
+        ui.vl_hint = vg.createChild("text")
+            .setTranslation(18, 266).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
+            .setColor(0.60, 0.82, 0.78, 0.90)
+            .setText("SOFTKEYS BELOW:\n[HOVER] Auto-Hover  [HERE] Land Now\n[PREV/NEXT] Pick Runway/Carrier (<=5NM)\n[GO LAND] Fly & Center-Land on Target");
+
+        # Right column: Scrollable 5 NM Airports / Runways / Carriers list (7 rows)
+        vg.createChild("text")
+            .setTranslation(380, 78).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.55, 0.92, 1.0, 0.95).setText("NEAREST <= 5 NM: AIRPORTS, CENTERED RUNWAYS & CARRIERS");
+
+        var self = me;
+        ui.vl_rows = [];
+        for (var r = 0; r < me.VL_ROWS; r += 1) {
+            var ry = 94 + r * 33;
+            var rbox = vg.createChild("path")
+                .rect(378, ry, 632, 29)
+                .setColorFill(0.018, 0.034, 0.040, 1.0)
+                .setStrokeLineWidth(1.0).setColor(0.14, 0.36, 0.42, 0.75);
+            var rtag = vg.createChild("text")
+                .setTranslation(388, ry + 15).setAlignment("left-center")
+                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(11)
+                .setColor(0.25, 1.0, 0.55, 0.95).setText("");
+            var rlbl = vg.createChild("text")
+                .setTranslation(462, ry + 15).setAlignment("left-center")
+                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+                .setColor(0.90, 0.96, 0.94, 0.95).setText("");
+            var rinfo = vg.createChild("text")
+                .setTranslation(1002, ry + 15).setAlignment("right-center")
+                .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
+                .setColor(0.68, 0.90, 0.86, 0.92).setText("");
+            # Allow direct click on 2D PCD rows too
+            (func(row_i) {
+                rbox.addEventListener("click", func(e) {
+                    var idx = self.vl_scroll + row_i;
+                    if (idx < size(self.vl_sites)) self.vl_sel = idx;
+                });
+            })(r);
+            append(ui.vl_rows, { box: rbox, tag: rtag, lbl: rlbl, info: rinfo });
+        }
+        ui.vl_empty = vg.createChild("text")
+            .setTranslation(694, 198).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+            .setColor(1.0, 0.75, 0.25, 0.95).setText("");
+    },
+
+    _update_vl_panel: func(d) {
+        var ui = me.ui3d;
+        me._vl_scan_tick += 1;
+        if (me._vl_scan_tick >= 40) {
+            me.refresh_vl_sites();
+        }
+        var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
+        var gps_tr = getprop("/f35/stovl/gps-transit") or 0;
+        var mode_s = vl_on ? "AUTO-VL (DESCENDING)" : (gps_tr ? "GPS AUTO-FLY TO TARGET" : (d.hover ? "AUTO-HOVER LOCKED" : (d.stovl > 0.5 ? "MANUAL STOVL" : "CTOL (<180 KT FOR VL)")));
+        ui.vl_mode.setText("MODE: " ~ mode_s);
+        ui.vl_mode.setColor((vl_on or gps_tr) ? [0.25, 0.98, 1.0, 1.0] : (d.hover ? [1.0, 0.88, 0.20, 1.0] : [0.30, 1.0, 0.55, 1.0]));
+        ui.vl_tel.setText(sprintf("IAS %3d KT | GS %3d KT | AGL %4d FT | NOZ %2d°", int(d.ias + 0.5), int(d.gs + 0.5), int(d.agl_ft + 0.5), int(d.nozzle_deg + 0.5)));
+        ui.vl_gear.setText(d.gear_down ? "GEAR: DOWN & LOCKED" : "GEAR: UP (EXTEND BEFORE TOUCHDOWN)");
+        ui.vl_gear.setColor(d.gear_down ? [0.30, 1.0, 0.55, 0.98] : [1.0, 0.35, 0.25, 0.98]);
+
+        var n = size(me.vl_sites);
+        ui.vl_hdr_cnt.setText(sprintf("5 NM SCAN: %d SITES", n));
+
+        if (n == 0) {
+            ui.vl_empty.setText("NO AIRPORTS / CARRIERS WITHIN 5 NM — USE [HERE] OR [ROUTE WP]");
+            ui.vl_tgt_name.setText(gps_tr ? (getprop("/f35/stovl/gps-tgt-name") or "ACTIVE") : "-- NO 5NM TARGET --");
+            ui.vl_tgt_info.setText("Press [HERE] to land here or [ROUTE WP] for waypoint");
+        } else {
+            ui.vl_empty.setText("");
+            var sel = me.vl_sites[math.clamp(me.vl_sel, 0, n - 1)];
+            ui.vl_tgt_name.setText(sel.label);
+            ui.vl_tgt_info.setText(sprintf("%.2f NM (%.0f m) | BRG %03d° | %s", sel.dist_nm, sel.dist_m, int(sel.brg + 0.5), sel.sub));
+        }
+
+        for (var r = 0; r < me.VL_ROWS; r += 1) {
+            var idx = me.vl_scroll + r;
+            var row = ui.vl_rows[r];
+            if (idx < n) {
+                var s = me.vl_sites[idx];
+                var is_sel = (idx == me.vl_sel);
+                row.box.setVisible(1);
+                if (is_sel) {
+                    row.box.setColorFill(0.06, 0.20, 0.24, 1.0).setColor(0.30, 1.0, 1.0, 1.0).setStrokeLineWidth(1.8);
+                } else {
+                    row.box.setColorFill(0.018, 0.034, 0.040, 1.0).setColor(0.14, 0.36, 0.42, 0.75).setStrokeLineWidth(1.0);
+                }
+                var tcol = (s.type == "CARRIER") ? [0.28, 0.95, 1.0, 1.0] : ((s.type == "PAD") ? [1.0, 0.80, 0.22, 1.0] : [0.30, 1.0, 0.55, 1.0]);
+                row.tag.setVisible(1).setText("[" ~ s.type ~ "]").setColor(tcol);
+                row.lbl.setVisible(1).setText((is_sel ? "> " : "  ") ~ s.label)
+                    .setColor(is_sel ? [1.0, 0.96, 0.35, 1.0] : [0.88, 0.95, 0.92, 0.95]);
+                row.info.setVisible(1).setText(sprintf("%.2f NM | %03d° | %s", s.dist_nm, int(s.brg + 0.5), s.sub));
+            } else {
+                row.box.setVisible(0);
+                row.tag.setVisible(0);
+                row.lbl.setVisible(0);
+                row.info.setVisible(0);
+            }
+        }
     },
 };
 

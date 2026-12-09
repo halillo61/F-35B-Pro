@@ -11,7 +11,7 @@ var _gps_lock_lat     = nil;
 var _gps_lock_lon     = nil;
 var _gps_transit      = 0;
 var _gps_tgt_name     = "";
-var _gps_dlg          = nil;
+var _gps_carrier_idx  = -1;
 var gps_tr_prop       = props.globals.getNode("/f35/stovl/gps-transit", 1);
 var gps_dm_prop       = props.globals.getNode("/f35/stovl/gps-dist-m", 1);
 var gps_nm_prop       = props.globals.getNode("/f35/stovl/gps-tgt-name", 1);
@@ -82,12 +82,13 @@ var toggle_hover = func() {
 
 var abort_gps_landing = func() {
     _gps_transit = 0;
+    _gps_carrier_idx = -1;
     gps_tr_prop.setBoolValue(0);
     auto_vl_prop.setValue(0);
     screen.log.write("F-35B: GPS Landing Aborted — Holding in Auto-Hover", 1.0, 0.85, 0.2);
 };
 
-var fly_and_land_gps = func(lat, lon, label = "GPS") {
+var fly_and_land_gps = func(lat, lon, label = "GPS", carrier_idx = -1) {
     var ias = getprop("/velocities/airspeed-kt") or 0;
     if (ias > 180) {
         screen.log.write("GPS-LAND INHIBITED: Reduce airspeed below 180 KIAS!", 1, 0.4, 0.2);
@@ -102,6 +103,7 @@ var fly_and_land_gps = func(lat, lon, label = "GPS") {
     _gps_lock_lat = lat;
     _gps_lock_lon = lon;
     _gps_tgt_name = label;
+    _gps_carrier_idx = carrier_idx;
     pos_lock_prop.setBoolValue(1);
     gps_nm_prop.setValue(label);
 
@@ -117,7 +119,7 @@ var fly_and_land_gps = func(lat, lon, label = "GPS") {
         gps_tr_prop.setBoolValue(1);
         auto_vl_prop.setValue(0);
         throttle_prop.setValue(0.50);
-        screen.log.write(sprintf("F-35B: GPS AUTO-FLY -> %s (%.0f m) then Vertical Land!", label, dist), 0.2, 0.95, 1.0);
+        screen.log.write(sprintf("F-35B: GPS AUTO-FLY -> %s (%.0f m) then Centered Vertical Land!", label, dist), 0.2, 0.95, 1.0);
     } else {
         _gps_transit = 0;
         gps_tr_prop.setBoolValue(0);
@@ -126,28 +128,128 @@ var fly_and_land_gps = func(lat, lon, label = "GPS") {
     }
 };
 
+# Scan ALL airports, individual runways (computed at exact geometric runway center!), helipads,
+# and AI aircraft carriers within 5 NM for the integrated cockpit PCD VL interface.
+var scan_landing_sites_5nm = func(max_nm = 5.0) {
+    var sites = [];
+    var clat = getprop("/position/latitude-deg") or 0.0;
+    var clon = getprop("/position/longitude-deg") or 0.0;
+    var cos_lat = math.max(0.15, math.cos(clat * 0.01745329252));
+
+    var _calc_dist_brg = func(tlat, tlon) {
+        var dN = (tlat - clat) * 111320.0;
+        var dE = (tlon - clon) * 111320.0 * cos_lat;
+        var dm = math.sqrt(dN * dN + dE * dE);
+        var brg = math.mod(math.atan2(dE, dN) * 57.2957795 + 360.0, 360.0);
+        return [dm, dm / 1852.0, brg];
+    };
+
+    # 1. AI Aircraft Carriers within max_nm
+    var ai_root = props.globals.getNode("/ai/models");
+    if (ai_root != nil) {
+        var carriers = ai_root.getChildren("carrier");
+        for (var ci = 0; ci < size(carriers); ci += 1) {
+            var cn = carriers[ci];
+            var valid = cn.getNode("valid");
+            if (valid != nil and !valid.getBoolValue()) continue;
+            var lt = cn.getNode("position/latitude-deg");
+            var ln = cn.getNode("position/longitude-deg");
+            if (lt == nil or ln == nil) continue;
+            var clt = lt.getValue();
+            var cln = ln.getValue();
+            if (clt == nil or cln == nil) continue;
+            var db = _calc_dist_brg(clt, cln);
+            if (db[1] <= max_nm) {
+                var nm_n = cn.getNode("name");
+                var cname = (nm_n != nil and nm_n.getValue() != nil) ? nm_n.getValue() : ("CARRIER " ~ ci);
+                var hd_n = cn.getNode("orientation/true-heading-deg");
+                var chdg = (hd_n != nil and hd_n.getValue() != nil) ? hd_n.getValue() : 0.0;
+                append(sites, {
+                    type: "CARRIER",
+                    label: string.uc(cname) ~ " DECK",
+                    sub: sprintf("MOVING DECK | HDG %03d", int(chdg + 0.5)),
+                    lat: clt,
+                    lon: cln,
+                    hdg: chdg,
+                    dist_m: db[0],
+                    dist_nm: db[1],
+                    brg: db[2],
+                    carrier_idx: ci,
+                });
+            }
+        }
+    }
+
+    # 2. All Airports within max_nm -> list every selectable runway centered at its exact geometric midpoint!
+    var apts = findAirportsWithinRange(max_nm);
+    if (apts != nil) {
+        foreach (var apt; apts) {
+            if (apt == nil) continue;
+            var rkeys = (apt.runways != nil) ? sort(keys(apt.runways), func(a, b) cmp(a, b)) : [];
+            var seen_pairs = {};
+            foreach (var rname; rkeys) {
+                var r = apt.runways[rname];
+                if (r == nil) continue;
+                # Compute exact geometric center of runway (threshold + half length along runway heading)
+                var rc = geo.Coord.new().set_latlon(r.lat, r.lon);
+                var rlen_m = (r.length != nil and r.length > 10.0) ? r.length : 0.0;
+                if (rlen_m > 10.0) {
+                    rc.apply_course_distance(r.heading, rlen_m * 0.5);
+                }
+                var clt = rc.lat();
+                var cln = rc.lon();
+                var db = _calc_dist_brg(clt, cln);
+                if (db[1] <= max_nm + 0.5) {
+                    var rlen_ft = int(rlen_m * 3.28084 + 0.5);
+                    append(sites, {
+                        type: "RWY",
+                        label: sprintf("%s RWY %s (CTR)", apt.id, r.id),
+                        sub: sprintf("%d FT | HDG %03d", rlen_ft, int(r.heading + 0.5)),
+                        lat: clt,
+                        lon: cln,
+                        hdg: r.heading,
+                        dist_m: db[0],
+                        dist_nm: db[1],
+                        brg: db[2],
+                        carrier_idx: -1,
+                    });
+                }
+            }
+            if (apt.helipads != nil) {
+                foreach (var hname; sort(keys(apt.helipads), func(a, b) cmp(a, b))) {
+                    var hp = apt.helipads[hname];
+                    if (hp == nil) continue;
+                    var db = _calc_dist_brg(hp.lat, hp.lon);
+                    if (db[1] <= max_nm + 0.5) {
+                        append(sites, {
+                            type: "PAD",
+                            label: sprintf("%s PAD %s", apt.id, hp.id),
+                            sub: "HELIPAD CENTER",
+                            lat: hp.lat,
+                            lon: hp.lon,
+                            hdg: 0.0,
+                            dist_m: db[0],
+                            dist_nm: db[1],
+                            brg: db[2],
+                            carrier_idx: -1,
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    return sort(sites, func(a, b) a.dist_m - b.dist_m);
+};
+
 var land_nearest_runway = func() {
-    var apt = airportinfo();
-    if (apt == nil) {
-        screen.log.write("GPS-LAND: No nearby airport found!", 1, 0.4, 0.2);
+    var sites = scan_landing_sites_5nm(5.0);
+    if (size(sites) == 0) {
+        screen.log.write("GPS-LAND: No airport or carrier within 5 NM!", 1, 0.4, 0.2);
         return;
     }
-    var best_rwy = nil;
-    var best_d = 1e9;
-    var clat = getprop("/position/latitude-deg") or 0;
-    var clon = getprop("/position/longitude-deg") or 0;
-    foreach (var rname; keys(apt.runways)) {
-        var r = apt.runways[rname];
-        var dN = (r.lat - clat) * 111320.0;
-        var dE = (r.lon - clon) * 111320.0 * math.cos(clat * 0.01745329252);
-        var d = math.sqrt(dN * dN + dE * dE);
-        if (d < best_d) { best_d = d; best_rwy = r; }
-    }
-    if (best_rwy == nil) {
-        fly_and_land_gps(apt.lat, apt.lon, apt.id);
-    } else {
-        fly_and_land_gps(best_rwy.lat, best_rwy.lon, apt.id ~ " RWY " ~ best_rwy.id);
-    }
+    var s = sites[0];
+    fly_and_land_gps(s.lat, s.lon, s.label, s.carrier_idx);
 };
 
 var land_route_wp = func() {
@@ -160,46 +262,19 @@ var land_route_wp = func() {
         screen.log.write("GPS-LAND: No Route Manager waypoint set! Add one in Route Manager first.", 1, 0.6, 0.2);
         return;
     }
-    fly_and_land_gps(lat, lon, id);
+    fly_and_land_gps(lat, lon, id, -1);
 };
 
-var open_gps_land_dialog = func() {
-    if (_gps_dlg != nil) {
-        _gps_dlg.del();
-        _gps_dlg = nil;
-    }
-    _gps_dlg = canvas.Window.new([340, 210], "dialog")
-        .set("title", "F-35B GPS Vertical Landing [Shift+D]");
-    var c = _gps_dlg.createCanvas().set("background", "#101820");
-    var root = c.createGroup();
-    var vbox = canvas.VBoxLayout.new();
-    _gps_dlg.setLayout(vbox);
-
-    var add_btn = func(label, cb) {
-        var b = canvas.gui.widgets.Button.new(root, canvas.style, {})
-            .setText(label);
-        b.listen("clicked", func() {
-            if (_gps_dlg != nil) { _gps_dlg.del(); _gps_dlg = nil; }
-            cb();
-        });
-        vbox.addItem(b);
-    };
-
-    add_btn("1) Land Here (Current Spot)", func() {
-        fly_and_land_gps(getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), "HERE");
-    });
-    add_btn("2) Nearest Runway (Auto-Fly & Land)", func() { land_nearest_runway(); });
-    add_btn("3) Route Waypoint (Auto-Fly & Land)", func() { land_route_wp(); });
-    add_btn("Close", func() {});
-};
-
+# Popup dialog removed: Shift+D & menu now open the native cockpit PCD VL/STOVL page directly!
 var toggle_auto_vl = func() {
     var cur = auto_vl_prop.getValue() or 0;
     if (cur > 0.5 or _gps_transit) {
         abort_gps_landing();
         return;
     }
-    open_gps_land_dialog();
+    if (contains(f35, "PCD") and f35.PCD != nil) {
+        f35.PCD.toggle_vl_menu();
+    }
 };
 
 var quickstart = func() {
@@ -263,6 +338,15 @@ var _stovl_loop = maketimer(0.05, func() {
             pos_lock_prop.setBoolValue(1);
         }
         if (_gps_lock_lat != nil) {
+            # Live-track moving AI aircraft carrier deck if landing on a carrier!
+            if (_gps_carrier_idx >= 0) {
+                var clt = getprop("/ai/models/carrier[" ~ _gps_carrier_idx ~ "]/position/latitude-deg");
+                var cln = getprop("/ai/models/carrier[" ~ _gps_carrier_idx ~ "]/position/longitude-deg");
+                if (clt != nil and cln != nil) {
+                    _gps_lock_lat = clt;
+                    _gps_lock_lon = cln;
+                }
+            }
             var lat = getprop("/position/latitude-deg") or _gps_lock_lat;
             var lon = getprop("/position/longitude-deg") or _gps_lock_lon;
             var hdg_rad = (getprop("/orientation/heading-deg") or 0.0) * 0.01745329252;
@@ -297,6 +381,7 @@ var _stovl_loop = maketimer(0.05, func() {
         if (_gps_lock_lat != nil) {
             _gps_lock_lat = nil;
             _gps_lock_lon = nil;
+            _gps_carrier_idx = -1;
             pos_lock_prop.setBoolValue(0);
         }
         pos_u_prop.setValue(0.0);

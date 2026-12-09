@@ -15,7 +15,7 @@
   </animation>
 
 
-  <!-- Softkey 0: Battery -->
+  <!-- Softkey 0: BATT (Main) / BACK (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_0</object-name>
@@ -24,20 +24,20 @@
       <button>0</button>
       <repeatable>false</repeatable>
       <binding>
-        <command>property-toggle</command>
-        <property>/controls/electric/battery-switch</property>
+        <command>nasal</command>
+        <script>f35.PCD.press_key(0);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-batt</tooltip-id>
-        <label>Battery Master ON/OFF</label>
+        <tooltip-id>pcd-btn0</tooltip-id>
+        <label>PCD Key 1: BATT / BACK</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 1: IPP / APU -->
+  <!-- Softkey 1: IPP (Main) / HOVER (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_1</object-name>
@@ -46,20 +46,20 @@
       <button>0</button>
       <repeatable>false</repeatable>
       <binding>
-        <command>property-toggle</command>
-        <property>/controls/electric/apu-generator</property>
+        <command>nasal</command>
+        <script>f35.PCD.press_key(1);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-ipp</tooltip-id>
-        <label>IPP (APU) ON/OFF</label>
+        <tooltip-id>pcd-btn1</tooltip-id>
+        <label>PCD Key 2: IPP / AUTO-HOVER</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 2: Engine Autostart / Shutdown -->
+  <!-- Softkey 2: START (Main) / LAND HERE (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_2</object-name>
@@ -69,25 +69,19 @@
       <repeatable>false</repeatable>
       <binding>
         <command>nasal</command>
-        <script>
-          if (getprop("/engines/engine[0]/running") or getprop("/controls/engines/engine[0]/cutoff") == 0) {
-            f35.cold_and_dark();
-          } else {
-            f35.autostart();
-          }
-        </script>
+        <script>f35.PCD.press_key(2);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-start</tooltip-id>
-        <label>F135 Autostart (}) / Shutdown ({)</label>
+        <tooltip-id>pcd-btn2</tooltip-id>
+        <label>PCD Key 3: START / LAND HERE</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 3: STOVL Mode -->
+  <!-- Softkey 3: STOVL (Main) / NEAREST 5NM SCAN (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_3</object-name>
@@ -97,19 +91,19 @@
       <repeatable>false</repeatable>
       <binding>
         <command>nasal</command>
-        <script>f35.toggle_stovl();</script>
+        <script>f35.PCD.press_key(3);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-stovl</tooltip-id>
-        <label>Toggle STOVL Mode (f)</label>
+        <tooltip-id>pcd-btn3</tooltip-id>
+        <label>PCD Key 4: STOVL / NEAR 5NM</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 4: Auto-Hover -->
+  <!-- Softkey 4: VL MENU (Main) / PREV TARGET (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_4</object-name>
@@ -119,19 +113,19 @@
       <repeatable>false</repeatable>
       <binding>
         <command>nasal</command>
-        <script>f35.toggle_hover();</script>
+        <script>f35.PCD.press_key(4);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-hover</tooltip-id>
-        <label>Toggle Auto-Hover (d)</label>
+        <tooltip-id>pcd-btn4</tooltip-id>
+        <label>PCD Key 5: VL MENU (Shift+D) / PREV</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 5: Master Arm -->
+  <!-- Softkey 5: ARM (Main) / NEXT TARGET (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_5</object-name>
@@ -141,19 +135,19 @@
       <repeatable>false</repeatable>
       <binding>
         <command>nasal</command>
-        <script>f35.SMS.toggle_arm();</script>
+        <script>f35.PCD.press_key(5);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-arm</tooltip-id>
-        <label>Toggle Master Arm (m)</label>
+        <tooltip-id>pcd-btn5</tooltip-id>
+        <label>PCD Key 6: MASTER ARM / NEXT</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 6: Weapon Bay Doors -->
+  <!-- Softkey 6: BAY (Main) / GO LAND ON SELECTED (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_6</object-name>
@@ -163,19 +157,19 @@
       <repeatable>false</repeatable>
       <binding>
         <command>nasal</command>
-        <script>f35.SMS.toggle_bay();</script>
+        <script>f35.PCD.press_key(6);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-bay</tooltip-id>
-        <label>Toggle Weapon Bay (Ctrl+O)</label>
+        <tooltip-id>pcd-btn6</tooltip-id>
+        <label>PCD Key 7: WEAPON BAY / GO LAND</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 7: HMDS Visor -->
+  <!-- Softkey 7: HMDS (Main) / ROUTE WP or ABORT (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_7</object-name>
@@ -185,14 +179,14 @@
       <repeatable>false</repeatable>
       <binding>
         <command>nasal</command>
-        <script>f35.HMDS.toggle();</script>
+        <script>f35.PCD.press_key(7);</script>
       </binding>
     </action>
     <hovered>
       <binding>
         <command>set-tooltip</command>
-        <tooltip-id>pcd-hmds</tooltip-id>
-        <label>Toggle HMDS Visor (h)</label>
+        <tooltip-id>pcd-btn7</tooltip-id>
+        <label>PCD Key 8: HMDS / ROUTE WP / ABORT</label>
       </binding>
     </hovered>
   </animation>

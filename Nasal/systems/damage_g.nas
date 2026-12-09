@@ -21,6 +21,7 @@ var DAMAGE = {
     g_sink: 0.0,
     g_lean: 0.0,
     vib_amp: 0.0,
+    stall_amp: 0.0,
     lex_vap: 0.0,
     wing_vap: 0.0,
     _prev_ias: nil,
@@ -114,6 +115,7 @@ var DAMAGE = {
         me.vne_sec = 0.0;
         me._gcas_prev = 0;
         me.vib_amp = 0.0;
+        me.stall_amp = 0.0;
         me.lex_vap = 0.0;
         me.wing_vap = 0.0;
         setprop("/sim/crashed", 0);
@@ -327,35 +329,52 @@ var DAMAGE = {
             var vib_y = 0.0;
             var mach = getprop("/velocities/mach") or 0.0;
             if (!on_ground) {
-                # Palpable, organic multi-harmonic airframe stress & deceleration buffet (max 2.5 mm, zero harsh buzz)
-                var amp = 0.0;
-                if (d.alpha_deg > 12.0 and d.ias > 95.0) {
-                    amp += math.clamp((d.alpha_deg - 12.0) * 0.00018, 0.0, 0.0018) * dens_k;
+                # Split low-speed low-lift stall/mush buffet (slow heavy pulses) from high-speed G/transonic/SB shudder
+                var fast_amp = 0.0;
+                var stall_t = 0.0;
+                var low_lift_mush = (d.ias < 225.0 and d.g_load < 2.6);
+                if (d.alpha_deg > 12.5 and d.ias > 70.0) {
+                    if (low_lift_mush) {
+                        var q_k = math.clamp((d.ias - 65.0) / 115.0, 0.0, 1.0);
+                        var sink_k = (d.vs_fpm < -250.0) ? 1.15 : 0.85;
+                        stall_t = math.clamp((d.alpha_deg - 12.5) * 0.00014, 0.0, 0.0017) * q_k * sink_k * dens_k;
+                    } else {
+                        fast_amp += math.clamp((d.alpha_deg - 12.5) * 0.00016, 0.0, 0.0017) * dens_k;
+                    }
                 }
                 if (d.g_load > 4.2) {
-                    amp += math.clamp((d.g_load - 4.2) * 0.00036, 0.0, 0.0016);
+                    fast_amp += math.clamp((d.g_load - 4.2) * 0.00034, 0.0, 0.0016);
                 }
                 if (mach > 0.94 and mach < 1.04) {
-                    amp += math.sin((mach - 0.94) / 0.10 * 3.14159) * 0.0012 * dens_k;
+                    fast_amp += math.sin((mach - 0.94) / 0.10 * 3.14159) * 0.0012 * dens_k;
                 }
                 if (sb > 0.15 and d.ias > 170.0) {
                     var sb_spd = math.clamp((d.ias - 170.0) / 260.0, 0.0, 1.0);
-                    amp += sb * sb_spd * 0.0014;
+                    fast_amp += sb * sb_spd * 0.0014;
                 }
                 if (x_g < -0.35 and d.ias > 150.0) {
-                    amp += math.clamp((-x_g - 0.35) * 0.0014, 0.0, 0.0012);
+                    fast_amp += math.clamp((-x_g - 0.35) * 0.0013, 0.0, 0.0012);
                 }
-                amp = math.min(amp, 0.0025);
-                me.vib_amp += (amp - me.vib_amp) * 0.25;
+                fast_amp = math.min(fast_amp, 0.0024);
+                me.vib_amp += (fast_amp - me.vib_amp) * 0.22;
+                me.stall_amp += (stall_t - me.stall_amp) * 0.16;
                 if (me.vib_amp > 0.00002) {
-                    var wx = 0.50 * math.sin(t * 31.4) + 0.32 * math.sin(t * 47.1) + 0.18 * math.sin(t * 68.5);
-                    var wy = 0.48 * math.cos(t * 37.7) + 0.34 * math.cos(t * 53.4) + 0.18 * math.cos(t * 73.2);
-                    vib_x = wx * me.vib_amp * 0.72;
-                    vib_y = wy * me.vib_amp;
+                    var wx = 0.50 * math.sin(t * 27.4) + 0.32 * math.sin(t * 42.1) + 0.18 * math.sin(t * 61.5);
+                    var wy = 0.48 * math.cos(t * 33.7) + 0.34 * math.cos(t * 49.4) + 0.18 * math.cos(t * 67.2);
+                    vib_x += wx * me.vib_amp * 0.70;
+                    vib_y += wy * me.vib_amp;
+                }
+                if (me.stall_amp > 0.00002) {
+                    # Heavy slow aerodynamic pulsing (~1.1-2.6 Hz) for separated-flow mushing descent
+                    var sx = 0.55 * math.sin(t * 6.8) + 0.30 * math.sin(t * 11.3) + 0.15 * math.sin(t * 16.9);
+                    var sy = 0.50 * math.cos(t * 8.2) + 0.35 * math.cos(t * 13.1) + 0.15 * math.cos(t * 18.7);
+                    vib_x += sx * me.stall_amp * 1.15;
+                    vib_y += sy * me.stall_amp * 0.85;
                 }
             } else {
                 # Natural F-16-calibrated runway tire rumble (~0.5 mm) & soft concrete slab joint feel
                 me.vib_amp *= 0.7;
+                me.stall_amp *= 0.6;
                 var gs_mps = d.gs * 0.51444;
                 if (gs_mps > 3.0) {
                     me._surf_tick += 1;

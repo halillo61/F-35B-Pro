@@ -153,12 +153,12 @@
    </volume>
   </engine>
   
-  <!-- Afterburner -->
+  <!-- External Afterburner: Rich F135 Crackling Core + Deep Sub-Roar -->
   
   <engine>
    <name>Reheat</name>
    <mode>looped</mode>
-   <path>Aircraft/F-35B-Pro/Sounds/Samples/reheat.wav</path>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/roar-medium.wav</path>
    <condition>
 	 <property>engines/engine/afterburner</property>
     	   <not>
@@ -169,21 +169,70 @@
    <position>
     	<x>6.0</x>
 	<y>0.0</y>
-	<z>0.0</z>
+	<z>0.2</z>
    </position>
    <orientation>
 	<x>90.0</x>
     	<y>0.0</y>
     	<z>0.0</z>
-    	<inner-angle>60.0</inner-angle>
-    	<outer-angle>160.0</outer-angle>
-    	<outer-gain>0.75</outer-gain>
+    	<inner-angle>65.0</inner-angle>
+    	<outer-angle>165.0</outer-angle>
+    	<outer-gain>0.78</outer-gain>
    </orientation>
    <volume>
-        <offset>1</offset>
-	<min>0.3</min>
+        <offset>1.0</offset>
+	<min>0.45</min>
 	<max>1.0</max>
    </volume>
+   <pitch><value>0.88</value></pitch>
+  </engine>
+
+  <engine>
+   <name>Reheat Deep Thunder</name>
+   <mode>looped</mode>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/deep-noise.wav</path>
+   <condition>
+	 <property>engines/engine/afterburner</property>
+    	   <not>
+		<property>/sim/current-view/internal</property>
+		<property>/engines/engine/out-of-fuel</property>
+     	   </not>
+   </condition>
+   <position>
+    	<x>6.2</x>
+	<y>0.0</y>
+	<z>0.2</z>
+   </position>
+   <volume>
+        <offset>0.90</offset>
+	<min>0.40</min>
+	<max>1.0</max>
+   </volume>
+   <pitch><value>0.82</value></pitch>
+  </engine>
+
+  <engine>
+   <name>Reheat Crackle</name>
+   <mode>looped</mode>
+   <path>Aircraft/F-35B-Pro/Sounds/Samples/reheat.wav</path>
+   <condition>
+	 <property>engines/engine/afterburner</property>
+    	   <not>
+		<property>/sim/current-view/internal</property>
+		<property>/engines/engine/out-of-fuel</property>
+     	   </not>
+   </condition>
+   <position>
+    	<x>6.4</x>
+	<y>0.0</y>
+	<z>0.2</z>
+   </position>
+   <volume>
+        <offset>0.42</offset>
+	<min>0.20</min>
+	<max>0.55</max>
+   </volume>
+   <pitch><value>0.84</value></pitch>
   </engine>
   
  
@@ -214,19 +263,26 @@
 	  <property>/engines/engine/out-of-fuel</property>
 	 </not>
    </condition>
+   <position>
+    	<x>5.2</x>
+	<y>0.0</y>
+	<z>-0.3</z>
+   </position>
+   <reference-dist>4.0</reference-dist>
+   <max-dist>30.0</max-dist>
    <volume>
     	<property>engines/engine/thrust-lbs</property>
-    	<factor>0.000024</factor>
-    	<offset>0.14</offset>
-	<min>0.10</min>
-	<max>1.0</max>
+    	<factor>0.000016</factor>
+    	<offset>0.10</offset>
+	<min>0.08</min>
+	<max>0.68</max>
    </volume>
    <pitch>
     	<property>engines/engine/thrust-lbs</property>
-    	<factor>0.000014</factor>
-    	<offset>0.72</offset>
-	<min>0.72</min>
-	<max>1.28</max>
+    	<factor>0.000009</factor>
+    	<offset>0.60</offset>
+	<min>0.60</min>
+	<max>0.98</max>
    </pitch>
   </thrust>
   
@@ -662,7 +718,7 @@
 		</volume>
 	</voice>
 
-	<!-- Internal Cockpit Afterburner Ignition Thump & Roar -->
+	<!-- Internal Cockpit Afterburner Ignition Thump & Cabin-Muffled Stereo Roar (positioned aft behind bulkhead!) -->
 	<engine>
 		<name>Internal AB Ignite</name>
 		<mode>once</mode>
@@ -676,14 +732,16 @@
 				</greater-than>
 			</and>
 		</condition>
-		<volume><value>0.75</value></volume>
-		<pitch><value>0.85</value></pitch>
+		<position><x>5.8</x><y>0.0</y><z>-0.2</z></position>
+		<reference-dist>4.5</reference-dist>
+		<volume><value>0.58</value></volume>
+		<pitch><value>0.68</value></pitch>
 	</engine>
 
 	<engine>
-		<name>Internal AB Roar</name>
+		<name>Internal AB Roar Left</name>
 		<mode>looped</mode>
-		<path>Aircraft/F-35B-Pro/Sounds/Samples/reheat.wav</path>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/F-16_In_Afterburner-left.wav</path>
 		<condition>
 			<and>
 				<property>/sim/current-view/internal</property>
@@ -693,8 +751,60 @@
 				</greater-than>
 			</and>
 		</condition>
-		<volume><value>0.42</value></volume>
-		<pitch><value>0.78</value></pitch>
+		<position><x>5.2</x><y>-0.7</y><z>-0.2</z></position>
+		<reference-dist>4.5</reference-dist>
+		<volume>
+			<property>/f35/engine/ab-scale</property>
+			<factor>0.34</factor>
+			<offset>0.18</offset>
+			<min>0.18</min>
+			<max>0.62</max>
+		</volume>
+		<pitch><value>0.92</value></pitch>
+	</engine>
+
+	<engine>
+		<name>Internal AB Roar Right</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/F-16_In_Afterburner-right.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<greater-than>
+					<property>/f35/engine/ab-active</property>
+					<value>0.5</value>
+				</greater-than>
+			</and>
+		</condition>
+		<position><x>5.2</x><y>0.7</y><z>-0.2</z></position>
+		<reference-dist>4.5</reference-dist>
+		<volume>
+			<property>/f35/engine/ab-scale</property>
+			<factor>0.34</factor>
+			<offset>0.18</offset>
+			<min>0.18</min>
+			<max>0.62</max>
+		</volume>
+		<pitch><value>0.92</value></pitch>
+	</engine>
+
+	<engine>
+		<name>Internal AB Sub Bass</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/deep-noise.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<greater-than>
+					<property>/f35/engine/ab-active</property>
+					<value>0.5</value>
+				</greater-than>
+			</and>
+		</condition>
+		<position><x>5.5</x><y>0.0</y><z>-0.3</z></position>
+		<reference-dist>4.5</reference-dist>
+		<volume><value>0.32</value></volume>
+		<pitch><value>0.65</value></pitch>
 	</engine>
 
 	<!-- Internal Cockpit Airflow Rush (scales with IAS) -->
@@ -726,18 +836,18 @@
 		</pitch>
 	</wind>
 
-	<!-- Internal High-AoA / High-G Dogfight Airframe Buffet Audio -->
+	<!-- Internal High-AoA / High-G / Stall-Mush Airframe Buffet Audio (genuine stall-buffet.wav behind wings) -->
 	<buffet>
 		<name>High-AoA Vortex Buffet</name>
 		<mode>looped</mode>
-		<path>Aircraft/F-35B-Pro/Sounds/Samples/rumble.wav</path>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/stall-buffet.wav</path>
 		<condition>
 			<and>
 				<property>/sim/current-view/internal</property>
 				<not><property>/gear/gear[1]/wow</property></not>
 				<greater-than>
 					<property>/velocities/airspeed-kt</property>
-					<value>100</value>
+					<value>90</value>
 				</greater-than>
 				<or>
 					<greater-than>
@@ -751,14 +861,16 @@
 				</or>
 			</and>
 		</condition>
+		<position><x>1.8</x><y>0.0</y><z>-0.4</z></position>
+		<reference-dist>3.5</reference-dist>
 		<volume>
-			<property>/accelerations/pilot-g</property>
-			<factor>0.14</factor>
-			<offset>-0.35</offset>
+			<property>/orientation/alpha-deg</property>
+			<factor>0.036</factor>
+			<offset>-0.30</offset>
 			<min>0.12</min>
-			<max>0.85</max>
+			<max>0.72</max>
 		</volume>
-		<pitch><value>0.72</value></pitch>
+		<pitch><value>0.85</value></pitch>
 	</buffet>
 
 	<!-- Internal Speedbrake Aerodynamic Deceleration Rumble -->
@@ -790,7 +902,7 @@
 		<pitch><value>0.58</value></pitch>
 	</buffet>
 
-	<!-- Internal Closed-Canopy Turbine Spool Whine -->
+	<!-- Internal Closed-Canopy Turbine Spool Whine (muffled behind bulkhead) -->
 	<engine>
 		<name>Internal Turbine Whine</name>
 		<mode>looped</mode>
@@ -804,10 +916,12 @@
 				</greater-than>
 			</and>
 		</condition>
+		<position><x>4.2</x><y>0.0</y><z>-0.3</z></position>
+		<reference-dist>3.5</reference-dist>
 		<volume>
 			<property>/engines/engine[0]/n2</property>
-			<factor>0.0024</factor>
-			<min>0.06</min>
+			<factor>0.0016</factor>
+			<min>0.03</min>
 			<max>0.26</max>
 		</volume>
 		<pitch>

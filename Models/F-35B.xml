@@ -354,25 +354,17 @@
 
 	<!-- Gear Doors -->
 
-	<!-- Front Gear Doors -->
+	<!-- Front Gear Doors (open 0.04->0.24 while gear tucked inside, stay open 0.24->1.00 during swing) -->
 
 	<animation>
 		<type>rotate</type>
 		<object-name>doorFL</object-name>
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.7</ind>
-				<dep>-90</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>-90</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>0</dep></entry>
+			<entry><ind>0.04</ind><dep>0</dep></entry>
+			<entry><ind>0.24</ind><dep>-90</dep></entry>
+			<entry><ind>1.00</ind><dep>-90</dep></entry>
 		</interpolation>
 		<axis>
 			<x1-m>-5.78</x1-m>
@@ -389,18 +381,10 @@
 		<object-name>doorFR</object-name>
 		<property>gear/gear[0]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.7</ind>
-				<dep>90</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>90</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>0</dep></entry>
+			<entry><ind>0.04</ind><dep>0</dep></entry>
+			<entry><ind>0.24</ind><dep>90</dep></entry>
+			<entry><ind>1.00</ind><dep>90</dep></entry>
 		</interpolation>
 		<axis>
 			<x1-m>-5.78</x1-m>
@@ -412,29 +396,17 @@
 		</axis>
 	</animation>
 
-	<!-- Left Gear Doors -->
+	<!-- Left Gear Doors (doors close 0.24->0.04 ONLY AFTER wheel is 100% tucked inside bay at 0.26) -->
 
 	<animation>
 		<type>rotate</type>
 		<object-name>doorB2L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.05</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.18</ind>
-				<dep>85</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>85</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>0</dep></entry>
+			<entry><ind>0.04</ind><dep>0</dep></entry>
+			<entry><ind>0.24</ind><dep>85</dep></entry>
+			<entry><ind>1.00</ind><dep>85</dep></entry>
 		</interpolation>
 		<axis>
 			<x1-m> 1.97</x1-m>
@@ -451,26 +423,11 @@
 		<object-name>doorB1L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.05</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.16</ind>
-				<dep>-90</dep>
-			</entry>
-			<entry>
-				<ind>0.86</ind>
-				<dep>-90</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>0</dep></entry>
+			<entry><ind>0.04</ind><dep>0</dep></entry>
+			<entry><ind>0.22</ind><dep>-90</dep></entry>
+			<entry><ind>0.88</ind><dep>-90</dep></entry>
+			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<axis>
 			<x1-m> 0.36</x1-m>
@@ -489,22 +446,10 @@
 		<object-name>doorB2R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.05</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.18</ind>
-				<dep>-85</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>-85</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>0</dep></entry>
+			<entry><ind>0.04</ind><dep>0</dep></entry>
+			<entry><ind>0.24</ind><dep>-85</dep></entry>
+			<entry><ind>1.00</ind><dep>-85</dep></entry>
 		</interpolation>
 		<axis>
 			<x1-m> 1.97</x1-m>
@@ -521,26 +466,11 @@
 		<object-name>doorB1R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.05</ind>
-				<dep>0</dep>
-			</entry>
-			<entry>
-				<ind>0.16</ind>
-				<dep>90</dep>
-			</entry>
-			<entry>
-				<ind>0.86</ind>
-				<dep>90</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
-			</entry>
+			<entry><ind>0.00</ind><dep>0</dep></entry>
+			<entry><ind>0.04</ind><dep>0</dep></entry>
+			<entry><ind>0.22</ind><dep>90</dep></entry>
+			<entry><ind>0.88</ind><dep>90</dep></entry>
+			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<axis>
 			<x1-m> 0.36</x1-m>

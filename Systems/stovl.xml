@@ -140,15 +140,20 @@
       </function>
     </fcs_function>
 
-    <fcs_function name="fcs/hover-speed-brake-rad">
+    <fcs_function name="fcs/hover-speed-brake-raw">
       <function>
         <product>
           <property>fcs/hover-u-err-fps</property>
-          <value>-0.012</value>
+          <value>-0.015</value>
         </product>
       </function>
-      <clipto><min>-0.22</min><max>0.22</max></clipto>
+      <clipto><min>-0.26</min><max>0.26</max></clipto>
     </fcs_function>
+
+    <lag_filter name="fcs/hover-speed-brake-rad">
+      <input>fcs/hover-speed-brake-raw</input>
+      <c1>2.5</c1>
+    </lag_filter>
 
     <switch name="fcs/nozzle-base-rad">
       <default value="0.72"/>
@@ -252,9 +257,9 @@
 
     <pid name="fcs/hover-vs-pid">
       <input>fcs/hover-vs-err-fps</input>
-      <kp>0.035</kp>
-      <ki>0.020</ki>
-      <kd>0.004</kd>
+      <kp>0.028</kp>
+      <ki>0.014</ki>
+      <kd>0.012</kd>
       <trigger>fcs/hover-pid-trigger</trigger>
       <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
@@ -278,16 +283,21 @@
       <output>fcs/hover-throttle-out</output>
     </switch>
 
-    <!-- Pitch Attitude Control (0 deg on ground, +/-4.5 deg longitudinal trim in air) -->
-    <fcs_function name="fcs/hover-lon-pitch-cmd">
+    <!-- Calm, decoupled Pitch Attitude Control (+/-1.8 deg gentle trim; 3BSM vectoring handles translation = zero washing-machine wobble!) -->
+    <fcs_function name="fcs/hover-lon-pitch-raw">
       <function>
         <product>
           <property>fcs/hover-u-err-fps</property>
-          <value>-0.14</value>
+          <value>-0.035</value>
         </product>
       </function>
-      <clipto><min>-4.5</min><max>4.5</max></clipto>
+      <clipto><min>-1.8</min><max>1.8</max></clipto>
     </fcs_function>
+
+    <lag_filter name="fcs/hover-lon-pitch-cmd">
+      <input>fcs/hover-lon-pitch-raw</input>
+      <c1>1.6</c1>
+    </lag_filter>
 
     <fcs_function name="fcs/manual-stovl-pitch-cmd">
       <function>
@@ -320,9 +330,9 @@
 
     <pid name="fcs/hover-pitch-pid">
       <input>fcs/hover-pitch-err</input>
-      <kp>650.0</kp>
-      <ki>180.0</ki>
-      <kd>0.0</kd>
+      <kp>500.0</kp>
+      <ki>45.0</ki>
+      <kd>45.0</kd>
       <trigger>fcs/stovl-pid-trigger</trigger>
       <clipto><min>-6000.0</min><max>6000.0</max></clipto>
     </pid>
@@ -342,7 +352,7 @@
             <property>fcs/hover-pitch-pid</property>
             <product>
               <property>velocities/q-rad_sec</property>
-              <value>-22000.0</value>
+              <value>-34000.0</value>
             </product>
           </sum>
         </product>
@@ -351,7 +361,7 @@
       <output>external_reactions/stovl_liftfan/magnitude</output>
     </fcs_function>
 
-    <!-- Lateral Velocity & Roll Hold -->
+    <!-- Smoothly Lag-Filtered Lateral Velocity & Heavy Roll Damping (zero side-to-side wobble) -->
     <fcs_function name="fcs/hover-target-v-fps">
       <function>
         <sum>
@@ -365,7 +375,7 @@
       <clipto><min>-22.0</min><max>22.0</max></clipto>
     </fcs_function>
 
-    <fcs_function name="fcs/hover-lat-roll-cmd">
+    <fcs_function name="fcs/hover-lat-roll-raw">
       <function>
         <product>
           <property>fcs/hover-airborne</property>
@@ -373,11 +383,16 @@
             <property>fcs/hover-target-v-fps</property>
             <property>velocities/v-fps</property>
           </difference>
-          <value>0.22</value>
+          <value>0.14</value>
         </product>
       </function>
-      <clipto><min>-5.0</min><max>5.0</max></clipto>
+      <clipto><min>-3.5</min><max>3.5</max></clipto>
     </fcs_function>
+
+    <lag_filter name="fcs/hover-lat-roll-cmd">
+      <input>fcs/hover-lat-roll-raw</input>
+      <c1>2.0</c1>
+    </lag_filter>
 
     <fcs_function name="fcs/hover-roll-err">
       <function>
@@ -395,11 +410,11 @@
           <sum>
             <product>
               <property>fcs/hover-roll-err</property>
-              <value>750.0</value>
+              <value>650.0</value>
             </product>
             <product>
               <property>velocities/p-rad_sec</property>
-              <value>-12000.0</value>
+              <value>-20000.0</value>
             </product>
           </sum>
         </product>
