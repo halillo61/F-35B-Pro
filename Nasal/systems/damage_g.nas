@@ -24,6 +24,7 @@ var DAMAGE = {
     stall_amp: 0.0,
     lex_vap: 0.0,
     wing_vap: 0.0,
+    tip_vap: 0.0,
     _prev_ias: nil,
     _prev_ab: 0,
     ab_kick: 0.0,
@@ -47,6 +48,7 @@ var DAMAGE = {
         setprop("/f35/effects/lex-vapor-scale", 0.0);
         setprop("/f35/effects/wing-vapor-density", 0.0);
         setprop("/f35/effects/wing-vapor-scale", 0.0);
+        setprop("/f35/effects/tip-vortex-scale", 0.0);
         setprop("/f35/effects/vapor-r", 0.94);
         setprop("/f35/effects/vapor-g", 0.96);
         setprop("/f35/effects/vapor-b", 1.00);
@@ -118,6 +120,7 @@ var DAMAGE = {
         me.stall_amp = 0.0;
         me.lex_vap = 0.0;
         me.wing_vap = 0.0;
+        me.tip_vap = 0.0;
         setprop("/sim/crashed", 0);
         setprop("/f35/gcas/warning", 0);
         setprop("/f35/damage/gear-collapsed", 0);
@@ -126,6 +129,7 @@ var DAMAGE = {
         setprop("/f35/effects/lex-vapor-scale", 0.0);
         setprop("/f35/effects/wing-vapor-density", 0.0);
         setprop("/f35/effects/wing-vapor-scale", 0.0);
+        setprop("/f35/effects/tip-vortex-scale", 0.0);
         setprop("/f35/effects/vapor-r", 0.94);
         setprop("/f35/effects/vapor-g", 0.96);
         setprop("/f35/effects/vapor-b", 1.00);
@@ -265,25 +269,33 @@ var DAMAGE = {
             me.vne_sec = 0.0;
         }
 
-        # 4b. Smooth F-16 Volumetric LEX & Over-Wing Condensation Driver (works in all views)
+        # 4b. Smooth Volumetric LEX, Over-Wing Condensation & Parabolic Wingtip Vortex Driver
         var alt_ft = getprop("/position/altitude-ft") or 0.0;
         var dens_k = math.clamp(1.0 - alt_ft / 36000.0, 0.15, 1.0);
         var lex_target = 0.0;
         var wing_target = 0.0;
-        if (!on_ground and d.agl_ft > 15.0 and d.ias > 145.0) {
-            var spd_k = math.clamp((d.ias - 145.0) / 115.0, 0.0, 1.0);
-            var lex_a = math.clamp((d.alpha_deg - 10.0) / 11.0, 0.0, 1.0);
-            var lex_g = math.clamp((d.g_load - 3.5) / 3.5, 0.0, 1.0);
+        var tip_target = 0.0;
+        if (!on_ground and d.agl_ft > 15.0 and d.ias > 140.0) {
+            var spd_k = math.clamp((d.ias - 140.0) / 85.0, 0.0, 1.0);
+            var lex_a = math.clamp((d.alpha_deg - 10.0) / 10.0, 0.0, 1.0);
+            var lex_g = math.clamp((d.g_load - 3.6) / 3.2, 0.0, 1.0);
             lex_target = math.max(lex_a, lex_g) * spd_k * dens_k;
-            if (d.ias > 160.0) {
-                var w_spd = math.clamp((d.ias - 160.0) / 120.0, 0.0, 1.0);
-                var w_a = math.clamp((d.alpha_deg - 11.5) / 10.0, 0.0, 1.0);
-                var w_g = math.clamp((d.g_load - 4.0) / 3.2, 0.0, 1.0);
+            if (d.ias > 150.0) {
+                var w_spd = math.clamp((d.ias - 150.0) / 90.0, 0.0, 1.0);
+                var w_a = math.clamp((d.alpha_deg - 11.5) / 9.5, 0.0, 1.0);
+                var w_g = math.clamp((d.g_load - 4.0) / 3.0, 0.0, 1.0);
                 wing_target = math.max(w_a, w_g) * w_spd * dens_k;
+            }
+            if (d.ias > 175.0) {
+                var t_spd = math.clamp((d.ias - 175.0) / 95.0, 0.0, 1.0);
+                var t_a = math.clamp((d.alpha_deg - 12.0) / 9.0, 0.0, 1.0);
+                var t_g = math.clamp((d.g_load - 4.0) / 3.0, 0.0, 1.0);
+                tip_target = math.max(t_a, t_g) * t_spd * dens_k;
             }
         }
         me.lex_vap += (lex_target - me.lex_vap) * 0.22;
         me.wing_vap += (wing_target - me.wing_vap) * 0.20;
+        me.tip_vap += (tip_target - me.tip_vap) * 0.18;
         var sun_d = getprop("/rendering/scene/diffuse/red") or 0.0;
         if (sun_d < 0.05) {
             var sun_ang = getprop("/sim/time/sun-angle-rad") or 0.7;
@@ -297,6 +309,7 @@ var DAMAGE = {
         setprop("/f35/effects/lex-vapor-scale", me.lex_vap);
         setprop("/f35/effects/wing-vapor-density", me.wing_vap * 0.68);
         setprop("/f35/effects/wing-vapor-scale", me.wing_vap);
+        setprop("/f35/effects/tip-vortex-scale", me.tip_vap);
 
         # 5. Pure-Delta Cockpit G-Force, Real Longitudinal Accel/Decel & Organic Stress Buffet
         #    (Additive delta mode: 100% compatible with msfs_mouse head-lean & dynamic head motion!)

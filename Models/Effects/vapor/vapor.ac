@@ -4,6 +4,7 @@ OBJECT world
 kids 5
 OBJECT poly
 name "WingVapor.L0"
+texture "vapor-noise.png"
 crease 180.0
 numvert 494
 -0.30000 0.73000 1.65000
@@ -3528,6 +3529,7 @@ refs 4
 kids 0
 OBJECT poly
 name "WingVapor.L1"
+texture "vapor-noise.png"
 crease 180.0
 numvert 494
 -0.03813 0.81643 1.79000
@@ -7052,6 +7054,7 @@ refs 4
 kids 0
 OBJECT poly
 name "WingVapor.L2"
+texture "vapor-noise.png"
 crease 180.0
 numvert 494
 0.21709 0.92270 1.93000
@@ -10576,6 +10579,7 @@ refs 4
 kids 0
 OBJECT poly
 name "LexVortex.L"
+texture "vapor-noise.png"
 crease 180.0
 numvert 357
 -2.15000 0.86000 1.52500
@@ -13179,6 +13183,7 @@ refs 4
 kids 0
 OBJECT poly
 name "LexVortex.R"
+texture "vapor-noise.png"
 crease 180.0
 numvert 357
 -2.15000 0.86000 -1.63500

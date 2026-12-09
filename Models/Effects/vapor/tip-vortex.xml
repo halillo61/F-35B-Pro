@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <path>tip-vortex.ac</path>
+  <nopreview/>
+
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/tip-vortex</inherits-from>
+    <object-name>TipVortex.L</object-name>
+    <object-name>TipVortex.R</object-name>
+  </effect>
+
+  <animation>
+    <type>select</type>
+    <object-name>TipVortex.L</object-name>
+    <object-name>TipVortex.R</object-name>
+    <condition>
+      <greater-than>
+        <property>/f35/effects/tip-vortex-scale</property>
+        <value>0.005</value>
+      </greater-than>
+    </condition>
+  </animation>
+
+  <animation>
+    <type>range</type>
+    <object-name>TipVortex.L</object-name>
+    <object-name>TipVortex.R</object-name>
+    <min-m>0</min-m>
+    <max-m>2200</max-m>
+  </animation>
+</PropertyList>

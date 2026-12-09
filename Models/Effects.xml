@@ -42,24 +42,10 @@
 		</offsets>
 	</model>
  
+	<!-- Parabolic Continuous GLSL Wingtip Vortex Ribbons (Zero Puffs / Zero Frame Gaps) -->
 	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/wingtip-vortex.xml</path>
-		<offsets>
-			<x-m> 3.85 </x-m>
-			<y-m>-5.41 </y-m>
-			<z-m> 0.41</z-m>
-			<pitch-deg>0</pitch-deg>
-		</offsets>
-	</model>
-
-	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/wingtip-vortex.xml</path>
-		<offsets>
-			<x-m> 3.85 </x-m>
-			<y-m> 5.41 </y-m>
-			<z-m> 0.41</z-m>
-			<pitch-deg>0</pitch-deg>
-		</offsets>
+		<name>f35-tip-vortex-glsl</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/vapor/tip-vortex.xml</path>
 	</model>
  
 	<model>
@@ -177,7 +163,7 @@
 		<offsets>
 			<x-m>0.0</x-m>
 			<y-m>0.0</y-m>
-			<z-m>-0.25</z-m>
+			<z-m>-0.10</z-m>
 		</offsets>
 	</model>
 

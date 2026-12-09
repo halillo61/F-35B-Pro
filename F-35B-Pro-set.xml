@@ -882,6 +882,7 @@
 		<effects>
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>
 			<lex-vapor-scale type="float">0.0</lex-vapor-scale>
+			<tip-vortex-scale type="float">0.0</tip-vortex-scale>
 			<wing-vapor-density type="float">0.0</wing-vapor-density>
 			<lex-vapor-density type="float">0.0</lex-vapor-density>
 			<vapor-r type="float">0.94</vapor-r>
