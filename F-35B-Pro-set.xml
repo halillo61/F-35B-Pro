@@ -93,7 +93,6 @@
 		<submodels>
 			<serviceable type="bool">true</serviceable>
 			<path>Aircraft/F-35B-Pro/Submodels.xml</path>
-			<path>Aircraft/F-35B-Pro/Models/Payload/loads.xml</path>
 		</submodels>
 
 		<sound>
@@ -434,9 +433,6 @@
 		<electrical>
 			<path>Aircraft/Generic/generic-electrical.xml</path>
 		</electrical>
-		<autopilot>
-			<path>Aircraft/F-35B-Pro/Systems/autopilot5.xml</path>
-		</autopilot>
 		<refuel>
 			<type>boom</type>
 			<serviceable type="bool">true</serviceable>

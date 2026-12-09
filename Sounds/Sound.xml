@@ -310,7 +310,7 @@
 			</condition>
 		</gear>
 		<gear>
-			<name>gear</name>
+			<name>gear-2</name>
 			<mode>in-transit</mode>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear.wav</path>
 			<property>/gear/gear[1]/position-norm</property>
@@ -321,7 +321,7 @@
 			</pitch>
 		</gear>
 		<gear>
-			<name>gear-lock</name>
+			<name>gear-lock-2</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear-lck.wav</path>
 			<condition>
 				<equals>
