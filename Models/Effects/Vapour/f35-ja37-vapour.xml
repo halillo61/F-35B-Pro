@@ -63,22 +63,26 @@
     </placer>
 
     <shooter>
+      <theta-min-deg>85</theta-min-deg>
+      <theta-max-deg>95</theta-max-deg>
+      <phi-min-deg>-4</phi-min-deg>
+      <phi-max-deg>4</phi-max-deg>
       <speed-mps>
-        <value>0</value>
-        <spread>0</spread>
+        <value>18</value>
+        <spread>4</spread>
       </speed-mps>
       <rotation-speed>
-        <x-min-deg-sec>0</x-min-deg-sec><x-max-deg-sec>0</x-max-deg-sec>
-        <y-min-deg-sec>0</y-min-deg-sec><y-max-deg-sec>0</y-max-deg-sec>
-        <z-min-deg-sec>0</z-min-deg-sec><z-max-deg-sec>0</z-max-deg-sec>
+        <x-min-deg-sec>-30</x-min-deg-sec><x-max-deg-sec>30</x-max-deg-sec>
+        <y-min-deg-sec>-30</y-min-deg-sec><y-max-deg-sec>30</y-max-deg-sec>
+        <z-min-deg-sec>-30</z-min-deg-sec><z-max-deg-sec>30</z-max-deg-sec>
       </rotation-speed>
     </shooter>
 
     <counter>
       <particles-per-sec>
         <property>/velocities/airspeed-kt</property>
-        <factor>22</factor>
-        <spread>0</spread>
+        <factor>8</factor>
+        <spread>20</spread>
       </particles-per-sec>
     </counter>
 
@@ -90,22 +94,22 @@
           <red><property>/f35/effects/vapor-r</property></red>
           <green><property>/f35/effects/vapor-g</property></green>
           <blue><property>/f35/effects/vapor-b</property></blue>
-          <alpha><value>0.055</value></alpha>
+          <alpha><value>0.24</value></alpha>
         </color>
-        <size><value>0.42</value></size>
+        <size><value>0.65</value></size>
       </start>
       <end>
         <color>
           <red><property>/f35/effects/vapor-r</property></red>
           <green><property>/f35/effects/vapor-g</property></green>
           <blue><property>/f35/effects/vapor-b</property></blue>
-          <alpha><value>0.01</value></alpha>
+          <alpha><value>0.0</value></alpha>
         </color>
-        <size><value>0.0</value></size>
+        <size><value>1.35</value></size>
       </end>
-      <life-sec><value>0.001</value></life-sec>
-      <mass-kg>1.0025</mass-kg>
-      <radius-m>0</radius-m>
+      <life-sec><value>0.075</value></life-sec>
+      <mass-kg>0.5</mass-kg>
+      <radius-m>0.2</radius-m>
     </particle>
 
     <program>
