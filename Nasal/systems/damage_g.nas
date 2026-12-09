@@ -293,9 +293,9 @@ var DAMAGE = {
         setprop("/f35/effects/vapor-r", lit * 0.95);
         setprop("/f35/effects/vapor-g", lit * 0.97);
         setprop("/f35/effects/vapor-b", math.min(1.0, lit * 1.02));
-        setprop("/f35/effects/lex-vapor-density", me.lex_vap * 0.30);
+        setprop("/f35/effects/lex-vapor-density", me.lex_vap * 0.78);
         setprop("/f35/effects/lex-vapor-scale", me.lex_vap);
-        setprop("/f35/effects/wing-vapor-density", me.wing_vap * 0.22);
+        setprop("/f35/effects/wing-vapor-density", me.wing_vap * 0.68);
         setprop("/f35/effects/wing-vapor-scale", me.wing_vap);
 
         # 5. Pure-Delta Cockpit G-Force, Real Longitudinal Accel/Decel & Organic Stress Buffet
