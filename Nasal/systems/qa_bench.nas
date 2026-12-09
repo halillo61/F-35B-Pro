@@ -9,10 +9,55 @@ var QA_BENCH = {
     t_sec: 0.0,
     _timer: nil,
     _tel_timer: nil,
+    safe_hold: 0,
 
     _set_status: func(msg) {
         if (me.lbl_status != nil) me.lbl_status.setText("TEST: " ~ msg);
         screen.log.write("QA BENCH: " ~ msg, 0.30, 0.95, 1.0);
+    },
+
+    # Hands-free Safe Cruise Hold between tests: rolls wings level, climbs if low (<3000 ft AGL), holds ~340 kt
+    start_safe_hold: func() {
+        if (me._timer != nil) {
+            me._timer.stop();
+            me._timer = nil;
+        }
+        var on_gnd = (getprop("/gear/gear[1]/wow") or 0) or (getprop("/gear/gear[2]/wow") or 0);
+        if (on_gnd or (getprop("/sim/crashed") or 0)) {
+            me.stop();
+            return;
+        }
+        me.safe_hold = 1;
+        me.active_test = "SAFE CRUISE HOLD";
+        me.t_sec = 0.0;
+        setprop("/controls/flight/speedbrake", 0.0);
+        me._set_status("SAFE HOLD (Auto Wings-Level 340kt)");
+        var self = me;
+        me._timer = maketimer(0.05, func() {
+            if ((getprop("/sim/crashed") or 0) or (getprop("/gear/gear[1]/wow") or 0)) {
+                self.stop();
+                return;
+            }
+            var roll  = getprop("/orientation/roll-deg") or 0.0;
+            var pitch = getprop("/orientation/pitch-deg") or 0.0;
+            var vs    = (getprop("/velocities/vertical-speed-fps") or 0.0) * 60.0;
+            var agl   = getprop("/position/altitude-agl-ft") or 0.0;
+            var ias   = getprop("/velocities/airspeed-kt") or 0.0;
+
+            # Wings level roll stabilization
+            var ail_cmd = math.clamp(-roll * 0.018, -0.45, 0.45);
+            setprop("/controls/flight/aileron", ail_cmd);
+
+            # Terrain-safe pitch hold (climb gently if AGL < 3000 ft, else level flight VS=0)
+            var tgt_pitch = (agl < 3000.0) ? math.clamp((3000.0 - agl) * 0.004 + 2.0, 2.0, 10.0) : math.clamp(-vs * 0.0015, -4.0, 6.0);
+            var elev_cmd = math.clamp(-(tgt_pitch - pitch) * 0.045, -0.55, 0.40);
+            setprop("/controls/flight/elevator", elev_cmd);
+
+            # Smooth 340 kt cruise autothrottle
+            var thr = math.clamp(0.55 + (340.0 - ias) * 0.0045, 0.25, 0.90);
+            setprop("/controls/engines/engine[0]/throttle", thr);
+        });
+        me._timer.start();
     },
 
     stop: func() {
@@ -20,12 +65,13 @@ var QA_BENCH = {
             me._timer.stop();
             me._timer = nil;
         }
+        me.safe_hold = 0;
         me.active_test = "";
         me.t_sec = 0.0;
         setprop("/controls/flight/elevator", 0.0);
         setprop("/controls/flight/aileron", 0.0);
         setprop("/controls/flight/speedbrake", 0.0);
-        me._set_status("IDLE (Pilot Control)");
+        me._set_status("MANUAL (Pilot Control)");
     },
 
     _start_loop: func(name, step_fn) {
@@ -52,7 +98,7 @@ var QA_BENCH = {
             if ((getprop("/controls/gear/gear-down") or 0) != want) {
                 setprop("/controls/gear/gear-down", want);
             }
-            if (t >= 26.0) self.stop();
+            if (t >= 26.0) self.start_safe_hold();
         });
     },
 
@@ -81,7 +127,7 @@ var QA_BENCH = {
                 setprop("/controls/flight/elevator", 0.0);
                 setprop("/controls/flight/aileron", 0.0);
             } else {
-                self.stop();
+                self.start_safe_hold();
             }
         });
     },
@@ -95,7 +141,7 @@ var QA_BENCH = {
             var aoa = getprop("/orientation/alpha-deg") or 0.0;
             var err = 9.5 - aoa;
             setprop("/controls/flight/elevator", math.clamp(-err * 0.045, -0.55, 0.25));
-            if (t >= 8.0) self.stop();
+            if (t >= 8.0) self.start_safe_hold();
         });
     },
 
@@ -107,7 +153,7 @@ var QA_BENCH = {
         me._start_loop("ACCEL RAMP: IDLE->MIL->AB (12s)", func(t) {
             var thr = math.clamp(t / 10.0, 0.0, 1.0);
             setprop("/controls/engines/engine[0]/throttle", thr);
-            if (t >= 12.5) self.stop();
+            if (t >= 12.5) self.start_safe_hold();
         });
     },
 
@@ -117,7 +163,7 @@ var QA_BENCH = {
         setprop("/controls/engines/engine[0]/throttle", 0.0);
         setprop("/controls/flight/speedbrake", 1.0);
         me._start_loop("SPEEDBRAKE & DECEL (5.5s)", func(t) {
-            if (t >= 5.5) self.stop();
+            if (t >= 5.5) self.start_safe_hold();
         });
     },
 
@@ -133,7 +179,7 @@ var QA_BENCH = {
             } elsif (t < 10.0) {
                 setprop("/controls/flight/elevator", 0.0);
             } else {
-                self.stop();
+                self.start_safe_hold();
             }
         });
     },
@@ -232,8 +278,9 @@ var QA_BENCH = {
 
         var h_bot = canvas.HBoxLayout.new();
         vbox.addItem(h_bot);
-        add_btn(h_bot, "Cockpit / Chase View", func() { self.toggle_view(); });
-        add_btn(h_bot, "STOP TEST", func() { self.stop(); });
+        add_btn(h_bot, "Safe Hold", func() { self.start_safe_hold(); });
+        add_btn(h_bot, "Cockpit/Chase", func() { self.toggle_view(); });
+        add_btn(h_bot, "MANUAL", func() { self.stop(); });
         add_btn(h_bot, "Close", func() { self.toggle(); });
 
         me._tel_timer = maketimer(0.1, func() { self._update_tel(); });
