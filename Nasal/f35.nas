@@ -1,7 +1,7 @@
     setlistener("/controls/engines/engine[0]/throttle", func(n) {
 	position=n.getValue();
     setprop("/controls/engines/engine[0]/reheat",0);
-        if(position >= 0.95){
+        if(position >= 0.85){
 
                setprop("/controls/engines/engine[0]/reheat",1);
      };

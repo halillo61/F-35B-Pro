@@ -359,7 +359,7 @@
         <pure_gain name="fcs/fly-by-wire/alpha-flcs">
             <description>Alpha seen by the F-16 derived control laws (scaled: F-35 is cleared to a higher AoA)</description>
             <input>aero/alpha-deg</input>
-            <gain>0.72</gain>
+            <gain>0.85</gain>
         </pure_gain>
     </channel>
 
@@ -936,7 +936,7 @@
             <description>
                 LJQC: Max g according to 189675.
             </description>
-            <default value="6.45"/>
+            <default value="8.0"/>
             <test logic="OR" value="6.45">
                 fcs/fly-by-wire/ada189675 == 1
             </test>
@@ -969,7 +969,7 @@
 
         <lag_filter name="fcs/fly-by-wire/pitch/command-final">
             <input> fcs/fly-by-wire/pitch/g-limit-gain </input>
-            <c1> 8.3 </c1>
+            <c1> 14.0 </c1>
         </lag_filter>
 
         <switch name="fcs/fly-by-wire/pitch/alpha-indicated">
@@ -1486,7 +1486,7 @@
 
         <pure_gain name="fcs/fly-by-wire/pitch/q-washout-gained-1987">
             <input>fcs/fly-by-wire/pitch/q-washout</input>
-            <gain> 0.167 </gain>
+            <gain> 0.20 </gain>
         </pure_gain>
 
         <pure_gain name="fcs/fly-by-wire/pitch/q-lagged-gained-1987">
@@ -1645,7 +1645,7 @@
 
         <pure_gain name="fcs/fly-by-wire/pitch/main-error">
             <input>fcs/fly-by-wire/pitch/error</input>
-            <gain> 3.0 </gain>
+            <gain> 3.6 </gain>
         </pure_gain>
 
         <!--<switch name="fcs/fly-by-wire/pitch/loop-schedule">
@@ -2180,7 +2180,7 @@
                 <difference>
                     <ifthen>
                         <p>fcs/fly-by-wire/ada189675</p>
-                        <v>252.7</v>
+                        <v>280.0</v>
                         <v>240.2</v>
                     </ifthen>
                     <p>fcs/fly-by-wire/roll/control-c/scheduled-gain-limited</p>
@@ -2202,7 +2202,7 @@
             <test logic="OR" value="fcs/fly-by-wire/roll/control-c/max-cmd-roll-rate">
                 fcs/fly-by-wire/control-c-actual == 1
             </test>
-            <test logic="OR" value="252.7">
+            <test logic="OR" value="280.0">
                 fcs/fly-by-wire/ada189675 == 1
             </test>
         </switch>
@@ -2214,7 +2214,7 @@
 					<table>
 						<independentVar lookup="row">fcs/fly-by-wire/roll/stick-force-lbf</independentVar>
 						<tableData>
-							-17.57  -252.7
+							-17.57  -280.0
 							-9  -62.4
 							-5  -15.6
 							-1  0.0
@@ -2222,7 +2222,7 @@
 							1  0.0
 							5  15.6
 							9  62.4
-							17.57  252.7
+							17.57  280.0
 						</tableData>
 					</table>
 					<table>
@@ -2283,7 +2283,7 @@
 
         <lag_filter name="fcs/fly-by-wire/roll/loop-lag">
             <input> fcs/fly-by-wire/roll/loop-sum </input>
-            <c1> 10 </c1>
+            <c1> 15 </c1>
         </lag_filter>
 
         <summer name="fcs/fly-by-wire/roll/loop-lag-neg">
@@ -2397,7 +2397,7 @@
         <pure_gain name="fcs/fly-by-wire/roll/final">
             <description></description>
             <input>fcs/fly-by-wire/roll/switch-elec</input>
-            <gain> 0.12 </gain>
+            <gain> 0.16 </gain>
             <clipto>
                 <min> -21.5 </min>
                 <max>  21.5 </max>
@@ -3630,7 +3630,8 @@
                         0.15  0.38
                         0.30  0.62
                         0.50  0.82
-                        0.75  0.96
+                        0.75  0.98
+              0.82  1.00
                         0.85  1.00
                         0.92  1.50
                         1.00  2.00

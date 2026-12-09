@@ -21,6 +21,8 @@ var DAMAGE = {
     g_lean: 0.0,
     buffet_phase: 0.0,
     _prev_ias: nil,
+    _prev_ab: 0,
+    ab_kick: 0.0,
     gnd_dist_m: 0.0,
     td_jolt: 0.0,
     _surf_rough: 1.0,
@@ -179,19 +181,22 @@ var DAMAGE = {
             if (!on_ground) {
                 target_g_sink = math.clamp(-(d.g_load - 1.0) * 0.0062, -0.048, 0.024);
             }
-            me.g_sink += (target_g_sink - me.g_sink) * 0.14;
+            me.g_sink += (target_g_sink - me.g_sink) * 0.28;
 
             # Subtle lateral head lean during rapid roll
             var p_rs = getprop("/fdm/jsbsim/velocities/p-rad_sec") or 0.0;
-            var target_lean = !on_ground ? math.clamp(-p_rs * 0.008, -0.014, 0.014) : 0.0;
-            me.g_lean += (target_lean - me.g_lean) * 0.14;
+            var target_lean = !on_ground ? math.clamp(-p_rs * 0.012, -0.024, 0.024) : 0.0;
+            me.g_lean += (target_lean - me.g_lean) * 0.26;
 
-            # Gentle longitudinal seat pushback on high thrust / afterburner
+            # Responsive seat pushback on thrust + distinct AB ignition kick
             var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
             var ab_on = getprop("/f35/engine/ab-active") or 0;
+            if (ab_on and !me._prev_ab) me.ab_kick = 0.016;
+            me._prev_ab = ab_on;
+            me.ab_kick *= 0.82;
             var eng_run = (getprop("/engines/engine[0]/running") or 0) and (d.n2 > 45.0);
-            var target_push = eng_run ? ((thr * 0.008) + (ab_on ? 0.014 : 0.0)) : 0.0;
-            me.seat_push += (target_push - me.seat_push) * 0.10;
+            var target_push = eng_run ? ((thr * 0.010) + (ab_on ? 0.024 : 0.0) + me.ab_kick) : 0.0;
+            me.seat_push += (target_push - me.seat_push) * 0.22;
 
             var vib_x = 0.0;
             var vib_y = 0.0;
@@ -199,14 +204,18 @@ var DAMAGE = {
             if (me._prev_ias == nil) me._prev_ias = d.ias;
             var ias_dot = (d.ias - me._prev_ias) / (dt > 0.001 ? dt : 0.05);
             me._prev_ias = d.ias;
+            var mach = getprop("/velocities/mach") or 0.0;
             if (!on_ground) {
-                # Balanced, refined tactile airframe buffet (high AoA / hard G / rapid speedbrake decel)
+                # F-16 style tactile airframe buffet (high AoA / hard G / transonic / rapid speedbrake decel)
                 var amp = 0.0;
-                if (d.alpha_deg > 16.5 and d.ias > 95.0) {
-                    amp += math.clamp((d.alpha_deg - 16.5) * 0.00028, 0.0, 0.0024);
+                if (d.alpha_deg > 13.5 and d.ias > 95.0) {
+                    amp += math.clamp((d.alpha_deg - 13.5) * 0.00042, 0.0, 0.0042);
                 }
-                if (d.g_load > 4.5) {
-                    amp += math.clamp((d.g_load - 4.5) * 0.00035, 0.0, 0.0018);
+                if (d.g_load > 5.0) {
+                    amp += math.clamp((d.g_load - 5.0) * 0.00055, 0.0, 0.0032);
+                }
+                if (mach > 0.94 and mach < 1.04) {
+                    amp += math.sin((mach - 0.94) / 0.10 * 3.14159) * 0.0018;
                 }
                 if (sb > 0.25 and d.ias > 230.0 and ias_dot < -1.5 and thr < 0.65) {
                     var decel_k = math.clamp((-ias_dot - 1.5) / 10.0, 0.0, 1.0);

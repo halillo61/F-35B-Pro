@@ -14,7 +14,7 @@
 <turbine_engine name="F135-PW-600">
   <milthrust> 28000.0 </milthrust>
   <maxthrust> 43000.0 </maxthrust>
-  <bypassratio>     0.57 </bypassratio>
+  <bypassratio>     0.38 </bypassratio>
   <tsfc>            0.886 </tsfc>
   <atsfc>           1.7 </atsfc>
   <bleed>           0.03</bleed>
@@ -22,8 +22,8 @@
   <n2spinup>        4.5 </n2spinup>
   <n1startrate>     2.5 </n1startrate>
   <n2startrate>     3.0 </n2startrate>
-  <idlen1>         30.0 </idlen1>
-  <idlen2>         60.0 </idlen2>
+  <idlen1>         42.0 </idlen1>
+  <idlen2>         68.0 </idlen2>
   <maxn1>         100.0 </maxn1>
   <maxn2>         100.0 </maxn2>
   <augmented>         1 </augmented>

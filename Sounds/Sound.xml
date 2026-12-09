@@ -620,32 +620,161 @@
 
 	
 	<voice>
-  <name>Geforce-breath-vox</name>
-  <path>Aircraft/F-35B-Pro/Sounds/Geforce.wav</path>
-  <condition>
-   <greater-than>
-    <property>/accelerations/pilot/z-accel-fps_sec</property>
-    <value>-161</value>
-   </greater-than>   
-  </condition>
-<volume>
-<factor>0.9</factor>
-</volume>
- </voice>
+		<name>Geforce-breath-vox</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Geforce.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<less-than>
+					<property>/accelerations/pilot/z-accel-fps_sec</property>
+					<value>-145</value>
+				</less-than>
+			</and>
+		</condition>
+		<volume>
+			<factor>0.85</factor>
+		</volume>
+	</voice>
 
-<voice>
-  <name>Geforce-vox</name>
-  <path>Aircraft/F-35B-Pro/Sounds/geforce1.wav</path>
-  <condition>
-   <less-than>
-    <property>/accelerations/pilot/z-accel-fps_sec</property>
-    <value>-225</value>
-   </less-than>   
-  </condition>
-<volume>
-<factor>0.9</factor>
-</volume>
- </voice>
+	<voice>
+		<name>Geforce-vox</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/geforce1.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<less-than>
+					<property>/accelerations/pilot/z-accel-fps_sec</property>
+					<value>-225</value>
+				</less-than>
+			</and>
+		</condition>
+		<volume>
+			<factor>0.90</factor>
+		</volume>
+	</voice>
+
+	<!-- Internal Cockpit Afterburner Ignition Thump & Roar -->
+	<engine>
+		<name>Internal AB Ignite</name>
+		<mode>once</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/reheat-ignite.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<greater-than>
+					<property>/f35/engine/ab-active</property>
+					<value>0.5</value>
+				</greater-than>
+			</and>
+		</condition>
+		<volume><value>0.75</value></volume>
+		<pitch><value>0.85</value></pitch>
+	</engine>
+
+	<engine>
+		<name>Internal AB Roar</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/reheat.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<greater-than>
+					<property>/f35/engine/ab-active</property>
+					<value>0.5</value>
+				</greater-than>
+			</and>
+		</condition>
+		<volume><value>0.42</value></volume>
+		<pitch><value>0.78</value></pitch>
+	</engine>
+
+	<!-- Internal Cockpit Airflow Rush (scales with IAS) -->
+	<wind>
+		<name>Cockpit Airflow Rush</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/wind.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<greater-than>
+					<property>/velocities/airspeed-kt</property>
+					<value>130</value>
+				</greater-than>
+			</and>
+		</condition>
+		<volume>
+			<property>/velocities/airspeed-kt</property>
+			<factor>0.0014</factor>
+			<offset>-0.18</offset>
+			<min>0.0</min>
+			<max>0.72</max>
+		</volume>
+		<pitch>
+			<property>/velocities/airspeed-kt</property>
+			<factor>0.0008</factor>
+			<offset>0.75</offset>
+			<max>1.35</max>
+		</pitch>
+	</wind>
+
+	<!-- Internal High-AoA Dogfight Vortex Buffet Audio -->
+	<buffet>
+		<name>High-AoA Vortex Buffet</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/rumble.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<not><property>/gear/gear[1]/wow</property></not>
+				<greater-than>
+					<property>/orientation/alpha-deg</property>
+					<value>13.5</value>
+				</greater-than>
+				<greater-than>
+					<property>/velocities/airspeed-kt</property>
+					<value>100</value>
+				</greater-than>
+			</and>
+		</condition>
+		<volume>
+			<property>/orientation/alpha-deg</property>
+			<factor>0.045</factor>
+			<offset>-0.60</offset>
+			<min>0.0</min>
+			<max>0.78</max>
+		</volume>
+		<pitch><value>0.68</value></pitch>
+	</buffet>
+
+	<!-- Internal Closed-Canopy Turbine Spool Whine -->
+	<engine>
+		<name>Internal Turbine Whine</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/whine.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<greater-than>
+					<property>/engines/engine[0]/n2</property>
+					<value>25</value>
+				</greater-than>
+			</and>
+		</condition>
+		<volume>
+			<property>/engines/engine[0]/n2</property>
+			<factor>0.0024</factor>
+			<min>0.06</min>
+			<max>0.26</max>
+		</volume>
+		<pitch>
+			<property>/engines/engine[0]/n2</property>
+			<factor>0.012</factor>
+			<offset>0.35</offset>
+			<max>1.55</max>
+		</pitch>
+	</engine>
  
   <!-- Sonic Boom -->
   <sonicboom>
