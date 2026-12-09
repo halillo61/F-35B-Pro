@@ -191,7 +191,7 @@
   <!-- Live 3D B61-12 Tactical Nuclear Bomb Drop from Internal Weapons Bay -->
   <submodel>
     <name>B61-12_Drop</name>
-    <model>Aircraft/F-35B-Pro/Models/Payload/gbu16/gbu16.xml</model>
+    <model>Aircraft/F-35B-Pro/Models/Payload/gbu16/GBU-16.xml</model>
     <trigger>controls/armament/fire-b61</trigger>
     <speed>0.0</speed>
     <repeat>false</repeat>

@@ -30,7 +30,7 @@
 		<condition>
 			<greater-than>
 				<property>gear/gear[1]/position-norm</property>
-				<value>0.25</value>
+				<value>0.08</value>
 			</greater-than>
 		</condition>
 	</animation>
@@ -45,7 +45,7 @@
 		<condition>
 			<greater-than>
 				<property>gear/gear[2]/position-norm</property>
-				<value>0.25</value>
+				<value>0.08</value>
 			</greater-than>
 		</condition>
 	</animation>
@@ -115,18 +115,17 @@
 		</axis>
 	</animation>
 
-<!-- Left Gear (vertical telescoping retraction straight UP into open wheel bay, zero wing/fuselage clipping) -->
+<!-- Left Gear (vertical telescoping retraction strictly inside bay; gear2/gear4 stay inside bay, never poke through wing top) -->
 
 	<animation>
 		<type>translate</type>
 		<object-name>wheel.L</object-name>
 		<object-name>gear1.L</object-name>
-		<object-name>gear2.L</object-name>
 		<object-name>gear3.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>1.05</dep></entry>
-			<entry><ind>0.22</ind><dep>1.05</dep></entry>
+			<entry><ind>0.00</ind><dep>0.74</dep></entry>
+			<entry><ind>0.12</ind><dep>0.74</dep></entry>
 			<entry><ind>0.85</ind><dep>0.00</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
@@ -137,18 +136,17 @@
 		</axis>
 	</animation>
 
-<!-- Right Gear (vertical telescoping retraction straight UP into open wheel bay, zero wing/fuselage clipping) -->
+<!-- Right Gear (vertical telescoping retraction strictly inside bay; gear2/gear4 stay inside bay, never poke through wing top) -->
 
 	<animation>
 		<type>translate</type>
 		<object-name>wheel.R</object-name>
 		<object-name>gear1.R</object-name>
-		<object-name>gear2.R</object-name>
 		<object-name>gear3.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>1.05</dep></entry>
-			<entry><ind>0.22</ind><dep>1.05</dep></entry>
+			<entry><ind>0.00</ind><dep>0.74</dep></entry>
+			<entry><ind>0.12</ind><dep>0.74</dep></entry>
 			<entry><ind>0.85</ind><dep>0.00</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
