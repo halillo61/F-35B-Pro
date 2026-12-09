@@ -29,7 +29,23 @@
 		</emission>
 	</animation>
 
-	<!-- Dark metallic titanium finish for nozzle petals -->
+	<!-- Dark scorched-titanium metallic shader + finish for F135 sawtooth nozzle petals -->
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
+		<object-name>NozzlePlug</object-name>
+		<object-name>NozzlePetal.009</object-name>
+		<object-name>NozzlePetal.013</object-name>
+		<object-name>NozzlePetal.014</object-name>
+		<object-name>NozzlePetal.015</object-name>
+		<object-name>NozzlePetal.016</object-name>
+		<object-name>NozzlePetal.017</object-name>
+		<object-name>NozzlePetal.018</object-name>
+		<object-name>NozzlePetal.019</object-name>
+		<object-name>NozzlePetal.020</object-name>
+		<object-name>NozzlePetal.021</object-name>
+		<object-name>NozzlePetal.022</object-name>
+		<object-name>NozzlePetal.023</object-name>
+	</effect>
 	<animation>
 		<type>material</type>
 		<object-name>NozzlePlug</object-name>
@@ -45,9 +61,9 @@
 		<object-name>NozzlePetal.021</object-name>
 		<object-name>NozzlePetal.022</object-name>
 		<object-name>NozzlePetal.023</object-name>
-		<ambient><red>0.08</red><green>0.085</green><blue>0.095</blue></ambient>
-		<diffuse><red>0.16</red><green>0.17</green><blue>0.19</blue></diffuse>
-		<specular><red>0.45</red><green>0.44</green><blue>0.48</blue></specular>
+		<ambient><red>0.06</red><green>0.06</green><blue>0.07</blue></ambient>
+		<diffuse><red>0.14</red><green>0.14</green><blue>0.15</blue></diffuse>
+		<specular><red>0.55</red><green>0.50</green><blue>0.46</blue></specular>
 	</animation>
 
 	<!-- Dynamic 12-Petal Variable Area Nozzle (Mirage/F-16 style iris response to throttle & AB) -->

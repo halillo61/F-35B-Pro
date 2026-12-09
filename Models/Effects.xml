@@ -98,14 +98,7 @@
 		</offsets>
 	</model>
 
-	<model>
-		<path>Aircraft/F-35B-Pro/Models/Effects/heat.xml</path>
-		<offsets>
-			<x-m> 0.00 </x-m>
-			<y-m> 0.00 </y-m>
-			<z-m> 0.00 </z-m>
-		</offsets>
-	</model>
+	<!-- Cartoon heat.ac cone removed; realistic volumetric F-16/F135 shader plume is in Models/Engine.xml -->
 	
 	<!-- Engine fire -->
 	

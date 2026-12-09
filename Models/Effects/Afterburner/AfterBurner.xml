@@ -27,20 +27,20 @@
     </condition>
   </animation>
 
-  <!-- Smooth natural F-16/Viggen cylinder scaling: exact nozzle radius + progressive length with AB stage -->
+  <!-- Sleek F-16 / Mirage supersonic exhaust proportions: tapered jet with Mach shock diamonds -->
   <animation>
     <type>scale</type>
     <object-name>Bounding_box</object-name>
     <nopreview/>
     <property>/f35/engine/ab-scale</property>
-    <x-min>0.30</x-min>
-    <x-max>1.05</x-max>
+    <x-min>0.55</x-min>
+    <x-max>1.85</x-max>
     <x-factor>1.0</x-factor>
-    <y-min>0.52</y-min>
-    <y-max>0.52</y-max>
+    <y-min>0.44</y-min>
+    <y-max>0.46</y-max>
     <y-factor>1.0</y-factor>
-    <z-min>0.52</z-min>
-    <z-max>0.52</z-max>
+    <z-min>0.44</z-min>
+    <z-max>0.46</z-max>
     <z-factor>1.0</z-factor>
   </animation>
 

@@ -331,19 +331,18 @@ var _stovl_loop = maketimer(0.05, func() {
     }
     glow_prop.setValue(math.clamp(glow, 0.0, 1.0));
 
-    # Exact F-16 ambient-light-adapted volumetric Mach shock-diamond afterburner (zero fake Mil paint!)
-    _flicker += 2.9;
-    var flk = math.sin(_flicker) * 0.025;
+    # Authentic F-16 / Mirage / F135 supersonic Mach shock-diamond afterburner
+    _flicker += 3.4;
+    var flk = math.sin(_flicker) * 0.035;
     if (ab_on) {
         var stage = math.clamp((thr - 0.85) / 0.15, 0.0, 1.0);
         var red = getprop("/rendering/scene/diffuse/red") or 0.5;
-        ab_scl_prop.setValue(0.32 + stage * 0.72 + flk);
-        # Subtle translucent glow in daylight, rich luminous shock diamonds at dusk/night (exact F-16 formula)
-        var base_dens = math.clamp(1.0 - red * 0.88, 0.12, 0.92);
-        setprop("/f35/engine/ab-density", base_dens * (0.45 + stage * 0.55));
-        setprop("/f35/engine/ab-r", 0.75 + (0.25 - red * 0.25) * 0.5);
-        setprop("/f35/engine/ab-g", 0.25 + (0.75 - red * 0.75) * 0.5);
-        setprop("/f35/engine/ab-b", 0.20 + (0.40 - red * 0.40) * 0.5);
+        ab_scl_prop.setValue(0.60 + stage * 1.20 + flk);
+        var base_dens = math.clamp(0.95 - red * 0.65, 0.24, 0.92);
+        setprop("/f35/engine/ab-density", base_dens * (0.50 + stage * 0.50));
+        setprop("/f35/engine/ab-r", 0.96);
+        setprop("/f35/engine/ab-g", 0.42 + stage * 0.16);
+        setprop("/f35/engine/ab-b", 0.14 + (1.0 - stage) * 0.22);
     } else {
         ab_scl_prop.setValue(0.0);
         setprop("/f35/engine/ab-density", 0.0);
