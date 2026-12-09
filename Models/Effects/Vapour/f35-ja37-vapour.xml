@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+  <!-- Saab JA37 Viggen-style local-attached segments condensation hugging exact F-35B LEX & swept wing leading edge -->
+  <particlesystem>
+    <name>f35-ja37-vapour</name>
+    <texture>ja37-puff.png</texture>
+    <emissive type="bool">false</emissive>
+    <lighting type="bool">false</lighting>
+    <offsets><x-m>0</x-m><y-m>0</y-m><z-m>0</z-m></offsets>
+    <condition>
+      <and>
+        <greater-than>
+          <property>/velocities/airspeed-kt</property>
+          <value>140</value>
+        </greater-than>
+        <greater-than>
+          <property>/position/gear-agl-ft</property>
+          <value>15</value>
+        </greater-than>
+        <or>
+          <greater-than>
+            <property>/orientation/alpha-deg</property>
+            <value>11.5</value>
+          </greater-than>
+          <greater-than>
+            <property>/accelerations/pilot-g</property>
+            <value>3.4</value>
+          </greater-than>
+        </or>
+      </and>
+    </condition>
+
+    <attach>local</attach>
+
+    <placer>
+      <type>segments</type>
+      <!-- Left LEX + Swept Wing Leading Edge -->
+      <vertex><x-m>-2.05</x-m><y-m>-1.65</y-m><z-m>0.84</z-m></vertex>
+      <vertex><x-m>-0.85</x-m><y-m>-1.82</y-m><z-m>0.78</z-m></vertex>
+      <vertex><x-m> 0.15</x-m><y-m>-2.25</y-m><z-m>0.68</z-m></vertex>
+      <vertex><x-m> 0.90</x-m><y-m>-2.75</y-m><z-m>0.65</z-m></vertex>
+      <vertex><x-m> 1.55</x-m><y-m>-3.55</y-m><z-m>0.63</z-m></vertex>
+      <vertex><x-m> 2.10</x-m><y-m>-4.35</y-m><z-m>0.62</z-m></vertex>
+      <vertex><x-m> 2.50</x-m><y-m>-5.00</y-m><z-m>0.60</z-m></vertex>
+      <!-- Right Swept Wing Leading Edge + LEX -->
+      <vertex><x-m> 2.50</x-m><y-m> 5.00</y-m><z-m>0.60</z-m></vertex>
+      <vertex><x-m> 2.10</x-m><y-m> 4.35</y-m><z-m>0.62</z-m></vertex>
+      <vertex><x-m> 1.55</x-m><y-m> 3.55</y-m><z-m>0.63</z-m></vertex>
+      <vertex><x-m> 0.90</x-m><y-m> 2.75</y-m><z-m>0.65</z-m></vertex>
+      <vertex><x-m> 0.15</x-m><y-m> 2.25</y-m><z-m>0.68</z-m></vertex>
+      <vertex><x-m>-0.85</x-m><y-m> 1.82</y-m><z-m>0.78</z-m></vertex>
+      <vertex><x-m>-2.05</x-m><y-m> 1.65</y-m><z-m>0.84</z-m></vertex>
+      <!-- Left Upper Wing Mid-Chord Blanket -->
+      <vertex><x-m> 0.45</x-m><y-m>-1.75</y-m><z-m>0.76</z-m></vertex>
+      <vertex><x-m> 1.35</x-m><y-m>-2.45</y-m><z-m>0.68</z-m></vertex>
+      <vertex><x-m> 2.15</x-m><y-m>-3.45</y-m><z-m>0.64</z-m></vertex>
+      <vertex><x-m> 2.85</x-m><y-m>-4.45</y-m><z-m>0.60</z-m></vertex>
+      <!-- Right Upper Wing Mid-Chord Blanket -->
+      <vertex><x-m> 2.85</x-m><y-m> 4.45</y-m><z-m>0.60</z-m></vertex>
+      <vertex><x-m> 2.15</x-m><y-m> 3.45</y-m><z-m>0.64</z-m></vertex>
+      <vertex><x-m> 1.35</x-m><y-m> 2.45</y-m><z-m>0.68</z-m></vertex>
+      <vertex><x-m> 0.45</x-m><y-m> 1.75</y-m><z-m>0.76</z-m></vertex>
+    </placer>
+
+    <shooter>
+      <speed-mps>
+        <value>0</value>
+        <spread>0</spread>
+      </speed-mps>
+      <rotation-speed>
+        <x-min-deg-sec>0</x-min-deg-sec><x-max-deg-sec>0</x-max-deg-sec>
+        <y-min-deg-sec>0</y-min-deg-sec><y-max-deg-sec>0</y-max-deg-sec>
+        <z-min-deg-sec>0</z-min-deg-sec><z-max-deg-sec>0</z-max-deg-sec>
+      </rotation-speed>
+    </shooter>
+
+    <counter>
+      <particles-per-sec>
+        <property>/velocities/airspeed-kt</property>
+        <factor>22</factor>
+        <spread>0</spread>
+      </particles-per-sec>
+    </counter>
+
+    <align>billboard</align>
+
+    <particle>
+      <start>
+        <color>
+          <red><property>/f35/effects/vapor-r</property></red>
+          <green><property>/f35/effects/vapor-g</property></green>
+          <blue><property>/f35/effects/vapor-b</property></blue>
+          <alpha><value>0.055</value></alpha>
+        </color>
+        <size><value>0.42</value></size>
+      </start>
+      <end>
+        <color>
+          <red><property>/f35/effects/vapor-r</property></red>
+          <green><property>/f35/effects/vapor-g</property></green>
+          <blue><property>/f35/effects/vapor-b</property></blue>
+          <alpha><value>0.01</value></alpha>
+        </color>
+        <size><value>0.0</value></size>
+      </end>
+      <life-sec><value>0.001</value></life-sec>
+      <mass-kg>1.0025</mass-kg>
+      <radius-m>0</radius-m>
+    </particle>
+
+    <program>
+      <fluid>air</fluid>
+      <gravity type="bool">false</gravity>
+      <wind type="bool">false</wind>
+    </program>
+  </particlesystem>
+</PropertyList>

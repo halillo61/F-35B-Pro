@@ -1,13 +1,11 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <!-- Smooth Saab JA37-style local-attached wingtip condensation ribbon (visible in glides, approaches & turns; zero beads) -->
+  <!-- F-16 / F-15 / F-14B proven wingtip condensation trail: 141-byte radial vapour.png, 3500 pps, 5.5% alpha -->
   <particlesystem>
-    <name>wingtip-vortex</name>
-    <texture>smoke.png</texture>
+    <name>wingtip-condensation-trail</name>
+    <texture>Vapour/tiptrail-vapour.png</texture>
     <emissive type="bool">false</emissive>
     <lighting type="bool">false</lighting>
-    <align>billboard</align>
-    <attach>local</attach>
 
     <condition>
       <and>
@@ -32,50 +30,59 @@
       </and>
     </condition>
 
+    <attach>world</attach>
+
     <placer>
       <type>point</type>
     </placer>
 
     <shooter>
-      <theta-min-deg>90</theta-min-deg>
-      <theta-max-deg>90</theta-max-deg>
-      <phi-min-deg>0</phi-min-deg>
-      <phi-max-deg>0</phi-max-deg>
+      <theta-min-deg>-1.5</theta-min-deg>
+      <theta-max-deg>1.5</theta-max-deg>
+      <phi-min-deg>-1.5</phi-min-deg>
+      <phi-max-deg>1.5</phi-max-deg>
       <speed-mps>
-        <value>58</value>
-        <spread>3</spread>
+        <value>0</value>
+        <spread>0</spread>
       </speed-mps>
+      <rotation-speed>
+        <x-min-deg-sec>0</x-min-deg-sec><x-max-deg-sec>0</x-max-deg-sec>
+        <y-min-deg-sec>0</y-min-deg-sec><y-max-deg-sec>0</y-max-deg-sec>
+        <z-min-deg-sec>0</z-min-deg-sec><z-max-deg-sec>0</z-max-deg-sec>
+      </rotation-speed>
     </shooter>
 
     <counter>
       <particles-per-sec>
-        <value>1200</value>
-        <spread>0</spread>
+        <value>3500</value>
+        <spread>0.005</spread>
       </particles-per-sec>
     </counter>
+
+    <align>billboard</align>
 
     <particle>
       <start>
         <color>
-          <red><value>0.92</value></red>
-          <green><value>0.95</value></green>
-          <blue><value>1.00</value></blue>
-          <alpha><value>0.48</value></alpha>
+          <red><property>/f35/effects/vapor-r</property></red>
+          <green><property>/f35/effects/vapor-g</property></green>
+          <blue><property>/f35/effects/vapor-b</property></blue>
+          <alpha><value>0.055</value></alpha>
         </color>
-        <size><value>0.08</value></size>
+        <size><value>0.16</value></size>
       </start>
       <end>
         <color>
-          <red><value>0.96</value></red>
-          <green><value>0.98</value></green>
-          <blue><value>1.00</value></blue>
+          <red><property>/f35/effects/vapor-r</property></red>
+          <green><property>/f35/effects/vapor-g</property></green>
+          <blue><property>/f35/effects/vapor-b</property></blue>
           <alpha><value>0.0</value></alpha>
         </color>
-        <size><value>0.28</value></size>
+        <size><value>0.48</value></size>
       </end>
-      <life-sec><value>0.24</value></life-sec>
-      <mass-kg>0.04</mass-kg>
-      <radius-m>0.05</radius-m>
+      <life-sec><value>0.28</value></life-sec>
+      <mass-kg>0.001</mass-kg>
+      <radius-m>0.02</radius-m>
     </particle>
 
     <program>
