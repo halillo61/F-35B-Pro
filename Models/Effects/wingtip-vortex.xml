@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <!-- Smooth Saab JA37-style local-attached wingtip condensation ribbon (zero world-space beads at 500+ kt) -->
+  <!-- Smooth Saab JA37-style local-attached wingtip condensation ribbon (visible in glides, approaches & turns; zero beads) -->
   <particlesystem>
     <name>wingtip-vortex</name>
     <texture>smoke.png</texture>
@@ -13,20 +13,20 @@
       <and>
         <greater-than>
           <property>/velocities/airspeed-kt</property>
-          <value>130</value>
+          <value>115</value>
         </greater-than>
         <greater-than>
           <property>/position/gear-agl-ft</property>
-          <value>15</value>
+          <value>10</value>
         </greater-than>
         <or>
           <greater-than>
             <property>/accelerations/pilot-g</property>
-            <value>3.2</value>
+            <value>2.2</value>
           </greater-than>
           <greater-than>
             <property>/orientation/alpha-deg</property>
-            <value>10.5</value>
+            <value>6.5</value>
           </greater-than>
         </or>
       </and>
@@ -42,14 +42,14 @@
       <phi-min-deg>0</phi-min-deg>
       <phi-max-deg>0</phi-max-deg>
       <speed-mps>
-        <value>45</value>
-        <spread>2</spread>
+        <value>58</value>
+        <spread>3</spread>
       </speed-mps>
     </shooter>
 
     <counter>
       <particles-per-sec>
-        <value>900</value>
+        <value>1200</value>
         <spread>0</spread>
       </particles-per-sec>
     </counter>
@@ -57,24 +57,24 @@
     <particle>
       <start>
         <color>
-          <red><expression><product><value>0.85</value><property>/rendering/scene/diffuse/red</property></product></expression></red>
-          <green><expression><product><value>0.88</value><property>/rendering/scene/diffuse/green</property></product></expression></green>
-          <blue><expression><product><value>0.92</value><property>/rendering/scene/diffuse/blue</property></product></expression></blue>
-          <alpha><value>0.22</value></alpha>
+          <red><value>0.92</value></red>
+          <green><value>0.95</value></green>
+          <blue><value>1.00</value></blue>
+          <alpha><value>0.48</value></alpha>
         </color>
-        <size><value>0.05</value></size>
+        <size><value>0.08</value></size>
       </start>
       <end>
         <color>
-          <red><expression><product><value>0.95</value><property>/rendering/scene/diffuse/red</property></product></expression></red>
-          <green><expression><product><value>0.97</value><property>/rendering/scene/diffuse/green</property></product></expression></green>
-          <blue><expression><product><value>1.00</value><property>/rendering/scene/diffuse/blue</property></product></expression></blue>
+          <red><value>0.96</value></red>
+          <green><value>0.98</value></green>
+          <blue><value>1.00</value></blue>
           <alpha><value>0.0</value></alpha>
         </color>
-        <size><value>0.18</value></size>
+        <size><value>0.28</value></size>
       </end>
-      <life-sec><value>0.14</value></life-sec>
-      <mass-kg>0.05</mass-kg>
+      <life-sec><value>0.24</value></life-sec>
+      <mass-kg>0.04</mass-kg>
       <radius-m>0.05</radius-m>
     </particle>
 
