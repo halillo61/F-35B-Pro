@@ -11,20 +11,20 @@
       <and>
         <greater-than>
           <property>/velocities/airspeed-kt</property>
-          <value>115</value>
+          <value>175</value>
         </greater-than>
         <greater-than>
           <property>/position/altitude-agl-ft</property>
-          <value>10</value>
+          <value>15</value>
         </greater-than>
         <or>
           <greater-than>
             <property>/accelerations/pilot-g</property>
-            <value>2.2</value>
+            <value>3.8</value>
           </greater-than>
           <greater-than>
             <property>/orientation/alpha-deg</property>
-            <value>6.5</value>
+            <value>11.5</value>
           </greater-than>
         </or>
       </and>
@@ -33,14 +33,26 @@
     <attach>world</attach>
 
     <placer>
-      <type>point</type>
+      <type>segments</type>
+      <segments>
+        <vertex>
+          <x-m>0.0</x-m>
+          <y-m>0.0</y-m>
+          <z-m>0.0</z-m>
+        </vertex>
+        <vertex>
+          <x-m>1.8</x-m>
+          <y-m>0.0</y-m>
+          <z-m>0.0</z-m>
+        </vertex>
+      </segments>
     </placer>
 
     <shooter>
-      <theta-min-deg>-1.5</theta-min-deg>
-      <theta-max-deg>1.5</theta-max-deg>
-      <phi-min-deg>-1.5</phi-min-deg>
-      <phi-max-deg>1.5</phi-max-deg>
+      <theta-min-deg>0</theta-min-deg>
+      <theta-max-deg>0</theta-max-deg>
+      <phi-min-deg>0</phi-min-deg>
+      <phi-max-deg>0</phi-max-deg>
       <speed-mps>
         <value>0</value>
         <spread>0</spread>
@@ -54,8 +66,8 @@
 
     <counter>
       <particles-per-sec>
-        <value>3500</value>
-        <spread>0.005</spread>
+        <value>2600</value>
+        <spread>0</spread>
       </particles-per-sec>
     </counter>
 
@@ -67,9 +79,9 @@
           <red><property>/f35/effects/vapor-r</property></red>
           <green><property>/f35/effects/vapor-g</property></green>
           <blue><property>/f35/effects/vapor-b</property></blue>
-          <alpha><value>0.055</value></alpha>
+          <alpha><value>0.085</value></alpha>
         </color>
-        <size><value>0.16</value></size>
+        <size><value>0.065</value></size>
       </start>
       <end>
         <color>
@@ -78,17 +90,17 @@
           <blue><property>/f35/effects/vapor-b</property></blue>
           <alpha><value>0.0</value></alpha>
         </color>
-        <size><value>0.48</value></size>
+        <size><value>0.14</value></size>
       </end>
-      <life-sec><value>0.28</value></life-sec>
+      <life-sec><value>0.16</value></life-sec>
       <mass-kg>0.001</mass-kg>
-      <radius-m>0.02</radius-m>
+      <radius-m>0.01</radius-m>
     </particle>
 
     <program>
       <fluid>air</fluid>
       <gravity type="bool">false</gravity>
-      <wind type="bool">true</wind>
+      <wind type="bool">false</wind>
     </program>
   </particlesystem>
 </PropertyList>

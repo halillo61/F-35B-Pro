@@ -270,15 +270,15 @@ var DAMAGE = {
         var dens_k = math.clamp(1.0 - alt_ft / 36000.0, 0.15, 1.0);
         var lex_target = 0.0;
         var wing_target = 0.0;
-        if (!on_ground and d.agl_ft > 15.0 and d.ias > 140.0) {
-            var spd_k = math.clamp((d.ias - 140.0) / 160.0, 0.0, 1.0);
-            var lex_a = math.clamp((d.alpha_deg - 9.5) / 14.0, 0.0, 1.0);
-            var lex_g = math.clamp((d.g_load - 3.2) / 4.5, 0.0, 1.0);
+        if (!on_ground and d.agl_ft > 15.0 and d.ias > 145.0) {
+            var spd_k = math.clamp((d.ias - 145.0) / 115.0, 0.0, 1.0);
+            var lex_a = math.clamp((d.alpha_deg - 10.0) / 11.0, 0.0, 1.0);
+            var lex_g = math.clamp((d.g_load - 3.5) / 3.5, 0.0, 1.0);
             lex_target = math.max(lex_a, lex_g) * spd_k * dens_k;
-            if (d.ias > 170.0) {
-                var w_spd = math.clamp((d.ias - 170.0) / 170.0, 0.0, 1.0);
-                var w_a = math.clamp((d.alpha_deg - 12.5) / 13.0, 0.0, 1.0);
-                var w_g = math.clamp((d.g_load - 4.4) / 3.8, 0.0, 1.0);
+            if (d.ias > 160.0) {
+                var w_spd = math.clamp((d.ias - 160.0) / 120.0, 0.0, 1.0);
+                var w_a = math.clamp((d.alpha_deg - 11.5) / 10.0, 0.0, 1.0);
+                var w_g = math.clamp((d.g_load - 4.0) / 3.2, 0.0, 1.0);
                 wing_target = math.max(w_a, w_g) * w_spd * dens_k;
             }
         }

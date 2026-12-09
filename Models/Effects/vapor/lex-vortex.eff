@@ -4,6 +4,7 @@
 
   <parameters>
     <texture n="0">
+      <type>2d</type>
       <image>Aircraft/F-35B-Pro/Models/Effects/vapor/vapor-noise.png</image>
       <filter>linear-mipmap-linear</filter>
       <wrap-s>repeat</wrap-s>
@@ -33,8 +34,9 @@
     </predicate>
     <pass>
       <lighting>true</lighting>
+      <rendering-hint>transparent</rendering-hint>
       <render-bin>
-        <bin-number>11</bin-number>
+        <bin-number>111</bin-number>
         <bin-name>DepthSortedBin</bin-name>
       </render-bin>
       <depth>
@@ -43,11 +45,13 @@
       <cull-face>off</cull-face>
       <blend>
         <active>true</active>
-        <source>one</source>
+        <source>src-alpha</source>
         <destination>one-minus-src-alpha</destination>
       </blend>
       <texture-unit>
         <unit>0</unit>
+        <active>true</active>
+        <type><use>texture[0]/type</use></type>
         <image><use>texture[0]/image</use></image>
         <filter><use>texture[0]/filter</use></filter>
         <wrap-s><use>texture[0]/wrap-s</use></wrap-s>

@@ -91,7 +91,7 @@
 
   <contact type="BOGEY" name="LEFT_MAIN">
    <location unit="IN">
-     <x> 398.00 </x>
+     <x> 382.50 </x>
      <y> -77.92 </y>
      <z> -58.66 </z>
    </location>
@@ -108,7 +108,7 @@
 
   <contact type="BOGEY" name="RIGHT_MAIN">
    <location unit="IN">
-     <x> 398.00 </x>
+     <x> 382.50 </x>
      <y>  77.92 </y>
      <z> -58.66 </z>
    </location>

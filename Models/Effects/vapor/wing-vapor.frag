@@ -37,13 +37,13 @@ void main() {
     float turb = mix(n1 * 0.60 + n2 * 0.40, s, 0.32);
 
     // Thresholded wispy condensation cloud
-    float cloud = smoothstep(0.28 - 0.18 * intensity, 0.82, turb * mask);
+    float cloud = smoothstep(0.20 - 0.14 * intensity, 0.72, turb * mask);
 
     // Soften grazing view angles so stacked shells never show paper edges
     float ndv = abs(dot(normalize(vN), normalize(vV)));
-    float grazing = smoothstep(0.06, 0.42, ndv);
+    float grazing = smoothstep(0.05, 0.36, ndv);
 
-    float alpha = cloud * intensity * grazing * (0.48 - 0.12 * layer);
+    float alpha = cloud * pow(intensity, 0.75) * grazing * (0.68 - 0.16 * layer);
     alpha *= 1.0 - smoothstep(1400.0, 2400.0, dist);
     if (alpha < 0.003) discard;
 
@@ -54,6 +54,5 @@ void main() {
                      vec3(0.42), vec3(1.0));
     vec3 col = clamp(sun * vec3(0.95, 0.97, 1.0) + vec3(mie), vec3(0.0), vec3(1.0));
 
-    // Premultiplied alpha output
-    gl_FragColor = vec4(col * alpha, alpha);
+    gl_FragColor = vec4(col, alpha);
 }

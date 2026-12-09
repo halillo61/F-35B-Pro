@@ -31,7 +31,7 @@ void main() {
     float aft = 1.0 - smoothstep(bd * 0.65, min(bd + 0.18, 1.0), uv.x);
 
     float density = mix(n1, st, 0.45);
-    float alpha = core * front * aft * smoothstep(0.22, 0.78, density) * intensity * 0.44;
+    float alpha = core * front * aft * smoothstep(0.18, 0.72, density) * pow(intensity, 0.75) * 0.62;
     alpha *= 1.0 - smoothstep(1400.0, 2400.0, dist);
     if (alpha < 0.003) discard;
 
@@ -41,5 +41,5 @@ void main() {
                      vec3(0.42), vec3(1.0));
     vec3 col = clamp(sun * vec3(0.95, 0.97, 1.0) + vec3(mie), vec3(0.0), vec3(1.0));
 
-    gl_FragColor = vec4(col * alpha, alpha);
+    gl_FragColor = vec4(col, alpha);
 }
