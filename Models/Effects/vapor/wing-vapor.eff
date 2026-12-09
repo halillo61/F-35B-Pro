@@ -11,8 +11,8 @@
       <wrap-t>repeat</wrap-t>
       <internal-format>normalized</internal-format>
     </texture>
-    <intensity><use>/f35/effects/wing-vapor-scale</use></intensity>
-    <airspeed><use>/velocities/airspeed-kt</use></airspeed>
+    <intensity type="float"><use>/f35/effects/wing-vapor-scale</use></intensity>
+    <airspeed type="float"><use>/velocities/airspeed-kt</use></airspeed>
     <layer type="float">0.0</layer>
   </parameters>
 

@@ -33,19 +33,7 @@
     <attach>world</attach>
 
     <placer>
-      <type>segments</type>
-      <segments>
-        <vertex>
-          <x-m>0.0</x-m>
-          <y-m>0.0</y-m>
-          <z-m>0.0</z-m>
-        </vertex>
-        <vertex>
-          <x-m>1.8</x-m>
-          <y-m>0.0</y-m>
-          <z-m>0.0</z-m>
-        </vertex>
-      </segments>
+      <type>point</type>
     </placer>
 
     <shooter>
@@ -66,7 +54,7 @@
 
     <counter>
       <particles-per-sec>
-        <value>2600</value>
+        <value>4000</value>
         <spread>0</spread>
       </particles-per-sec>
     </counter>
@@ -79,9 +67,9 @@
           <red><property>/f35/effects/vapor-r</property></red>
           <green><property>/f35/effects/vapor-g</property></green>
           <blue><property>/f35/effects/vapor-b</property></blue>
-          <alpha><value>0.085</value></alpha>
+          <alpha><value>0.065</value></alpha>
         </color>
-        <size><value>0.065</value></size>
+        <size><value>0.085</value></size>
       </start>
       <end>
         <color>
@@ -90,17 +78,17 @@
           <blue><property>/f35/effects/vapor-b</property></blue>
           <alpha><value>0.0</value></alpha>
         </color>
-        <size><value>0.14</value></size>
+        <size><value>0.015</value></size>
       </end>
-      <life-sec><value>0.16</value></life-sec>
-      <mass-kg>0.001</mass-kg>
-      <radius-m>0.01</radius-m>
+      <life-sec><value>0.45</value></life-sec>
+      <mass-kg>0.5</mass-kg>
+      <radius-m>0.2</radius-m>
     </particle>
 
     <program>
       <fluid>air</fluid>
-      <gravity type="bool">false</gravity>
-      <wind type="bool">false</wind>
+      <gravity type="bool">true</gravity>
+      <wind type="bool">true</wind>
     </program>
   </particlesystem>
 </PropertyList>
