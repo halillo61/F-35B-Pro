@@ -3622,20 +3622,19 @@
   
     <channel name="Throttle">
 
-        <!-- F135-PW-600 FADEC linear-thrust throttle response (strong 50% takeoff/climb like F-16) -->
+        <!-- F135-PW-600 FADEC progressive linear-thrust throttle curve (continuous MIL build 0->85%, smooth AB 85->100%) -->
         <fcs_function name="fcs/fadec-throttle">
             <function>
                 <table>
                     <independentVar lookup="row">fcs/throttle-cmd-norm</independentVar>
                     <tableData>
                         0.00  0.00
-                        0.15  0.38
-                        0.30  0.62
-                        0.50  0.82
-                        0.75  0.98
-              0.82  1.00
+                        0.20  0.28
+                        0.40  0.52
+                        0.60  0.74
+                        0.75  0.88
                         0.85  1.00
-                        0.92  1.50
+                        0.92  1.45
                         1.00  2.00
                     </tableData>
                 </table>
@@ -3714,14 +3713,22 @@
             </test>
         </switch>
 
-        <kinematic name="Gear Control">
+        <kinematic name="fcs/gear-kinematic-norm">
             <input>gear/gear-cmd-norm</input>
             <traverse>
                 <setting><position>0</position><time>0</time></setting>
                 <setting><position>1</position><time>5</time></setting>
             </traverse>
-            <output>gear/gear-pos-norm</output>
         </kinematic>
+
+        <!-- Instant physical gear collapse on crash (overrides 5s kinematic so jet slams onto belly immediately) -->
+        <switch name="gear/gear-pos-norm">
+            <default value="fcs/gear-kinematic-norm"/>
+            <test value="0">
+                /f35/damage/gear-collapsed GT 0.5
+            </test>
+            <output>gear/gear-pos-norm</output>
+        </switch>
 
         <scheduled_gain name="Scheduled Steer Pos Deg">
             <input>fcs/steer-cmd-norm</input>

@@ -1,11 +1,10 @@
     setlistener("/controls/engines/engine[0]/throttle", func(n) {
-	position=n.getValue();
-    setprop("/controls/engines/engine[0]/reheat",0);
-        if(position >= 0.85){
-
-               setprop("/controls/engines/engine[0]/reheat",1);
-     };
-   },1);
+	var position = n.getValue() or 0;
+	var run = getprop("/engines/engine[0]/running") or 0;
+	var crashed = getprop("/sim/crashed") or 0;
+	var blend = getprop("/fdm/jsbsim/fcs/stovl-blend") or 0;
+	setprop("/controls/engines/engine[0]/reheat", (run and !crashed and blend < 0.15 and position >= 0.85) ? 1 : 0);
+    }, 1);
 
 
 

@@ -13,9 +13,10 @@ var DAMAGE = {
     gear_over_sec: 0.0,
     vne_sec: 0.0,
     _gcas_prev: 0,
-    base_view_x: nil,
-    base_view_y: nil,
-    base_view_z: nil,
+    _app_x: 0.0,
+    _app_y: 0.0,
+    _app_z: 0.0,
+    _cam_view: -1,
     seat_push: 0.0,
     g_sink: 0.0,
     g_lean: 0.0,
@@ -61,7 +62,49 @@ var DAMAGE = {
         f35_bus.register(func(d) { me.update(d); });
     },
 
+    _apply_cam_delta: func(dx, dy, dz) {
+        var vn = getprop("/sim/current-view/view-number") or 0;
+        if (vn != 0) {
+            me._app_x = 0.0;
+            me._app_y = 0.0;
+            me._app_z = 0.0;
+            me._cam_view = -1;
+            return;
+        }
+        if (me._cam_view != 0) {
+            me._app_x = 0.0;
+            me._app_y = 0.0;
+            me._app_z = 0.0;
+            me._cam_view = 0;
+        }
+        var cx = getprop("/sim/current-view/x-offset-m") or 0.0;
+        var cy = getprop("/sim/current-view/y-offset-m") or 0.0;
+        var cz = getprop("/sim/current-view/z-offset-m") or 0.0;
+        setprop("/sim/current-view/x-offset-m", cx - me._app_x + dx);
+        setprop("/sim/current-view/y-offset-m", cy - me._app_y + dy);
+        setprop("/sim/current-view/z-offset-m", cz - me._app_z + dz);
+        me._app_x = dx;
+        me._app_y = dy;
+        me._app_z = dz;
+    },
+
+    _clear_cam_delta: func() {
+        if ((getprop("/sim/current-view/view-number") or 0) == 0 and me._cam_view == 0) {
+            var cx = getprop("/sim/current-view/x-offset-m") or 0.0;
+            var cy = getprop("/sim/current-view/y-offset-m") or 0.0;
+            var cz = getprop("/sim/current-view/z-offset-m") or 0.0;
+            setprop("/sim/current-view/x-offset-m", cx - me._app_x);
+            setprop("/sim/current-view/y-offset-m", cy - me._app_y);
+            setprop("/sim/current-view/z-offset-m", cz - me._app_z);
+        }
+        me._app_x = 0.0;
+        me._app_y = 0.0;
+        me._app_z = 0.0;
+        me._cam_view = -1;
+    },
+
     reset: func() {
+        me._clear_cam_delta();
         me.crashed = 0;
         me.gear_damaged = 0;
         me.airframe_damaged = 0;
@@ -154,14 +197,13 @@ var DAMAGE = {
 
         if (me.crashed) {
             setprop("/f35/gcas/warning", 0);
-            # Keep gear collapsed & apply decaying crash impact jolt in cockpit view
-            setprop("/fdm/jsbsim/gear/gear-pos-norm", 0.0);
-            if ((getprop("/sim/current-view/view-number") or 0) == 0 and me.base_view_y != nil and me.td_jolt > 0.02) {
+            if ((getprop("/sim/current-view/view-number") or 0) == 0 and me.td_jolt > 0.02) {
                 var ct = getprop("/sim/time/elapsed-sec") or 0.0;
                 var cj = me.td_jolt * 0.014;
-                setprop("/sim/current-view/x-offset-m", me.base_view_x + math.sin(ct * 47.0) * cj);
-                setprop("/sim/current-view/y-offset-m", me.base_view_y - cj + math.cos(ct * 53.0) * cj * 0.5);
+                me._apply_cam_delta(math.sin(ct * 47.0) * cj, -cj + math.cos(ct * 53.0) * cj * 0.5, 0.0);
                 me.td_jolt *= 0.80;
+            } else {
+                me._apply_cam_delta(0.0, 0.0, 0.0);
             }
             return;
         }
@@ -254,35 +296,30 @@ var DAMAGE = {
         setprop("/f35/effects/wing-vapor-density", me.wing_vap * 0.22);
         setprop("/f35/effects/wing-vapor-scale", me.wing_vap);
 
-        # 5. Natural F-16 / JA37 G-Force Body Pressure + Subtle Organic Buffet & Ground Roll
+        # 5. Pure-Delta Cockpit G-Force, Real Longitudinal Accel/Decel & Organic Stress Buffet
+        #    (Additive delta mode: 100% compatible with msfs_mouse head-lean & dynamic head motion!)
         if ((getprop("/sim/current-view/view-number") or 0) == 0) {
-            if (me.base_view_x == nil) {
-                me.base_view_x = getprop("/sim/current-view/x-offset-m") or 0.0;
-                me.base_view_y = getprop("/sim/current-view/y-offset-m") or 1.15;
-                me.base_view_z = getprop("/sim/current-view/z-offset-m") or -4.70;
-            }
-
             # Smooth physical G-load vertical head compression into ejection seat (+G pushes down, -G lifts up)
             var target_g_sink = 0.0;
             if (!on_ground) {
-                target_g_sink = math.clamp(-(d.g_load - 1.0) * 0.0068, -0.052, 0.026);
+                target_g_sink = math.clamp(-(d.g_load - 1.0) * 0.0052, -0.040, 0.020);
             }
             me.g_sink += (target_g_sink - me.g_sink) * 0.24;
 
             # Subtle lateral head lean during rapid roll
             var p_rs = getprop("/fdm/jsbsim/velocities/p-rad_sec") or 0.0;
-            var target_lean = !on_ground ? math.clamp(-p_rs * 0.011, -0.022, 0.022) : 0.0;
+            var target_lean = !on_ground ? math.clamp(-p_rs * 0.010, -0.020, 0.020) : 0.0;
             me.g_lean += (target_lean - me.g_lean) * 0.22;
 
-            # Real physical longitudinal G seat pushback (dry MIL -> AB smoothly) & forward harness lean on braking/speedbrake
-            var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
+            # Real JSBSim longitudinal acceleration (a-pilot-x-ft_sec2): continuous dry->MIL->AB push + braking/speedbrake forward lean
             var sb = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
             if (me._prev_ias == nil) me._prev_ias = d.ias;
             var ias_dot = (d.ias - me._prev_ias) / (dt > 0.001 ? dt : 0.05);
             me._prev_ias = d.ias;
-            var ax_fps2 = getprop("/accelerations/pilot/x-accel-fps_sec");
+            var ax_fps2 = getprop("/fdm/jsbsim/accelerations/a-pilot-x-ft_sec2");
+            if (ax_fps2 == nil) ax_fps2 = getprop("/accelerations/pilot/x-accel-fps_sec");
             var x_g = (ax_fps2 != nil) ? (ax_fps2 / 32.174) : (ias_dot * 0.0524);
-            var target_push = math.clamp(x_g * 0.036, -0.044, 0.052);
+            var target_push = math.clamp(x_g * 0.032, -0.038, 0.044);
             me.seat_push += (target_push - me.seat_push) * 0.18;
 
             var t = getprop("/sim/time/elapsed-sec") or 0.0;
@@ -354,9 +391,12 @@ var DAMAGE = {
                 }
             }
 
-            setprop("/sim/current-view/x-offset-m", me.base_view_x + me.g_lean + vib_x);
-            setprop("/sim/current-view/y-offset-m", me.base_view_y + me.g_sink + vib_y);
-            setprop("/sim/current-view/z-offset-m", me.base_view_z + me.seat_push);
+            me._apply_cam_delta(me.g_lean + vib_x, me.g_sink + vib_y, me.seat_push);
+        } else {
+            me._cam_view = -1;
+            me._app_x = 0.0;
+            me._app_y = 0.0;
+            me._app_z = 0.0;
         }
     }
 };
