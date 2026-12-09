@@ -170,14 +170,24 @@
 	 
 	</animation>
  
-	<!-- Saab JA37 Viggen-style Local-Attached Wing & LEX Condensation (zero geometric triangle edges!) -->
+	<!-- Over-Wing Condensation Clouds (mounted separately L & R so OSG binds smoke.png texture cleanly on both wings) -->
 	<model>
-		<name>f35-ja37-vapour</name>
+		<name>f35-wing-vapour-left</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-ja37-vapour.xml</path>
 		<offsets>
-			<x-m>0.0</x-m>
-			<y-m>0.0</y-m>
-			<z-m>0.0</z-m>
+			<x-m> 0.70</x-m>
+			<y-m>-2.15</y-m>
+			<z-m> 0.74</z-m>
+		</offsets>
+	</model>
+
+	<model>
+		<name>f35-wing-vapour-right</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-ja37-vapour.xml</path>
+		<offsets>
+			<x-m> 0.70</x-m>
+			<y-m> 2.15</y-m>
+			<z-m> 0.74</z-m>
 		</offsets>
 	</model>
 
