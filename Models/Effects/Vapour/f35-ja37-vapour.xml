@@ -30,34 +30,34 @@
       </and>
     </condition>
 
-    <attach>local</attach>
+    <attach>world</attach>
 
     <placer>
       <type>sector</type>
       <radius-min-m>0.2</radius-min-m>
-      <radius-max-m>1.6</radius-max-m>
+      <radius-max-m>1.5</radius-max-m>
     </placer>
 
     <shooter>
-      <theta-min-deg>84</theta-min-deg>
-      <theta-max-deg>96</theta-max-deg>
-      <phi-min-deg>-6</phi-min-deg>
-      <phi-max-deg>6</phi-max-deg>
+      <theta-min-deg>-5</theta-min-deg>
+      <theta-max-deg>5</theta-max-deg>
+      <phi-min-deg>-5</phi-min-deg>
+      <phi-max-deg>5</phi-max-deg>
       <speed-mps>
-        <value>22</value>
-        <spread>5</spread>
+        <value>0</value>
+        <spread>1.0</spread>
       </speed-mps>
       <rotation-speed>
-        <x-min-deg-sec>-45</x-min-deg-sec><x-max-deg-sec>45</x-max-deg-sec>
-        <y-min-deg-sec>-45</y-min-deg-sec><y-max-deg-sec>45</y-max-deg-sec>
-        <z-min-deg-sec>-45</z-min-deg-sec><z-max-deg-sec>45</z-max-deg-sec>
+        <x-min-deg-sec>-35</x-min-deg-sec><x-max-deg-sec>35</x-max-deg-sec>
+        <y-min-deg-sec>-35</y-min-deg-sec><y-max-deg-sec>35</y-max-deg-sec>
+        <z-min-deg-sec>-35</z-min-deg-sec><z-max-deg-sec>35</z-max-deg-sec>
       </rotation-speed>
     </shooter>
 
     <counter>
       <particles-per-sec>
-        <value>420</value>
-        <spread>40</spread>
+        <value>1600</value>
+        <spread>50</spread>
       </particles-per-sec>
     </counter>
 
@@ -69,9 +69,9 @@
           <red><value>0.96</value></red>
           <green><value>0.98</value></green>
           <blue><value>1.00</value></blue>
-          <alpha><value>0.26</value></alpha>
+          <alpha><value>0.12</value></alpha>
         </color>
-        <size><value>0.75</value></size>
+        <size><value>0.95</value></size>
       </start>
       <end>
         <color>
@@ -80,11 +80,11 @@
           <blue><value>1.00</value></blue>
           <alpha><value>0.0</value></alpha>
         </color>
-        <size><value>1.75</value></size>
+        <size><value>2.10</value></size>
       </end>
-      <life-sec><value>0.14</value></life-sec>
-      <mass-kg>0.5</mass-kg>
-      <radius-m>0.25</radius-m>
+      <life-sec><value>0.16</value></life-sec>
+      <mass-kg>0.01</mass-kg>
+      <radius-m>0.1</radius-m>
     </particle>
 
     <program>
@@ -124,34 +124,34 @@
       </and>
     </condition>
 
-    <attach>local</attach>
+    <attach>world</attach>
 
     <placer>
       <type>sector</type>
       <radius-min-m>0.2</radius-min-m>
-      <radius-max-m>1.6</radius-max-m>
+      <radius-max-m>1.5</radius-max-m>
     </placer>
 
     <shooter>
-      <theta-min-deg>84</theta-min-deg>
-      <theta-max-deg>96</theta-max-deg>
-      <phi-min-deg>-6</phi-min-deg>
-      <phi-max-deg>6</phi-max-deg>
+      <theta-min-deg>-5</theta-min-deg>
+      <theta-max-deg>5</theta-max-deg>
+      <phi-min-deg>-5</phi-min-deg>
+      <phi-max-deg>5</phi-max-deg>
       <speed-mps>
-        <value>22</value>
-        <spread>5</spread>
+        <value>0</value>
+        <spread>1.0</spread>
       </speed-mps>
       <rotation-speed>
-        <x-min-deg-sec>-45</x-min-deg-sec><x-max-deg-sec>45</x-max-deg-sec>
-        <y-min-deg-sec>-45</y-min-deg-sec><y-max-deg-sec>45</y-max-deg-sec>
-        <z-min-deg-sec>-45</z-min-deg-sec><z-max-deg-sec>45</z-max-deg-sec>
+        <x-min-deg-sec>-35</x-min-deg-sec><x-max-deg-sec>35</x-max-deg-sec>
+        <y-min-deg-sec>-35</y-min-deg-sec><y-max-deg-sec>35</y-max-deg-sec>
+        <z-min-deg-sec>-35</z-min-deg-sec><z-max-deg-sec>35</z-max-deg-sec>
       </rotation-speed>
     </shooter>
 
     <counter>
       <particles-per-sec>
-        <value>420</value>
-        <spread>40</spread>
+        <value>1600</value>
+        <spread>50</spread>
       </particles-per-sec>
     </counter>
 
@@ -163,9 +163,9 @@
           <red><value>0.96</value></red>
           <green><value>0.98</value></green>
           <blue><value>1.00</value></blue>
-          <alpha><value>0.26</value></alpha>
+          <alpha><value>0.12</value></alpha>
         </color>
-        <size><value>0.75</value></size>
+        <size><value>0.95</value></size>
       </start>
       <end>
         <color>
@@ -174,11 +174,11 @@
           <blue><value>1.00</value></blue>
           <alpha><value>0.0</value></alpha>
         </color>
-        <size><value>1.75</value></size>
+        <size><value>2.10</value></size>
       </end>
-      <life-sec><value>0.14</value></life-sec>
-      <mass-kg>0.5</mass-kg>
-      <radius-m>0.25</radius-m>
+      <life-sec><value>0.16</value></life-sec>
+      <mass-kg>0.01</mass-kg>
+      <radius-m>0.1</radius-m>
     </particle>
 
     <program>
