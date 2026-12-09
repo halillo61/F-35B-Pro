@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <path>vapor.ac</path>
+  <nopreview/>
+
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor</inherits-from>
+    <object-name>WingVapor.L0</object-name>
+  </effect>
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor-l1</inherits-from>
+    <object-name>WingVapor.L1</object-name>
+  </effect>
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor-l2</inherits-from>
+    <object-name>WingVapor.L2</object-name>
+  </effect>
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/lex-vortex</inherits-from>
+    <object-name>LexVortex.L</object-name>
+    <object-name>LexVortex.R</object-name>
+  </effect>
+
+  <animation>
+    <type>select</type>
+    <object-name>WingVapor.L0</object-name>
+    <object-name>WingVapor.L1</object-name>
+    <object-name>WingVapor.L2</object-name>
+    <condition>
+      <greater-than>
+        <property>/f35/effects/wing-vapor-scale</property>
+        <value>0.005</value>
+      </greater-than>
+    </condition>
+  </animation>
+
+  <animation>
+    <type>select</type>
+    <object-name>LexVortex.L</object-name>
+    <object-name>LexVortex.R</object-name>
+    <condition>
+      <greater-than>
+        <property>/f35/effects/lex-vapor-scale</property>
+        <value>0.005</value>
+      </greater-than>
+    </condition>
+  </animation>
+
+  <animation>
+    <type>range</type>
+    <object-name>WingVapor.L0</object-name>
+    <object-name>WingVapor.L1</object-name>
+    <object-name>WingVapor.L2</object-name>
+    <object-name>LexVortex.L</object-name>
+    <object-name>LexVortex.R</object-name>
+    <min-m>0</min-m>
+    <max-m>2500</max-m>
+  </animation>
+</PropertyList>

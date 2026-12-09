@@ -170,25 +170,10 @@
 	 
 	</animation>
  
-	<!-- Over-Wing Condensation Clouds (mounted separately L & R so OSG binds smoke.png texture cleanly on both wings) -->
+	<!-- Over-Wing Condensation & LEX Vortex (Body-Locked 3-Layer Curved Shells + Custom GLSL Shaders) -->
 	<model>
-		<name>f35-wing-vapour-left</name>
-		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-ja37-vapour.xml</path>
-		<offsets>
-			<x-m> 0.70</x-m>
-			<y-m>-2.15</y-m>
-			<z-m> 0.74</z-m>
-		</offsets>
-	</model>
-
-	<model>
-		<name>f35-wing-vapour-right</name>
-		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-ja37-vapour.xml</path>
-		<offsets>
-			<x-m> 0.70</x-m>
-			<y-m> 2.15</y-m>
-			<z-m> 0.74</z-m>
-		</offsets>
+		<name>f35-wing-vapor-glsl</name>
+		<path>Aircraft/F-35B-Pro/Models/Effects/vapor/vapor.xml</path>
 	</model>
 
 	<model>
