@@ -5,7 +5,7 @@
   <!-- B61-12 Tactical Nuclear Detonation (Fireball + Towering Mushroom Cloud) -->
   <particlesystem>
     <name>NukeFireball</name>
-    <texture>Engine/Fire.png</texture>
+    <texture>smoke.png</texture>
     <emissive type="bool">true</emissive>
     <lighting type="bool">false</lighting>
     <offsets><x-m>0</x-m><y-m>0</y-m><z-m>12.0</z-m></offsets>

@@ -216,11 +216,18 @@
    </condition>
    <volume>
     	<property>engines/engine/thrust-lbs</property>
-    	<factor>0.00005</factor>
-    	<offset>0.4</offset>
-	<min>0.0</min>
+    	<factor>0.000024</factor>
+    	<offset>0.14</offset>
+	<min>0.10</min>
 	<max>1.0</max>
    </volume>
+   <pitch>
+    	<property>engines/engine/thrust-lbs</property>
+    	<factor>0.000014</factor>
+    	<offset>0.72</offset>
+	<min>0.72</min>
+	<max>1.28</max>
+   </pitch>
   </thrust>
   
   <engine>
@@ -719,7 +726,7 @@
 		</pitch>
 	</wind>
 
-	<!-- Internal High-AoA Dogfight Vortex Buffet Audio -->
+	<!-- Internal High-AoA / High-G Dogfight Airframe Buffet Audio -->
 	<buffet>
 		<name>High-AoA Vortex Buffet</name>
 		<mode>looped</mode>
@@ -729,23 +736,58 @@
 				<property>/sim/current-view/internal</property>
 				<not><property>/gear/gear[1]/wow</property></not>
 				<greater-than>
-					<property>/orientation/alpha-deg</property>
-					<value>13.5</value>
+					<property>/velocities/airspeed-kt</property>
+					<value>100</value>
+				</greater-than>
+				<or>
+					<greater-than>
+						<property>/orientation/alpha-deg</property>
+						<value>11.5</value>
+					</greater-than>
+					<greater-than>
+						<property>/accelerations/pilot-g</property>
+						<value>4.2</value>
+					</greater-than>
+				</or>
+			</and>
+		</condition>
+		<volume>
+			<property>/accelerations/pilot-g</property>
+			<factor>0.14</factor>
+			<offset>-0.35</offset>
+			<min>0.12</min>
+			<max>0.85</max>
+		</volume>
+		<pitch><value>0.72</value></pitch>
+	</buffet>
+
+	<!-- Internal Speedbrake Aerodynamic Deceleration Rumble -->
+	<buffet>
+		<name>Internal Speedbrake Drag Rumble</name>
+		<mode>looped</mode>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/rumble.wav</path>
+		<condition>
+			<and>
+				<property>/sim/current-view/internal</property>
+				<not><property>/gear/gear[1]/wow</property></not>
+				<greater-than>
+					<property>/surface-positions/speedbrake-pos-norm</property>
+					<value>0.15</value>
 				</greater-than>
 				<greater-than>
 					<property>/velocities/airspeed-kt</property>
-					<value>100</value>
+					<value>160</value>
 				</greater-than>
 			</and>
 		</condition>
 		<volume>
-			<property>/orientation/alpha-deg</property>
-			<factor>0.045</factor>
-			<offset>-0.60</offset>
-			<min>0.0</min>
+			<property>/velocities/airspeed-kt</property>
+			<factor>0.0018</factor>
+			<offset>-0.22</offset>
+			<min>0.05</min>
 			<max>0.78</max>
 		</volume>
-		<pitch><value>0.68</value></pitch>
+		<pitch><value>0.58</value></pitch>
 	</buffet>
 
 	<!-- Internal Closed-Canopy Turbine Spool Whine -->

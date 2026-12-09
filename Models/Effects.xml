@@ -100,7 +100,7 @@
 
 	<!-- Cartoon heat.ac cone removed; realistic volumetric F-16/F135 shader plume is in Models/Engine.xml -->
 	
-	<!-- Engine fire -->
+	<!-- Engine fire & crash fireball anchored at fuselage belly (z=0.25, not floating) -->
 	
 	<model>
 		<name>fire</name>
@@ -112,9 +112,9 @@
 			</equals>
 		</condition>
 		<offsets>
-			<x-m>1.05</x-m>
+			<x-m>0.80</x-m>
 			<y-m>0.00</y-m>
-			<z-m>1.75</z-m>
+			<z-m>0.25</z-m>
 			<heading-deg>0</heading-deg>
 			<roll-deg>0</roll-deg>
 			<pitch-deg>0</pitch-deg>
@@ -170,16 +170,16 @@
 	 
 	</animation>
  
-	<!-- F-16 style Volumetric GPU Shader LEX Strake Vortices & Over-Wing Condensation (zero beads, exact upper-surface fit) -->
+	<!-- F-16 style Volumetric GPU Shader LEX Strake Vortices & Leading-Edge Over-Wing Condensation -->
 	<model>
 		<name>f35-strake-vortex-left</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-strake-vortex.xml</path>
 		<offsets>
-			<x-m>-2.15</x-m>
-			<y-m>-1.35</y-m>
-			<z-m> 0.94</z-m>
-			<pitch-deg>2.0</pitch-deg>
-			<heading-deg>4.5</heading-deg>
+			<x-m>-1.70</x-m>
+			<y-m>-1.68</y-m>
+			<z-m> 0.76</z-m>
+			<pitch-deg>1.0</pitch-deg>
+			<heading-deg>8.0</heading-deg>
 			<roll-deg>0.0</roll-deg>
 		</offsets>
 	</model>
@@ -188,11 +188,11 @@
 		<name>f35-strake-vortex-right</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-strake-vortex.xml</path>
 		<offsets>
-			<x-m>-2.15</x-m>
-			<y-m> 1.35</y-m>
-			<z-m> 0.94</z-m>
-			<pitch-deg>2.0</pitch-deg>
-			<heading-deg>-4.5</heading-deg>
+			<x-m>-1.70</x-m>
+			<y-m> 1.68</y-m>
+			<z-m> 0.76</z-m>
+			<pitch-deg>1.0</pitch-deg>
+			<heading-deg>-8.0</heading-deg>
 			<roll-deg>0.0</roll-deg>
 		</offsets>
 	</model>
@@ -201,12 +201,12 @@
 		<name>f35-wing-vapor-left</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-wing-vapor.xml</path>
 		<offsets>
-			<x-m> 0.25</x-m>
-			<y-m>-2.65</y-m>
-			<z-m> 0.86</z-m>
-			<pitch-deg>2.0</pitch-deg>
-			<heading-deg>18.0</heading-deg>
-			<roll-deg>5.0</roll-deg>
+			<x-m>-0.35</x-m>
+			<y-m>-2.15</y-m>
+			<z-m> 0.72</z-m>
+			<pitch-deg>1.5</pitch-deg>
+			<heading-deg>28.0</heading-deg>
+			<roll-deg>4.0</roll-deg>
 		</offsets>
 	</model>
 
@@ -214,12 +214,12 @@
 		<name>f35-wing-vapor-right</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/Vapour/f35-wing-vapor.xml</path>
 		<offsets>
-			<x-m> 0.25</x-m>
-			<y-m> 2.65</y-m>
-			<z-m> 0.86</z-m>
-			<pitch-deg>2.0</pitch-deg>
-			<heading-deg>-18.0</heading-deg>
-			<roll-deg>-5.0</roll-deg>
+			<x-m>-0.35</x-m>
+			<y-m> 2.15</y-m>
+			<z-m> 0.72</z-m>
+			<pitch-deg>1.5</pitch-deg>
+			<heading-deg>-28.0</heading-deg>
+			<roll-deg>-4.0</roll-deg>
 		</offsets>
 	</model>
 

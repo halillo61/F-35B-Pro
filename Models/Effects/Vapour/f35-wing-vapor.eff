@@ -14,12 +14,12 @@
     <base_flame_b><use>/f35/effects/vapor-b</use></base_flame_b>
     <use_shocks type="int">0</use_shocks>
     <use_noise type="int">1</use_noise>
-    <thrust_collimation type="float">0.30</thrust_collimation>
+    <thrust_collimation type="float">0.34</thrust_collimation>
     <thrust_density><use>/f35/effects/wing-vapor-density</use></thrust_density>
     <base_flame_density type="float">0.0</base_flame_density>
     <noise_strength type="float">0.65</noise_strength>
     <noise_scale type="float">0.35</noise_scale>
     <deflection_coeff type="float">-0.03</deflection_coeff>
-    <flame_radius_fraction type="float">0.14</flame_radius_fraction>
+    <flame_radius_fraction type="float">0.22</flame_radius_fraction>
   </parameters>
 </PropertyList>

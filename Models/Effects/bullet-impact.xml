@@ -5,7 +5,7 @@
   <!-- GAU-22 25mm Cannon Impact Flash & Dirt/Dust Plume -->
   <particlesystem>
     <name>CannonSpark</name>
-    <texture>Engine/Fire.png</texture>
+    <texture>smoke.png</texture>
     <emissive type="bool">true</emissive>
     <lighting type="bool">false</lighting>
     <offsets><x-m>0</x-m><y-m>0</y-m><z-m>0.6</z-m></offsets>

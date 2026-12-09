@@ -39,6 +39,8 @@ var DAMAGE = {
         setprop("/sim/rendering/redout/parameters/redout-complete-g", -4.2);
         setprop("/sim/crashed", 0);
         setprop("/f35/gcas/warning", 0);
+        setprop("/f35/damage/gear-collapsed", 0);
+        setprop("/f35/crash/explosion-burst", 0);
         setprop("/f35/effects/lex-vapor-density", 0.0);
         setprop("/f35/effects/lex-vapor-scale", 0.0);
         setprop("/f35/effects/wing-vapor-density", 0.0);
@@ -73,6 +75,8 @@ var DAMAGE = {
         me.wing_vap = 0.0;
         setprop("/sim/crashed", 0);
         setprop("/f35/gcas/warning", 0);
+        setprop("/f35/damage/gear-collapsed", 0);
+        setprop("/f35/crash/explosion-burst", 0);
         setprop("/f35/effects/lex-vapor-density", 0.0);
         setprop("/f35/effects/lex-vapor-scale", 0.0);
         setprop("/f35/effects/wing-vapor-density", 0.0);
@@ -86,13 +90,34 @@ var DAMAGE = {
     _trigger_crash: func(reason) {
         if (me.crashed) return;
         me.crashed = 1;
+        me.gear_damaged = 1;
+        me.airframe_damaged = 1;
+        me.td_jolt = 2.6;
         setprop("/sim/crashed", 1);
         setprop("/f35/gcas/warning", 0);
+        setprop("/f35/damage/gear-collapsed", 1);
+        setprop("/f35/crash/explosion-burst", 1);
+        # Collapse landing gear physically so jet drops onto belly instead of standing upright
+        setprop("/controls/gear/gear-down", 0);
+        setprop("/fdm/jsbsim/gear/gear-cmd-norm", 0.0);
+        setprop("/fdm/jsbsim/gear/gear-pos-norm", 0.0);
+        for (var i = 0; i < 3; i += 1) {
+            setprop("/gear/gear[" ~ i ~ "]/position-norm", 0.0);
+        }
+        # Cut engine, deploy speedbrake & lock brakes for wreck skid
         setprop("/controls/engines/engine[0]/cutoff", 1);
         setprop("/controls/engines/engine[0]/throttle", 0.0);
+        setprop("/controls/engines/engine[0]/reheat", 0);
+        setprop("/controls/flight/speedbrake", 1.0);
+        setprop("/controls/gear/brake-left", 1.0);
+        setprop("/controls/gear/brake-right", 1.0);
         setprop("/f35/icaws/msg", "CRASH: " ~ reason);
         screen.log.write("F-35B CRASH: " ~ reason, 1.0, 0.2, 0.1);
         gui.popupTip("CRASH: " ~ reason, 6.0);
+        # End initial fireball/spark burst after 1.8s; keep wreck fire & black smoke burning
+        settimer(func() {
+            setprop("/f35/crash/explosion-burst", 0);
+        }, 1.8);
     },
 
     update: func(d) {
@@ -129,6 +154,15 @@ var DAMAGE = {
 
         if (me.crashed) {
             setprop("/f35/gcas/warning", 0);
+            # Keep gear collapsed & apply decaying crash impact jolt in cockpit view
+            setprop("/fdm/jsbsim/gear/gear-pos-norm", 0.0);
+            if ((getprop("/sim/current-view/view-number") or 0) == 0 and me.base_view_y != nil and me.td_jolt > 0.02) {
+                var ct = getprop("/sim/time/elapsed-sec") or 0.0;
+                var cj = me.td_jolt * 0.014;
+                setprop("/sim/current-view/x-offset-m", me.base_view_x + math.sin(ct * 47.0) * cj);
+                setprop("/sim/current-view/y-offset-m", me.base_view_y - cj + math.cos(ct * 53.0) * cj * 0.5);
+                me.td_jolt *= 0.80;
+            }
             return;
         }
 
@@ -231,59 +265,59 @@ var DAMAGE = {
             # Smooth physical G-load vertical head compression into ejection seat (+G pushes down, -G lifts up)
             var target_g_sink = 0.0;
             if (!on_ground) {
-                target_g_sink = math.clamp(-(d.g_load - 1.0) * 0.0052, -0.042, 0.020);
+                target_g_sink = math.clamp(-(d.g_load - 1.0) * 0.0068, -0.052, 0.026);
             }
             me.g_sink += (target_g_sink - me.g_sink) * 0.24;
 
             # Subtle lateral head lean during rapid roll
             var p_rs = getprop("/fdm/jsbsim/velocities/p-rad_sec") or 0.0;
-            var target_lean = !on_ground ? math.clamp(-p_rs * 0.009, -0.018, 0.018) : 0.0;
+            var target_lean = !on_ground ? math.clamp(-p_rs * 0.011, -0.022, 0.022) : 0.0;
             me.g_lean += (target_lean - me.g_lean) * 0.22;
 
-            # Responsive seat pushback on thrust + subtle AB ignition kick
+            # Real physical longitudinal G seat pushback (dry MIL -> AB smoothly) & forward harness lean on braking/speedbrake
             var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
-            var ab_on = getprop("/f35/engine/ab-active") or 0;
-            if (ab_on and !me._prev_ab) me.ab_kick = 0.011;
-            me._prev_ab = ab_on;
-            me.ab_kick *= 0.82;
-            var eng_run = (getprop("/engines/engine[0]/running") or 0) and (d.n2 > 45.0);
-            var target_push = eng_run ? ((thr * 0.008) + (ab_on ? 0.018 : 0.0) + me.ab_kick) : 0.0;
-            me.seat_push += (target_push - me.seat_push) * 0.20;
-
-            var t = getprop("/sim/time/elapsed-sec") or 0.0;
-            var vib_x = 0.0;
-            var vib_y = 0.0;
             var sb = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
             if (me._prev_ias == nil) me._prev_ias = d.ias;
             var ias_dot = (d.ias - me._prev_ias) / (dt > 0.001 ? dt : 0.05);
             me._prev_ias = d.ias;
+            var ax_fps2 = getprop("/accelerations/pilot/x-accel-fps_sec");
+            var x_g = (ax_fps2 != nil) ? (ax_fps2 / 32.174) : (ias_dot * 0.0524);
+            var target_push = math.clamp(x_g * 0.036, -0.044, 0.052);
+            me.seat_push += (target_push - me.seat_push) * 0.18;
+
+            var t = getprop("/sim/time/elapsed-sec") or 0.0;
+            var vib_x = 0.0;
+            var vib_y = 0.0;
             var mach = getprop("/velocities/mach") or 0.0;
             if (!on_ground) {
-                # Natural F-16/JA37-calibrated airframe buffet (max ~1.1 mm, smooth multi-harmonic)
+                # Palpable, organic multi-harmonic airframe stress & deceleration buffet (max 2.5 mm, zero harsh buzz)
                 var amp = 0.0;
-                if (d.alpha_deg > 14.5 and d.ias > 100.0) {
-                    amp += math.clamp((d.alpha_deg - 14.5) * 0.000075, 0.0, 0.00075) * dens_k;
+                if (d.alpha_deg > 12.0 and d.ias > 95.0) {
+                    amp += math.clamp((d.alpha_deg - 12.0) * 0.00018, 0.0, 0.0018) * dens_k;
                 }
-                if (d.g_load > 5.5) {
-                    amp += math.clamp((d.g_load - 5.5) * 0.00016, 0.0, 0.00055);
+                if (d.g_load > 4.2) {
+                    amp += math.clamp((d.g_load - 4.2) * 0.00036, 0.0, 0.0016);
                 }
-                if (mach > 0.96 and mach < 1.03) {
-                    amp += math.sin((mach - 0.96) / 0.07 * 3.14159) * 0.00045 * dens_k;
+                if (mach > 0.94 and mach < 1.04) {
+                    amp += math.sin((mach - 0.94) / 0.10 * 3.14159) * 0.0012 * dens_k;
                 }
-                if (sb > 0.25 and d.ias > 240.0 and ias_dot < -1.5 and thr < 0.65) {
-                    var decel_k = math.clamp((-ias_dot - 1.5) / 12.0, 0.0, 1.0);
-                    amp += sb * decel_k * math.clamp((d.ias - 240.0) / 280.0, 0.0, 1.0) * 0.00035;
+                if (sb > 0.15 and d.ias > 170.0) {
+                    var sb_spd = math.clamp((d.ias - 170.0) / 260.0, 0.0, 1.0);
+                    amp += sb * sb_spd * 0.0014;
                 }
-                amp = math.min(amp, 0.00110);
+                if (x_g < -0.35 and d.ias > 150.0) {
+                    amp += math.clamp((-x_g - 0.35) * 0.0014, 0.0, 0.0012);
+                }
+                amp = math.min(amp, 0.0025);
                 me.vib_amp += (amp - me.vib_amp) * 0.25;
                 if (me.vib_amp > 0.00002) {
                     var wx = 0.50 * math.sin(t * 31.4) + 0.32 * math.sin(t * 47.1) + 0.18 * math.sin(t * 68.5);
                     var wy = 0.48 * math.cos(t * 37.7) + 0.34 * math.cos(t * 53.4) + 0.18 * math.cos(t * 73.2);
-                    vib_x = wx * me.vib_amp * 0.75;
+                    vib_x = wx * me.vib_amp * 0.72;
                     vib_y = wy * me.vib_amp;
                 }
             } else {
-                # Natural F-16-calibrated runway tire rumble (~0.4 mm) & soft concrete slab joint feel
+                # Natural F-16-calibrated runway tire rumble (~0.5 mm) & soft concrete slab joint feel
                 me.vib_amp *= 0.7;
                 var gs_mps = d.gs * 0.51444;
                 if (gs_mps > 3.0) {
@@ -296,7 +330,7 @@ var DAMAGE = {
                             foreach (var nm; gi[1]["names"]) {
                                 var ln = string.lc(nm);
                                 if (find("grass", ln) >= 0 or find("dirt", ln) >= 0 or find("meadow", ln) >= 0 or find("crop", ln) >= 0 or find("scrub", ln) >= 0 or find("sand", ln) >= 0) {
-                                    me._surf_rough = 1.40;
+                                    me._surf_rough = 1.45;
                                     break;
                                 }
                             }
@@ -305,15 +339,15 @@ var DAMAGE = {
                     me.gnd_dist_m += gs_mps * dt;
                     var spd_f = math.clamp((gs_mps - 3.0) / 80.0, 0.0, 0.90);
                     var slab_pos = math.mod(me.gnd_dist_m, 18.0);
-                    var thump = (slab_pos < 1.2) ? math.sin((slab_pos / 1.2) * 3.14159) * 0.00055 * spd_f : 0.0;
-                    var rumble = 0.00038 * spd_f * me._surf_rough;
+                    var thump = (slab_pos < 1.2) ? math.sin((slab_pos / 1.2) * 3.14159) * 0.00068 * spd_f : 0.0;
+                    var rumble = 0.00048 * spd_f * me._surf_rough;
                     var gx = 0.55 * math.sin(t * 27.3) + 0.45 * math.sin(t * 43.9);
                     var gy = 0.55 * math.cos(t * 33.1) + 0.45 * math.cos(t * 51.7);
                     vib_x = gx * rumble * 0.55;
                     vib_y = gy * rumble - thump;
                 }
                 if (me.td_jolt > 0.02) {
-                    vib_y -= me.td_jolt * 0.0065;
+                    vib_y -= me.td_jolt * 0.0085;
                     me.td_jolt *= 0.78;
                 } else {
                     me.td_jolt = 0.0;

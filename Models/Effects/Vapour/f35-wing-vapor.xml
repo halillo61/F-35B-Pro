@@ -23,12 +23,12 @@
     <type>scale</type>
     <object-name>WingVaporBox</object-name>
     <property>/f35/effects/wing-vapor-scale</property>
-    <x-min>0.55</x-min>
-    <y-min>1.05</y-min>
-    <z-min>0.14</z-min>
-    <x-factor>0.25</x-factor>
-    <y-factor>0.45</y-factor>
-    <z-factor>0.16</z-factor>
+    <x-min>0.68</x-min>
+    <y-min>1.30</y-min>
+    <z-min>0.15</z-min>
+    <x-factor>0.26</x-factor>
+    <y-factor>0.48</y-factor>
+    <z-factor>0.18</z-factor>
   </animation>
 
   <animation>
