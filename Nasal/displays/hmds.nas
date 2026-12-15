@@ -359,8 +359,8 @@ var HMDS = {
             setprop("/sim/rendering/als-filters/use-filtering", 1);
             setprop("/sim/rendering/als-filters/use-night-vision", 0);
             setprop("/sim/rendering/als-filters/use-IR-vision", 0);
-            setprop("/sim/rendering/als-filters/brightness", 1.15 + 7.85 * night_f);
-            setprop("/sim/rendering/als-filters/gamma", -0.08 - 0.42 * night_f);
+            setprop("/sim/rendering/als-filters/brightness", 1.10 + 4.40 * night_f);
+            setprop("/sim/rendering/als-filters/gamma", -0.04 - 0.14 * night_f);
             me._night_active = 1;
         } elsif (me._night_active) {
             setprop("/sim/rendering/als-filters/use-filtering", 0);
