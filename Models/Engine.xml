@@ -9,71 +9,20 @@
     <offsets><x-m>5.65</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
   </model>
 
-  <!-- 3BSM Orta Dirsek (NozzlePlug): Normal uçuşta gizli, STOVL'da (mixture < 0.48) yarı açıyla (47.5°) dönerek gövde-nozul üst boşluğunu kapatır -->
+  <!-- 3BSM 95-deg Curved STOVL Elbow: hidden in CTOL, seals fuselage cowling to NozzleAssembly in STOVL -->
+  <model>
+    <name>STOVLElbowModel</name>
+    <path>Aircraft/F-35B-Pro/Models/Engine/F35-STOVL-Elbow.xml</path>
+    <offsets><x-m>5.55</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
+  </model>
+
+  <!-- Legacy NozzlePlug hidden (replaced by F35-STOVL-Elbow.ac) -->
   <animation>
     <type>select</type>
     <object-name>NozzlePlug</object-name>
     <condition>
-      <less-than>
-        <property>/controls/engines/engine/mixture</property>
-        <value>0.48</value>
-      </less-than>
+      <false/>
     </condition>
-  </animation>
-
-  <effect>
-    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
-    <object-name>NozzlePlug</object-name>
-  </effect>
-
-  <animation>
-    <type>material</type>
-    <object-name>NozzlePlug</object-name>
-    <ambient><red>0.06</red><green>0.06</green><blue>0.07</blue></ambient>
-    <diffuse><red>0.14</red><green>0.14</green><blue>0.15</blue></diffuse>
-    <specular><red>0.55</red><green>0.50</green><blue>0.46</blue></specular>
-  </animation>
-
-  <animation>
-    <type>scale</type>
-    <object-name>NozzlePlug</object-name>
-    <center><x-m>4.823</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <x-offset>1.20</x-offset>
-    <y-offset>0.94</y-offset>
-    <z-offset>0.94</z-offset>
-  </animation>
-
-  <animation>
-    <type>translate</type>
-    <object-name>NozzlePlug</object-name>
-    <offset-m>0.22</offset-m>
-    <axis><x>1</x><y>0</y><z>0</z></axis>
-  </animation>
-
-  <animation>
-    <type>rotate</type>
-    <object-name>NozzlePlug</object-name>
-    <property>/controls/engines/engine/mixture</property>
-    <interpolation>
-      <entry><ind>0.0</ind><dep>50.0</dep></entry>
-      <entry><ind>0.5</ind><dep>0</dep></entry>
-      <entry><ind>1.0</ind><dep>0</dep></entry>
-    </interpolation>
-    <center><x-m>5.043</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <axis><x>0</x><y>1</y><z>0</z></axis>
-  </animation>
-
-  <animation>
-    <type>rotate</type>
-    <object-name>NozzlePlug</object-name>
-    <property>/surface-positions/nozzle-yaw</property>
-    <interpolation>
-      <entry><ind>-1.0</ind><dep>6.5</dep></entry>
-      <entry><ind>0.0</ind><dep>0</dep></entry>
-      <entry><ind>1.0</ind><dep>-6.5</dep></entry>
-    </interpolation>
-    <center><x-m>5.043</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <axis><x>0</x><y>0</y><z>1</z></axis>
   </animation>
 
   <!-- Dış motor kovanını (engine) genişlet: Alt ve yan boşlukları gövde içine gömerek tamamen kapatır -->
