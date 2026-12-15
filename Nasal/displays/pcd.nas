@@ -171,6 +171,16 @@ var PCD = {
         root.createChild("path")
             .moveTo(0, 0).lineTo(1024, 0).lineTo(1024, 29).lineTo(0, 29).close()
             .setColorFill(0.03, 0.07, 0.05, 1.0);
+        ui.visor_btn = root.createChild("path")
+            .moveTo(640, 3).lineTo(760, 3).lineTo(760, 26).lineTo(640, 26).close()
+            .setColorFill(0.04, 0.09, 0.06, 1.0)
+            .setColor(0.25, 0.75, 0.45, 0.9).setStrokeLineWidth(1.2);
+        ui.visor_txt = root.createChild("text")
+            .setTranslation(700, 15).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(0.60, 0.95, 0.70, 1.0).setText("VISOR: CLR");
+        ui.visor_btn.addEventListener("click", func(e) { f35.HMDS.toggle_canopy_mode(); });
+        ui.visor_txt.addEventListener("click", func(e) { f35.HMDS.toggle_canopy_mode(); });
         ui.top_left = root.createChild("text")
             .setTranslation(12, 15).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
@@ -665,6 +675,15 @@ var PCD = {
         me._boot_blink = math.mod(me._boot_blink + 1, 20);
         if (me.ui3d.gcas_g != nil) {
             me.ui3d.gcas_g.setVisible(gcas_w and (me._boot_blink < 11));
+        }
+
+        # Update Canopy Visor / NVG indicator button in top bar
+        var nvg_on = getprop("/f35/canopy-tint-mode") or 0;
+        if (me.ui3d.visor_btn != nil) {
+            me.ui3d.visor_btn.setColorFill(nvg_on ? 0.22 : 0.04, nvg_on ? 0.17 : 0.09, nvg_on ? 0.03 : 0.06, 1.0);
+            me.ui3d.visor_btn.setColor(nvg_on ? 1.0 : 0.25, nvg_on ? 0.82 : 0.75, nvg_on ? 0.20 : 0.45, 0.95);
+            me.ui3d.visor_txt.setColor(nvg_on ? 1.0 : 0.60, nvg_on ? 0.90 : 0.95, nvg_on ? 0.35 : 0.70, 1.0);
+            me.ui3d.visor_txt.setText(nvg_on ? "VISOR: NVG" : "VISOR: CLR");
         }
 
         # Bottom softkey labels & LEDs (context-aware: MAIN page vs integrated VL/STOVL page)

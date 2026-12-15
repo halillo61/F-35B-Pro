@@ -422,6 +422,10 @@
 						<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
 					</item>
 					<item>
+						<label>Toggle Canopy Tint &amp; Night Vision (Shift+C)</label>
+						<binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding>
+					</item>
+					<item>
 						<label>Toggle PCD Display (Ctrl+Y)</label>
 						<binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
 					</item>
