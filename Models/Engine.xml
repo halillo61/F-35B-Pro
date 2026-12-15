@@ -212,15 +212,14 @@
 
   <!-- Innerer Flammenkern: startet am Flameholder (x=4.92), damit das Feuer aus der Tiefe kommt -->
   <model>
-    <n>plumeCore</n>
+    <name>plumeCore</name>
     <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurnerCore.xml</path>
     <offsets><x-m>4.92</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
   </model>
 
-  <!-- STOVL 3-Bearing Swivel Nozzle Pitch (0 -> 95 deg) -->
+  <!-- STOVL 3-Bearing Swivel Nozzle Pitch (0 -> 95 deg), pivoted at aft cowling lip (x=5.30) -->
   <animation>
     <type>rotate</type>
-    <object-name>ReheatL</object-name>
     <object-name>plume</object-name>
     <object-name>plumeCore</object-name>
     <object-name>NozzleAssembly</object-name>
@@ -230,14 +229,13 @@
       <entry><ind>0.5</ind><dep>0</dep></entry>
       <entry><ind>1.0</ind><dep>0</dep></entry>
     </interpolation>
-    <center><x-m>4.50</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
+    <center><x-m>5.30</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
     <axis><x>0</x><y>1</y><z>0</z></axis>
   </animation>
 
   <!-- STOVL Nozzle Yaw (-13 -> +13 deg) -->
   <animation>
     <type>rotate</type>
-    <object-name>ReheatL</object-name>
     <object-name>plume</object-name>
     <object-name>plumeCore</object-name>
     <object-name>NozzleAssembly</object-name>
@@ -247,7 +245,7 @@
       <entry><ind>0.0</ind><dep>0</dep></entry>
       <entry><ind>1.0</ind><dep>-13</dep></entry>
     </interpolation>
-    <center><x-m>4.50</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
+    <center><x-m>5.30</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
     <axis><x>0</x><y>0</y><z>1</z></axis>
   </animation>
 </PropertyList>
