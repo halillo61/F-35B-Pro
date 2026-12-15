@@ -333,9 +333,9 @@ var HMDS = {
         var nxt = math.mod(cur + 1, 3);
         setprop("/f35/canopy-tint-mode", nxt);
         var msgs = [
-            "CANOPY [1/3]: GOLD ITO (MEVCUT)",
+            "CANOPY [1/3]: GOLD ITO (DEFAULT)",
             "CANOPY [2/3]: NIGHT VISION (DAY-CLEAR)",
-            "CANOPY [3/3]: FULL CLEAR (RENKSIZ)"
+            "CANOPY [3/3]: FULL CLEAR (NO TINT)"
         ];
         var cols = [
             [1.0, 0.85, 0.35],

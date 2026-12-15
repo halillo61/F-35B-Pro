@@ -319,7 +319,7 @@ var open_loadout_dialog = func() {
         _loadout_dlg.del();
         _loadout_dlg = nil;
     }
-    var dlg = canvas.Window.new([460, 560], "dialog").set("title", "F-35B Mission Loadouts (Silah Setleri)");
+    var dlg = canvas.Window.new([460, 560], "dialog").set("title", "F-35B Mission Loadouts");
     _loadout_dlg = dlg;
     var root = dlg.createCanvas().setColorBackground(0.08, 0.10, 0.13, 0.96).createGroup();
     var vbox = canvas.VBoxLayout.new();

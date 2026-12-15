@@ -382,7 +382,7 @@
 					<label>F-35B Pro</label>
 					<enabled type="bool">true</enabled>
 					<item>
-						<label>Mission Loadouts (Silah Setleri - 14 Preset)</label>
+						<label>Mission Loadouts (14 Presets)</label>
 						<binding><command>nasal</command><script>f35.open_loadout_dialog();</script></binding>
 					</item>
 					<item>
