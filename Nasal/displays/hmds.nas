@@ -328,21 +328,30 @@ var HMDS = {
             .setColor(cd).setText("");
     },
 
+    toggle_canopy_mode: func() {
+        var cur = getprop("/f35/canopy-tint-mode") or 0;
+        var nxt = cur ? 0 : 1;
+        setprop("/f35/canopy-tint-mode", nxt);
+        var msg = nxt ? "CANOPY: PHASE 2 — GOLD ITO + NIGHT VISION" : "CANOPY: PHASE 1 — NORMAL CLEAR";
+        gui.popupTip(msg);
+        screen.log.write("F-35B " ~ msg, nxt ? 1.0 : 0.75, nxt ? 0.85 : 0.95, nxt ? 0.35 : 1.0);
+        me._update_golden_night_clarity(getprop("/sim/current-view/internal") or 0);
+    },
+
     _update_golden_night_clarity: func(is_internal) {
         if (!me.night_boost_enabled) return;
-        var sun_rad = getprop("/sim/time/sun-angle-rad") or 0.0;
-        var night_f = 0.0;
-        if (is_internal and sun_rad > 1.52) {
-            night_f = math.clamp((sun_rad - 1.52) / 0.16, 0.0, 1.0);
-        }
-        if (night_f > 0.02) {
-            # Crisp night clarity with ZERO gamma washout (prevents milky fog!)
+        var mode = getprop("/f35/canopy-tint-mode") or 0;
+        if (mode and is_internal) {
+            var sun_rad = getprop("/sim/time/sun-angle-rad") or 0.0;
+            var night_f = math.clamp((sun_rad - 1.45) / 0.20, 0.0, 1.0);
             setprop("/sim/rendering/als-filters/use-filtering", 1);
-            setprop("/sim/rendering/als-filters/brightness", 1.0 + 0.12 * night_f);
-            setprop("/sim/rendering/als-filters/gamma", 0.0);
+            setprop("/sim/rendering/als-filters/delta-T", -1800.0);
+            setprop("/sim/rendering/als-filters/brightness", 1.0 + 1.80 * night_f);
+            setprop("/sim/rendering/als-filters/gamma", 0.55 * night_f);
             me._night_active = 1;
         } elsif (me._night_active) {
             setprop("/sim/rendering/als-filters/use-filtering", 0);
+            setprop("/sim/rendering/als-filters/delta-T", 0.0);
             setprop("/sim/rendering/als-filters/brightness", 1.0);
             setprop("/sim/rendering/als-filters/gamma", 0.0);
             me._night_active = 0;

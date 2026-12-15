@@ -369,6 +369,7 @@
 			<key><name>e</name><desc>Fire Weapon (Stealth Bay Auto-Open + Launch)</desc></key>
 			<key><name>Ctrl-F</name><desc>Toggle Fuel Dump</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
+			<key><name>Shift-C</name><desc>Toggle Canopy Mode: Phase 1 (Clear) / Phase 2 (Gold ITO + Night Vision)</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
 			<line>---</line>
 			<line>Zero conflicts with FGFS default keys (Ctrl-V view, Ctrl-M map, Ctrl-H/S/P autopilot all preserved).</line>
@@ -695,6 +696,11 @@
 				<desc>Open/Close Canopy</desc>
 				<binding><command>nasal</command><script>f35.canopy_switch(2);</script></binding>
 			</key>
+			<key n="67">
+				<name>C</name>
+				<desc>Toggle Canopy Mode: Phase 1 (Clear) / Phase 2 (Gold ITO + Night Vision)</desc>
+				<binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding>
+			</key>
 			<key n="2">
 				<name>Ctrl-B</name>
 				<desc>Toggle Speedbrakes (Airbrake)</desc>
@@ -887,6 +893,8 @@
 	<f35>
 		<!-- Set to 1 to restore the original canopy arch; 0 gives a clear single-piece view. -->
 		<canopy-frame-visible type="float">0.0</canopy-frame-visible>
+		<!-- 0 = Phase 1 (Normal Clear), 1 = Phase 2 (Gold ITO Tint + Near-Daylight Night Vision) -->
+		<canopy-tint-mode type="int">0</canopy-tint-mode>
 		<effects>
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>
 			<lex-vapor-scale type="float">0.0</lex-vapor-scale>
