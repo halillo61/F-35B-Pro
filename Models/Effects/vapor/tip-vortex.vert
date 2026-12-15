@@ -25,7 +25,7 @@ void main() {
     // Smooth parabolic bend from flight-path G-load & wing downwash
     float g_excess = clamp(g_load - 1.0, -2.0, 8.5);
     float spd_scale = clamp(260.0 / max(airspeed, 140.0), 0.60, 1.35);
-    float bend_z = -(0.85 + g_excess * 0.52) * p2 * spd_scale;
+    float bend_z = -(0.60 + g_excess * 0.30) * p2 * spd_scale;
 
     // Organic gentle aft wake diffusion & subtle Crow shimmer (zero near wingtip)
     float t = osg_SimulationTime * (max(airspeed, 120.0) * 0.025);

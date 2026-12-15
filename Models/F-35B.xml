@@ -151,17 +151,12 @@
 	<!-- ALS Shaders: Have Glass V metallic stealth fuselage + interior/exterior canopy glass -->
 	<effect>
 		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_fuselage</inherits-from>
-		<object-name>fuselage</object-name>
 		<object-name>arch</object-name>
 		<object-name>fuel top</object-name>
 		<object-name>elevators</object-name>
 		<object-name>tail</object-name>
 		<object-name>rudderL</object-name>
 		<object-name>rudderR</object-name>
-		<object-name>flaperonL</object-name>
-		<object-name>flaperonR</object-name>
-		<object-name>spoilerL</object-name>
-		<object-name>spoilerR</object-name>
 		<object-name>door engineL</object-name>
 		<object-name>door engineR</object-name>
 		<object-name>door bayLI</object-name>
@@ -179,6 +174,16 @@
 		<object-name>doorB2L</object-name>
 		<object-name>doorB1R</object-name>
 		<object-name>doorB2R</object-name>
+	</effect>
+
+	<!-- GPU vertex deformation for the main wing and its attached control surfaces -->
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_wingflex</inherits-from>
+		<object-name>fuselage</object-name>
+		<object-name>flaperonL</object-name>
+		<object-name>flaperonR</object-name>
+		<object-name>spoilerL</object-name>
+		<object-name>spoilerR</object-name>
 	</effect>
 
 	<effect>
@@ -207,6 +212,18 @@
 			<y>-1</y>
 			<z> 0</z>
 		</axis>
+	</animation>
+
+	<!-- Frameless single-piece canopy: keep the original arch mesh available as an opt-in. -->
+	<animation>
+		<type>select</type>
+		<object-name>arch</object-name>
+		<condition>
+			<greater-than>
+				<property>/f35/canopy-frame-visible</property>
+				<value>0.5</value>
+			</greater-than>
+		</condition>
 	</animation>
 
 	<!-- Flaperons (JSBSim already mixes aileron + TEF into left/right-aileron-pos-norm) -->

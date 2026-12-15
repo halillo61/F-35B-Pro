@@ -272,6 +272,11 @@ var DAMAGE = {
         # 4b. Smooth Volumetric LEX, Over-Wing Condensation & Parabolic Wingtip Vortex Driver
         var alt_ft = getprop("/position/altitude-ft") or 0.0;
         var dens_k = math.clamp(1.0 - alt_ft / 36000.0, 0.15, 1.0);
+        # Relative humidity is percent in FlightGear. Let it modulate visibility
+        # without fully suppressing these stylized effects in dry/default weather.
+        var rh = getprop("/environment/relative-humidity");
+        var humidity_level = math.clamp((((rh == nil) ? 50.0 : rh) - 10.0) / 70.0, 0.0, 1.0);
+        var humidity_k = 0.45 + 0.55 * humidity_level;
         var lex_target = 0.0;
         var wing_target = 0.0;
         var tip_target = 0.0;
@@ -279,19 +284,23 @@ var DAMAGE = {
             var spd_k = math.clamp((d.ias - 140.0) / 85.0, 0.0, 1.0);
             var lex_a = math.clamp((d.alpha_deg - 10.0) / 10.0, 0.0, 1.0);
             var lex_g = math.clamp((d.g_load - 3.6) / 3.2, 0.0, 1.0);
-            lex_target = math.max(lex_a, lex_g) * spd_k * dens_k;
+            lex_target = math.max(lex_a, lex_g) * spd_k * dens_k * humidity_k;
             if (d.ias > 150.0) {
                 var w_spd = math.clamp((d.ias - 150.0) / 90.0, 0.0, 1.0);
-                var w_a = math.clamp((d.alpha_deg - 11.5) / 9.5, 0.0, 1.0);
-                var w_g = math.clamp((d.g_load - 4.0) / 3.0, 0.0, 1.0);
-                wing_target = math.max(w_a, w_g) * w_spd * dens_k;
+                var w_a = math.clamp((d.alpha_deg - 14.5) / 7.5, 0.0, 1.0);
+                var w_g = math.clamp((d.g_load - 5.6) / 2.4, 0.0, 1.0);
+                var w_stress = math.max(w_a, w_g);
+                wing_target = w_stress * w_stress * w_spd * dens_k * humidity_k;
             }
-            if (d.ias > 175.0) {
-                var t_spd = math.clamp((d.ias - 175.0) / 95.0, 0.0, 1.0);
-                var t_a = math.clamp((d.alpha_deg - 12.0) / 9.0, 0.0, 1.0);
-                var t_g = math.clamp((d.g_load - 4.0) / 3.0, 0.0, 1.0);
-                tip_target = math.max(t_a, t_g) * t_spd * dens_k;
-            }
+            # Tip vortices are shed whenever the wing produces lift. Their
+            # circulation scales roughly with lift / airspeed, unlike the
+            # over-wing sheet which is driven by high AoA and maneuver loading.
+            # Use positive load factor / IAS as a lightweight circulation proxy;
+            # humidity controls whether that flow is visible as condensation.
+            var lift_vortex = math.clamp(
+                ((math.max(d.g_load, 0.0) * 250.0 / math.max(d.ias, 140.0)) - 0.25) / 3.75,
+                0.0, 1.0);
+            tip_target = lift_vortex * dens_k * humidity_k;
         }
         me.lex_vap += (lex_target - me.lex_vap) * 0.22;
         me.wing_vap += (wing_target - me.wing_vap) * 0.20;

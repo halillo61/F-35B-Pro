@@ -36,7 +36,8 @@ void main() {
     float tail = 1.0 - smoothstep(0.14 + 0.44 * intensity, 0.98, u);
     tail = tail * tail;
 
-    float alpha = core * head * tail * wisps * intensity * 0.46;
+    // Keep the tip trail readable while letting the wing and background show through.
+    float alpha = core * head * tail * wisps * intensity * 0.34;
     alpha *= 1.0 - smoothstep(1200.0, 2200.0, dist);
     if (alpha < 0.003) discard;
 

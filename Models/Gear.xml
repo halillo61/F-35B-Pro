@@ -4,6 +4,17 @@
 
 	<path>Gear.ac</path>
 
+	<!-- Low-contrast rubber tread channels on the existing wheel meshes. -->
+	<animation>
+		<type>material</type>
+		<object-name>wheel.F.tread</object-name>
+		<object-name>wheel.L.tread</object-name>
+		<object-name>wheel.R.tread</object-name>
+		<ambient><red>0.025</red><green>0.026</green><blue>0.028</blue></ambient>
+		<diffuse><red>0.035</red><green>0.037</green><blue>0.04</blue></diffuse>
+		<specular><red>0.025</red><green>0.025</green><blue>0.025</blue></specular>
+	</animation>
+
 <!-- Landing Gear Visibility (hide ONLY after doors are 100% shut at <0.01, or if collapsed in crash) -->
 
 	<animation>

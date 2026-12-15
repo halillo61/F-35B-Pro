@@ -3,18 +3,22 @@
   <name>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</name>
   <inherits-from>Effects/model-combined-deferred</inherits-from>
   <parameters>
+    <metallic type="float">0.90</metallic>
+    <ambient-factor type="float">0.12</ambient-factor>
+    <ambient-correction type="float">0.05</ambient-correction>
     <rain-enabled type="int">0</rain-enabled>
-    <ambient-correction type="float">-0.05</ambient-correction>
+    <snow-enabled type="int">0</snow-enabled>
     <normalmap-enabled type="int">0</normalmap-enabled>
     <lightmap-enabled type="int">0</lightmap-enabled>
+    <specular-material-ignore type="int">0</specular-material-ignore>
     <reflection-enabled type="int">1</reflection-enabled>
     <reflection-type type="int">1</reflection-type>
     <reflection-dynamic type="int">1</reflection-dynamic>
-    <reflection-fresnel type="float">0.32</reflection-fresnel>
-    <reflection-fresnel-factor type="float">0.14</reflection-fresnel-factor>
+    <reflection-fresnel type="float">0.20</reflection-fresnel>
+    <reflection-fresnel-factor type="float">0.15</reflection-fresnel-factor>
     <reflection-rainbow type="float">0.04</reflection-rainbow>
-    <reflection-noise type="float">0.22</reflection-noise>
-    <reflection-correction type="float">-0.62</reflection-correction>
+    <reflection-noise type="float">0.12</reflection-noise>
+    <reflection-correction type="float">-0.35</reflection-correction>
     <reflect-map-enabled type="int">0</reflect-map-enabled>
     <texture n="5">
       <type>cubemap</type>

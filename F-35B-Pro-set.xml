@@ -76,6 +76,12 @@
 			<autopilot>
 				<path>Aircraft/F-35B-Pro/Systems/autopilot.xml</path>
 			</autopilot>
+			<!-- F-16-style structural wing response, driven by JSBSim loads -->
+			<wingflexer include="Systems/f35-wingflexer.xml"/>
+			<autopilot n="1">
+				<name>F-35B wing flex property rules</name>
+				<path>Aircraft/F-35B-Pro/Systems/f35-wingflexer-rules.xml</path>
+			</autopilot>
 		</systems>
 
 		<virtual-cockpit archive="y">true</virtual-cockpit>
@@ -879,6 +885,8 @@
 	</nasal>
 
 	<f35>
+		<!-- Set to 1 to restore the original canopy arch; 0 gives a clear single-piece view. -->
+		<canopy-frame-visible type="float">0.0</canopy-frame-visible>
 		<effects>
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>
 			<lex-vapor-scale type="float">0.0</lex-vapor-scale>
