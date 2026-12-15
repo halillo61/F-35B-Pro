@@ -8,6 +8,7 @@
 		<description>Lockheed Martin F-35B Lightning II Pro (JSBSim)</description>
 		<minimum-fg-version>2024.1.0</minimum-fg-version>
 		<author>F-35B Pro Team</author>
+		<license>GPL v2+</license>
 		<status>1.0</status>
 		<rating>
 			<FDM type="int">4</FDM>

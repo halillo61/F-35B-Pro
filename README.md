@@ -36,4 +36,4 @@ A high-fidelity, modern FlightGear 2024.1+ (Compositor) F-35B Lightning II featu
 3. Select **Lockheed Martin F-35B Lightning II Pro (JSBSim)** and fly!
 
 ## License
-GNU General Public License v2.0 (GPL-2.0) — compatible with FlightGear FGAddon.
+GNU General Public License v2.0 or later (GPL-2.0-or-later) — compatible with FlightGear FGAddon.
