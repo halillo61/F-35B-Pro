@@ -369,7 +369,7 @@
 			<key><name>e</name><desc>Fire Weapon (Stealth Bay Auto-Open + Launch)</desc></key>
 			<key><name>Ctrl-F</name><desc>Toggle Fuel Dump</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
-			<key><name>Shift-C</name><desc>Toggle Canopy Mode: Phase 1 (Clear) / Phase 2 (Gold ITO + Night Vision)</desc></key>
+			<key><name>Shift-C</name><desc>Cycle Canopy Mode: 1:Gold ITO / 2:Night Vision / 3:Full Clear</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
 			<line>---</line>
 			<line>Zero conflicts with FGFS default keys (Ctrl-V view, Ctrl-M map, Ctrl-H/S/P autopilot all preserved).</line>
@@ -422,7 +422,7 @@
 						<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
 					</item>
 					<item>
-						<label>Toggle Canopy Tint &amp; Night Vision (Shift+C)</label>
+						<label>Cycle Canopy Mode: 1:Gold / 2:NVG / 3:Clear (Shift+C)</label>
 						<binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding>
 					</item>
 					<item>
@@ -702,7 +702,7 @@
 			</key>
 			<key n="67">
 				<name>C</name>
-				<desc>Toggle Canopy Mode: Phase 1 (Clear) / Phase 2 (Gold ITO + Night Vision)</desc>
+				<desc>Cycle Canopy Mode: 1:Gold ITO / 2:Night Vision / 3:Full Clear</desc>
 				<binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding>
 			</key>
 			<key n="2">
@@ -897,7 +897,7 @@
 	<f35>
 		<!-- Set to 1 to restore the original canopy arch; 0 gives a clear single-piece view. -->
 		<canopy-frame-visible type="float">0.0</canopy-frame-visible>
-		<!-- 0 = Phase 1 (Normal Clear), 1 = Phase 2 (Gold ITO Tint + Near-Daylight Night Vision) -->
+		<!-- 0 = Phase 1 (Gold ITO), 1 = Phase 2 (Near-Daylight Night Vision), 2 = Phase 3 (Full Clear / Glassless) -->
 		<canopy-tint-mode type="int">0</canopy-tint-mode>
 		<effects>
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>

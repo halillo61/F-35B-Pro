@@ -214,6 +214,23 @@
 		</axis>
 	</animation>
 
+	<!-- 3-Phase Canopy Visibility:
+	     Exterior view: always visible (gold F-35 stealth canopy).
+	     Interior view: Phase 1 (mode=0) = gold canopy visible; Phase 2 (mode=1, NVG) & Phase 3 (mode=2, Clear) = hidden inside for zero yellow tint. -->
+	<animation>
+		<type>select</type>
+		<object-name>canopy</object-name>
+		<condition>
+			<or>
+				<not><property>/sim/current-view/internal</property></not>
+				<equals>
+					<property>/f35/canopy-tint-mode</property>
+					<value>0</value>
+				</equals>
+			</or>
+		</condition>
+	</animation>
+
 	<!-- Frameless single-piece canopy: keep the original arch mesh available as an opt-in. -->
 	<animation>
 		<type>select</type>

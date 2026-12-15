@@ -330,28 +330,42 @@ var HMDS = {
 
     toggle_canopy_mode: func() {
         var cur = getprop("/f35/canopy-tint-mode") or 0;
-        var nxt = cur ? 0 : 1;
+        var nxt = math.mod(cur + 1, 3);
         setprop("/f35/canopy-tint-mode", nxt);
-        var msg = nxt ? "CANOPY: PHASE 2 — GOLD ITO + NIGHT VISION" : "CANOPY: PHASE 1 — NORMAL CLEAR";
-        gui.popupTip(msg);
-        screen.log.write("F-35B " ~ msg, nxt ? 1.0 : 0.75, nxt ? 0.85 : 0.95, nxt ? 0.35 : 1.0);
+        var msgs = [
+            "CANOPY [1/3]: GOLD ITO (MEVCUT)",
+            "CANOPY [2/3]: NIGHT VISION (DAY-CLEAR)",
+            "CANOPY [3/3]: FULL CLEAR (RENKSIZ)"
+        ];
+        var cols = [
+            [1.0, 0.85, 0.35],
+            [0.35, 1.0, 0.70],
+            [0.80, 0.95, 1.0]
+        ];
+        gui.popupTip(msgs[nxt]);
+        screen.log.write("F-35B " ~ msgs[nxt], cols[nxt][0], cols[nxt][1], cols[nxt][2]);
         me._update_golden_night_clarity(getprop("/sim/current-view/internal") or 0);
     },
 
     _update_golden_night_clarity: func(is_internal) {
         if (!me.night_boost_enabled) return;
         var mode = getprop("/f35/canopy-tint-mode") or 0;
-        if (mode and is_internal) {
+        # Mode 0 = Gold ITO (original, no ALS filter)
+        # Mode 1 = High-detail near-daylight Night Vision (negative gamma lifts shadows in filters-ALS.frag; cockpit panels excluded via f35_cockpit_unfiltered)
+        # Mode 2 = Full Clear / Glassless (no yellow canopy inside, no ALS filter)
+        if (mode == 1 and is_internal) {
             var sun_rad = getprop("/sim/time/sun-angle-rad") or 0.0;
-            var night_f = math.clamp((sun_rad - 1.45) / 0.20, 0.0, 1.0);
+            var night_f = math.clamp((sun_rad - 1.38) / 0.22, 0.0, 1.0);
             setprop("/sim/rendering/als-filters/use-filtering", 1);
-            setprop("/sim/rendering/als-filters/delta-T", -1800.0);
-            setprop("/sim/rendering/als-filters/brightness", 1.0 + 1.80 * night_f);
-            setprop("/sim/rendering/als-filters/gamma", 0.55 * night_f);
+            setprop("/sim/rendering/als-filters/use-night-vision", 0);
+            setprop("/sim/rendering/als-filters/use-IR-vision", 0);
+            setprop("/sim/rendering/als-filters/brightness", 1.15 + 7.85 * night_f);
+            setprop("/sim/rendering/als-filters/gamma", -0.08 - 0.42 * night_f);
             me._night_active = 1;
         } elsif (me._night_active) {
             setprop("/sim/rendering/als-filters/use-filtering", 0);
-            setprop("/sim/rendering/als-filters/delta-T", 0.0);
+            setprop("/sim/rendering/als-filters/use-night-vision", 0);
+            setprop("/sim/rendering/als-filters/use-IR-vision", 0);
             setprop("/sim/rendering/als-filters/brightness", 1.0);
             setprop("/sim/rendering/als-filters/gamma", 0.0);
             me._night_active = 0;

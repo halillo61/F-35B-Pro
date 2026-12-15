@@ -1,6 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PropertyList>
   <path>pcd_3d.ac</path>
+  <!-- Keep PCD/SFD displays, bezels, switches and glareshield immune to canopy Night Vision filtering -->
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_cockpit_unfiltered</inherits-from>
+    <object-name>pcd_screen</object-name>
+    <object-name>sfd_screen</object-name>
+    <object-name>glare_top</object-name>
+    <object-name>glare_left</object-name>
+    <object-name>glare_right</object-name>
+    <object-name>glare_pod</object-name>
+    <object-name>pcd_bezel</object-name>
+    <object-name>pcd_bezel_top</object-name>
+    <object-name>pcd_bezel_right</object-name>
+    <object-name>btn_0</object-name>
+    <object-name>btn_1</object-name>
+    <object-name>btn_2</object-name>
+    <object-name>btn_3</object-name>
+    <object-name>btn_4</object-name>
+    <object-name>btn_5</object-name>
+    <object-name>btn_6</object-name>
+    <object-name>btn_7</object-name>
+    <object-name>pedestal_body</object-name>
+    <object-name>pedestal_lower_plate</object-name>
+    <object-name>pedestal_vent</object-name>
+    <object-name>ufcp_strip</object-name>
+    <object-name>ufcp_knob_0</object-name>
+    <object-name>ufcp_knob_1</object-name>
+    <object-name>ufcp_knob_2</object-name>
+    <object-name>ufcp_knob_3</object-name>
+    <object-name>ufcp_knob_4</object-name>
+    <object-name>sfd_bezel</object-name>
+    <object-name>sfd_knob_0</object-name>
+    <object-name>sfd_knob_1</object-name>
+    <object-name>sfd_knob_2</object-name>
+    <object-name>sfd_knob_3</object-name>
+    <object-name>eject_handle</object-name>
+    <object-name>left_aux_base</object-name>
+    <object-name>left_aux_face</object-name>
+    <object-name>sw_jettison_haz</object-name>
+    <object-name>sw_jettison</object-name>
+    <object-name>sw_left_stovl</object-name>
+    <object-name>sw_left_hover</object-name>
+    <object-name>right_aux_base</object-name>
+    <object-name>right_aux_face</object-name>
+    <object-name>sw_arm_haz</object-name>
+    <object-name>sw_master_arm</object-name>
+    <object-name>sw_right_batt</object-name>
+  </effect>
   <!-- Power off screen backlighting & diffuse reflection completely in Cold & Dark (day & night!) -->
   <animation>
     <type>material</type>

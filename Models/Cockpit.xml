@@ -64,7 +64,15 @@
 		</condition>
 	</model>
 
-	<!-- Real F-35B Two-Tone Interior: Gunship Grey Tub + Matte Black Seat/Panels -->
+	<!-- Real F-35B Two-Tone Interior: Gunship Grey Tub + Matte Black Seat/Panels (immune to canopy NVG filter) -->
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_cockpit_unfiltered</inherits-from>
+		<object-name>cockpit</object-name>
+		<object-name>throttle base</object-name>
+		<object-name>seat</object-name>
+		<object-name>stick</object-name>
+		<object-name>throttle</object-name>
+	</effect>
 	<animation>
 		<type>material</type>
 		<object-name>cockpit</object-name>

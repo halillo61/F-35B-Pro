@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <name>f35_cockpit_unfiltered</name>
+  <inherits-from>Effects/model-default</inherits-from>
+  <parameters>
+    <!-- Exempt cockpit panels/displays/interior from ALS night-vision & brightness filters -->
+    <use_filtering type="bool">false</use_filtering>
+    <use_night_vision type="bool">false</use_night_vision>
+    <use_IR_vision type="bool">false</use_IR_vision>
+  </parameters>
+</PropertyList>

@@ -3,8 +3,8 @@
   <name>f35_canopy_glass</name>
   <inherits-from>Effects/glass</inherits-from>
   <parameters>
-    <!-- Phase 1 default: crystal-clear canopy (Phase 2 golden ITO tint + NVG toggled via Shift-C) -->
-    <tint type="vec4d">0.0 0.0 0.0 0.0</tint>
+    <!-- Authentic F-35 Indium-Tin-Oxide (ITO) Stealth Gold Canopy Tint (Phase 1 & exterior) -->
+    <tint type="vec4d">0.88 0.72 0.30 0.08</tint>
     <surface-mapping-scheme type="int">0</surface-mapping-scheme>
     <frost-level type="float">0.0</frost-level>
     <fog-level type="float">0.0</fog-level>

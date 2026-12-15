@@ -178,7 +178,7 @@ var PCD = {
         ui.visor_txt = root.createChild("text")
             .setTranslation(700, 15).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
-            .setColor(0.60, 0.95, 0.70, 1.0).setText("VISOR: CLR");
+            .setColor(1.0, 0.88, 0.35, 1.0).setText("VISOR: GOLD");
         ui.visor_btn.addEventListener("click", func(e) { f35.HMDS.toggle_canopy_mode(); });
         ui.visor_txt.addEventListener("click", func(e) { f35.HMDS.toggle_canopy_mode(); });
         ui.top_left = root.createChild("text")
@@ -677,13 +677,25 @@ var PCD = {
             me.ui3d.gcas_g.setVisible(gcas_w and (me._boot_blink < 11));
         }
 
-        # Update Canopy Visor / NVG indicator button in top bar
-        var nvg_on = getprop("/f35/canopy-tint-mode") or 0;
+        # Update 3-Phase Canopy Visor / NVG indicator button in top bar (0=GOLD, 1=NVG, 2=CLR)
+        var c_mode = getprop("/f35/canopy-tint-mode") or 0;
         if (me.ui3d.visor_btn != nil) {
-            me.ui3d.visor_btn.setColorFill(nvg_on ? 0.22 : 0.04, nvg_on ? 0.17 : 0.09, nvg_on ? 0.03 : 0.06, 1.0);
-            me.ui3d.visor_btn.setColor(nvg_on ? 1.0 : 0.25, nvg_on ? 0.82 : 0.75, nvg_on ? 0.20 : 0.45, 0.95);
-            me.ui3d.visor_txt.setColor(nvg_on ? 1.0 : 0.60, nvg_on ? 0.90 : 0.95, nvg_on ? 0.35 : 0.70, 1.0);
-            me.ui3d.visor_txt.setText(nvg_on ? "VISOR: NVG" : "VISOR: CLR");
+            if (c_mode == 0) {
+                me.ui3d.visor_btn.setColorFill(0.20, 0.15, 0.03, 1.0);
+                me.ui3d.visor_btn.setColor(0.95, 0.78, 0.22, 0.95);
+                me.ui3d.visor_txt.setColor(1.0, 0.88, 0.35, 1.0);
+                me.ui3d.visor_txt.setText("VISOR: GOLD");
+            } elsif (c_mode == 1) {
+                me.ui3d.visor_btn.setColorFill(0.03, 0.18, 0.12, 1.0);
+                me.ui3d.visor_btn.setColor(0.25, 1.0, 0.60, 0.95);
+                me.ui3d.visor_txt.setColor(0.45, 1.0, 0.75, 1.0);
+                me.ui3d.visor_txt.setText("VISOR: NVG");
+            } else {
+                me.ui3d.visor_btn.setColorFill(0.06, 0.12, 0.18, 1.0);
+                me.ui3d.visor_btn.setColor(0.55, 0.85, 1.0, 0.95);
+                me.ui3d.visor_txt.setColor(0.82, 0.96, 1.0, 1.0);
+                me.ui3d.visor_txt.setText("VISOR: CLR");
+            }
         }
 
         # Bottom softkey labels & LEDs (context-aware: MAIN page vs integrated VL/STOVL page)
