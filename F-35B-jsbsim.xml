@@ -4422,10 +4422,10 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
     </function>
 
     <function name="aero/coefficient/CX_t">
-        <description>Total X coefficient (unscaled Cx preserves realistic high-AoA induced drag; +0.009 stealth clean-body CD0 offset)</description>
+        <description>Total X coefficient (unscaled Cx preserves realistic high-AoA induced drag; +0.002 low-drag stealth clean-body CD0 offset)</description>
         <sum>
             <p>aero/coefficient/Cx</p>
-            <v>0.009</v>
+            <v>0.002</v>
             <product>
                 <p>aero/coefficient/dCx_lef</p>
                 <p>fcs/fly-by-wire/lef/lef-pos-r-norm</p>

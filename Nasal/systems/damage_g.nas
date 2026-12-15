@@ -189,9 +189,9 @@ var DAMAGE = {
                 me._trigger_crash("BELLY LANDING (GEAR UP)");
             } elsif (math.abs(d.roll_deg) > 22.0 and d.gs > 40.0) {
                 me._trigger_crash(sprintf("WING STRIKE (ROLL %.0f DEG)", math.abs(d.roll_deg)));
-            } elsif (me.last_vs_fpm < -1500.0) {
+            } elsif (me.last_vs_fpm < -2000.0) {
                 me._trigger_crash(sprintf("HARD IMPACT (VS %.0f FPM)", me.last_vs_fpm));
-            } elsif (me.last_vs_fpm < -950.0) {
+            } elsif (me.last_vs_fpm < -1300.0) {
                 me.gear_damaged = 1;
                 setprop("/f35/icaws/msg", "HARD LANDING - GEAR INSPECT");
                 screen.log.write(sprintf("F-35B HARD LANDING (%.0f fpm) - Landing gear stressed!", me.last_vs_fpm), 1.0, 0.7, 0.1);
@@ -231,14 +231,14 @@ var DAMAGE = {
         }
         me._gcas_prev = gcas_warn;
 
-        # 3. Structural Over-G Protection & Airframe Failure
-        if (d.g_load > 9.5 or d.g_load < -3.5) {
+        # 3. Structural Over-G Protection & Airframe Failure (reinforced 15G / -7G envelope)
+        if (d.g_load > 11.5 or d.g_load < -4.5) {
             me.over_g_sec += dt;
             if (me.over_g_sec > 0.35 and me.over_g_sec < 0.42) {
                 setprop("/f35/icaws/msg", sprintf("OVER-G WARN (%.1fG)", d.g_load));
                 screen.log.write(sprintf("F-35B OVER-G WARNING: %.1f G!", d.g_load), 1.0, 0.65, 0.1);
             }
-            if ((d.g_load > 12.0 or d.g_load < -5.0) and me.over_g_sec > 0.6) {
+            if ((d.g_load > 15.0 or d.g_load < -7.0) and me.over_g_sec > 0.6) {
                 me.airframe_damaged = 1;
                 me._trigger_crash(sprintf("STRUCTURAL FAILURE (%.1f G)", d.g_load));
                 return;
@@ -247,8 +247,8 @@ var DAMAGE = {
             me.over_g_sec = math.max(0.0, me.over_g_sec - dt * 2.0);
         }
 
-        # 4. Landing Gear Overspeed (>275 kt) & Vne (>820 KIAS)
-        if (!on_ground and d.gear_down and d.ias > 275.0) {
+        # 4. Landing Gear Overspeed (>330 kt)
+        if (!on_ground and d.gear_down and d.ias > 330.0) {
             me.gear_over_sec += dt;
             if (me.gear_over_sec > 2.0 and !me.gear_damaged) {
                 me.gear_damaged = 1;
