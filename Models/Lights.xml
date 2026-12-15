@@ -70,10 +70,16 @@
 		<object-name>CompositorLandingLight</object-name>
 		<nopreview/>
 		<condition>
-			<greater-than>
-				<property>gear/gear[0]/position-norm</property>
-				<value>0.95</value>
-			</greater-than>
+			<and>
+				<greater-than>
+					<property>/systems/electrical/outputs/main-bus-v</property>
+					<value>18.0</value>
+				</greater-than>
+				<greater-than>
+					<property>gear/gear[0]/position-norm</property>
+					<value>0.95</value>
+				</greater-than>
+			</and>
 		</condition>
 	</animation>
 
@@ -145,6 +151,36 @@
 		</attenuation>
 		<range-m>4.0</range-m>
 	</light>
+
+	<!-- Gate wingtip nav halos & Compositor point lights on 28V main electrical bus -->
+	<animation>
+		<type>select</type>
+		<object-name>greenlight</object-name>
+		<object-name>redlight</object-name>
+		<nopreview/>
+		<condition>
+			<greater-than>
+				<property>/systems/electrical/outputs/main-bus-v</property>
+				<value>18.0</value>
+			</greater-than>
+		</condition>
+	</animation>
+
+	<animation>
+		<type>select</type>
+		<object-name>CompositorNavLightR</object-name>
+		<object-name>CompositorNavLightL</object-name>
+		<nopreview/>
+		<condition>
+			<and>
+				<greater-than>
+					<property>/systems/electrical/outputs/main-bus-v</property>
+					<value>18.0</value>
+				</greater-than>
+				<property>/sim/model/lights/nav-lights/state</property>
+			</and>
+		</condition>
+	</animation>
 
 	<!-- F-35B Green Electroluminescent Formation "Slime Lights" -->
 	<model>
