@@ -35,5 +35,9 @@ A high-fidelity, modern FlightGear 2024.1+ (Compositor) F-35B Lightning II featu
 2. Add that parent `Aircraft/` folder in **FlightGear Launcher → Add-ons → Additional aircraft folders**.
 3. Select **Lockheed Martin F-35B Lightning II Pro (JSBSim)** and fly!
 
+## Authors & Credits
+- **Halil Atas** (`halillo61`) — F-35B Pro overhaul (JSBSim STOVL/Auto-Hover control laws, Canvas 20×8" PCD & Standby SFD, canopy-projected optical HUD, Auto-GCAS, Cold & Dark electrical/IPP/F135 systems, 3BSM curved STOVL nozzle & FlightGear 2024.1+ Compositor effects).
+- **Original FGAddon F-35B Authors** — Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, and Gary Brown (base 3D airframe, liveries, and original FGAddon package; with upstream JSBSim F-16 aero heritage from Erik Hofman and Nikolai V. Chr.).
+
 ## License
 GNU General Public License v2.0 or later (GPL-2.0-or-later) — compatible with FlightGear FGAddon.
