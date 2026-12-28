@@ -240,19 +240,7 @@
 		<specular><red>0.28</red><green>0.30</green><blue>0.32</blue></specular>
 		<shininess>48</shininess>
 	</animation>
-	<animation>
-		<type>select</type>
-		<object-name>arch</object-name>
-		<condition>
-			<or>
-				<not><property>/sim/current-view/internal</property></not>
-				<greater-than>
-					<property>/f35/canopy-frame-visible</property>
-					<value>0.5</value>
-				</greater-than>
-			</or>
-		</condition>
-	</animation>
+
 
 	<!-- Flaperons (JSBSim already mixes aileron + TEF into left/right-aileron-pos-norm) -->
 
