@@ -2,33 +2,69 @@
 <PropertyList>
   <path>F35-Nozzle-Sector.ac</path>
 
-  <!-- Dış Titanyum Yapraklar (us1): dış kaplama ayarları -->
+  <!-- Primary Outer Sawtooth Titanium Petals (us1): weathered satin gunmetal -->
   <effect>
     <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
     <parameters>
-      <metallic type="float">0.90</metallic>
-      <ambient-factor type="float">0.15</ambient-factor>
-      <ambient-correction type="float">0.05</ambient-correction>
+      <metallic type="float">0.58</metallic>
+      <ambient-factor type="float">0.22</ambient-factor>
+      <ambient-correction type="float">0.04</ambient-correction>
       <reflection-enabled type="int">1</reflection-enabled>
-      <reflection-correction type="float">-0.40</reflection-correction>
+      <reflection-correction type="float">-0.35</reflection-correction>
       <specular-material-ignore type="int">0</specular-material-ignore>
     </parameters>
     <object-name>us1</object-name>
   </effect>
 
-  <!-- İç Seramik Yapraklar (ls1, ls2): nozzle-section.png dokusunu bozmadan hafif AB parlaması -->
+  <animation>
+    <type>material</type>
+    <object-name>us1</object-name>
+    <specular><red>0.26</red><green>0.26</green><blue>0.27</blue></specular>
+    <shininess>32</shininess>
+  </animation>
+
+  <!-- Interstitial Outer Seals (us_seal): cohesive dark slate-gunmetal (no black trench contrast) -->
   <effect>
     <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
     <parameters>
-      <metallic type="float">0.20</metallic>
-      <ambient-factor type="float">0.35</ambient-factor>
-      <ambient-correction type="float">0.15</ambient-correction>
+      <metallic type="float">0.42</metallic>
+      <ambient-factor type="float">0.20</ambient-factor>
+      <ambient-correction type="float">0.03</ambient-correction>
+      <reflection-enabled type="int">1</reflection-enabled>
+      <reflection-correction type="float">-0.55</reflection-correction>
+      <specular-material-ignore type="int">0</specular-material-ignore>
+    </parameters>
+    <object-name>us_seal</object-name>
+  </effect>
+
+  <animation>
+    <type>material</type>
+    <object-name>us_seal</object-name>
+    <specular><red>0.18</red><green>0.18</green><blue>0.19</blue></specular>
+    <shininess>24</shininess>
+  </animation>
+
+  <!-- Inner Ceramic Divergent Petals & Seals (ls1, ls2): pale scalloped liner with AB glow -->
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
+    <parameters>
+      <metallic type="float">0.08</metallic>
+      <ambient-factor type="float">0.45</ambient-factor>
+      <ambient-correction type="float">0.18</ambient-correction>
       <reflection-enabled type="int">0</reflection-enabled>
       <specular-material-ignore type="int">0</specular-material-ignore>
     </parameters>
     <object-name>ls1</object-name>
     <object-name>ls2</object-name>
   </effect>
+
+  <animation>
+    <type>material</type>
+    <object-name>ls1</object-name>
+    <object-name>ls2</object-name>
+    <specular><red>0.12</red><green>0.11</green><blue>0.10</blue></specular>
+    <shininess>18</shininess>
+  </animation>
 
   <animation>
     <type>material</type>
@@ -41,50 +77,63 @@
       </greater-than>
     </condition>
     <emission>
-      <red>0.90</red>
-      <green>0.38</green>
-      <blue>0.08</blue>
+      <red>0.95</red>
+      <green>0.40</green>
+      <blue>0.09</blue>
       <factor-prop>/f35/engine/reheat-glow</factor-prop>
     </emission>
   </animation>
 
-  <!-- Dinamik Yaprak Açılma/Kapanma (Gaz koluna göre daralıp genişler) -->
+  <!-- Variable-Area Iris Nozzle Actuation -->
   <animation>
     <type>rotate</type>
     <object-name>us1</object-name>
-    <property>/fdm/jsbsim/fcs/throttle-pos-norm</property>
+    <property>/engines/engine[0]/nozzle-pos-norm</property>
     <interpolation>
       <entry><ind>0.0</ind><dep>-6.0</dep></entry>
-      <entry><ind>1.0</ind><dep>-1.0</dep></entry>
-      <entry><ind>2.0</ind><dep>8.0</dep></entry>
+      <entry><ind>0.5</ind><dep>0.0</dep></entry>
+      <entry><ind>1.0</ind><dep>6.0</dep></entry>
     </interpolation>
-    <center><x-m>0</x-m><y-m>0</y-m><z-m>0.588</z-m></center>
+    <center><x-m>0</x-m><y-m>0</y-m><z-m>0.595</z-m></center>
     <axis><x>0</x><y>-1</y><z>0</z></axis>
   </animation>
 
   <animation>
     <type>rotate</type>
-    <object-name>ls1</object-name>
-    <property>/fdm/jsbsim/fcs/throttle-pos-norm</property>
+    <object-name>us_seal</object-name>
+    <property>/engines/engine[0]/nozzle-pos-norm</property>
     <interpolation>
       <entry><ind>0.0</ind><dep>-6.0</dep></entry>
-      <entry><ind>1.0</ind><dep>-1.0</dep></entry>
-      <entry><ind>2.0</ind><dep>8.0</dep></entry>
+      <entry><ind>0.5</ind><dep>0.0</dep></entry>
+      <entry><ind>1.0</ind><dep>6.0</dep></entry>
     </interpolation>
-    <center><x-m>0</x-m><y-m>0</y-m><z-m>0.540</z-m></center>
+    <center><x-m>0</x-m><y-m>-0.11976</y-m><z-m>0.56341</z-m></center>
+    <axis><x>0</x><y>-0.978148</y><z>-0.207912</z></axis>
+  </animation>
+
+  <animation>
+    <type>rotate</type>
+    <object-name>ls1</object-name>
+    <property>/engines/engine[0]/nozzle-pos-norm</property>
+    <interpolation>
+      <entry><ind>0.0</ind><dep>-6.0</dep></entry>
+      <entry><ind>0.5</ind><dep>0.0</dep></entry>
+      <entry><ind>1.0</ind><dep>6.0</dep></entry>
+    </interpolation>
+    <center><x-m>0</x-m><y-m>0</y-m><z-m>0.553</z-m></center>
     <axis><x>0</x><y>-1</y><z>0</z></axis>
   </animation>
 
   <animation>
     <type>rotate</type>
     <object-name>ls2</object-name>
-    <property>/fdm/jsbsim/fcs/throttle-pos-norm</property>
+    <property>/engines/engine[0]/nozzle-pos-norm</property>
     <interpolation>
       <entry><ind>0.0</ind><dep>-6.0</dep></entry>
-      <entry><ind>1.0</ind><dep>-1.0</dep></entry>
-      <entry><ind>2.0</ind><dep>8.0</dep></entry>
+      <entry><ind>0.5</ind><dep>0.0</dep></entry>
+      <entry><ind>1.0</ind><dep>6.0</dep></entry>
     </interpolation>
-    <center><x-m>0</x-m><y-m>-0.138</y-m><z-m>0.522</z-m></center>
-    <axis><x>0</x><y>-0.948683</y><z>-0.316228</z></axis>
+    <center><x-m>0</x-m><y-m>-0.11685</y-m><z-m>0.54972</z-m></center>
+    <axis><x>0</x><y>-0.978148</y><z>-0.207912</z></axis>
   </animation>
 </PropertyList>

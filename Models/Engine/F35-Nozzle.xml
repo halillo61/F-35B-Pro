@@ -1,6 +1,28 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <path>F35-Nozzle.ac</path>
+  <path>F35-Nozzle-Collar.ac</path>
+
+  <!-- 60-Tooth Micro-Serrated Dark RAM Shroud Collar -->
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
+    <parameters>
+      <metallic type="float">0.12</metallic>
+      <ambient-factor type="float">0.15</ambient-factor>
+      <ambient-correction type="float">0.00</ambient-correction>
+      <reflection-enabled type="int">0</reflection-enabled>
+      <specular-material-ignore type="int">0</specular-material-ignore>
+    </parameters>
+    <object-name>NozzleCollar</object-name>
+  </effect>
+
+  <animation>
+    <type>material</type>
+    <object-name>NozzleCollar</object-name>
+    <specular><red>0.06</red><green>0.06</green><blue>0.07</blue></specular>
+    <shininess>12</shininess>
+  </animation>
+
+  <!-- 15 Pratt & Whitney F135 Sawtooth Stealth Nozzle Sectors (24.0 deg pitch) -->
   <model>
     <name>sector_01</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
@@ -9,76 +31,71 @@
   <model>
     <name>sector_02</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>22.5</roll-deg></offsets>
+    <offsets><roll-deg>24.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_03</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>45.0</roll-deg></offsets>
+    <offsets><roll-deg>48.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_04</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>67.5</roll-deg></offsets>
+    <offsets><roll-deg>72.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_05</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>90.0</roll-deg></offsets>
+    <offsets><roll-deg>96.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_06</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>112.5</roll-deg></offsets>
+    <offsets><roll-deg>120.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_07</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>135.0</roll-deg></offsets>
+    <offsets><roll-deg>144.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_08</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>157.5</roll-deg></offsets>
+    <offsets><roll-deg>168.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_09</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>180.0</roll-deg></offsets>
+    <offsets><roll-deg>192.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_10</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>202.5</roll-deg></offsets>
+    <offsets><roll-deg>216.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_11</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>225.0</roll-deg></offsets>
+    <offsets><roll-deg>240.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_12</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>247.5</roll-deg></offsets>
+    <offsets><roll-deg>264.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_13</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>270.0</roll-deg></offsets>
+    <offsets><roll-deg>288.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_14</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>292.5</roll-deg></offsets>
+    <offsets><roll-deg>312.0</roll-deg></offsets>
   </model>
   <model>
     <name>sector_15</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>315.0</roll-deg></offsets>
-  </model>
-  <model>
-    <name>sector_16</name>
-    <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>
-    <offsets><roll-deg>337.5</roll-deg></offsets>
+    <offsets><roll-deg>336.0</roll-deg></offsets>
   </model>
 </PropertyList>
