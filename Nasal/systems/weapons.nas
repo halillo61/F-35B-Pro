@@ -102,11 +102,59 @@ var LOADOUT_PRESETS = [
     }
 ];
 
+# Store data per /sim/weight[n]/selected: [ammo group, lbs] parts + external drag area (CdA, sq ft; estimates).
+# Internal bay stations never add drag. The tank is dead weight: JSBSim has no matching fuel tank.
+var STORES = {
+    "AIM-9":            { parts: [["aim9", 188]],                    cda: 0.25 },
+    "2xAGM-65":         { parts: [["agm65", 1000]],                  cda: 1.6 },
+    "2xMK-82":          { parts: [["bomb", 1000]],                   cda: 1.2 },
+    "370_Gal_Tank":     { parts: [["fixed", 2516]],                  cda: 1.5 },
+    "AGM-154":          { parts: [["bomb", 1095]],                   cda: 0.9 },
+    "GBU-10":           { parts: [["bomb", 2000]],                   cda: 1.2 },
+    "GBU-24":           { parts: [["bomb", 2000]],                   cda: 1.4 },
+    "AIM-120":          { parts: [["aim120", 335]],                  cda: 0 },
+    "AIM-120 + MK-82":  { parts: [["aim120", 335], ["bomb", 500]],   cda: 0 },
+    "AIM-120 + GBU-12": { parts: [["aim120", 335], ["bomb", 500]],   cda: 0 },
+    "AIM-120 + GBU-16": { parts: [["aim120", 335], ["bomb", 1000]],  cda: 0 },
+};
+# /sim/weight[n] -> pointmass-dragarea index (F-16 numbering in F-35B-jsbsim.xml, 5 = centreline); nil = internal bay
+var STATION_DRAG_IDX = [1, 2, 3, nil, nil, 7, 8, 9];
+
 var SMS = {
     weapons: ["AIM-120C", "AIM-9X", "AGM-65", "GBU-32", "B61-12 NUKE", "GAU-22 25mm"],
     wpn_idx: 0,
     firing_busy: 0,
     preset_idx: 0,
+    _load_ammo: { "aim120": 0, "aim9": 0, "agm65": 0, "bomb": 0 },
+
+    _ammo_now: func() {
+        var c = func(p) { return getprop("/controls/armament/" ~ p ~ "-count") or 0; };
+        return { "aim120": c("aim120"), "aim9": c("aim9"), "agm65": c("agm65"), "bomb": c("gbu32") + c("b61") };
+    },
+
+    # Push store mass and drag to JSBSim, scaled by the fraction of each ammo group still on board
+    _sync_stores: func() {
+        var now = me._ammo_now();
+        for (var i = 0; i < 8; i += 1) {
+            var sel = getprop("/sim/weight[" ~ i ~ "]/selected") or "none";
+            var lbs = 0.0;
+            var full = 0.0;
+            var cda = 0.0;
+            if (contains(STORES, sel)) {
+                foreach (var part; STORES[sel].parts) {
+                    var init = contains(now, part[0]) ? me._load_ammo[part[0]] : 0;
+                    var frac = init > 0 ? math.clamp(now[part[0]] / init, 0.0, 1.0) : 1.0;
+                    full += part[1];
+                    lbs += part[1] * frac;
+                }
+                cda = STORES[sel].cda * lbs / full;
+            }
+            setprop("/sim/weight[" ~ i ~ "]/weight-lb", lbs);
+            setprop("/fdm/jsbsim/inertia/pointmass-weight-lbs[" ~ (i + 1) ~ "]", lbs);
+            if (STATION_DRAG_IDX[i] != nil)
+                setprop("/fdm/jsbsim/inertia/pointmass-dragarea-sqft[" ~ STATION_DRAG_IDX[i] ~ "]", cda);
+        }
+    },
 
     _prop_for: func(w) {
         if (w == "AIM-120C")    return "/controls/armament/aim120-count";
@@ -137,6 +185,8 @@ var SMS = {
         setprop("/controls/armament/b61-count",    p.ammo["B61-12 NUKE"]);
         setprop("/controls/armament/gun-rounds",   p.ammo["GAU-22 25mm"]);
         setprop("/controls/armament/loadout-name", p.name);
+        me._load_ammo = me._ammo_now();
+        me._sync_stores();
         me._set_bay(0);
         me.firing_busy = 0;
         # Refill internal fuel to 100% on Ferry/Long-Range preset
@@ -224,6 +274,7 @@ var SMS = {
         }
         rem -= 1;
         setprop(prop, rem);
+        me._sync_stores();
 
         var msg = "";
         if (w == "AIM-120C") {
@@ -372,6 +423,9 @@ var fire_weapon         = func() { SMS.fire(); };
 
 setlistener("/sim/signals/fdm-initialized", func() {
     SMS.init();
+    for (var i = 0; i < 8; i += 1) {
+        setlistener("/sim/weight[" ~ i ~ "]/selected", func() { SMS._sync_stores(); }, 0, 0);
+    }
     setlistener("/sim/ai/aircraft/impact/aim120", func(n) {
         _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "AIM-120C", 8.0, 1);
     }, 0, 0);

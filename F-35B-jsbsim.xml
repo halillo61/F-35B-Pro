@@ -65,6 +65,39 @@
        <z>  10.00 </z>
      </location>
    </pointmass>
+   <!-- Stores: pointmass[1..8] = /sim/weight[0..7]; weights written by SMS._sync_stores() in weapons.nas -->
+   <pointmass name="Station1">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 427 </x><y> -195 </y><z> 23 </z></location>
+   </pointmass>
+   <pointmass name="Station2">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 414 </x><y> -168 </y><z> 12 </z></location>
+   </pointmass>
+   <pointmass name="Station3">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 384 </x><y> -128 </y><z> 8 </z></location>
+   </pointmass>
+   <pointmass name="LeftInternalBay">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 331 </x><y> -30 </y><z> -2 </z></location>
+   </pointmass>
+   <pointmass name="RightInternalBay">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 331 </x><y> 30 </y><z> -2 </z></location>
+   </pointmass>
+   <pointmass name="Station6">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 384 </x><y> 128 </y><z> 8 </z></location>
+   </pointmass>
+   <pointmass name="Station7">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 414 </x><y> 168 </y><z> 12 </z></location>
+   </pointmass>
+   <pointmass name="Station8">
+     <weight unit="LBS"> 0 </weight>
+     <location unit="IN"><x> 427 </x><y> 195 </y><z> 23 </z></location>
+   </pointmass>
  </mass_balance>
 
 
@@ -138,7 +171,7 @@
   <contact type="STRUCTURE" name="RIGHT_WING">
     <location unit="IN">
      <x> 368.52 </x>
-     <y>  17.55 </y>
+     <y>  210.60 </y>
      <z> -15.36 </z>
     </location>
     <static_friction>  0.80 </static_friction>

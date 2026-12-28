@@ -1547,6 +1547,22 @@ var PCD = {
         me._vl_scan_tick = 0;
     },
 
+    _shutdown_armed_t: -99.0,
+
+    # Immediate when parked/taxiing; otherwise needs a second press within 3 s
+    _request_shutdown: func() {
+        var wow = (getprop("/gear/gear[1]/wow") or 0) and (getprop("/gear/gear[2]/wow") or 0);
+        var gs  = getprop("/velocities/groundspeed-kt") or 0.0;
+        var now = getprop("/sim/time/elapsed-sec") or 0.0;
+        if ((wow and gs < 30.0) or now - me._shutdown_armed_t <= 3.0) {
+            me._shutdown_armed_t = -99.0;
+            f35.cold_and_dark();
+        } else {
+            me._shutdown_armed_t = now;
+            screen.log.write("ENGINE SHUTDOWN: press START again within 3 s to confirm!", 1.0, 0.45, 0.2);
+        }
+    },
+
     press_key: func(idx) {
         if (!me.vl_menu_open) {
             # MAIN PCD PAGE SOFTKEYS
@@ -1556,7 +1572,7 @@ var PCD = {
                 setprop("/controls/electric/apu-generator", !(getprop("/controls/electric/apu-generator") or 0));
             } elsif (idx == 2) {
                 if ((getprop("/engines/engine[0]/running") or 0) or (getprop("/controls/engines/engine[0]/cutoff") == 0)) {
-                    f35.cold_and_dark();
+                    me._request_shutdown();
                 } else {
                     f35.autostart();
                 }

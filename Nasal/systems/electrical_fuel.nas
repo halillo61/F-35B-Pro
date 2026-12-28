@@ -23,6 +23,35 @@ var _ready_elapsed = 0.0;
 var _boot_elapsed  = 0.0;
 var _kick_done     = 0;
 
+# ICAWS arbiter: messages written by other systems stay up for ICAWS_HOLD_SEC;
+# a newly raised electrical/engine/fuel caution shows at once.
+var ICAWS_HOLD_SEC  = 8.0;
+var _icaws_shown    = "";
+var _icaws_status   = "";
+var _icaws_hold_end = 0.0;
+
+var _update_icaws = func(status) {
+    var now = getprop("/sim/time/elapsed-sec") or 0.0;
+    var cur = icaws_msg.getValue() or "";
+    var gcas = getprop("/f35/gcas/warning") or 0;
+    if (find("CRASH", cur) == 0 or gcas) {
+        _icaws_shown = cur;
+        _icaws_hold_end = 0.0;
+        return;
+    }
+    if (cur != _icaws_shown) {
+        _icaws_shown = cur;
+        _icaws_hold_end = (cur == "" or cur == "NOMINAL") ? 0.0 : now + ICAWS_HOLD_SEC;
+    }
+    var new_caution = (status != _icaws_status and status != "NOMINAL");
+    _icaws_status = status;
+    if (new_caution or now >= _icaws_hold_end) {
+        icaws_msg.setValue(status);
+        _icaws_shown = status;
+        _icaws_hold_end = 0.0;
+    }
+};
+
 var toggle_fuel_dump = func() {
     var cur = dump_sw.getValue() or 0;
     dump_sw.setBoolValue(!cur);
@@ -215,10 +244,10 @@ var _sys_timer = maketimer(0.20, func() {
 
     # ICAWS alert
     var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0;
-    if (volts < 18.0) icaws_msg.setValue("ELEC BUS OFF");
-    elsif (!run) icaws_msg.setValue("ENG OFF");
-    elsif (fuel < 2000) icaws_msg.setValue("BINGO FUEL");
-    else icaws_msg.setValue("NOMINAL");
+    if (volts < 18.0) _update_icaws("ELEC BUS OFF");
+    elsif (!run) _update_icaws("ENG OFF");
+    elsif (fuel < 2000) _update_icaws("BINGO FUEL");
+    else _update_icaws("NOMINAL");
 });
 
 setlistener("/sim/signals/fdm-initialized", func() {
