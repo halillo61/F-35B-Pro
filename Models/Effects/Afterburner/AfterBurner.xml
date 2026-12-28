@@ -27,7 +27,7 @@
     </condition>
   </animation>
 
-  <!-- Sleek F-16 / Mirage supersonic exhaust proportions: tapered jet with Mach shock diamonds -->
+  <!-- Tapered supersonic jet with Mach shock diamonds -->
   <animation>
     <type>scale</type>
     <object-name>Bounding_box</object-name>
@@ -44,7 +44,7 @@
     <z-factor>1.0</z-factor>
   </animation>
 
-  <!-- JA37-style directional aft exhaust light (natural night glow, subtle in daylight) -->
+  <!-- Directional aft exhaust light (night glow, subtle in daylight) -->
   <light>
     <name>CompositorABLight</name>
     <type>spot</type>

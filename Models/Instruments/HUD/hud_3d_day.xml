@@ -3,7 +3,7 @@
 
 	<path>hud_3d.ac</path>
 
-	<!-- Smooth alpha-blended daylight black HUD (zero alpha-test blobbing!) -->
+	<!-- Alpha-blended black daylight HUD -->
 	<effect>
 		<inherits-from>Aircraft/F-35B-Pro/Models/Instruments/HUD/f35_hud_day</inherits-from>
 		<object-name>hud_glass</object-name>

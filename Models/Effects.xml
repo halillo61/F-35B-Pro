@@ -84,7 +84,7 @@
 		</offsets>
 	</model>
 
-	<!-- Cartoon heat.ac cone removed; realistic volumetric F-16/F135 shader plume is in Models/Engine.xml -->
+	<!-- Exhaust plume shader is in Models/Engine.xml -->
 	
 	<!-- Engine fire & crash fireball anchored at fuselage belly (z=0.25, not floating) -->
 	

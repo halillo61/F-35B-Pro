@@ -1,6 +1,6 @@
 # F-35B-Pro Wide Panoramic Luminous Optical HUD (2048x1024 on real F-35B canopy glass)
 # - Spans full width above the PCD glareshield corners for effortless readability from wide cockpit FOV
-# - Uses Saab JA37 native Effects/hud optical additive shader (hud-brightness=2.6) for crisp glow on golden canopy
+# - Uses the FlightGear Effects/hud additive shader (hud-brightness=2.6)
 # - Master Arm (m) -> Combat Mode (ASE Ring / Gun Pipper / CCIP + Target Box + DLZ + SHOOT)
 # - Pull-Out Arc Auto-GCAS Break-X + PULL UP warning
 # - Golden-Canopy Night Clarity Enhancement
@@ -181,7 +181,7 @@ var HMDS = {
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(34)
             .setColor(c).setText("000");
 
-        # --- 4. LEFT WIDE-SPAN IAS TAPE & DIGITAL BOX (aligned above left PCD corner!) ---
+        # --- 4. LEFT WIDE-SPAN IAS TAPE & DIGITAL BOX (aligned above left PCD corner) ---
         var ias_x = 450.0;
         me.root.createChild("path")
             .moveTo(ias_x, cy - 210).lineTo(ias_x, cy + 210)
@@ -213,7 +213,7 @@ var HMDS = {
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("G  1.0");
 
-        # --- 5. RIGHT WIDE-SPAN ALT TAPE & DIGITAL BOX (aligned above right PCD corner!) ---
+        # --- 5. RIGHT WIDE-SPAN ALT TAPE & DIGITAL BOX (aligned above right PCD corner) ---
         var alt_x = 1598.0;
         me.root.createChild("path")
             .moveTo(alt_x, cy - 210).lineTo(alt_x, cy + 210)

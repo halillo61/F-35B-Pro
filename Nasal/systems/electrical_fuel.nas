@@ -111,7 +111,7 @@ var start_engine = func() {
     # Force idle throttle & parking brake so jet never leaps on ignition
     setprop("/controls/engines/engine[0]/throttle", 0.0);
     setprop("/controls/gear/brake-parking", 1);
-    # Start ONLY main F135-PW-600 (engine[0]); LiftFan/SideFans stay OFF until STOVL!
+    # Start ONLY main F135-PW-600 (engine[0]); LiftFan/SideFans stay OFF until STOVL
     setprop("/controls/engines/engine[0]/cutoff", 0);
     setprop("/controls/engines/engine[0]/starter", 1);
     setprop("/fdm/jsbsim/propulsion/engine[0]/cutoff", 0);
@@ -193,7 +193,7 @@ var _sys_timer = maketimer(0.20, func() {
         setprop("/controls/engines/engine[0]/cutoff", 0);
         setprop("/controls/engines/engine[0]/starter", 1);
 
-        # Guaranteed JSBSim ignition failsafe ONLY for engine[0] (0 = engine 0, NOT -1!)
+        # JSBSim ignition failsafe for engine[0] only (0 = engine 0; -1 would start all)
         if (!_kick_done and _start_elapsed >= 3.2 and n2 < 12.0) {
             _kick_done = 1;
             setprop("/fdm/jsbsim/propulsion/set-running", 0);
@@ -207,7 +207,7 @@ var _sys_timer = maketimer(0.20, func() {
             status_p.setValue(sprintf("ACCELERATING TO IDLE... N2 %2.0f%%", n2));
         }
 
-        # Engine stabilized at idle -> release starter & celebrate ready!
+        # Engine stabilized at idle -> release starter, show ready banner
         if ((run and n2 >= 56.0) or _start_elapsed >= 14.0) {
             if (!run) setprop("/fdm/jsbsim/propulsion/set-running", 0);
             for (var j = 0; j < 4; j += 1) {

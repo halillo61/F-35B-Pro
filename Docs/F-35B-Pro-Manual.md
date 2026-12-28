@@ -2,26 +2,65 @@
 
 ## Kısayollar
 
+Tuşların kaynağı `F-35B-Pro-set.xml` dosyasıdır. Harflerde büyük/küçük ayrımı vardır (`Shift` ile gösterilir).
+
+### Güç ve motor
 | Tuş | İşlev |
 |---|---|
-| `}` | Autostart (`F135-PW-600` + elektrik + sistemler) |
-| `{` | Cold & Dark Shutdown |
-| `Shift+S` | **STOVL Modu** (CTOL ↔ Dikey İniş/Kalkış, <250 kt) |
-| `Shift+H` | **Auto-Hover** (STOVL açıkken dikey hız sönümleme) |
-| `Ctrl+H` | **HMDS** (Kask Vizör HUD) Aç / Kapa |
-| `Ctrl+P` | **PCD** (4 Portallı Dev Kokpit Ekranı) Aç / Kapa |
-| `Ctrl+F` | Fuel Dump (STOVL öncesi ağırlık düşürme) |
-| `Q` / `E` / `R` | APG-81 Radar Mod / Menzil Azalt / Artır |
-| `Ctrl+B` | İç Silah Yuvası Kapakları Aç / Kapa |
-| `Ctrl+M` | Master Arm (SAFE / ARMED) |
+| `}` | Batarya ve elektrik barasını aç (IPP/APU) |
+| `s` | F135-PW-600 motorunu ateşle ve çalıştır |
+| `{` | Cold & Dark Shutdown (havada veya 30 kt üzerinde 3 sn içinde ikinci kez basılmalı) |
+| `Ctrl+F` | Fuel Dump Aç / Kapa |
+
+### STOVL ve uçuş
+| Tuş | İşlev |
+|---|---|
+| `f` | STOVL Modu (CTOL ↔ STOVL, <250 kt) |
+| `d` | Auto-Hover Aç / Kapa |
+| `Shift+D` | Otomatik Dikey İniş (Auto-VL): PCD VL menüsü; aktif inişi iptal eder |
+| `Ctrl+B` | Hava freni Aç / Kapa |
+| `k` / `j` | Hava frenini kademeli aç / kapat |
+| `Delete` | FBW Override Aç / Kapa |
+| `c` | Kanopi Aç / Kapa |
+
+### Ekranlar
+| Tuş | İşlev |
+|---|---|
+| `h` | HMDS / HUD Aç / Kapa |
+| `Shift+H` | HUD Gündüz (siyah) / Gece (yeşil) |
+| `Shift+C` | Kanopi modu: Gold ITO / Gece Görüşü / Tam Şeffaf |
+| `Ctrl+Y` | PCD 2D penceresi Aç / Kapa |
+
+### Radar ve silah
+| Tuş | İşlev |
+|---|---|
+| `r` | APG-81 radar modunu değiştir |
+| `<` / `>` | TSD harita / radar menzilini azalt / artır (5–160 NM) |
+| `m` | Master Arm (SAFE / ARMED) |
+| `q` | Silah seç |
+| `e` | Seçili silahı ateşle (Master Arm gerekir) |
+| `Ctrl+O` | İç silah yuvası kapakları Aç / Kapa |
+
+### Test
+| Tuş | İşlev |
+|---|---|
+| `Shift+T` | QA Flight Test Bench Aç / Kapa |
+
+## Çalıştırma ve Kapatma
+1. `}` ile elektriği aç, BIT testinin bitmesini bekle.
+2. `s` ile motoru çalıştır.
+3. Kapatmak için `{` kullan. Yerde ve 30 kt altında hemen kapanır; diğer durumlarda onay için 3 sn içinde tekrar basılır. Aynı koruma PCD `START` tuşu ve menüdeki Shutdown için de geçerlidir.
 
 ## STOVL Dikey İniş / Kalkış Prosedürü
-1. Hızı **250 kt** altına düşür.
-2. `Shift+S` ile **STOVL** modunu aç (3 saniyede nozul 90° döner, LiftFan devreye girer).
+1. Hızı **180 kt** altına düşür (`f` 250 kt altında kabul edilir, ancak 180 kt üzerinde sistem otomatik olarak CTOL'a döner).
+2. `f` ile **STOVL** modunu aç; nozul 90° döner, LiftFan devreye girer.
 3. Ağır yüklüysen `Ctrl+F` ile fazla yakıtı at (1500 lb rezervde otomatik durur).
-4. `Shift+H` ile **Auto-Hover** aç, gazla yumuşakça alçalıp dikey in.
-5. Normal uçuşa dönmek için hızlanıp `Shift+S` ile **CTOL** moduna geç.
+4. `d` ile **Auto-Hover** aç. %50 gaz irtifayı korur; altı alçalma, üstü tırmanmadır.
+5. Otomatik iniş için `Shift+D` ile VL menüsünü aç ve iniş noktasını seç.
+6. Normal uçuşa dönmek için `d` (Auto-Hover açıksa) veya `f` ile **CTOL** moduna geç.
 
-## PCD Ekranı (`Ctrl+P`)
-- 4 bağımsız portal (**PFD / TSD / ENG / FCR / SMS / CHK**).
-- Herhangi bir portalın üzerine fareyle tıklayarak o portalda gösterilen sayfayı değiştirebilirsin.
+## PCD Ekranı
+- Sol yarı: TSD (topografik harita, havalimanları, temaslar). Sağ yarı: EFI ve ENG / STOVL / SMS.
+- STOVL'da dikey iniş haritası otomatik açılır.
+- Alt sıradaki 8 tuş: `BATT`, `IPP`, `START`, `STOVL`, `VL MENU`, `ARM`, `BAY`, `HMDS`. VL menüsünde işlevleri değişir.
+- `Ctrl+Y` aynı ekranı 2D pencerede açar.

@@ -52,7 +52,7 @@ var toggle_stovl = func() {
 var toggle_hover = func() {
     var stovl = stovl_cmd_prop.getValue() or 0;
     if (!stovl) {
-        # Automatically engage STOVL if below 250 kt so Auto-Hover works in one click!
+        # Automatically engage STOVL if below 250 kt so Auto-Hover works in one click
         var ias = getprop("/velocities/airspeed-kt") or 0;
         if (ias > 250) {
             screen.log.write("AUTO-HOVER INHIBITED: Reduce airspeed below 250 KIAS!", 1, 0.5, 0.2);
@@ -69,7 +69,7 @@ var toggle_hover = func() {
     var nxt = cur ? 0 : 1;
     hover_cmd_prop.setValue(nxt);
     if (!nxt) {
-        # Exit cleanly to CTOL forward flight so nozzle never stays stuck at 90 deg!
+        # Exit cleanly to CTOL forward flight so the nozzle does not stay at 90 deg
         stovl_cmd_prop.setValue(0);
         screen.log.write("F-35B: Auto-Hover Disengaged — Transitioning to CTOL", 0.3, 1.0, 0.5);
     } else {
@@ -128,7 +128,7 @@ var fly_and_land_gps = func(lat, lon, label = "GPS", carrier_idx = -1) {
     }
 };
 
-# Scan ALL airports, individual runways (computed at exact geometric runway center!), helipads,
+# Scan ALL airports, individual runways (at the geometric runway center), helipads,
 # and AI aircraft carriers within 5 NM for the integrated cockpit PCD VL interface.
 var scan_landing_sites_5nm = func(max_nm = 5.0) {
     var sites = [];
@@ -180,7 +180,7 @@ var scan_landing_sites_5nm = func(max_nm = 5.0) {
         }
     }
 
-    # 2. All Airports within max_nm -> list every selectable runway centered at its exact geometric midpoint!
+    # 2. All Airports within max_nm -> list every selectable runway at its geometric midpoint
     var apts = findAirportsWithinRange(max_nm);
     if (apts != nil) {
         foreach (var apt; apts) {
@@ -265,7 +265,7 @@ var land_route_wp = func() {
     fly_and_land_gps(lat, lon, id, -1);
 };
 
-# Popup dialog removed: Shift+D & menu now open the native cockpit PCD VL/STOVL page directly!
+# Shift+D and the menu open the PCD VL/STOVL page
 var toggle_auto_vl = func() {
     var cur = auto_vl_prop.getValue() or 0;
     if (cur > 0.5 or _gps_transit) {
@@ -310,7 +310,7 @@ var _stovl_loop = maketimer(0.05, func() {
     var rud = getprop("/fdm/jsbsim/fcs/rudder-cmd-norm") or 0.0;
     noz_yaw_prop.setValue(rud * blend);
 
-    # User-friendly DJI-style GPS Position Hold + Auto-VL touchdown cutoff
+    # GPS position hold + Auto-VL touchdown cutoff
     var hover_act = getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0;
     var vl_cmd    = auto_vl_prop.getValue() or 0;
     var elev_in   = math.abs(getprop("/fdm/jsbsim/fcs/elevator-cmd-norm") or 0.0);
@@ -338,7 +338,7 @@ var _stovl_loop = maketimer(0.05, func() {
             pos_lock_prop.setBoolValue(1);
         }
         if (_gps_lock_lat != nil) {
-            # Live-track moving AI aircraft carrier deck if landing on a carrier!
+            # Live-track moving AI aircraft carrier deck if landing on a carrier
             if (_gps_carrier_idx >= 0) {
                 var clt = getprop("/ai/models/carrier[" ~ _gps_carrier_idx ~ "]/position/latitude-deg");
                 var cln = getprop("/ai/models/carrier[" ~ _gps_carrier_idx ~ "]/position/longitude-deg");
@@ -393,7 +393,7 @@ var _stovl_loop = maketimer(0.05, func() {
     aug_prop.setBoolValue(ab_on);
     ab_act_prop.setValue(ab_on);
 
-    # Mirage/F-16 style variable-area iris nozzle schedule:
+    # Variable-area iris nozzle schedule:
     # Off/Idle -> open (0.70); MilPower (0.75) -> tightly converged (0.12); Afterburner (0.85..1.0) -> wide open (0.98)
     var noz = 0.70;
     if (run) {
@@ -416,7 +416,7 @@ var _stovl_loop = maketimer(0.05, func() {
     }
     glow_prop.setValue(math.clamp(glow, 0.0, 1.0));
 
-    # Authentic F-16 / Mirage / F135 supersonic Mach shock-diamond afterburner
+    # Afterburner with Mach shock diamonds
     _flicker += 3.4;
     var flk = math.sin(_flicker) * 0.035;
     if (ab_on) {

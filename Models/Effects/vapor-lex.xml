@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <!-- Smooth, continuous F-16-style LEX strake condensation ribbon (zero cotton-ball puffs) -->
+  <!-- Continuous LEX strake condensation ribbon -->
   <particlesystem>
     <name>lex-vapor</name>
     <texture>smoke.png</texture>

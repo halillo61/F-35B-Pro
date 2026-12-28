@@ -3,7 +3,7 @@
 
 	<path>hud_3d.ac</path>
 
-	<!-- Saab JA37 Viggen native optical Effects/hud shader (additive laser projection + crisp phosphor bloom) -->
+	<!-- FlightGear Effects/hud optical shader (additive) -->
 	<effect>
 		<inherits-from>Aircraft/F-35B-Pro/Models/Instruments/HUD/f35_hud</inherits-from>
 		<object-name>hud_glass</object-name>

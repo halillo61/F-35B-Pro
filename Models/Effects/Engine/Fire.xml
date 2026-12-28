@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <PropertyList>
 
-  <!-- Layer 1: Initial Crash Impact Fireball Burst (1.8s radial incandescent blast, soft smoke.png = zero squares) -->
+  <!-- Layer 1: Initial Crash Impact Fireball Burst (1.8s radial incandescent blast, soft smoke.png) -->
   <particlesystem>
     <name>CrashFireballBurst</name>
     <texture>../smoke.png</texture>
@@ -90,7 +90,7 @@
     <program><fluid>air</fluid><gravity type="bool">true</gravity><wind type="bool">true</wind></program>
   </particlesystem>
 
-  <!-- Layer 3: Organic Feathery Wreck Fuel Fire Core (soft smoke.png, zero blocky cards) -->
+  <!-- Layer 3: Wreck fuel fire core (soft smoke.png) -->
   <particlesystem>
     <name>CrashFire</name>
     <texture>../smoke.png</texture>

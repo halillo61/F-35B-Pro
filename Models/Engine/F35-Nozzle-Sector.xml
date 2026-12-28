@@ -2,7 +2,7 @@
 <PropertyList>
   <path>F35-Nozzle-Sector.ac</path>
 
-  <!-- Dış Titanyum Yapraklar (us1): Birebir F-16 nozul dış kaplama ayarları -->
+  <!-- Dış Titanyum Yapraklar (us1): dış kaplama ayarları -->
   <effect>
     <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
     <parameters>

@@ -217,7 +217,7 @@
     <offsets><x-m>6.36</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
   </model>
 
-  <!-- Innerer Flammenkern: startet am Flameholder (x=4.92), damit das Feuer aus der Tiefe kommt -->
+  <!-- Inner flame core: starts at the flameholder (x=4.92) so the fire comes from inside the duct -->
   <model>
     <name>plumeCore</name>
     <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurnerCore.xml</path>

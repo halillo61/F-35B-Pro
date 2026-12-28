@@ -77,7 +77,7 @@
 			<autopilot>
 				<path>Aircraft/F-35B-Pro/Systems/autopilot.xml</path>
 			</autopilot>
-			<!-- F-16-style structural wing response, driven by JSBSim loads -->
+			<!-- Structural wing response, driven by JSBSim loads -->
 			<wingflexer include="Systems/f35-wingflexer.xml"/>
 			<autopilot n="1">
 				<name>F-35B wing flex property rules</name>
@@ -247,15 +247,15 @@
 			</opt>
 			<opt>
 				<name>AIM-120 + MK-82</name>
-				<lbs>688</lbs>
+				<lbs>835</lbs>
 			</opt>
 			<opt>
 				<name>AIM-120 + GBU-12</name>
-				<lbs>688</lbs>
+				<lbs>835</lbs>
 			</opt>
 			<opt>
 				<name>AIM-120 + GBU-16</name>
-				<lbs>1188</lbs>
+				<lbs>1335</lbs>
 			</opt>
 		</weight>
 
@@ -277,15 +277,15 @@
 			</opt>
 			<opt>
 				<name>AIM-120 + MK-82</name>
-				<lbs>688</lbs>
+				<lbs>835</lbs>
 			</opt>
 			<opt>
 				<name>AIM-120 + GBU-12</name>
-				<lbs>688</lbs>
+				<lbs>835</lbs>
 			</opt>
 			<opt>
 				<name>AIM-120 + GBU-16</name>
-				<lbs>1188</lbs>
+				<lbs>1335</lbs>
 			</opt>
 		</weight>
 
@@ -404,7 +404,7 @@
 					</item>
 					<item>
 						<label>Cold &amp; Dark Shutdown ({)</label>
-						<binding><command>nasal</command><script>f35.shutdown();</script></binding>
+						<binding><command>nasal</command><script>f35.PCD._request_shutdown();</script></binding>
 					</item>
 					<item>
 						<label>Toggle STOVL Mode (f)</label>
@@ -518,7 +518,6 @@
 			<minimized type="bool" archive="y">false</minimized>
 			<selected type="int">3</selected>
 
-			<!-- inicio en pruebas -->
 			<enabled type="bool">true</enabled>
 			<az-field type="double">120</az-field>
 			<range type="double">150</range>
@@ -533,28 +532,6 @@
 
 		</radar>
 
-
-		<radar2>
-			<sweep-width-m type="double">0.0844</sweep-width-m>
-			<range-width-m type="double">0.0846</range-width-m>
-			<radius-ppi-display-m type="double">0.0846</radius-ppi-display-m>
-			<hud-eye-dist-m type="double">0.6705</hud-eye-dist-m>
-			<hud-radius-m type="double">0.071</hud-radius-m>
-		</radar2>
-
-		<radar-awg-9>
-			<ccm-mode-spl type="bool">false</ccm-mode-spl>
-			<ccm-mode-alt-dhf type="bool">false</ccm-mode-alt-dhf>
-			<ccm-mode-trs type="bool">false</ccm-mode-trs>
-			<display-rdr type="bool">true</display-rdr>
-			<display-ir type="bool">false</display-ir>
-			<display-iff type="bool">false</display-iff>
-			<mode type="string">PDS</mode> <!-- PDS, RWS, TWS, PDSTT, PSTT, VSL -->
-			<ant-trk-light type="bool">false</ant-trk-light>
-			<rd-rot-light type="bool">false</rd-rot-light>
-			<jat-light type="bool">false</jat-light>
-			<irot-light type="bool">false</irot-light>
-		</radar-awg-9>
 
 		<!--
 			<transponder>
@@ -579,11 +556,7 @@
 				</modes>
 			</transponder>
 		-->
-		<!--en pruebas fin -->
 
-		<MDEF>
-			<subsystem-selected type="string">aids</subsystem-selected>
-		</MDEF>
 		<magnetic-compass>
 			<bookmark-heading-deg type="double">43.0</bookmark-heading-deg>
 		</magnetic-compass>
@@ -633,7 +606,7 @@
 		</efis>
 	</instrumentation>
 
-	<!-- set up control properties for YASim -->
+	<!-- initial control properties -->
 	<controls>
 		<engines>
 			<engine n="0">
@@ -694,7 +667,7 @@
 			<key n="123">
 				<name>{</name>
 				<desc>F-35B Pro Cold &amp; Dark Shutdown</desc>
-				<binding><command>nasal</command><script>f35.shutdown();</script></binding>
+				<binding><command>nasal</command><script>f35.PCD._request_shutdown();</script></binding>
 			</key>
 			<key n="99">
 				<name>c</name>
@@ -874,19 +847,11 @@
 		</aar>
 
 
-		<radardist>
-			<file>Aircraft/Instruments-3d/radardist/radardist.nas</file>
-		</radardist>
-
 		<enav>
 			<file>Aircraft/F-35B-Pro/Nasal/enav.nas</file>
 		</enav>
 
 
-
-		<terrain-map>
-			<file>Aircraft/F-35B-Pro/Nasal/terrain-map.nas</file>
-		</terrain-map>
 
 		<!--
 		<low>

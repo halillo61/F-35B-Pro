@@ -1,6 +1,6 @@
 # F-35B-Pro Realistic Flight Physics, G-Load Pressure, Auto-GCAS & Structural Damage
-# - Heavy G-force physical head sink / seat pressure + smooth native greyout/blackout (zero annoying buzzing!)
-# - Real pull-out arc Auto-GCAS (Ground Collision Avoidance) Break-X + PULL UP alert up to 8,000 ft AGL
+# - G-force head sink / seat pressure + native greyout/blackout
+# - Pull-out arc Auto-GCAS (Ground Collision Avoidance) Break-X + PULL UP alert up to 8,000 ft AGL
 # - Refined runway concrete-slab thumps & hydraulic touchdown jolt
 
 var DAMAGE = {
@@ -214,7 +214,7 @@ var DAMAGE = {
             return;
         }
 
-        # 2. F-35 / F-16 Pull-Out Arc Auto-GCAS (reliable up to 8,000 ft AGL in high-speed dives!)
+        # 2. Pull-out arc Auto-GCAS warning (up to 8,000 ft AGL)
         var gcas_warn = 0;
         if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.agl_ft < 8000.0 and d.ias > 100.0 and d.vs_fpm < -1000.0) {
             var sink_fps = -d.vs_fpm / 60.0;
@@ -321,7 +321,7 @@ var DAMAGE = {
         setprop("/f35/effects/tip-vortex-scale", me.tip_vap);
 
         # 5. Pure-Delta Cockpit G-Force, Real Longitudinal Accel/Decel & Organic Stress Buffet
-        #    (Additive delta mode: 100% compatible with msfs_mouse head-lean & dynamic head motion!)
+        #    (Additive delta mode: compatible with msfs_mouse head-lean & dynamic head motion)
         if ((getprop("/sim/current-view/view-number") or 0) == 0) {
             # Smooth physical G-load vertical head compression into ejection seat (+G pushes down, -G lifts up)
             var target_g_sink = 0.0;
@@ -394,7 +394,7 @@ var DAMAGE = {
                     vib_y += sy * me.stall_amp * 0.85;
                 }
             } else {
-                # Natural F-16-calibrated runway tire rumble (~0.5 mm) & soft concrete slab joint feel
+                # Runway tire rumble (~0.5 mm) & soft concrete slab joint feel
                 me.vib_amp *= 0.7;
                 me.stall_amp *= 0.6;
                 var gs_mps = d.gs * 0.51444;

@@ -2,7 +2,7 @@
 <PropertyList>
   <path>null.ac</path>
 
-  <!-- Missile / Bomb Impact Fireball (F-16 style, high visibility) -->
+  <!-- Missile / Bomb Impact Fireball -->
   <particlesystem>
     <name>ExplosionFireball</name>
     <texture>smoke.png</texture>

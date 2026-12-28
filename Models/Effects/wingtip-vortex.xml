@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <!-- F-16 / F-15 / F-14B proven wingtip condensation trail: 141-byte radial vapour.png, 3500 pps, 5.5% alpha -->
+  <!-- Wingtip condensation trail: radial vapour.png, 3500 pps, 5.5% alpha -->
   <particlesystem>
     <name>wingtip-condensation-trail</name>
     <texture>Vapour/tiptrail-vapour.png</texture>

@@ -26,7 +26,7 @@
     </condition>
   </animation>
 
-  <!-- Kurzer, fester Flammenkern: ~1.5 m lang, ~0.40 m Radius; beginnt am Flameholder und läuft durch die Düse -->
+  <!-- Short solid flame core: ~1.5 m long, ~0.40 m radius; starts at the flameholder and runs through the nozzle -->
   <animation>
     <type>scale</type>
     <object-name>Bounding_box</object-name>

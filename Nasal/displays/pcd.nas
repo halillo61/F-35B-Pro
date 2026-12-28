@@ -1036,7 +1036,7 @@ var PCD = {
         var cam_cy = cam_y0 + cam_h * 0.5;
 
         var agl_m = math.max(d.agl_ft * 0.3048, 0.0);
-        # Dynamic zoom: closer to ground = sharper zoom right under wheels!
+        # Dynamic zoom: closer to ground = tighter zoom
         var half_span_m = math.clamp(agl_m * 1.15, 50.0, 320.0);
         var px_per_m_x  = (cam_w * 0.5) / half_span_m;
         var px_per_m_y  = (cam_h * 0.5) / (half_span_m * (cam_h / cam_w));
@@ -1054,8 +1054,8 @@ var PCD = {
         var c_info = geodinfo(lat, lon);
         var ref_elev = (c_info != nil) ? c_info[0] : (d.alt_ft * 0.3048 - agl_m);
 
-        # Sample 2 rows per tick (13 rows -> full refresh every ~0.35s, zero FPS hit!)
-        # Calm high-clarity tactical landing tones (flat ground stays dark & uncluttered; hazards & runways stand out!)
+        # Sample 2 rows per tick (13 rows -> full refresh every ~0.35s)
+        # Flat ground stays dark; hazards and runways stand out
         var flir_cols = [
             [0.03, 0.10, 0.24], # 0: WATER (deep navy)
             [0.14, 0.25, 0.22], # 1: RUNWAY / TARMAC (sleek tarmac slate)
@@ -1224,7 +1224,7 @@ var PCD = {
         ui.hvr_td_line.reset().moveTo(cam_cx, cam_cy).lineTo(td_x, td_y);
         ui.hvr_td_g.setTranslation(td_x, td_y);
 
-        # Check exact ground surface at predicted touchdown coordinate!
+        # Check exact ground surface at predicted touchdown coordinate
         var td_dN = td_fwd_m * cosH - td_rgt_m * sinH;
         var td_dE = td_fwd_m * sinH + td_rgt_m * cosH;
         var td_res = me._classify_geod(geodinfo(lat + td_dN / m_per_deg_lat, lon + td_dE / m_per_deg_lon), ref_elev, 12.0);
@@ -1549,7 +1549,7 @@ var PCD = {
 
     _shutdown_armed_t: -99.0,
 
-    # Immediate when parked/taxiing; otherwise needs a second press within 3 s
+    # Immediate when parked/taxiing; otherwise the shutdown command must be repeated within 3 s (START key, { key, menu)
     _request_shutdown: func() {
         var wow = (getprop("/gear/gear[1]/wow") or 0) and (getprop("/gear/gear[2]/wow") or 0);
         var gs  = getprop("/velocities/groundspeed-kt") or 0.0;
@@ -1559,7 +1559,7 @@ var PCD = {
             f35.cold_and_dark();
         } else {
             me._shutdown_armed_t = now;
-            screen.log.write("ENGINE SHUTDOWN: press START again within 3 s to confirm!", 1.0, 0.45, 0.2);
+            screen.log.write("ENGINE SHUTDOWN: repeat the shutdown command within 3 s to confirm!", 1.0, 0.45, 0.2);
         }
     },
 

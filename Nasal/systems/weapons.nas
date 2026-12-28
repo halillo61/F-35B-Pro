@@ -117,7 +117,7 @@ var STORES = {
     "AIM-120 + GBU-12": { parts: [["aim120", 335], ["bomb", 500]],   cda: 0 },
     "AIM-120 + GBU-16": { parts: [["aim120", 335], ["bomb", 1000]],  cda: 0 },
 };
-# /sim/weight[n] -> pointmass-dragarea index (F-16 numbering in F-35B-jsbsim.xml, 5 = centreline); nil = internal bay
+# /sim/weight[n] -> pointmass-dragarea index (pylon numbering in F-35B-jsbsim.xml, 5 = centreline); nil = internal bay
 var STATION_DRAG_IDX = [1, 2, 3, nil, nil, 7, 8, 9];
 
 var SMS = {
@@ -336,7 +336,7 @@ var SMS = {
         }
         var w = me.weapons[me.wpn_idx];
         var rem = getprop(me._prop_for(w)) or 0;
-        # Check ammo BEFORE opening bay doors!
+        # Check ammo before opening bay doors
         if (rem <= 0) {
             gui.popupTip(w ~ ": EMPTY! Press 'q' or change Mission Loadout.");
             screen.log.write("F-35B SMS: " ~ w ~ " EMPTY — bay doors kept closed.", 1.0, 0.45, 0.2);
@@ -398,7 +398,7 @@ var open_loadout_dialog = func() {
     }
 };
 
-# 3D Impact Explosion & Bullet Hit Listeners (F-16 style, with valid null.ac root)
+# 3D Impact Explosion & Bullet Hit Listeners
 var _last_bullet_fx = 0.0;
 var _spawn_impact_fx = func(node, effect_xml, label, duration, log_msg) {
     var path = (node != nil) ? (node.getValue() or "") : "";
