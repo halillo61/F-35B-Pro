@@ -333,14 +333,14 @@ var HMDS = {
         var nxt = math.mod(cur + 1, 3);
         setprop("/f35/canopy-tint-mode", nxt);
         var msgs = [
-            "CANOPY [1/3]: GOLD ITO (DEFAULT)",
-            "CANOPY [2/3]: NIGHT VISION (DAY-CLEAR)",
-            "CANOPY [3/3]: FULL CLEAR (NO TINT)"
+            "CANOPY [1/3]: CLEAR (DEFAULT)",
+            "CANOPY [2/3]: SMOKED TINT",
+            "CANOPY [3/3]: NIGHT VISION (DAY-CLEAR)"
         ];
         var cols = [
-            [1.0, 0.85, 0.35],
-            [0.35, 1.0, 0.70],
-            [0.80, 0.95, 1.0]
+            [0.80, 0.95, 1.0],
+            [0.85, 0.78, 0.65],
+            [0.35, 1.0, 0.70]
         ];
         gui.popupTip(msgs[nxt]);
         screen.log.write("F-35B " ~ msgs[nxt], cols[nxt][0], cols[nxt][1], cols[nxt][2]);
@@ -353,7 +353,7 @@ var HMDS = {
         # Mode 0 = Gold ITO (original, no ALS filter)
         # Mode 1 = High-detail near-daylight Night Vision (negative gamma lifts shadows in filters-ALS.frag; cockpit panels excluded via f35_cockpit_unfiltered)
         # Mode 2 = Full Clear / Glassless (no yellow canopy inside, no ALS filter)
-        if (mode == 1 and is_internal) {
+        if (mode == 2 and is_internal) {
             var sun_rad = getprop("/sim/time/sun-angle-rad") or 0.0;
             var night_f = math.clamp((sun_rad - 1.38) / 0.22, 0.0, 1.0);
             setprop("/sim/rendering/als-filters/use-filtering", 1);

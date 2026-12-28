@@ -672,20 +672,20 @@ var PCD = {
         var c_mode = getprop("/f35/canopy-tint-mode") or 0;
         if (me.ui3d.visor_btn != nil) {
             if (c_mode == 0) {
-                me.ui3d.visor_btn.setColorFill(0.20, 0.15, 0.03, 1.0);
-                me.ui3d.visor_btn.setColor(0.95, 0.78, 0.22, 0.95);
-                me.ui3d.visor_txt.setColor(1.0, 0.88, 0.35, 1.0);
-                me.ui3d.visor_txt.setText("VISOR: GOLD");
-            } elsif (c_mode == 1) {
-                me.ui3d.visor_btn.setColorFill(0.03, 0.18, 0.12, 1.0);
-                me.ui3d.visor_btn.setColor(0.25, 1.0, 0.60, 0.95);
-                me.ui3d.visor_txt.setColor(0.45, 1.0, 0.75, 1.0);
-                me.ui3d.visor_txt.setText("VISOR: NVG");
-            } else {
                 me.ui3d.visor_btn.setColorFill(0.06, 0.12, 0.18, 1.0);
                 me.ui3d.visor_btn.setColor(0.55, 0.85, 1.0, 0.95);
                 me.ui3d.visor_txt.setColor(0.82, 0.96, 1.0, 1.0);
                 me.ui3d.visor_txt.setText("VISOR: CLR");
+            } elsif (c_mode == 1) {
+                me.ui3d.visor_btn.setColorFill(0.18, 0.15, 0.11, 1.0);
+                me.ui3d.visor_btn.setColor(0.78, 0.72, 0.60, 0.95);
+                me.ui3d.visor_txt.setColor(0.92, 0.86, 0.74, 1.0);
+                me.ui3d.visor_txt.setText("VISOR: TINT");
+            } else {
+                me.ui3d.visor_btn.setColorFill(0.03, 0.18, 0.12, 1.0);
+                me.ui3d.visor_btn.setColor(0.25, 1.0, 0.60, 0.95);
+                me.ui3d.visor_txt.setColor(0.45, 1.0, 0.75, 1.0);
+                me.ui3d.visor_txt.setText("VISOR: NVG");
             }
         }
 

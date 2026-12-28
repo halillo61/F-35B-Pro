@@ -225,7 +225,7 @@
 				<not><property>/sim/current-view/internal</property></not>
 				<equals>
 					<property>/f35/canopy-tint-mode</property>
-					<value>0</value>
+					<value>1</value>
 				</equals>
 			</or>
 		</condition>
