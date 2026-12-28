@@ -128,7 +128,7 @@
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0.416</dep></entry>
 			<entry><ind>0.34</ind><dep>0.416</dep></entry>
-			<entry><ind>0.62</ind><dep>0.28</dep></entry>
+			<entry><ind>0.52</ind><dep>0.00</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
 		<axis><x>0.153</x><y>0.237</y><z>0.305</z></axis>
@@ -143,7 +143,7 @@
 		<interpolation>
 			<entry><ind>0.00</ind><dep>42.45</dep></entry>
 			<entry><ind>0.34</ind><dep>42.45</dep></entry>
-			<entry><ind>0.62</ind><dep>21.2</dep></entry>
+			<entry><ind>0.52</ind><dep>0.00</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -162,7 +162,7 @@
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>90</dep></entry>
-			<entry><ind>0.34</ind><dep>90</dep></entry>
+			<entry><ind>0.52</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -197,7 +197,7 @@
 		<interpolation>
 			<entry><ind>0.00</ind><dep>0.416</dep></entry>
 			<entry><ind>0.34</ind><dep>0.416</dep></entry>
-			<entry><ind>0.62</ind><dep>0.28</dep></entry>
+			<entry><ind>0.52</ind><dep>0.00</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
 		<axis><x>0.153</x><y>-0.237</y><z>0.305</z></axis>
@@ -212,7 +212,7 @@
 		<interpolation>
 			<entry><ind>0.00</ind><dep>-42.45</dep></entry>
 			<entry><ind>0.34</ind><dep>-42.45</dep></entry>
-			<entry><ind>0.62</ind><dep>-21.2</dep></entry>
+			<entry><ind>0.52</ind><dep>0.00</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -231,7 +231,7 @@
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
 			<entry><ind>0.00</ind><dep>90</dep></entry>
-			<entry><ind>0.34</ind><dep>90</dep></entry>
+			<entry><ind>0.52</ind><dep>90</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
