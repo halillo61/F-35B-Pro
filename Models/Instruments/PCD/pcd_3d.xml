@@ -394,6 +394,49 @@
       <binding><command>set-tooltip</command><tooltip-id>ufcp-sb</tooltip-id><label>Speedbrake Toggle (Ctrl+B / k / j)</label></binding>
     </hovered>
   </animation>
+
+  <!-- Live 3-LED Landing Gear Position Lights (direct property bindings) -->
+  <animation>
+    <type>select</type>
+    <object-name>gear_light_N</object-name>
+    <condition><greater-than><property>gear/gear[0]/position-norm</property><value>0.99</value></greater-than></condition>
+  </animation>
+  <animation>
+    <type>select</type>
+    <object-name>gear_light_L</object-name>
+    <condition><greater-than><property>gear/gear[1]/position-norm</property><value>0.99</value></greater-than></condition>
+  </animation>
+  <animation>
+    <type>select</type>
+    <object-name>gear_light_R</object-name>
+    <condition><greater-than><property>gear/gear[2]/position-norm</property><value>0.99</value></greater-than></condition>
+  </animation>
+  <animation>
+    <type>select</type>
+    <object-name>gear_caution_led</object-name>
+    <condition>
+      <and>
+        <greater-than><property>gear/gear[0]/position-norm</property><value>0.01</value></greater-than>
+        <less-than><property>gear/gear[0]/position-norm</property><value>0.99</value></less-than>
+      </and>
+    </condition>
+  </animation>
+
+  <!-- Right Aux Panel: Red-Guarded Auto Recovery Switch (direct autopilot/wing-level toggle) -->
+  <animation>
+    <type>pick</type>
+    <object-name>sw_auto_recovery</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>sw-auto-rec</tooltip-id><label>Auto Recovery / Hover Level</label></binding>
+    </hovered>
+  </animation>
+
 </PropertyList>
 
 
