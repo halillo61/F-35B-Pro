@@ -191,8 +191,8 @@ var SMS = {
         me.firing_busy = 0;
         # Refill internal fuel to 100% on Ferry/Long-Range preset
         if (find("Ferry", p.name) >= 0 or find("Long-Range", p.name) >= 0) {
-            setprop("/consumables/fuel/tank[0]/level-lbs", 6750.0);
-            setprop("/consumables/fuel/tank[1]/level-lbs", 6750.0);
+            setprop("/consumables/fuel/tank[0]/level-lbs", 6550.0);
+            setprop("/consumables/fuel/tank[1]/level-lbs", 6550.0);
         }
         # Select first available weapon with ammo > 0
         me.wpn_idx = 0;

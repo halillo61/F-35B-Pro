@@ -24,6 +24,7 @@ var glow_prop         = props.globals.getNode("/f35/engine/reheat-glow", 1);
 var ab_act_prop       = props.globals.getNode("/f35/engine/ab-active", 1);
 var ab_scl_prop       = props.globals.getNode("/f35/engine/ab-scale", 1);
 var _flicker          = 0.0;
+var HOVER_MAX_LBS     = 39500.0;   # 40,500 lb vertical thrust minus control margin (sea level)
 
 var toggle_stovl = func() {
     var cur = stovl_cmd_prop.getValue() or 0;
@@ -76,6 +77,9 @@ var toggle_hover = func() {
         _gps_lock_lat = nil;
         _gps_lock_lon = nil;
         auto_vl_prop.setValue(0);
+        var gross = getprop("/fdm/jsbsim/inertia/weight-lbs") or 0;
+        if (gross > HOVER_MAX_LBS)
+            screen.log.write(sprintf("TOO HEAVY TO HOVER: %.0f lb, max %.0f lb - dump fuel (Ctrl+F)", gross, HOVER_MAX_LBS), 1, 0.5, 0.2);
         screen.log.write("F-35B: AUTO-HOVER ENGAGED (Stick Center = Auto GPS Lock | Shift+D = Auto-VL)", 0.2, 1.0, 0.8);
     }
 };
@@ -300,6 +304,9 @@ var _stovl_loop = maketimer(0.05, func() {
         hover_cmd_prop.setValue(0);
         screen.log.write("F-35B: Airspeed > 180 KIAS — Auto-Transition to CTOL", 0.3, 0.95, 1.0);
     }
+    if ((hover_cmd_prop.getValue() or 0) > 0.5 and (getprop("/fdm/jsbsim/inertia/weight-lbs") or 0) > HOVER_MAX_LBS)
+        ICAWS.set("hover-weight", ICAWS.CAUTION, "HOVER WEIGHT", 4);
+    else ICAWS.clear("hover-weight");
     var n2    = getprop("/engines/engine[0]/n2") or 0.0;
     var run   = (getprop("/engines/engine[0]/running") or 0) and (n2 > 45.0);
 

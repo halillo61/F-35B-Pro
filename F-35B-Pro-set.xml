@@ -811,7 +811,7 @@
 	</input>
 
 	<limits>
-		<max-positive-g>9</max-positive-g>
+		<max-positive-g>7</max-positive-g>
 		<max-negative-g>-3</max-negative-g>
 	</limits>
 

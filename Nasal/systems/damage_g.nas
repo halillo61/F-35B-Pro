@@ -238,14 +238,14 @@ var DAMAGE = {
         }
         me._gcas_prev = gcas_warn;
 
-        # 3. Structural Over-G Protection & Airframe Failure (reinforced 15G / -7G envelope)
-        if (d.g_load > 11.5 or d.g_load < -4.5) {
+        # 3. Structural Over-G Protection & Airframe Failure (limit 7.0 / -3 G, structural failure at 1.5x: 10.5 / -4.5 G)
+        if (d.g_load > 8.0 or d.g_load < -3.3) {
             me.over_g_sec += dt;
             if (me.over_g_sec > 0.35 and me.over_g_sec < 0.42) {
                 ICAWS.set("over-g", ICAWS.CAUTION, sprintf("OVER-G WARN (%.1fG)", d.g_load), 4, 8.0);
                 screen.log.write(sprintf("F-35B OVER-G WARNING: %.1f G!", d.g_load), 1.0, 0.65, 0.1);
             }
-            if ((d.g_load > 15.0 or d.g_load < -7.0) and me.over_g_sec > 0.6) {
+            if ((d.g_load > 10.5 or d.g_load < -4.5) and me.over_g_sec > 0.6) {
                 me.airframe_damaged = 1;
                 me._trigger_crash(sprintf("STRUCTURAL FAILURE (%.1f G)", d.g_load));
                 return;
@@ -266,7 +266,7 @@ var DAMAGE = {
             me.gear_over_sec = 0.0;
         }
 
-        if (d.ias > 820.0 or d.mach > 1.65) {
+        if (d.ias > 820.0 or d.mach > 1.62) {
             me.vne_sec += dt;
             if (me.vne_sec > 1.0 and math.mod(int(me.vne_sec * 20), 40) == 0) {
                 ICAWS.set("vne", ICAWS.CAUTION, "OVERSPEED VNE", 4, 4.0);

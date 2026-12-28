@@ -16,7 +16,7 @@
         <note>
           The real F-35 aerodynamic database is not public. All coefficients are engineering estimates
           derived from the public wind tunnel data (NASA TP-1538) (scaled to F-35B geometry/mass) and tuned to
-          published performance figures (9 g sporty combat envelope, ~50 deg AoA limit, 324 deg/s roll rate, Mach 1.6 limit).
+          published performance figures (7 g limit, ~50 deg AoA limit, 324 deg/s roll rate, Mach 1.6 limit).
         </note>
     </fileheader>
 
@@ -302,8 +302,8 @@
      <y>  40.00 </y>
      <z> -15.36 </z>
             </location>
-            <capacity unit="LBS"> 6750 </capacity>
-            <contents unit="LBS"> 6750 </contents>
+            <capacity unit="LBS"> 6550 </capacity>
+            <contents unit="LBS"> 6550 </contents>
         </tank>
         <tank type="FUEL">    <!-- Internal Right Tank (100% full at startup) -->
             <location unit="IN">
@@ -311,8 +311,8 @@
      <y> -40.00 </y>
      <z> -15.36 </z>
             </location>
-            <capacity unit="LBS"> 6750 </capacity>
-            <contents unit="LBS"> 6750 </contents>
+            <capacity unit="LBS"> 6550 </capacity>
+            <contents unit="LBS"> 6550 </contents>
         </tank>
     </propulsion>
 
@@ -969,10 +969,11 @@
 
         <switch name="fcs/fly-by-wire/pitch/g-limit-clip">
             <description>
-                9G combat envelope (8.3 command + 1G level = ~9.0-9.3G crisp pull).
+                F-35B 7.0 G limit. The loop settles about 0.4 G below command + 1 G,
+                so 6.35 gives 6.8-7.0 G at full aft stick.
             </description>
-            <default value="8.3"/>
-            <test logic="OR" value="8.3">
+            <default value="6.35"/>
+            <test logic="OR" value="6.35">
                 fcs/fly-by-wire/ada189675 == 1
             </test>
         </switch>
@@ -3673,11 +3674,21 @@
             </function>
         </fcs_function>
 
+        <pure_gain name="fcs/fadec-throttle-dry">
+            <input>fcs/fadec-throttle</input>
+            <gain>1.0</gain>
+            <clipto><min>0.0</min><max>1.0</max></clipto>
+        </pure_gain>
+
         <!-- Auto-Hover overrides main engine throttle cleanly; otherwise FADEC CTOL/STOVL -->
         <switch name="throttle-pos-norm">
             <default value="fcs/fadec-throttle"/>
             <test value="fcs/hover-throttle-out">
                 fcs/auto-hover-active GT 0.5
+            </test>
+            <!-- No afterburner with the LiftFan engaged: full throttle = military power -->
+            <test value="fcs/fadec-throttle-dry">
+                fcs/stovl-blend GT 0.15
             </test>
             <output>fcs/throttle-pos-norm</output>
         </switch>
@@ -3934,9 +3945,10 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
 1.2522 0.0467
 1.3642 0.0420
 1.5143 0.0380
-1.6824 0.0351
-1.8416 0.0333
-2.0000 0.0323
+1.6000 0.0384
+1.6824 0.0400
+1.8416 0.0430
+2.0000 0.0460
                   </tableData>
               </table>
               <table name="table/CDwave_sb">

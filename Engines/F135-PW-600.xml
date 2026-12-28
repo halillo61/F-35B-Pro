@@ -6,14 +6,14 @@
   Inputs:
     name:           F135-PW-600
     type:           turbine
-    thrust:         43000 lb
+    thrust:         38000 lb (26000 lb dry)
     augmented?      yes
     injected?       no
 -->
 
 <turbine_engine name="F135-PW-600">
-  <milthrust> 28000.0 </milthrust>
-  <maxthrust> 58000.0 </maxthrust>
+  <milthrust> 26000.0 </milthrust>
+  <maxthrust> 38000.0 </maxthrust>
   <bypassratio>     0.38 </bypassratio>
   <tsfc>            0.886 </tsfc>
   <atsfc>           1.7 </atsfc>

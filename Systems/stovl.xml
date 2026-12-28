@@ -84,8 +84,14 @@
     </switch>
 
     <!-- JSBSim PID trigger: 0 = integrate, < 0 = reset to 0 -->
+    <!-- > 0 = hold: no wind-up while the engine is already at full power and more lift is asked for -->
     <switch name="fcs/hover-pid-trigger">
       <default value="-1"/>
+      <test logic="AND" value="1">
+        fcs/auto-hover-active GT 0.5
+        fcs/hover-auto-thr GE 0.999
+        fcs/hover-vs-err-fps GT 0.0
+      </test>
       <test value="0">
         fcs/auto-hover-active GT 0.5
       </test>
@@ -264,10 +270,33 @@
       <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
 
+    <!-- Throttle that carries the current weight: lift = 40500 lb * (0.0488 + 0.9512 * thr^2) at sea level -->
+    <fcs_function name="fcs/hover-trim-thr">
+      <function>
+        <pow>
+          <max>
+            <quotient>
+              <difference>
+                <quotient>
+                  <property>inertia/weight-lbs</property>
+                  <value>40500.0</value>
+                </quotient>
+                <value>0.0488</value>
+              </difference>
+              <value>0.9512</value>
+            </quotient>
+            <value>0.04</value>
+          </max>
+          <value>0.5</value>
+        </pow>
+      </function>
+      <clipto><min>0.20</min><max>1.00</max></clipto>
+    </fcs_function>
+
     <fcs_function name="fcs/hover-auto-thr">
       <function>
         <sum>
-          <value>0.78</value>
+          <property>fcs/hover-trim-thr</property>
           <property>fcs/hover-vs-pid</property>
         </sum>
       </function>
@@ -403,6 +432,19 @@
       </function>
     </fcs_function>
 
+    <!-- Lift budget at military power (26000 lb * 0.97 bleed = 25220 lb): 3BSM 25220 + LiftFan 10790
+         + Roll Posts 2 x 2245 = 40500 lb. 3BSM/LiftFan split is set by the pitch moment balance. -->
+    <fcs_function name="fcs/roll-post-base-lbs">
+      <function>
+        <product>
+          <property>propulsion/engine[0]/thrust-lbs</property>
+          <value>0.0890</value>
+        </product>
+      </function>
+      <clipto><min>0.0</min><max>2300.0</max></clipto>
+    </fcs_function>
+
+    <!-- Limited to the base flow: roll control moves lift from one post to the other, total stays constant -->
     <fcs_function name="fcs/roll-post-diff-lbs">
       <function>
         <product>
@@ -419,7 +461,7 @@
           </sum>
         </product>
       </function>
-      <clipto><min>-6500.0</min><max>6500.0</max></clipto>
+      <clipto><min>-fcs/roll-post-base-lbs</min><max>fcs/roll-post-base-lbs</max></clipto>
     </fcs_function>
 
     <!-- Right & Left Roll Posts (on CG x=368.52 in -> pure vertical lift + instant roll authority) -->
@@ -428,15 +470,12 @@
         <product>
           <property>fcs/stovl-blend</property>
           <difference>
-            <product>
-              <property>fcs/stovl-eff-throttle</property>
-              <value>15000.0</value>
-            </product>
+            <property>fcs/roll-post-base-lbs</property>
             <property>fcs/roll-post-diff-lbs</property>
           </difference>
         </product>
       </function>
-      <clipto><min>0.0</min><max>19000.0</max></clipto>
+      <clipto><min>0.0</min><max>4600.0</max></clipto>
       <output>external_reactions/stovl_roll_right/magnitude</output>
     </fcs_function>
 
@@ -445,15 +484,12 @@
         <product>
           <property>fcs/stovl-blend</property>
           <sum>
-            <product>
-              <property>fcs/stovl-eff-throttle</property>
-              <value>15000.0</value>
-            </product>
+            <property>fcs/roll-post-base-lbs</property>
             <property>fcs/roll-post-diff-lbs</property>
           </sum>
         </product>
       </function>
-      <clipto><min>0.0</min><max>19000.0</max></clipto>
+      <clipto><min>0.0</min><max>4600.0</max></clipto>
       <output>external_reactions/stovl_roll_left/magnitude</output>
     </fcs_function>
 

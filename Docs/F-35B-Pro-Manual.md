@@ -54,7 +54,7 @@ Tuşların kaynağı `F-35B-Pro-set.xml` dosyasıdır. Harflerde büyük/küçü
 ## STOVL Dikey İniş / Kalkış Prosedürü
 1. Hızı **180 kt** altına düşür (`f` 250 kt altında kabul edilir, ancak 180 kt üzerinde sistem otomatik olarak CTOL'a döner).
 2. `f` ile **STOVL** modunu aç; nozul 90° döner, LiftFan devreye girer.
-3. Ağır yüklüysen `Ctrl+F` ile fazla yakıtı at (1500 lb rezervde otomatik durur).
+3. Dikey itki 40.500 lb: hover için toplam ağırlık **39.500 lb** altında olmalı (tam yakıtla hover olmaz, `HOVER WEIGHT` uyarısı çıkar). `Ctrl+F` ile yakıt at (1500 lb rezervde otomatik durur).
 4. `d` ile **Auto-Hover** aç. %50 gaz irtifayı korur; altı alçalma, üstü tırmanmadır.
 5. Otomatik iniş için `Shift+D` ile VL menüsünü aç ve iniş noktasını seç.
 6. Normal uçuşa dönmek için `d` (Auto-Hover açıksa) veya `f` ile **CTOL** moduna geç.
