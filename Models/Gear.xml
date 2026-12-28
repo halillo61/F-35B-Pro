@@ -126,12 +126,12 @@
 		<object-name>gear3.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.415</dep></entry>
-			<entry><ind>0.34</ind><dep>0.415</dep></entry>
+			<entry><ind>0.00</ind><dep>0.416</dep></entry>
+			<entry><ind>0.34</ind><dep>0.416</dep></entry>
 			<entry><ind>0.62</ind><dep>0.28</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0.10</x><y>0.18</y><z>0.36</z></axis>
+		<axis><x>0.153</x><y>0.237</y><z>0.305</z></axis>
 	</animation>
 
 	<animation>
@@ -141,9 +141,9 @@
 		<object-name>gear3.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>60</dep></entry>
-			<entry><ind>0.34</ind><dep>60</dep></entry>
-			<entry><ind>0.62</ind><dep>30</dep></entry>
+			<entry><ind>0.00</ind><dep>42.45</dep></entry>
+			<entry><ind>0.34</ind><dep>42.45</dep></entry>
+			<entry><ind>0.62</ind><dep>21.2</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -195,12 +195,12 @@
 		<object-name>gear3.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.415</dep></entry>
-			<entry><ind>0.34</ind><dep>0.415</dep></entry>
+			<entry><ind>0.00</ind><dep>0.416</dep></entry>
+			<entry><ind>0.34</ind><dep>0.416</dep></entry>
 			<entry><ind>0.62</ind><dep>0.28</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0.10</x><y>-0.18</y><z>0.36</z></axis>
+		<axis><x>0.153</x><y>-0.237</y><z>0.305</z></axis>
 	</animation>
 
 	<animation>
@@ -210,9 +210,9 @@
 		<object-name>gear3.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>-60</dep></entry>
-			<entry><ind>0.34</ind><dep>-60</dep></entry>
-			<entry><ind>0.62</ind><dep>-30</dep></entry>
+			<entry><ind>0.00</ind><dep>-42.45</dep></entry>
+			<entry><ind>0.34</ind><dep>-42.45</dep></entry>
+			<entry><ind>0.62</ind><dep>-21.2</dep></entry>
 			<entry><ind>1.00</ind><dep>0</dep></entry>
 		</interpolation>
 		<center>
@@ -325,11 +325,11 @@
 		<type>spin</type>
 		<object-name>wheel.L</object-name>
 		<property>gear/gear[1]/rollspeed-ms</property>
-		<factor>31.8</factor>
+		<factor>24.2</factor>
 		<center>
 			<x-m> 1.754</x-m>
 			<y-m>-1.843</y-m>
-			<z-m>-1.698</z-m>
+			<z-m>-1.603</z-m>
 		</center>
 		<axis><x>0</x><y>-1</y><z>0</z></axis>
 	</animation>
@@ -338,11 +338,11 @@
 		<type>spin</type>
 		<object-name>wheel.R</object-name>
 		<property>gear/gear[2]/rollspeed-ms</property>
-		<factor>31.8</factor>
+		<factor>24.2</factor>
 		<center>
 			<x-m> 1.754</x-m>
 			<y-m> 1.843</y-m>
-			<z-m>-1.698</z-m>
+			<z-m>-1.603</z-m>
 		</center>
 		<axis><x>0</x><y>-1</y><z>0</z></axis>
 	</animation>
