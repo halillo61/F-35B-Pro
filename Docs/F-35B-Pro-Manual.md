@@ -62,5 +62,7 @@ Tuşların kaynağı `F-35B-Pro-set.xml` dosyasıdır. Harflerde büyük/küçü
 ## PCD Ekranı
 - Sol yarı: TSD (topografik harita, havalimanları, temaslar). Sağ yarı: EFI ve ENG / STOVL / SMS.
 - STOVL'da dikey iniş haritası otomatik açılır.
+- Üst soldaki ICAWS satırı en öncelikli uyarıyı gösterir (Warning kırmızı, Caution sarı); `+N` bekleyen uyarı sayısı, `[MC]` Master Caution. Onaylamak için satıra dokun veya menüden *Acknowledge Master Caution* seç.
+- Temaslar APG-81 radarından gelir: burundan ±60° ve seçili menzil içi. `STBY` modunda temas gösterilmez.
 - Alt sıradaki 8 tuş: `BATT`, `IPP`, `START`, `STOVL`, `VL MENU`, `ARM`, `BAY`, `HMDS`. VL menüsünde işlevleri değişir.
 - `Ctrl+Y` aynı ekranı 2D pencerede açar.

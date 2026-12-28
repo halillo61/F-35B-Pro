@@ -133,7 +133,7 @@ var DAMAGE = {
         setprop("/f35/effects/vapor-r", 0.94);
         setprop("/f35/effects/vapor-g", 0.96);
         setprop("/f35/effects/vapor-b", 1.00);
-        setprop("/f35/icaws/msg", "NOMINAL");
+        foreach (var id; ["crash", "gcas", "stall", "over-g", "vne", "hard-landing", "gear-overspeed"]) ICAWS.clear(id);
     },
 
     _trigger_crash: func(reason) {
@@ -160,7 +160,9 @@ var DAMAGE = {
         setprop("/controls/flight/speedbrake", 1.0);
         setprop("/controls/gear/brake-left", 1.0);
         setprop("/controls/gear/brake-right", 1.0);
-        setprop("/f35/icaws/msg", "CRASH: " ~ reason);
+        ICAWS.clear("gcas");
+        ICAWS.clear("stall");
+        ICAWS.set("crash", ICAWS.WARNING, "CRASH: " ~ reason, 9);
         screen.log.write("F-35B CRASH: " ~ reason, 1.0, 0.2, 0.1);
         gui.popupTip("CRASH: " ~ reason, 6.0);
         # End initial fireball/spark burst after 1.8s; keep wreck fire & black smoke burning
@@ -193,7 +195,7 @@ var DAMAGE = {
                 me._trigger_crash(sprintf("HARD IMPACT (VS %.0f FPM)", me.last_vs_fpm));
             } elsif (me.last_vs_fpm < -1300.0) {
                 me.gear_damaged = 1;
-                setprop("/f35/icaws/msg", "HARD LANDING - GEAR INSPECT");
+                ICAWS.set("hard-landing", ICAWS.CAUTION, "HARD LANDING - GEAR INSPECT", 2);
                 screen.log.write(sprintf("F-35B HARD LANDING (%.0f fpm) - Landing gear stressed!", me.last_vs_fpm), 1.0, 0.7, 0.1);
             }
         }
@@ -222,10 +224,15 @@ var DAMAGE = {
             var h_warn = sink_fps * 3.5 + (sink_fps * sink_fps) / 160.0 + 200.0;
             if (d.agl_ft < h_warn or (!d.gear_down and d.agl_ft < 350.0 and d.vs_fpm < -1200.0)) {
                 gcas_warn = 1;
-                setprop("/f35/icaws/msg", "PULL UP — TERRAIN");
             }
         }
         setprop("/f35/gcas/warning", gcas_warn);
+        if (gcas_warn) ICAWS.set("gcas", ICAWS.WARNING, "PULL UP — TERRAIN", 8);
+        else ICAWS.clear("gcas");
+
+        # 2b. Low-speed stall warning (wing-borne flight only: hover is slow by design)
+        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.ias < 90.0) ICAWS.set("stall", ICAWS.WARNING, "STALL", 7);
+        else ICAWS.clear("stall");
         if (gcas_warn and !me._gcas_prev) {
             screen.log.write("GCAS WARNING: PULL UP — TERRAIN!", 1.0, 0.20, 0.15);
         }
@@ -235,7 +242,7 @@ var DAMAGE = {
         if (d.g_load > 11.5 or d.g_load < -4.5) {
             me.over_g_sec += dt;
             if (me.over_g_sec > 0.35 and me.over_g_sec < 0.42) {
-                setprop("/f35/icaws/msg", sprintf("OVER-G WARN (%.1fG)", d.g_load));
+                ICAWS.set("over-g", ICAWS.CAUTION, sprintf("OVER-G WARN (%.1fG)", d.g_load), 4, 8.0);
                 screen.log.write(sprintf("F-35B OVER-G WARNING: %.1f G!", d.g_load), 1.0, 0.65, 0.1);
             }
             if ((d.g_load > 15.0 or d.g_load < -7.0) and me.over_g_sec > 0.6) {
@@ -252,7 +259,7 @@ var DAMAGE = {
             me.gear_over_sec += dt;
             if (me.gear_over_sec > 2.0 and !me.gear_damaged) {
                 me.gear_damaged = 1;
-                setprop("/f35/icaws/msg", "GEAR OVERSPEED DAMAGE");
+                ICAWS.set("gear-overspeed", ICAWS.CAUTION, "GEAR OVERSPEED DAMAGE", 2);
                 screen.log.write(sprintf("F-35B GEAR OVERSPEED (%.0f kt) - Gear doors damaged!", d.ias), 1.0, 0.5, 0.1);
             }
         } else {
@@ -262,7 +269,7 @@ var DAMAGE = {
         if (d.ias > 820.0 or d.mach > 1.65) {
             me.vne_sec += dt;
             if (me.vne_sec > 1.0 and math.mod(int(me.vne_sec * 20), 40) == 0) {
-                setprop("/f35/icaws/msg", "OVERSPEED VNE");
+                ICAWS.set("vne", ICAWS.CAUTION, "OVERSPEED VNE", 4, 4.0);
                 screen.log.write(sprintf("F-35B OVERSPEED: %.0f KIAS / M %.2f!", d.ias, d.mach), 1.0, 0.35, 0.1);
             }
         } else {

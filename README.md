@@ -22,7 +22,7 @@ A high-fidelity, modern FlightGear 2024.1+ (Compositor) F-35B Lightning II featu
 | `s` | Ignition & Start F135-PW-600 Engine |
 | `{` | Cold & Dark Shutdown |
 | `Shift+B` | Toggle Parking Brake |
-| `f` | Toggle STOVL Mode (< 185 KIAS) |
+| `f` | Toggle STOVL Mode (< 250 KIAS) |
 | `d` | Toggle Auto-Hover (50% Throttle = Hold Alt; press again for CTOL) |
 | `h` / `Shift+H` | Toggle Canopy HUD ON/OFF / Switch Day (Black) ↔ Night (Green) |
 | `m` / `q` / `e` | Master Arm / Cycle Weapon / Fire Weapon |
@@ -37,7 +37,8 @@ A high-fidelity, modern FlightGear 2024.1+ (Compositor) F-35B Lightning II featu
 
 ## Authors & Credits
 - **Halil Atas** (`halillo61`) — F-35B Pro overhaul (JSBSim STOVL/Auto-Hover control laws, Canvas 20×8" PCD & Standby SFD, canopy-projected optical HUD, Auto-GCAS, Cold & Dark electrical/IPP/F135 systems, 3BSM curved STOVL nozzle & FlightGear 2024.1+ Compositor effects).
-- **Original FGAddon F-35B Authors** — Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, and Gary Brown (base 3D airframe, liveries, and original FGAddon package; with upstream JSBSim F-16 aero heritage from Erik Hofman and Nikolai V. Chr.).
+- **Original FGAddon F-35B Authors** — Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, and Gary Brown (base 3D airframe, liveries, and original FGAddon package; with upstream JSBSim aero heritage from Erik Hofman and Nikolai V. Chr.).
+- Third-party sources and their authors: see [CREDITS.md](CREDITS.md).
 
 ## License
 GNU General Public License v2.0 or later (GPL-2.0-or-later) — compatible with FlightGear FGAddon.

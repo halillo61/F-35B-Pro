@@ -13,7 +13,6 @@ var gen_sw    = props.globals.getNode("/controls/electric/engine[0]/generator", 
 var ipp_sw    = props.globals.getNode("/systems/f35/ipp-running", 1);
 var bus_v     = props.globals.getNode("/systems/electrical/outputs/main-bus-v", 1);
 var dump_sw   = props.globals.getNode("/controls/fuel/dump-valve", 1);
-var icaws_msg = props.globals.getNode("/f35/icaws/msg", 1);
 var stage_p   = props.globals.getNode("/systems/f35/startup-stage", 1);
 var status_p  = props.globals.getNode("/systems/f35/startup-status", 1);
 var boot_pct  = props.globals.getNode("/systems/f35/boot-progress", 1);
@@ -23,34 +22,92 @@ var _ready_elapsed = 0.0;
 var _boot_elapsed  = 0.0;
 var _kick_done     = 0;
 
-# ICAWS arbiter: messages written by other systems stay up for ICAWS_HOLD_SEC;
-# a newly raised electrical/engine/fuel caution shows at once.
-var ICAWS_HOLD_SEC  = 8.0;
-var _icaws_shown    = "";
-var _icaws_status   = "";
-var _icaws_hold_end = 0.0;
+# ICAWS alert queue: WARNING > CAUTION > ADVISORY.
+# Within a level the higher prio wins, then the newest. Other systems only call
+# ICAWS.set(id, level, text, prio, hold_sec) and ICAWS.clear(id); /f35/icaws/* is output only.
+#   /f35/icaws/msg, level (0-3), count, queue/alert[n]   what the displays show
+#   /f35/icaws/master-warning                            a WARNING is active
+#   /f35/icaws/master-caution                            latched by a new CAUTION until acknowledged or gone
+#   /f35/icaws/audio/pull-up, audio/stall                one voice at a time (GCAS before stall)
+var ICAWS = {
+    ADVISORY: 1,
+    CAUTION: 2,
+    WARNING: 3,
+    QUEUE_MAX: 8,
+    _alerts: {},
+    _seq: 0,
 
-var _update_icaws = func(status) {
-    var now = getprop("/sim/time/elapsed-sec") or 0.0;
-    var cur = icaws_msg.getValue() or "";
-    var gcas = getprop("/f35/gcas/warning") or 0;
-    if (find("CRASH", cur) == 0 or gcas) {
-        _icaws_shown = cur;
-        _icaws_hold_end = 0.0;
-        return;
-    }
-    if (cur != _icaws_shown) {
-        _icaws_shown = cur;
-        _icaws_hold_end = (cur == "" or cur == "NOMINAL") ? 0.0 : now + ICAWS_HOLD_SEC;
-    }
-    var new_caution = (status != _icaws_status and status != "NOMINAL");
-    _icaws_status = status;
-    if (new_caution or now >= _icaws_hold_end) {
-        icaws_msg.setValue(status);
-        _icaws_shown = status;
-        _icaws_hold_end = 0.0;
-    }
+    # hold_sec > 0: the alert removes itself after that time; 0: it stays until clear()
+    set: func(id, level, text, prio = 0, hold_sec = 0) {
+        var until = hold_sec > 0 ? (getprop("/sim/time/elapsed-sec") or 0.0) + hold_sec : 0.0;
+        var a = contains(me._alerts, id) ? me._alerts[id] : nil;
+        if (a != nil and a.level == level and a.text == text) {
+            a.until = until;
+            return;
+        }
+        var raised = (a == nil or level > a.level);
+        me._seq += 1;
+        me._alerts[id] = { id: id, level: level, text: text, prio: prio, until: until, seq: raised ? me._seq : a.seq };
+        if (raised and level == me.CAUTION) setprop("/f35/icaws/master-caution", 1);
+        me._publish();
+    },
+
+    clear: func(id) {
+        if (!contains(me._alerts, id)) return;
+        delete(me._alerts, id);
+        me._publish();
+    },
+
+    is_active: func(id) {
+        return contains(me._alerts, id);
+    },
+
+    acknowledge: func() {
+        setprop("/f35/icaws/master-caution", 0);
+    },
+
+    # Drop alerts whose hold time is over
+    expire: func() {
+        var now = getprop("/sim/time/elapsed-sec") or 0.0;
+        var changed = 0;
+        foreach (var id; keys(me._alerts)) {
+            var u = me._alerts[id].until;
+            if (u > 0 and now >= u) {
+                delete(me._alerts, id);
+                changed = 1;
+            }
+        }
+        if (changed) me._publish();
+    },
+
+    _publish: func() {
+        var q = [];
+        foreach (var id; keys(me._alerts)) append(q, me._alerts[id]);
+        q = sort(q, func(a, b) {
+            if (a.level != b.level) return b.level - a.level;
+            if (a.prio != b.prio) return b.prio - a.prio;
+            return b.seq - a.seq;
+        });
+        var cautions = 0;
+        foreach (var a; q) if (a.level == me.CAUTION) cautions += 1;
+
+        setprop("/f35/icaws/msg", size(q) ? q[0].text : "NOMINAL");
+        setprop("/f35/icaws/level", size(q) ? q[0].level : 0);
+        setprop("/f35/icaws/count", size(q));
+        for (var i = 0; i < me.QUEUE_MAX; i += 1) {
+            var base = "/f35/icaws/queue/alert[" ~ i ~ "]/";
+            setprop(base ~ "text", i < size(q) ? q[i].text : "");
+            setprop(base ~ "level", i < size(q) ? q[i].level : 0);
+        }
+        setprop("/f35/icaws/master-warning", size(q) and q[0].level == me.WARNING ? 1 : 0);
+        if (!cautions) setprop("/f35/icaws/master-caution", 0);
+
+        var pull_up = me.is_active("gcas");
+        setprop("/f35/icaws/audio/pull-up", pull_up ? 1 : 0);
+        setprop("/f35/icaws/audio/stall", (!pull_up and me.is_active("stall")) ? 1 : 0);
+    },
 };
+ICAWS._publish();
 
 var toggle_fuel_dump = func() {
     var cur = dump_sw.getValue() or 0;
@@ -242,12 +299,17 @@ var _sys_timer = maketimer(0.20, func() {
         }
     }
 
-    # ICAWS alert
+    # ICAWS: electrical / engine / fuel alerts
     var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0;
-    if (volts < 18.0) _update_icaws("ELEC BUS OFF");
-    elsif (!run) _update_icaws("ENG OFF");
-    elsif (fuel < 2000) _update_icaws("BINGO FUEL");
-    else _update_icaws("NOMINAL");
+    var on_gnd = getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow") or 0;
+    # Parked cold & dark is a normal state, not a caution
+    if (volts < 18.0) ICAWS.set("elec-bus", (on_gnd and st == 0) ? ICAWS.ADVISORY : ICAWS.CAUTION, "ELEC BUS OFF", 5);
+    else ICAWS.clear("elec-bus");
+    if (!run) ICAWS.set("eng-off", on_gnd ? ICAWS.ADVISORY : ICAWS.WARNING, "ENG OFF", 4);
+    else ICAWS.clear("eng-off");
+    if (fuel < 2000) ICAWS.set("bingo", ICAWS.CAUTION, "BINGO FUEL", 3);
+    else ICAWS.clear("bingo");
+    ICAWS.expire();
 });
 
 setlistener("/sim/signals/fdm-initialized", func() {

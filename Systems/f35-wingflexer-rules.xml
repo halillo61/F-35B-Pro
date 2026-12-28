@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PropertyList>
-  <!-- Damp and cap the F-16 Wingflexer spring response for the shorter-span F-35B. -->
+  <!-- Damp and cap the Wingflexer spring response for the shorter-span F-35B. -->
   <filter>
     <type>gain</type>
     <gain>1.0</gain>

@@ -83,7 +83,7 @@ var PCD = {
             append(ui.apts, { g: ag, t: at });
         }
 
-        # Pre-allocated live AI/MP radar contact markers (8 slots: triangle + callsign)
+        # Pre-allocated APG-81 contact markers (8 slots: triangle + callsign)
         ui.tgts = [];
         for (var ti = 0; ti < 8; ti += 1) {
             var tg = tsd_clip.createChild("group").setVisible(0);
@@ -185,6 +185,7 @@ var PCD = {
             .setTranslation(12, 15).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
             .setColor(0.25, 1.0, 0.45, 1.0).setText("ICAWS: NOMINAL");
+        ui.top_left.addEventListener("click", func(e) { ICAWS.acknowledge(); }); # master caution reset
         ui.top_mid = root.createChild("text")
             .setTranslation(512, 15).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
@@ -541,28 +542,13 @@ var PCD = {
 
     _update_targets: func(lat, lon, hdg_deg, rng_nm) {
         var shown = 0;
-        var ai_root = props.globals.getNode("/ai/models");
-        if (ai_root != nil) {
-            foreach (var kind; ["aircraft", "multiplayer"]) {
-                foreach (var n; ai_root.getChildren(kind)) {
-                    if (shown >= size(me.ui3d.tgts)) break;
-                    var valid = n.getNode("valid");
-                    if (valid != nil and !valid.getValue()) continue;
-                    var tlat = n.getNode("position/latitude-deg");
-                    var tlon = n.getNode("position/longitude-deg");
-                    if (tlat == nil or tlon == nil) continue;
-                    var la = tlat.getValue();
-                    var lo = tlon.getValue();
-                    if (la == nil or lo == nil) continue;
-                    var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, la, lo);
-                    if (xy == nil) continue;
-                    var cs = n.getNode("callsign");
-                    var lbl = (cs != nil and cs.getValue() != nil and cs.getValue() != "") ? cs.getValue() : "TRK";
-                    me.ui3d.tgts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
-                    me.ui3d.tgts[shown].t.setText(lbl);
-                    shown += 1;
-                }
-            }
+        foreach (var c; APG81.contacts) {
+            if (shown >= size(me.ui3d.tgts)) break;
+            var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, c.lat, c.lon);
+            if (xy == nil) continue;
+            me.ui3d.tgts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
+            me.ui3d.tgts[shown].t.setText(c.cs);
+            shown += 1;
         }
         for (var j = shown; j < size(me.ui3d.tgts); j += 1) {
             me.ui3d.tgts[j].g.setVisible(0);
@@ -591,7 +577,12 @@ var PCD = {
         var icaws = getprop("/f35/icaws/msg") or "NOMINAL";
 
         # Top Bar
-        me.ui3d.top_left.setText("ICAWS: " ~ icaws);
+        var ic_lvl = getprop("/f35/icaws/level") or 0;
+        var ic_more = (getprop("/f35/icaws/count") or 0) - 1;
+        me.ui3d.top_left.setText((getprop("/f35/icaws/master-caution") ? "[MC] " : "") ~ "ICAWS: " ~ icaws ~ (ic_more > 0 ? " +" ~ ic_more : ""));
+        if (ic_lvl == 3) me.ui3d.top_left.setColor(1.0, 0.25, 0.2, 1.0);
+        elsif (ic_lvl == 2) me.ui3d.top_left.setColor(1.0, 0.75, 0.15, 1.0);
+        else me.ui3d.top_left.setColor(0.25, 1.0, 0.45, 1.0);
         me.ui3d.top_mid.setText(sprintf("F-35B PRO | %s | %.1fV", stovl_s, d.bus_volts));
         me.ui3d.top_right.setText(sprintf("FUEL %3.0f%% (%5d lb)", fuel_pct * 100.0, int(d.fuel_lbs)));
 

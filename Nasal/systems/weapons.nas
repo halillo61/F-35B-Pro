@@ -313,7 +313,7 @@ var SMS = {
         }
 
         setprop("/controls/armament/last-event", msg);
-        setprop("/f35/icaws/msg", msg);
+        ICAWS.set("sms", ICAWS.ADVISORY, msg, 0, 8.0);
         screen.log.write("F-35B SMS: " ~ msg, 1.0, 0.55, 0.15);
         gui.popupTip(msg, 3.0);
 

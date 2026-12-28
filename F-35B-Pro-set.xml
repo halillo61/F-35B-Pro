@@ -435,6 +435,10 @@
 						<binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
 					</item>
 					<item>
+						<label>Acknowledge Master Caution</label>
+						<binding><command>nasal</command><script>f35.ICAWS.acknowledge();</script></binding>
+					</item>
+					<item>
 						<label>QA Flight Test Bench (Shift+T)</label>
 						<binding><command>nasal</command><script>f35.QA_BENCH.toggle();</script></binding>
 					</item>
@@ -851,13 +855,6 @@
 			<file>Aircraft/F-35B-Pro/Nasal/enav.nas</file>
 		</enav>
 
-
-
-		<!--
-		<low>
-			<file>Aircraft/F-35B-Pro/Nasal/low.nas</file>
-		</low>
-		-->
 	</nasal>
 
 	<f35>

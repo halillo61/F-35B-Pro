@@ -2,7 +2,7 @@
 
 <!-- 
      ************************************************************************
-     Tecnam P92 Echo
+     Light effect (source: CREDITS.md)
      January 2012 created by Clément de l'Hamaide : http://equipe-flightgear.forumactif.com/u115
      ************************************************************************
 -->
@@ -76,7 +76,7 @@
   </animation>
 
   <model>
-    <path>Aircraft/T38/Models/Effects/lightsR/NavLightLPlate.xml</path>
+    <path>Aircraft/F-35B-Pro/Models/Effects/lightsR/NavLightLPlate.xml</path>
   </model>
 
 <!-- If you need to change scale of the light source, use and adapt : -->

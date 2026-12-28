@@ -5,17 +5,17 @@
     xsi:noNamespaceSchemaLocation="http://jsbsim.sourceforge.net/JSBSim.xsd">
 
     <fileheader>
-        <author> F-GTUX from Erik Hofman F-16 and aeromatic; flight dynamics reworked 2026 </author>
+        <author> F-GTUX, based on work by Erik Hofman and Nikolai V. Chr., and aeromatic; flight dynamics reworked 2026 (sources: CREDITS.md) </author>
         <filecreationdate> 2011-10-15 </filecreationdate>
         <version> 2.0 </version>
         <license>
          <licenseName>GPL (General Public License)</licenseName>
          <licenseURL>http://www.gnu.org/licenses/gpl.html</licenseURL>
         </license>
-        <description> Models a F-35B. F-16 Block 15 control laws (AD-A055417 / AD-A189675 / TP-1538) and TP-1538 based aerodynamics (N. V. Chr.), rescaled to F-35B. </description>
+        <description> Models a F-35B. Control laws from AD-A055417 / AD-A189675 / TP-1538 and TP-1538 based aerodynamics (N. V. Chr.), rescaled to F-35B. See CREDITS.md. </description>
         <note>
           The real F-35 aerodynamic database is not public. All coefficients are engineering estimates
-          derived from the public F-16 wind tunnel data (scaled to F-35B geometry/mass) and tuned to
+          derived from the public wind tunnel data (NASA TP-1538) (scaled to F-35B geometry/mass) and tuned to
           published performance figures (9 g sporty combat envelope, ~50 deg AoA limit, 324 deg/s roll rate, Mach 1.6 limit).
         </note>
     </fileheader>
@@ -336,8 +336,8 @@
     </external_reactions>
 
 
-    <flight_control name="F-35B FLCS (F-16 Block 15 control laws)">
-    <!-- Systems that exist on the F-16 but not here: fixed to "powered / serviceable" values -->
+    <flight_control name="F-35B FLCS">
+    <!-- Systems the source control laws expect but that are not modelled here: fixed to "powered / serviceable" values -->
     <property value="28">elec/bus/flcc/a</property>
     <property value="28">elec/bus/flcc/b</property>
     <property value="28">elec/bus/flcc/c</property>
@@ -368,8 +368,8 @@
     <property value="0">autoflight/roll/roll-rate-demand</property>
     <property value="0">fcs/fly-by-wire/control-c-selector</property>
     <property value="1">fcs/fly-by-wire/enable-control-c</property>
-    <property value="1">/f16/fcs/le-flaps-switch</property>
-    <property value="0">/f16/engine/cutoff-release-lever</property>
+    <property value="1">/f35/fcs/le-flaps-switch</property>
+    <property value="0">/f35/engine/cutoff-release-lever</property>
     <property value="0">fcs/canopy-engage</property>
     <property value="0">fcs/throttle1</property>
     <property value="0">fcs/throttle2</property>
@@ -390,7 +390,7 @@
 
     <channel execrate="1" name="FLCS alpha scaling">
         <pure_gain name="fcs/fly-by-wire/alpha-flcs">
-            <description>Alpha seen by the F-16 derived control laws (scaled: F-35 is cleared to a higher AoA)</description>
+            <description>Alpha seen by the control laws (scaled: F-35 is cleared to a higher AoA)</description>
             <input>aero/alpha-deg</input>
             <gain>0.85</gain>
         </pure_gain>
@@ -859,10 +859,10 @@
 
         <switch name="fcs/fly-by-wire/pitch/trim-cmd">
             <description>
-                GR1F-16CJ-1 page 1-135
+                Flight manual (CREDITS.md) page 1-135
                 With both main wheel speeds at 60 knots groundspeed
                 or greater, pitch trim automatically centers.
-                GR1F-16CJ-1 page 1-120
+                Flight manual (CREDITS.md) page 1-120
                 DBU - Pitch trim centering at wheel spin-up is inoperative
             </description>
             <default value="/controls/flight/elevator-trim"/>
@@ -969,7 +969,7 @@
 
         <switch name="fcs/fly-by-wire/pitch/g-limit-clip">
             <description>
-                F-16 Block 50 9G combat envelope (8.3 command + 1G level = ~9.0-9.3G crisp pull).
+                9G combat envelope (8.3 command + 1G level = ~9.0-9.3G crisp pull).
             </description>
             <default value="8.3"/>
             <test logic="OR" value="8.3">
@@ -1009,10 +1009,10 @@
 
         <switch name="fcs/fly-by-wire/pitch/alpha-indicated">
             <description>
-                GR1F-16CJ-1 page 1-137
+                Flight manual (CREDITS.md) page 1-137
                 When NLG WOW occurs, all AOA indications are based on
                 zero degrees.
-                GR1F-16CJ-1 page 1-120
+                Flight manual (CREDITS.md) page 1-120
                 DBU - AOA indications do not set to zero and random AOA
                 indications are possible in gusty wind conditions
                 with NLG WOW.
@@ -1114,7 +1114,7 @@
 
         <switch name="fcs/fly-by-wire/control-c-actual">
             <description>
-                GR1F-16CJ-1 page 120
+                Flight manual (CREDITS.md) page 120
                 DBU - There is no roll rate input to the AOA limiter.
             </description>
             <default value="fcs/fly-by-wire/enable-control-c"/>
@@ -1170,7 +1170,7 @@
 
         <switch name="fcs/fly-by-wire/pitch/enable-cat-III">
             <description>
-                GR1F-16CJ-1 page 120
+                Flight manual (CREDITS.md) page 120
                 DBU - Stick commands are essentially CAT III limited.
             </description>
             <default value="fcs/fly-by-wire/enable-cat-III"/>
@@ -1445,7 +1445,7 @@
                 approach, hence that test.
 
                 LJQC: This part not exist in Analog or Digital FLCS.
-                1F-16CJ-1: Pitch rate command until 10 deg AOA.
+                Flight manual (CREDITS.md): Pitch rate command until 10 deg AOA.
             </description>
             <default value="0"/>
             <test logic="AND" value="1.0">
@@ -2019,11 +2019,10 @@
           </range>
         </aerosurface_scale>
 
-        <fcs_function name="fcs/fly-by-wire/pitch/block15-horz-tail-factor">
+        <fcs_function name="fcs/fly-by-wire/pitch/horz-tail-area-factor">
             <description>
-                Block-15 and above had the horizontal tail surface enlarged
-                by 25% for better control. This data does not factor that in
-                so do it ourselves.
+                The horizontal tail is 25% larger than in the wind tunnel
+                data. The data does not factor that in, so do it here.
 
                 Basically larger value will make the deep stall worse.
             </description>
@@ -2225,7 +2224,7 @@
 
         <switch name="fcs/fly-by-wire/roll/max-cmd-roll-rate">
             <description>
-                GR1F-16CJ-1 page 120
+                Flight manual (CREDITS.md) page 120
                 DBU - Maximum roll rate command is a constant 167 degrees per second.
                 LJQC: According to 189675, 167deg/s is a direct overriding limit by roll rate command limiter, instead of applying a 0.542208 gain.
             </description>
@@ -2288,7 +2287,7 @@
 
         <switch name="fcs/fly-by-wire/roll/enable-cat-III">
             <description>
-                GR1F-16CJ-1 page 120
+                Flight manual (CREDITS.md) page 120
                 DBU - Maximum roll rate command is a constant 167 degrees per second.
             </description>
             <default value="fcs/fly-by-wire/enable-cat-III"/>
@@ -2852,7 +2851,7 @@
 
         <switch name="fcs/fly-by-wire/yaw/enable-cat-III">
             <description>
-                GR1F-16CJ-1 page 120
+                Flight manual (CREDITS.md) page 120
                 DBU - Rudder pedal commands are essentially CAT I limited.
             </description>
             <default value="fcs/fly-by-wire/enable-cat-III"/>
@@ -3174,7 +3173,7 @@
 
         <fcs_function name="fcs/fly-by-wire/lef/qcps-ratio-simplified">
             <description>
-                GR1F-16CJ-1 Page 1-121
+                Flight manual (CREDITS.md) Page 1-121
                 DBU - LEF scheduling is simplified and optimized for a
                 cruise condition at approximately 20,000 feet MSL.
             </description>
@@ -3214,13 +3213,13 @@
 
         <switch name="fcs/fly-by-wire/lef/cmd-pos-elec">
             <description>
-                GR1F-16CJ-1 page 1-127
+                Flight manual (CREDITS.md) page 1-127
                 When operating on standby gains, the LEF's are at
                 zero degrees with the LG handle in UP and the ALT
                 FLAPS switch in NORM. The LEF's deflect 15
                 degrees down with the LG handle in DN or the ALT
                 FLAPS switch in EXTEND.
-                GR1F-16CJ-1 page 1-118
+                Flight manual (CREDITS.md) page 1-118
                 The LEF's are automatically programmed when the LE FLAPS switch is in AUTO.
                 Exceptions are:
                 - When weight is on both MLG (the LEF's are 2 degrees up).
@@ -3232,9 +3231,9 @@
                 on take off, when weight is off of both MLG and LG handle is down.
                 Ref: https://www.youtube.com/watch?v=_LUsto6k3qs
                 Ref: https://www.airliners.net/forum/viewtopic.php?t=759285#p10957693
-                GR1F-16CJ-1 page 1-120
+                Flight manual (CREDITS.md) page 1-120
                 DBU - Standby gains are not engaged.
-                GR1F-16CJ-1 page 1-121
+                Flight manual (CREDITS.md) page 1-121
                 DBU - LEF are not commanded to 2 degrees up when MLG wheel speed is8522
                 greater than 60 knots and the throttle is IDLE or if MLG WOW.
             </description>
@@ -3260,7 +3259,7 @@
                 gear/unit[1]/wheel-speed-fps gt 100
                 fcs/throttle-cmd-deg lt 18
                 fcs/throttle-cmd-deg ge 16
-                /f16/engine/cutoff-release-lever == 0 <!-- if this is 1 then throttle is not in IDLE -->
+                /f35/engine/cutoff-release-lever == 0 <!-- if this is 1 then throttle is not in IDLE -->
             </test>
             <test logic="AND" value="15">
                 <!-- Using wheel-speed-fps to detect start of flight, either take off or go around.
@@ -3278,7 +3277,7 @@
         <switch name="fcs/fly-by-wire/lef/pos-hyd">
           <default value="0"/>
           <test  logic="OR" value="fcs/fly-by-wire/lef/lef-pos-deg">
-            /f16/fcs/le-flaps-switch == 0
+            /f35/fcs/le-flaps-switch == 0
           </test>
           <test  logic="OR" value="fcs/fly-by-wire/lef/servo">
             systems/hydraulics/sysa-psi ge 2000
@@ -3385,7 +3384,7 @@
 
         <switch name="fcs/fly-by-wire/tef/cmd">
             <description>
-                GR1F-16CJ-1 page 1-120
+                Flight manual (CREDITS.md) page 1-120
                 DBU - With the LG handle in DN, the TEF's are positioned to 20 degrees down.
                 With the LG handle in UP and the ALT FLAPS in EXTEND, the TEF's are
                 positioned to 20 degrees down if airspeed is less than 290 knots.
@@ -3493,7 +3492,7 @@
 
 
 
-    <channel name="YF-16 Fly-by-wire mappings to model">
+    <channel name="Fly-by-wire mappings to model">
 
         <pure_gain name="fcs/fly-by-wire/model/rudder-pos-norm">
             <description>One to one</description>
@@ -3691,7 +3690,7 @@
     </channel>
 
     <channel name="Speedbrake">
-        <!-- No dedicated airbrake panel on the F-35 (split rudders + flaperons): weaker than the F-16 airbrake -->
+        <!-- No dedicated airbrake panel on the F-35 (split rudders + flaperons): weaker than a dedicated airbrake -->
         <scheduled_gain name="speedbrake scheduler">
             <input>fcs/speedbrake-cmd-norm</input>
             <table>
@@ -3835,7 +3834,7 @@
 ======
 In all aero tables that do not have author listed, the numbers was typed in by Nikolai V. Chr.
 Where nothing else is mentioned the aerodynamics come from TP 1538
-This aerodynamics differ from block1, in that all elevator effects have been 25% enlarged due to enlarged hstab.
+This aerodynamics differ from the wind tunnel data, in that all elevator effects have been 25% enlarged due to enlarged hstab.
 
 
  Todo:
@@ -5366,7 +5365,7 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                Cm due to deep stall coefficient
             </description>
             <product>
-                <property>fcs/fly-by-wire/pitch/block15-horz-tail-factor</property>
+                <property>fcs/fly-by-wire/pitch/horz-tail-area-factor</property>
                 <table name="table/dCm_ds">
                     <independentVar lookup="row">aero/alpha-deg</independentVar>
                     <independentVar lookup="column">fcs/fly-by-wire/pitch/horz-tail-deflection-deg</independentVar>

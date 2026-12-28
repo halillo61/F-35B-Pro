@@ -448,22 +448,13 @@
 		</speedbrake>
 		
 
-<!-- Stall testing from A340 -->
+<!-- Stall horn: driven by the ICAWS queue, silent while the GCAS voice is active -->
     <stall>
         <name>stall</name>
         <mode>looped</mode>
         <path>Aircraft/F-35B-Pro/Sounds/Samples/stall.wav</path>
         <condition>
-            <less-than>
-                <property>velocities/airspeed-kt</property>
-                <value>90</value>
-            </less-than>
-            <not>
-                <property>/gear/gear[0]/wow</property>
-                <property>/gear/gear[1]/wow</property>
-                <property>/gear/gear[2]/wow</property>
-                <property>/gear/gear[0]/position-norm</property>
-            </not>
+            <property>/f35/icaws/audio/stall</property>
         </condition>
         <volume>
             <max>0.5</max>
@@ -634,7 +625,7 @@
    
 <!-- Extras... -->
 
-		<canopy> <!-- Sound from A-6E-->
+		<canopy>
 			<name>closed canopy</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/canopy-close2.wav</path>
 			<condition>
@@ -741,7 +732,7 @@
 	<engine>
 		<name>Internal AB Roar Left</name>
 		<mode>looped</mode>
-		<path>Aircraft/F-35B-Pro/Sounds/Samples/F-16_In_Afterburner-left.wav</path>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/f35-afterburner-int-left.wav</path>
 		<condition>
 			<and>
 				<property>/sim/current-view/internal</property>
@@ -766,7 +757,7 @@
 	<engine>
 		<name>Internal AB Roar Right</name>
 		<mode>looped</mode>
-		<path>Aircraft/F-35B-Pro/Sounds/Samples/F-16_In_Afterburner-right.wav</path>
+		<path>Aircraft/F-35B-Pro/Sounds/Samples/f35-afterburner-int-right.wav</path>
 		<condition>
 			<and>
 				<property>/sim/current-view/internal</property>
@@ -1091,20 +1082,14 @@
   <voice>
     <name>GCAS Pull Up Alert</name>
     <mode>looped</mode>
-    <path>Aircraft/F-35B-Pro/Sounds/Samples/stall.wav</path>
+    <path>Sounds/mk-viii/pull-up.wav</path>
     <condition>
-      <greater-than>
-        <property>/f35/gcas/warning</property>
-        <value>0.5</value>
-      </greater-than>
+      <property>/f35/icaws/audio/pull-up</property>
     </condition>
     <volume>
-      <offset>0.70</offset>
+      <offset>0.85</offset>
       <max>0.85</max>
     </volume>
-    <pitch>
-      <offset>1.35</offset>
-    </pitch>
   </voice>
 
 </fx>
