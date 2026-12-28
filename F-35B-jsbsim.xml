@@ -333,6 +333,10 @@
             <location unit="IN"><x> 454.20 </x><y>   0.00 </y><z> -15.36 </z></location>
             <direction><x> 0 </x><y> 1 </y><z>  0 </z></direction>
         </force>
+        <force name="stovl_ground_effect" frame="BODY">
+            <location unit="IN"><x> 368.52 </x><y>   0.00 </y><z> -15.36 </z></location>
+            <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
+        </force>
     </external_reactions>
 
 
@@ -3946,9 +3950,11 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
 1.3642 0.0420
 1.5143 0.0380
 1.6000 0.0384
-1.6824 0.0400
-1.8416 0.0430
-2.0000 0.0460
+1.6200 0.0600
+1.6500 0.1100
+1.7000 0.2000
+1.8000 0.3000
+2.0000 0.3600
                   </tableData>
               </table>
               <table name="table/CDwave_sb">

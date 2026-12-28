@@ -12,12 +12,38 @@
 
   <channel name="STOVL Mode and Transition">
 
-    <!-- Require main F135-PW-600 running (N2 > 45%) and speed < 250 kt -->
+    <!-- Shaft power for the LiftFan, roll posts and yaw jet: one 0..1 factor from the main engine.
+         Engine stopped = 0; idle (N1 42 / N2 68) = 0.35; N1 75 and above (all hover settings) = 1 -->
+    <fcs_function name="fcs/stovl-power-norm">
+      <function>
+        <product>
+          <property>propulsion/engine[0]/set-running</property>
+          <table>
+            <independentVar lookup="row">propulsion/engine[0]/n1</independentVar>
+            <tableData>
+              20.0  0.00
+              42.0  0.35
+              75.0  1.00
+            </tableData>
+          </table>
+          <table>
+            <independentVar lookup="row">propulsion/engine[0]/n2</independentVar>
+            <tableData>
+              45.0  0.00
+              68.0  1.00
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <clipto><min>0.0</min><max>1.0</max></clipto>
+    </fcs_function>
+
+    <!-- Require main F135-PW-600 delivering shaft power and speed < 250 kt -->
     <switch name="fcs/stovl-allowed">
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/stovl-cmd GT 0.5
-        propulsion/engine[0]/n2 GT 45.0
+        fcs/stovl-power-norm GT 0.05
         velocities/vc-kts LT 250.0
       </test>
       <output>fcs/stovl-active</output>
@@ -43,6 +69,7 @@
         fcs/stovl-active GT 0.5
       </test>
       <test logic="AND" value="fcs/stovl-speed-floor">
+        fcs/stovl-power-norm GT 0.05
         fcs/stovl-blend GT 0.05
         position/h-agl-ft GT 12.0
         velocities/vc-kts LT 165.0
@@ -193,6 +220,7 @@
       <function>
         <product>
           <property>fcs/stovl-blend</property>
+          <property>fcs/stovl-power-norm</property>
           <sum>
             <product>
               <property>fcs/hover-rud-dz</property>
@@ -270,7 +298,52 @@
       <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
 
-    <!-- Throttle that carries the current weight: lift = 40500 lb * (0.0488 + 0.9512 * thr^2) at sea level -->
+    <!-- Ground effect below 30 ft AGL (gear on ground = 3.3 ft), as a factor on total jet lift.
+         Cushion: fountain flow caught under the fuselage. HGI: thrust lost to hot gas ingestion.
+         Net: +3 % at touchdown height, about -1 % near 14 ft, 0 from 30 ft up. Fades out by 60 kt. -->
+    <fcs_function name="fcs/stovl-ground-lift-factor">
+      <function>
+        <sum>
+          <value>1.0</value>
+          <product>
+            <property>fcs/stovl-blend</property>
+            <table>
+              <independentVar lookup="row">velocities/vc-kts</independentVar>
+              <tableData>
+                20.0  1.0
+                60.0  0.0
+              </tableData>
+            </table>
+            <difference>
+              <table name="fcs/stovl-ground-cushion">
+                <independentVar lookup="row">position/h-agl-ft</independentVar>
+                <tableData>
+                   3.0  0.070
+                   6.0  0.048
+                  10.0  0.024
+                  14.0  0.010
+                  20.0  0.003
+                  30.0  0.000
+                </tableData>
+              </table>
+              <table name="fcs/stovl-hgi-loss">
+                <independentVar lookup="row">position/h-agl-ft</independentVar>
+                <tableData>
+                   3.0  0.040
+                   6.0  0.034
+                  10.0  0.027
+                  14.0  0.019
+                  20.0  0.009
+                  30.0  0.000
+                </tableData>
+              </table>
+            </difference>
+          </product>
+        </sum>
+      </function>
+    </fcs_function>
+
+    <!-- Throttle that carries the current weight: lift = 40500 lb * ground factor * (0.0488 + 0.9512 * thr^2) at sea level -->
     <fcs_function name="fcs/hover-trim-thr">
       <function>
         <pow>
@@ -279,7 +352,10 @@
               <difference>
                 <quotient>
                   <property>inertia/weight-lbs</property>
-                  <value>40500.0</value>
+                  <product>
+                    <value>40500.0</value>
+                    <property>fcs/stovl-ground-lift-factor</property>
+                  </product>
                 </quotient>
                 <value>0.0488</value>
               </difference>
@@ -372,6 +448,7 @@
       <function>
         <product>
           <property>fcs/stovl-blend</property>
+          <property>fcs/stovl-power-norm</property>
           <sum>
             <product>
               <property>propulsion/engine[0]/thrust-lbs</property>
@@ -469,6 +546,7 @@
       <function>
         <product>
           <property>fcs/stovl-blend</property>
+          <property>fcs/stovl-power-norm</property>
           <difference>
             <property>fcs/roll-post-base-lbs</property>
             <property>fcs/roll-post-diff-lbs</property>
@@ -483,6 +561,7 @@
       <function>
         <product>
           <property>fcs/stovl-blend</property>
+          <property>fcs/stovl-power-norm</property>
           <sum>
             <property>fcs/roll-post-base-lbs</property>
             <property>fcs/roll-post-diff-lbs</property>
@@ -491,6 +570,28 @@
       </function>
       <clipto><min>0.0</min><max>4600.0</max></clipto>
       <output>external_reactions/stovl_roll_left/magnitude</output>
+    </fcs_function>
+
+    <!-- Ground effect force at the CG: changes total lift only, no pitch or roll moment -->
+    <fcs_function name="fcs/stovl-ground-effect-lbs">
+      <function>
+        <product>
+          <difference>
+            <property>fcs/stovl-ground-lift-factor</property>
+            <value>1.0</value>
+          </difference>
+          <sum>
+            <product>
+              <property>propulsion/engine[0]/thrust-lbs</property>
+              <sin><property>propulsion/engine[0]/pitch-angle-rad</property></sin>
+            </product>
+            <property>fcs/stovl-liftfan-lbs</property>
+            <property>fcs/stovl-roll-right-lbs</property>
+            <property>fcs/stovl-roll-left-lbs</property>
+          </sum>
+        </product>
+      </function>
+      <output>external_reactions/stovl_ground_effect/magnitude</output>
     </fcs_function>
 
     <!-- Keep legacy dummy turbine engines[1..3] at 0 throttle so they never interfere -->

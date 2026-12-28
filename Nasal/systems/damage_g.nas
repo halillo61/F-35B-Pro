@@ -172,7 +172,7 @@ var DAMAGE = {
     },
 
     update: func(d) {
-        if (getprop("/sim/freeze/replay-state")) return;
+        if (getprop("/sim/replay/replay-state")) return;
         var dt = 0.05;
 
         var wow0 = getprop("/gear/gear[0]/wow") or 0;
