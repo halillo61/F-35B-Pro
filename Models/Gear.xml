@@ -179,11 +179,11 @@
 		<object-name>gear4.L</object-name>
 		<property>gear/gear[1]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.40</dep></entry>
-			<entry><ind>0.34</ind><dep>0.40</dep></entry>
+			<entry><ind>0.00</ind><dep>0.18</dep></entry>
+			<entry><ind>0.34</ind><dep>0.18</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0</x><y>0.22</y><z>0.34</z></axis>
+		<axis><x>0</x><y>0.18</y><z>0.00</z></axis>
 	</animation>
 
 <!-- Right Main Gear: Forward-retracting deep inside doorB1R/doorB2R bay (Y=[+1.49,+1.72], Z=[-0.32,+0.47], 100% hidden behind doors by 0.30) -->
@@ -248,11 +248,11 @@
 		<object-name>gear4.R</object-name>
 		<property>gear/gear[2]/position-norm</property>
 		<interpolation>
-			<entry><ind>0.00</ind><dep>0.40</dep></entry>
-			<entry><ind>0.34</ind><dep>0.40</dep></entry>
+			<entry><ind>0.00</ind><dep>0.18</dep></entry>
+			<entry><ind>0.34</ind><dep>0.18</dep></entry>
 			<entry><ind>1.00</ind><dep>0.00</dep></entry>
 		</interpolation>
-		<axis><x>0</x><y>-0.22</y><z>0.34</z></axis>
+		<axis><x>0</x><y>-0.18</y><z>0.00</z></axis>
 	</animation>
 
 <!-- Steering -->
