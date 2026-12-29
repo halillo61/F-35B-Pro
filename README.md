@@ -1,44 +1,66 @@
-# Lockheed Martin F-35B Lightning II Pro (JSBSim) — FlightGear 2024.1+
+# F-35B Lightning II Pro for FlightGear
 
-A high-fidelity, modern FlightGear 2024.1+ (Compositor) F-35B Lightning II featuring JSBSim flight dynamics, true STOVL / Auto-Hover unified control laws, a live 20×8" Panoramic Cockpit Display (PCD), a real canopy-projected optical HUD, and Cold & Dark guided startup.
+An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B in FGAddon and keeps that airframe. The flight model, the STOVL system, the cockpit and most of the effects have been reworked.
 
-## Key Features
-- **True Cold & Dark Guided Startup (`}` → `s`):** Full 28V Battery / IPP (APU) power-up with live Built-In Test (BIT) and real-time F135-PW-600 N2/N1 ignition telemetry on the PCD.
-- **JSBSim-Verified STOVL & Auto-Hover (`f` / `d`):** Zero-lag LiftFan + Roll-Post force balance, full-fuel vertical takeoff, 4-way precision translation (stick forward/back/left/right), 50% throttle altitude hold, and seamless Auto-Hover → CTOL transition.
-- **20×8" Panoramic Cockpit Display (PCD) + Standby SFD:**
-  - Live heading-up **topographic contour (isohypse) map**, live airports (`5–160 NM`), and APG-81 AESA AI/MP contacts.
-  - Auto-switching **STOVL Vertical Landing Map** with runway overlay, hazard classification (runway/flat/slope/water), live throttle-cut touchdown predictor, airport homing arrow, 4-way drift rose, AGL/sink-rate bar, and 50% hover throttle indicator.
-- **Canopy-Projected Optical HUD (`h` / `Shift+H`):**
-  - Physically conformed to the inner front canopy glass above the glareshield.
-  - Automatic Day (high-contrast black) / Night (luminous `Effects/hud` optical green) switching + golden ITO canopy night clarity enhancement.
-  - **Master Arm (`m`) Combat Mode:** 3D target designation box, DLZ range bar, ASE circle (`AIM-120C`), EEGS gun pipper (`GAU-22 25mm`), CCIP fall line (`GBU-32`), and `SHOOT` cue.
-- **Pull-Out Arc Auto-GCAS:** Flashing `Break-X` and `PULL UP` terrain warning on HUD & PCD.
-- **Volumetric Afterburner & Realistic Gear:** Procedural `Effects/thrust-flame` Mach shock diamonds, dynamic Compositor exhaust & landing lights, heavy oleo-pneumatic landing gear with rebound damping, runway slab thumps, and G-load seat pressure.
+## Screenshots
+| | |
+|---|---|
+| ![On the runway](Previews/preview-exterior.jpg)<br>On the runway | ![Take-off, gear still down](Previews/preview-takeoff.jpg)<br>Take-off, gear still down |
+| ![Afterburner](Previews/preview-afterburner.jpg)<br>Afterburner | ![STOVL](Previews/preview-stovl.jpg)<br>STOVL |
+| ![Vapour over the wing](Previews/preview-vapor.jpg)<br>Vapour over the wing | ![Cockpit by day](Previews/preview-cockpit.jpg)<br>Cockpit by day |
+| ![Canopy HUD at night](Previews/preview-hud-night.jpg)<br>Canopy HUD at night | ![Helmet display](Previews/preview-helmet.jpg)<br>Helmet display |
+| ![EO-DAS: looking through the cockpit floor](Previews/preview-eodas.jpg)<br>EO-DAS: looking through the cockpit floor | ![Night vision](Previews/preview-night-vision.jpg)<br>Night vision off and on, same view |
 
-## Quick Keybindings
+## What is in it
+- **Start-up from cold and dark.** Battery, IPP, built-in test, then engine start.
+- **STOVL and hover.** Lift fan, swivel nozzle and roll posts share the thrust of the one engine (40,500 lb in total) and act where they sit on the airframe. In the hover the throttle commands climb rate and the stick commands ground speed. Too heavy to hover? Fuel is dumped down to hover weight first.
+- **Panoramic display.** Contour map with airports and radar contacts out to 160 NM, flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
+- **HUD and helmet display.** A HUD on the canopy, or helmet symbology with a see-through cockpit (EO-DAS). Both turn amber at night.
+- **Cockpit.** Levers, switches and knobs that have a function can be clicked. Panel lettering lights up at night. Night vision brightens the view outside and leaves the cockpit as it is.
+- **Weapons.** AIM-120, AIM-9X, AGM-65, GBU-32, B61-12 and the 25 mm gun, with master arm and bay doors.
+- **Ground collision warning.** `PULL UP` on the HUD and the display.
+
+The cockpit layout follows photographs where they were available. The pages on the panoramic display are my own design and do not copy the real aircraft.
+
+## Not modelled
+- System failures and electronic checklists
+- Ejection
+- The dynamics of the lift fan clutch and the nozzle actuators, which are simple lags
+
+## Main keys
 | Key | Action |
 |---|---|
-| `}` | Power ON Battery & Electrical Bus (IPP/APU) |
-| `s` | Ignition & Start F135-PW-600 Engine |
-| `{` | Cold & Dark Shutdown |
-| `Shift+B` | Toggle Parking Brake |
-| `f` | Toggle STOVL Mode (< 250 KIAS) |
-| `d` | Toggle Auto-Hover (50% Throttle = Hold Alt; press again for CTOL) |
-| `h` / `Shift+H` | Toggle Canopy HUD ON/OFF / Switch Day (Black) ↔ Night (Green) |
-| `m` / `q` / `e` | Master Arm / Cycle Weapon / Fire Weapon |
-| `r` / `<` `>` | Cycle APG-81 Radar Mode / TSD Map Zoom (5–160 NM) |
-| `Ctrl+B` / `k` `j` | Speedbrake Toggle / Extend & Retract |
-| `c` | Open / Close Canopy |
+| `}` / `s` / `{` | Battery on / start engine / shut down |
+| `Shift+B` | Parking brake |
+| `f` | Enter the hover (below 250 kt), press again to fly away |
+| `d` | In the hover: land here, press again to stop the landing |
+| `Shift+D` | List of landing sites within 5 NM |
+| `Ctrl+F` | Dump fuel to hover weight |
+| `h` / `Shift+H` | HUD on or off / day or night mode |
+| `Shift+L` | Helmet display and EO-DAS |
+| `Shift+C` | Canopy: clear, tinted, night vision |
+| `m` / `q` / `e` | Master arm / next weapon / fire |
+| `r`, `<`, `>` | Radar mode, map range down, map range up |
+| `y` | Lean towards the panoramic display and back |
+| `Ctrl+B`, `k`, `j` | Speed brake: toggle, extend, retract |
+| `c` | Canopy |
+
+Everything else is in the [manual](docs/F-35B-Pro-Manual.md).
 
 ## Installation
-1. Extract `F-35B-Pro` into your FlightGear custom `Aircraft/` directory (e.g. `~/fgfs-workspace/Aircraft/F-35B-Pro`).
-2. Add that parent `Aircraft/` folder in **FlightGear Launcher → Add-ons → Additional aircraft folders**.
-3. Select **Lockheed Martin F-35B Lightning II Pro (JSBSim)** and fly!
+1. Put the `F-35B-Pro` folder into a directory of your choice, for example `~/fgfs-aircraft/`. The folder must keep its name.
+2. In the FlightGear launcher, open **Add-ons** and add that directory under **Additional aircraft folders**.
+3. Select **Lockheed Martin F-35B Lightning II Pro (JSBSim)**.
 
-## Authors & Credits
-- **Halil Atas** (`halillo61`) — F-35B Pro overhaul (JSBSim STOVL/Auto-Hover control laws, Canvas 20×8" PCD & Standby SFD, canopy-projected optical HUD, Auto-GCAS, Cold & Dark electrical/IPP/F135 systems, 3BSM curved STOVL nozzle & FlightGear 2024.1+ Compositor effects).
-- **Original FGAddon F-35B Authors** — Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, and Gary Brown (base 3D airframe, liveries, and original FGAddon package; with upstream JSBSim aero heritage from Erik Hofman and Nikolai V. Chr.).
-- Third-party sources and their authors: see [CREDITS.md](CREDITS.md).
+## Rating
+FDM 3, systems 3, cockpit 4, model 4. This is my own estimate and I am open to suggestions.
 
-## License
-GNU General Public License v2.0 or later (GPL-2.0-or-later) — compatible with FlightGear FGAddon.
+## Authors
+- Halil Atas (`halillo61`): F-35B Pro
+- Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown: the original F-35B in FGAddon
+- Erik Hofman, Nikolai V. Chr.: the aerodynamics and flight control laws this one is based on
+
+Sounds, effects and other material came from several FlightGear aircraft. [CREDITS.md](CREDITS.md) lists them with their authors.
+
+## Licence
+GNU General Public License, version 2 or later.

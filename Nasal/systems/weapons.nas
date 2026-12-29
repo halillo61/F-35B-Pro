@@ -1,17 +1,17 @@
 # F-35B-Pro Stores Management System (SMS), 14 Mission Loadout Presets,
-# Stealth Internal Weapons Bay, 2-Stage Launch & 3D Impact Explosions
+# weapon bay, two-stage launch and impact effects
 
 var LOADOUT_PRESETS = [
     {
         name: "Stealth Precision Strike (Default)",
-        desc: "Internal 2x AIM-120C + 2x GBU-32 + GAU-22 (Clean Stealth)",
+        desc: "Internal 2x AIM-120C + 2x GBU-32 + GAU-22",
         pylons: 0,
         st: ["none", "none", "none", "AIM-120 + GBU-12", "AIM-120 + GBU-12", "none", "none", "none"],
         ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
     },
     {
         name: "Stealth CAP (Air-to-Air)",
-        desc: "Internal 4x AIM-120C AMRAAM + GAU-22 (Zero RCS)",
+        desc: "Internal 4x AIM-120C AMRAAM + GAU-22",
         pylons: 0,
         st: ["none", "none", "none", "AIM-120", "AIM-120", "none", "none", "none"],
         ammo: { "AIM-120C": 4, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
@@ -280,7 +280,7 @@ var SMS = {
         if (w == "AIM-120C") {
             if (rem <= 1) setprop("/controls/armament/station[3]/release", 1);
             if (rem <= 0) setprop("/controls/armament/station[4]/release", 1);
-            # Two-stage launch: unlit drop (0.32s) -> rocket ignition cleanly below belly
+            # Two-stage launch: unlit drop (0.32s) -> rocket ignition below the belly
             setprop("/controls/armament/drop-aim120", 1);
             settimer(func() { setprop("/controls/armament/drop-aim120", 0); }, 0.15);
             settimer(func() {
@@ -339,7 +339,7 @@ var SMS = {
         # Check ammo before opening bay doors
         if (rem <= 0) {
             gui.popupTip(w ~ ": EMPTY! Press 'q' or change Mission Loadout.");
-            screen.log.write("F-35B SMS: " ~ w ~ " EMPTY — bay doors kept closed.", 1.0, 0.45, 0.2);
+            screen.log.write("F-35B SMS: " ~ w ~ " EMPTY - bay doors kept closed.", 1.0, 0.45, 0.2);
             return;
         }
         if (w == "GAU-22 25mm") {

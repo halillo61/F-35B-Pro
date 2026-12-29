@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- F-35B-Pro cockpit night lighting: dim amber floodlights, dimmed by f35/lighting/cockpit-norm (Nasal/systems/cockpit_lights.nas).
+     The path is relative: multiplayer F-35Bs have no such node, so their lamps stay dark.
+     The short ranges keep the light inside the cockpit; the lamps cast no shadows. -->
+<PropertyList>
+
+  <!-- Under the PCD, on the center pedestal and the side panels -->
+  <light>
+    <name>CockpitPanelFloodL</name>
+    <type>point</type>
+    <priority>high</priority>
+    <position><x-m>-5.33</x-m><y-m>-0.20</y-m><z-m>0.66</z-m></position>
+    <ambient><r>0.0100</r><g>0.0052</g><b>0.0013</b><a>1.0</a></ambient>
+    <diffuse><r>1.1000</r><g>0.5720</g><b>0.1430</b><a>1.0</a></diffuse>
+    <specular><r>0.3850</r><g>0.2002</g><b>0.0501</b><a>1.0</a></specular>
+    <attenuation><c>1.0</c><l>1.0</l><q>9.0</q></attenuation>
+    <range-m>1.10</range-m>
+    <dim-factor><property>f35/lighting/cockpit-norm</property></dim-factor>
+  </light>
+  <light>
+    <name>CockpitPanelFloodR</name>
+    <type>point</type>
+    <priority>high</priority>
+    <position><x-m>-5.33</x-m><y-m>0.20</y-m><z-m>0.66</z-m></position>
+    <ambient><r>0.0100</r><g>0.0052</g><b>0.0013</b><a>1.0</a></ambient>
+    <diffuse><r>1.1000</r><g>0.5720</g><b>0.1430</b><a>1.0</a></diffuse>
+    <specular><r>0.3850</r><g>0.2002</g><b>0.0501</b><a>1.0</a></specular>
+    <attenuation><c>1.0</c><l>1.0</l><q>9.0</q></attenuation>
+    <range-m>1.10</range-m>
+    <dim-factor><property>f35/lighting/cockpit-norm</property></dim-factor>
+  </light>
+
+  <!-- Below the canopy rail, on the throttle and the side stick consoles -->
+  <light>
+    <name>CockpitConsoleFloodL</name>
+    <type>point</type>
+    <priority>high</priority>
+    <position><x-m>-4.95</x-m><y-m>-0.50</y-m><z-m>0.80</z-m></position>
+    <ambient><r>0.0120</r><g>0.0062</g><b>0.0016</b><a>1.0</a></ambient>
+    <diffuse><r>2.0000</r><g>1.0400</g><b>0.2600</b><a>1.0</a></diffuse>
+    <specular><r>0.7000</r><g>0.3640</g><b>0.0910</b><a>1.0</a></specular>
+    <attenuation><c>1.0</c><l>1.0</l><q>9.0</q></attenuation>
+    <range-m>1.30</range-m>
+    <dim-factor><property>f35/lighting/cockpit-norm</property></dim-factor>
+  </light>
+  <light>
+    <name>CockpitConsoleFloodR</name>
+    <type>point</type>
+    <priority>high</priority>
+    <position><x-m>-4.95</x-m><y-m>0.50</y-m><z-m>0.80</z-m></position>
+    <ambient><r>0.0120</r><g>0.0062</g><b>0.0016</b><a>1.0</a></ambient>
+    <diffuse><r>2.0000</r><g>1.0400</g><b>0.2600</b><a>1.0</a></diffuse>
+    <specular><r>0.7000</r><g>0.3640</g><b>0.0910</b><a>1.0</a></specular>
+    <attenuation><c>1.0</c><l>1.0</l><q>9.0</q></attenuation>
+    <range-m>1.30</range-m>
+    <dim-factor><property>f35/lighting/cockpit-norm</property></dim-factor>
+  </light>
+
+  <!-- Footwell -->
+  <light>
+    <name>CockpitFootwellFlood</name>
+    <type>point</type>
+    <priority>high</priority>
+    <position><x-m>-5.45</x-m><y-m>0.00</y-m><z-m>0.36</z-m></position>
+    <ambient><r>0.0120</r><g>0.0062</g><b>0.0016</b><a>1.0</a></ambient>
+    <diffuse><r>0.9000</r><g>0.4680</g><b>0.1170</b><a>1.0</a></diffuse>
+    <specular><r>0.3150</r><g>0.1638</g><b>0.0410</b><a>1.0</a></specular>
+    <attenuation><c>1.0</c><l>1.0</l><q>9.0</q></attenuation>
+    <range-m>0.90</range-m>
+    <dim-factor><property>f35/lighting/cockpit-norm</property></dim-factor>
+  </light>
+
+</PropertyList>

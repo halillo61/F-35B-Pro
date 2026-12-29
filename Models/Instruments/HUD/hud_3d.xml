@@ -3,7 +3,7 @@
 
 	<path>hud_3d.ac</path>
 
-	<!-- FlightGear Effects/hud optical shader (additive) -->
+	<!-- Alpha blended, not lit -->
 	<effect>
 		<inherits-from>Aircraft/F-35B-Pro/Models/Instruments/HUD/f35_hud</inherits-from>
 		<object-name>hud_glass</object-name>

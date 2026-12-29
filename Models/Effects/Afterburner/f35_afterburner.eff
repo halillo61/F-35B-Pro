@@ -10,7 +10,7 @@
     <flame_color_high_r type="float">1.0</flame_color_high_r>
     <flame_color_high_g type="float">0.94</flame_color_high_g>
     <flame_color_high_b type="float">0.84</flame_color_high_b>
-    <!-- Authentic violet-blue plasma base flame right at the F135 titanium nozzle exit -->
+    <!-- Violet-blue base of the flame at the nozzle exit -->
     <base_flame_r type="float">0.24</base_flame_r>
     <base_flame_g type="float">0.46</base_flame_g>
     <base_flame_b type="float">1.00</base_flame_b>

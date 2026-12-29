@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EO-DAS look-through for the tail: f35_have_glass with blending on.
+     Livery textures have no alpha channel, so opacity 1.0 draws exactly the same pixels as f35_have_glass.
+     The property path is relative on purpose: multiplayer F-35Bs read their own (missing) node and stay opaque. -->
+<PropertyList>
+  <name>Aircraft/F-35B-Pro/Models/Effects/f35_das_rear</name>
+  <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_have_glass</inherits-from>
+  <parameters>
+    <transparent>true</transparent>
+    <das-alpha><use>f35/hmds/alpha-rear</use></das-alpha>
+  </parameters>
+</PropertyList>

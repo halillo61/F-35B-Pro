@@ -42,7 +42,7 @@
 		</offsets>
 	</model>
  
-	<!-- Parabolic Continuous GLSL Wingtip Vortex Ribbons (Zero Puffs / Zero Frame Gaps) -->
+	<!-- Wingtip vortices, drawn as continuous ribbons -->
 	<model>
 		<name>f35-tip-vortex-glsl</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/vapor/tip-vortex.xml</path>
@@ -156,7 +156,7 @@
 	 
 	</animation>
  
-	<!-- Over-Wing Condensation & LEX Vortex (Body-Locked 3-Layer Curved Shells + Custom GLSL Shaders) -->
+	<!-- Condensation over the wing and LEX vortices: three curved shells fixed to the airframe -->
 	<model>
 		<name>f35-wing-vapor-glsl</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/vapor/vapor.xml</path>

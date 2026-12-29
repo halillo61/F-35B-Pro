@@ -709,7 +709,7 @@
 		</volume>
 	</voice>
 
-	<!-- Internal Cockpit Afterburner Ignition Thump & Cabin-Muffled Stereo Roar (positioned aft behind bulkhead!) -->
+	<!-- Afterburner as heard in the cockpit; the source is behind the bulkhead -->
 	<engine>
 		<name>Internal AB Ignite</name>
 		<mode>once</mode>

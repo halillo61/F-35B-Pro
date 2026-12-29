@@ -1,0 +1,128 @@
+# F-35B Lightning II Pro: pilot's manual
+
+## Keys
+
+Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys; upper case is written as `Shift`.
+
+### Power and engine
+| Key | Action |
+|---|---|
+| `}` | Battery and electrical bus on, IPP start |
+| `s` | Start the engine |
+| `{` | Shut down (in the air or above 30 kt, press twice within 3 s) |
+| `Ctrl+F` | Dump fuel to hover weight; stops by itself, press again to stop early |
+
+### STOVL and flight
+| Key | Action |
+|---|---|
+| `f` | Enter the hover (below 250 kt), dumping fuel first if too heavy; press again to cancel or fly away |
+| `d` | In the hover: land here; press again to go back to the hover |
+| `Shift+D` | Choose a landing site within 5 NM (PCD page `VL SITES`) |
+| `Ctrl+B` | Speed brake in or out |
+| `k` / `j` | Speed brake out / in, in steps |
+| `Delete` | FBW override |
+| `c` | Canopy |
+
+### Displays
+| Key | Action |
+|---|---|
+| `h` | Canopy HUD on or off |
+| `Shift+H` | HUD day mode (dark shadow behind the symbols) or night mode |
+| `Shift+K` | Cockpit lights: automatic, off, dim, bright |
+| `y` | Lean towards the PCD and back (clicking its side frame does the same) |
+| `Shift+L` | EO-DAS and helmet display |
+| `Shift+R` | HUD and helmet symbols: normal or IR (amber) |
+| `Shift+C` | Canopy: clear, tinted, night vision |
+| `Ctrl+Y` | PCD in a separate window |
+
+### Radar and weapons
+| Key | Action |
+|---|---|
+| `r` | Radar mode |
+| `<` / `>` | Map and radar range down / up (5 to 160 NM) |
+| `m` | Master arm |
+| `q` | Next weapon |
+| `e` | Fire (needs master arm) |
+| `Ctrl+O` | Weapon bay doors |
+
+### Test
+| Key | Action |
+|---|---|
+| `Shift+T` | Flight test bench |
+
+## Starting and shutting down
+1. Press `}` and wait for the built-in test to finish.
+2. Press `s` to start the engine.
+3. Press `{` to shut down. On the ground below 30 kt this works at once. Otherwise press it again within 3 s to confirm. The PCD `START` key and the menu entry ask in the same way.
+
+## Vertical take-off and landing
+1. Slow down below **250 kt**. Above 255 kt the aircraft returns to conventional flight by itself.
+2. Check the weight. The limit is **39,500 lb times the air density ratio**, so 39,500 lb at sea level on a standard day.
+   - If you are too heavy, `f` dumps fuel at about 400 lb/s until you are 300 lb below the limit and then enters the hover. The PCD and the HUD show `AUTO-DUMP -> STOVL`. Pressing `f` again, going faster than 250 kt or losing the engine cancels it.
+   - At least 1,500 lb of fuel always stays on board. If that is not enough, nothing is dumped and you see `NO HOVER AT THIS ALT/LOAD`. Descend or carry less.
+   - At sea level and 15 °C you can hover with about **48% fuel** and two AIM-120, or about **42%** with the default load (two AIM-120, two bombs). On a hot day with a 38,400 lb limit it is about 41% and 34%.
+3. Press `f`. The nozzle turns down and the lift fan takes up load. The throttle now sets the **vertical speed**: centre holds altitude, forward climbs (up to 12 ft/s), back descends (up to 10 ft/s, less near the ground). If you see `ALT HOLD - CENTER THROTTLE`, move your joystick throttle to the centre. The aircraft holds altitude until you do.
+4. The stick sets the speed over the ground, the pedals turn the nose.
+5. To take off vertically, press `f` on the ground (the throttle goes to idle), then move the throttle a little above half.
+6. To land by hand, keep the throttle below the centre until the wheels are down. For an automatic landing press `d`, or pick a site with `Shift+D` below 180 kt.
+7. To fly away, press `f` again. The aircraft climbs slightly and accelerates for 30 to 40 seconds. At 185 kt STOVL switches off and `CTOL - THROTTLE UP` appears; keep the throttle forward. Pressing `f` on the way brings you back to the hover.
+
+The nozzle turns to 95° at most, 5° forward of vertical. Slowing from 200 kt to the hover takes about 45 to 50 seconds, with the nose a few degrees up.
+
+### Where the lift comes from
+The total is 40,500 lb at full thrust, all from the one engine:
+
+| Source | Thrust | Job |
+|---|---|---|
+| Lift fan (cold air) | 20,250 lb | Lift. Pitch is controlled by moving thrust between the fan and the rear nozzle |
+| Rear nozzle (hot gas) | 16,960 lb | Lift, moving forward and back, yaw by swivelling ±12.25° |
+| Two roll posts (cold air) | 2 × 1,645 lb | Roll |
+
+The power that drives the fan is taken from the rear jet, so more fan means less jet. Close to the ground, the air trapped between fan and jet carries some of the weight, while hot air drawn into the engine costs a little thrust.
+
+## EO-DAS and helmet display
+- Switch it on with `Shift+L`, the PCD key `HMDS` or the F-35B Pro menu. It is off by default and needs a running engine and 18 V.
+- Speed, altitude and heading move with your head. Horizon, nose marker, flight path and target stay fixed to the outside world. The canopy HUD is hidden.
+- The airframe, canopy frame, wheels, weapon bay and outside lights are not drawn. The cockpit fades when you look down (20° to 35°) or to the side and back.
+- On a slow approach (below 180 kt with the gear down or more than 6° AoA) the PCD becomes partly transparent. Its keys still work.
+- When the flight path marker reaches the edge of the display it is drawn dashed. It then no longer shows the true flight path.
+- Both displays turn amber at night and back by day. `Shift+R` overrides this until the next change between day and night.
+- Symbol size: `/f35/hmds/visor-scale` (0.3 to 1.0, default 0.66).
+
+## Cockpit
+- Hold the mouse over a part to see its name and its key, if it has one.
+- Knobs and brightness keys: left click or wheel up increases, middle click or wheel down decreases.
+
+| Where | Control | Function |
+|---|---|---|
+| Left panel | `HOOK / STOVL`, left and right half | `STOVL` = `f`, `LAND` = `d` |
+| | `LDG GEAR` | Gear lever (`g`), locked with weight on the wheels |
+| | `ALT GEAR EXTENSION` | Lowers the gear |
+| | `LAND / TAXI LIGHTS` | Landing light (works with the gear down) |
+| | `JETTISON` | Dumps fuel to hover weight (`Ctrl+F`) |
+| | `PARKING BRAKE` | Parking brake |
+| Left console | `RUDDER`, `FCS/ENG RESET` | Rudder trim; resets trims, FBW and master caution |
+| | `CANOPY` | Canopy (`c`) |
+| | `ENGINE RUN / OFF` | Starts (`s`) or stops the engine. In the air click twice within 3 s to stop it |
+| Throttle | Top, front and side button | Map and radar range, speed brake, radar mode |
+| Below the PCD | `HMD` group | HUD brightness; off, night, automatic, day; EO-DAS (`VIDEO BRT`); canopy filter (`VIDEO CONT`) |
+| | `MFD` group | PCD off, night, automatic, day; brightness |
+| Centre | `MASTER ARM` | `m` |
+| | `A`, `B`, `C/BUR` | COM1, COM2 and master volume |
+| | Standby display `BRT` and corner knob | Brightness, altimeter setting |
+| | `PEDAL ADJ` | Moves the pedals forward or back |
+| Stick | Red button and trigger, top buttons | Fire (`e`), next weapon (`q`), bay doors (`Ctrl+O`) |
+| Right panel | `AUTO RECOVERY`, `BATT`, `IPP` | Hover, battery, IPP |
+| Right console | `INT LIGHTS`, `HUD COLOR` | Cockpit lights (`Shift+K`), HUD colour (`Shift+R`) |
+| Right of the seat | `SAFE` lever | Moves only; ejection is not modelled |
+
+The standby display shows attitude, bank, speed, altitude, heading, Mach, altimeter setting and vertical speed.
+
+## Panoramic cockpit display (PCD)
+- **Left half:** contour map with airports and radar contacts, heading up. The ticks ahead of the aircraft mark half and full range. Coastlines are cyan; the other lines are at 180, 500, 1,000 and 1,800 m. Up to 20 NM the map uses the loaded scenery, further out a coarser world elevation table, so small islands and narrow valleys are missing at long range.
+- **Right half:** flight data, engine or STOVL status, stores.
+- In STOVL flight the landing map opens by itself.
+- The `ICAWS` line at the top left shows the most urgent message: warnings red, cautions yellow. `+N` is the number of further messages, `[MC]` is the master caution. Touch the line to acknowledge.
+- Contacts come from the radar: within 60° of the nose and inside the selected range. There are none in `STBY`.
+- **Bottom keys in flight:** `DUMP`, `LAND HERE`, `START`, `STOVL/HVR`, `VL SITES`, `ARM`, `BAY`, `HMDS`. `HMDS` steps through canopy HUD, helmet display and off. With the engine stopped the first two are `BATT` and `IPP`. The `VL SITES` page has its own set.
+- `y` brings your head closer to the display; view, angle and zoom return to where they were. A smaller `/f35/pcd-view/fov` (default 70) makes it larger. While you lean in, the canopy HUD is not exactly aligned with the outside world.

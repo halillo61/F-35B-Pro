@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Have Glass satin RAM skin (ALS, FlightGear 2024.1).
+     Reflection strength in model-ALS-ultra.frag = reflect map alpha + reflection-correction (from the livery).
+     The alpha averages 56/255, the same as shininess 28/128, so the per-livery corrections keep their meaning.
+     f35_wingflex inherits this file and only switches wing bending on: change the look here. -->
+<PropertyList>
+  <name>Aircraft/F-35B-Pro/Models/Effects/f35_have_glass</name>
+  <inherits-from>Effects/model-combined</inherits-from>
+
+  <parameters>
+    <rain-enabled type="int">2</rain-enabled>
+    <ambient-correction type="float">0.03</ambient-correction>
+    <lightmap-enabled type="int">0</lightmap-enabled>
+
+    <!-- Micro surface. normalmap-dds must stay 0: 1 negates the whole normal, not only green. Alpha = specular mask. -->
+    <normalmap-enabled type="int">1</normalmap-enabled>
+    <normalmap-dds type="int">0</normalmap-dds>
+    <normalmap-tiling type="float">1.0</normalmap-tiling>
+    <texture n="2">
+      <image>Aircraft/F-35B-Pro/Models/Effects/HaveGlass/normalmap.png</image>
+      <type>2d</type>
+      <filter>linear-mipmap-linear</filter>
+      <wrap-s>repeat</wrap-s>
+      <wrap-t>repeat</wrap-t>
+      <internal-format>normalized</internal-format>
+    </texture>
+
+    <!-- Not an ORM map: RGB = dirt masks (unused while dirt-enabled is 0), A = reflection strength -->
+    <reflect-map-enabled type="int">1</reflect-map-enabled>
+    <texture n="4">
+      <image>Aircraft/F-35B-Pro/Models/Effects/HaveGlass/reflectmap.png</image>
+      <type>2d</type>
+      <filter>linear-mipmap-linear</filter>
+      <wrap-s>repeat</wrap-s>
+      <wrap-t>repeat</wrap-t>
+      <internal-format>normalized</internal-format>
+    </texture>
+    <dirt-enabled type="int">0</dirt-enabled>
+
+    <reflection-enabled type="int">1</reflection-enabled>
+    <reflection-type type="int">1</reflection-type>
+    <reflection-dynamic type="int">1</reflection-dynamic>
+    <reflection-rainbow type="float">0.0</reflection-rainbow>
+    <reflection-fresnel type="float"><use>sim/model/livery/reflection-fresnel</use></reflection-fresnel>
+    <reflection-fresnel-factor type="float"><use>sim/model/livery/reflection-fresnel-factor</use></reflection-fresnel-factor>
+    <reflection-noise type="float"><use>sim/model/livery/reflection-noise</use></reflection-noise>
+    <reflection-correction type="float"><use>sim/model/livery/reflection-correction</use></reflection-correction>
+
+    <!-- Wing bending inputs of have-glass.vert. wingflex-z 0 = rigid.
+         Model span in the F-35 AC model coordinates; flex begins outside the center body. -->
+    <wingflex-type type="int">0</wingflex-type>
+    <body-width type="float">3.4</body-width>
+    <wing-span type="float">10.84</wing-span>
+    <wingflex-z type="float">0.0</wingflex-z>
+    <wingflex-alpha type="float">0.0</wingflex-alpha>
+    <wingflex-trailing-alpha type="float">0.0</wingflex-trailing-alpha>
+    <wingsweep-factor type="float">0.0</wingsweep-factor>
+    <rotation-rad type="float">0.0</rotation-rad>
+    <rotation-x1 type="float">0.0</rotation-x1>
+    <rotation-y1 type="float">0.0</rotation-y1>
+    <rotation-z1 type="float">0.0</rotation-z1>
+    <rotation-x2 type="float">0.0</rotation-x2>
+    <rotation-y2 type="float">0.0</rotation-y2>
+    <rotation-z2 type="float">0.0</rotation-z2>
+
+    <!-- EO-DAS look-through opacity; f35_das_belly and f35_das_rear bind it to their region -->
+    <das-alpha type="float">1.0</das-alpha>
+  </parameters>
+
+  <!-- The normal map needs tangents, and stock model-combined has this block commented out -->
+  <generate>
+    <tangent type="int">6</tangent>
+    <binormal type="int">7</binormal>
+  </generate>
+  <technique n="4">
+    <pass>
+      <program>
+        <!-- Stock model-ALS-wingflex.vert plus a guard for faces with zero-area UVs (black otherwise) -->
+        <vertex-shader n="0">Aircraft/F-35B-Pro/Models/Effects/HaveGlass/have-glass.vert</vertex-shader>
+        <attribute n="0">
+          <name>tangent</name>
+          <index>6</index>
+        </attribute>
+        <attribute n="1">
+          <name>binormal</name>
+          <index>7</index>
+        </attribute>
+      </program>
+      <!-- n=200+: clear of the uniforms inherited from model-combined -->
+        <uniform n="200">
+          <name>wingflex_type</name>
+          <type>int</type>
+          <value><use>wingflex-type</use></value>
+        </uniform>
+        <uniform n="201">
+          <name>wingflex_alpha</name>
+          <type>float</type>
+          <value><use>wingflex-alpha</use></value>
+        </uniform>
+        <uniform n="202">
+          <name>wingflex_trailing_alpha</name>
+          <type>float</type>
+          <value><use>wingflex-trailing-alpha</use></value>
+        </uniform>
+        <uniform n="203">
+          <name>wingsweep_factor</name>
+          <type>float</type>
+          <value><use>wingsweep-factor</use></value>
+        </uniform>
+        <uniform n="204">
+          <name>wingflex_z</name>
+          <type>float</type>
+          <value><use>wingflex-z</use></value>
+        </uniform>
+        <uniform n="205">
+          <name>body_width</name>
+          <type>float</type>
+          <value><use>body-width</use></value>
+        </uniform>
+        <uniform n="206">
+          <name>wing_span</name>
+          <type>float</type>
+          <value><use>wing-span</use></value>
+        </uniform>
+        <uniform n="207">
+          <name>rotation_rad</name>
+          <type>float</type>
+          <value><use>rotation-rad</use></value>
+        </uniform>
+        <uniform n="208">
+          <name>rotation_x1</name>
+          <type>float</type>
+          <value><use>rotation-x1</use></value>
+        </uniform>
+        <uniform n="209">
+          <name>rotation_y1</name>
+          <type>float</type>
+          <value><use>rotation-y1</use></value>
+        </uniform>
+        <uniform n="210">
+          <name>rotation_z1</name>
+          <type>float</type>
+          <value><use>rotation-z1</use></value>
+        </uniform>
+        <uniform n="211">
+          <name>rotation_x2</name>
+          <type>float</type>
+          <value><use>rotation-x2</use></value>
+        </uniform>
+        <uniform n="212">
+          <name>rotation_y2</name>
+          <type>float</type>
+          <value><use>rotation-y2</use></value>
+        </uniform>
+        <uniform n="213">
+          <name>rotation_z2</name>
+          <type>float</type>
+          <value><use>rotation-z2</use></value>
+        </uniform>
+        <uniform n="214">
+          <name>das_alpha</name>
+          <type>float</type>
+          <value><use>das-alpha</use></value>
+        </uniform>
+    </pass>
+  </technique>
+</PropertyList>

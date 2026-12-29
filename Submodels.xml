@@ -163,7 +163,7 @@
     <submodel-path>Aircraft/F-35B-Pro/Models/Effects/impact-boom-submodel.xml</submodel-path>
   </submodel>
 
-  <!-- Live 3D GBU-32/12/24/Mk-82 Precision Bomb Drop from Internal Weapons Bay -->
+  <!-- Bombs dropped from the weapon bay: GBU-32/12/24, Mk-82 -->
   <submodel>
     <name>GBU-32_Drop</name>
     <model>Aircraft/F-35B-Pro/Models/Payload/gbu12/gbu12.xml</model>

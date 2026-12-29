@@ -189,7 +189,7 @@
     <propulsion>
         <engine file="F135-PW-600">
     <location unit="IN">
-      <x> 454.20 </x>
+      <x> 547.40 </x>
       <y>   0.00 </y>
       <z>   -15.36 </z>
     </location>
@@ -202,7 +202,7 @@
     <feed>1</feed>
     <thruster file="direct">
      <location unit="IN">
-       <x> 454.20 </x>
+       <x> 547.40 </x>
        <y>   0.00 </y>
        <z>   -15.36 </z>
      </location>
@@ -316,25 +316,46 @@
         </tank>
     </propulsion>
 
+    <!-- STOVL lift system: magnitudes from Systems/stovl.xml, positions measured on the 3D model (x = 328.94 in + model x) -->
     <external_reactions>
         <force name="stovl_liftfan" frame="BODY">
-            <location unit="IN"><x> 164.20 </x><y>   0.00 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> -15.36 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
+        <force name="stovl_liftfan_x" frame="BODY">
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> -41 </z></location>
+            <direction><x> 1 </x><y> 0 </y><z> 0 </z></direction>
+        </force>
+        <force name="stovl_ram_x" frame="BODY">
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 20 </z></location>
+            <direction><x> 1 </x><y> 0 </y><z> 0 </z></direction>
+        </force>
+        <force name="stovl_ram_y" frame="BODY">
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 20 </z></location>
+            <direction><x> 0 </x><y> 1 </y><z> 0 </z></direction>
+        </force>
         <force name="stovl_roll_right" frame="BODY">
-            <location unit="IN"><x> 368.52 </x><y>  80.00 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 408.9 </x><y> 107.1 </y><z> -15.36 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_roll_left" frame="BODY">
-            <location unit="IN"><x> 368.52 </x><y> -80.00 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 408.9 </x><y> -107.1 </y><z> -15.36 </z></location>
+            <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
+        </force>
+        <force name="stovl_nozzle_x" frame="BODY">
+            <location unit="IN"><x> 547.4 </x><y> 0 </y><z> -15.36 </z></location>
+            <direction><x> 1 </x><y> 0 </y><z> 0 </z></direction>
+        </force>
+        <force name="stovl_nozzle_z" frame="BODY">
+            <location unit="IN"><x> 547.4 </x><y> 0 </y><z> -15.36 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_yaw" frame="BODY">
-            <location unit="IN"><x> 454.20 </x><y>   0.00 </y><z> -15.36 </z></location>
-            <direction><x> 0 </x><y> 1 </y><z>  0 </z></direction>
+            <location unit="IN"><x> 547.4 </x><y> 0 </y><z> -15.36 </z></location>
+            <direction><x> 0 </x><y> 1 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_ground_effect" frame="BODY">
-            <location unit="IN"><x> 368.52 </x><y>   0.00 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 379.7 </x><y> 0 </y><z> -15.36 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
     </external_reactions>
@@ -361,6 +382,8 @@
     <property value="0">fcs/fly-by-wire/enable-standby-gains</property>
     <property value="1">fcs/fly-by-wire/integrator-selftest-value</property>
     <property value="0">fcs/fly-by-wire/pitch/integrator-trigger</property>
+    <property value="0">fcs/stovl-tail-w</property>
+    <property value="0">fcs/stovl-tail-deg</property>
     <property value="0">fcs/fbw-override</property>
     <property value="0">/systems/refuel/serviceable</property>
     <property value="0">/canopy/not-serviceable</property>
@@ -1722,6 +1745,27 @@
             <input> -fcs/fly-by-wire/pitch/int-balance </input>
         </summer>
 
+        <!-- STOVL: the hover pitch law (Systems/stovl.xml) moves the tail. The integrator follows the tail meanwhile,
+             so the normal law takes over without a jump. -->
+        <fcs_function name="fcs/fly-by-wire/pitch/stovl-tail-track">
+            <function>
+                <product>
+                    <v>2.0</v>
+                    <difference>
+                        <p>fcs/stovl-tail-deg</p>
+                        <p>fcs/fly-by-wire/pitch/integrator-almost-final</p>
+                    </difference>
+                </product>
+            </function>
+        </fcs_function>
+
+        <switch name="fcs/fly-by-wire/pitch/integrator-in">
+            <default value="fcs/fly-by-wire/pitch/integrator-pre"/>
+            <test value="fcs/fly-by-wire/pitch/stovl-tail-track">
+                fcs/stovl-tail-w GT 0.05
+            </test>
+        </switch>
+
         <integrator name="fcs/fly-by-wire/pitch/integrator">
             <description>
                 Main component of pitch FBW system.
@@ -1731,7 +1775,7 @@
                 - ab2, for a second order Adams Bashforth integrator
                 - ab3, for a third order Adams Bashforth integrator
             </description>
-            <input> fcs/fly-by-wire/pitch/integrator-pre </input>
+            <input> fcs/fly-by-wire/pitch/integrator-in </input>
             <trigger>fcs/fly-by-wire/pitch/integrator-trigger</trigger>
             <c1 type="ab2"> 5 </c1>
         </integrator>
@@ -1825,13 +1869,28 @@
             </test>
         </switch>
 
+        <fcs_function name="fcs/fly-by-wire/pitch/tail-cmd-mixed">
+            <function>
+                <sum>
+                    <product>
+                        <difference><v>1.0</v><p>fcs/stovl-tail-w</p></difference>
+                        <p>fcs/fly-by-wire/pitch/integrator-final-elec</p>
+                    </product>
+                    <product>
+                        <p>fcs/stovl-tail-w</p>
+                        <p>fcs/stovl-tail-deg</p>
+                    </product>
+                </sum>
+            </function>
+        </fcs_function>
+
         <summer name="fcs/fly-by-wire/pitch/right-sum">
-            <input> fcs/fly-by-wire/pitch/integrator-final-elec </input>
+            <input> fcs/fly-by-wire/pitch/tail-cmd-mixed </input>
             <input> fcs/fly-by-wire/roll/inter-schedule </input>
         </summer>
 
         <summer name="fcs/fly-by-wire/pitch/left-sum">
-            <input> fcs/fly-by-wire/pitch/integrator-final-elec </input>
+            <input> fcs/fly-by-wire/pitch/tail-cmd-mixed </input>
             <input> -fcs/fly-by-wire/roll/inter-schedule </input>
         </summer>
 
@@ -3037,8 +3096,41 @@
             </test>
         </switch>
 
-        <summer name="fcs/fly-by-wire/yaw/rudder-sum">
+        <fcs_function name="fcs/fly-by-wire/yaw/damper-gain-raw">
+            <description>
+                While taxiing the nose wheel steers, and yaw rate and side acceleration only make the rudders shake.
+                With the main wheels on the ground the feedback fades in between 50 and 80 kt.
+            </description>
+            <function>
+                <ifthen>
+                    <and>
+                        <eq><p>gear/unit[1]/WOW</p><v>1</v></eq>
+                        <eq><p>gear/unit[2]/WOW</p><v>1</v></eq>
+                    </and>
+                    <table>
+                        <independentVar lookup="row">velocities/vg-fps</independentVar>
+                        <tableData>
+                             84  0
+                            135  1
+                        </tableData>
+                    </table>
+                    <v>1</v>
+                </ifthen>
+            </function>
+        </fcs_function>
+
+        <lag_filter name="fcs/fly-by-wire/yaw/damper-gain">
+            <input>fcs/fly-by-wire/yaw/damper-gain-raw</input>
+            <c1> 4 </c1>
+        </lag_filter>
+
+        <pure_gain name="fcs/fly-by-wire/yaw/damper">
             <input>fcs/fly-by-wire/yaw/schedule-final</input>
+            <gain> fcs/fly-by-wire/yaw/damper-gain </gain>
+        </pure_gain>
+
+        <summer name="fcs/fly-by-wire/yaw/rudder-sum">
+            <input>fcs/fly-by-wire/yaw/damper</input>
             <input>fcs/fly-by-wire/yaw/command-sum-ari</input>
         </summer>
 
@@ -3659,7 +3751,7 @@
   
     <channel name="Throttle">
 
-        <!-- F135-PW-600 FADEC progressive linear-thrust throttle curve (continuous MIL build 0->85%, smooth AB 85->100%) -->
+        <!-- Throttle curve: dry thrust from 0 to 85%, afterburner from 85 to 100% -->
         <fcs_function name="fcs/fadec-throttle">
             <function>
                 <table>
@@ -3684,7 +3776,7 @@
             <clipto><min>0.0</min><max>1.0</max></clipto>
         </pure_gain>
 
-        <!-- Auto-Hover overrides main engine throttle cleanly; otherwise FADEC CTOL/STOVL -->
+        <!-- The hover law sets the engine throttle, otherwise the curve above -->
         <switch name="throttle-pos-norm">
             <default value="fcs/fadec-throttle"/>
             <test value="fcs/hover-throttle-out">
@@ -3768,7 +3860,7 @@
             </traverse>
         </kinematic>
 
-        <!-- Instant physical gear collapse on crash (overrides 5s kinematic so jet slams onto belly immediately) -->
+        <!-- Gear collapses at once in a crash instead of taking the usual 5 s -->
         <switch name="gear/gear-pos-norm">
             <default value="fcs/gear-kinematic-norm"/>
             <test value="0">
@@ -3789,6 +3881,18 @@
             </table>
             <output>fcs/steer-pos-deg</output>
         </scheduled_gain>
+
+        <!-- The same angle for the 3D model: centred with the wheel off the ground, and no jumps -->
+        <switch name="fcs/nose-wheel-target-deg">
+            <default value="0"/>
+            <test value="fcs/steer-pos-deg">
+                gear/unit[0]/WOW eq 1
+            </test>
+        </switch>
+        <lag_filter name="fcs/nose-wheel-deg">
+            <input>fcs/nose-wheel-target-deg</input>
+            <c1> 6 </c1>
+        </lag_filter>
 
     </channel>
 

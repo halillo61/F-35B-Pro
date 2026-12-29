@@ -9,11 +9,20 @@
   <property value="0">fcs/auto-vl-cmd</property>
   <property value="0">fcs/hover-pos-hold-u-fps</property>
   <property value="0">fcs/hover-pos-hold-v-fps</property>
+  <!-- Center of the lever detent that means "hold altitude" in the hover. The lever commands a climb rate, not thrust:
+       the FADEC finds the thrust for the present weight, so the lever feels the same with any fuel and load. -->
+  <property value="0.5">fcs/hover-thr-neutral</property>
+  <!-- 1 = hold altitude whatever the lever position (stovl.nas: a joystick lever that does not match the hover yet) -->
+  <property value="0">fcs/hover-lever-hold</property>
+  <!-- 1 = accelerating transition: the hover control keeps the height while the nozzle pushes the jet up to wing-borne speed.
+       stovl.nas sets it when the pilot leaves the hover in the air and drops STOVL at the end. -->
+  <property value="0">fcs/stovl-out-cmd</property>
+  <property value="0">fcs/stovl-gross-lbs</property>
 
   <channel name="STOVL Mode and Transition">
 
-    <!-- Shaft power for the LiftFan, roll posts and yaw jet: one 0..1 factor from the main engine.
-         Engine stopped = 0; idle (N1 42 / N2 68) = 0.35; N1 75 and above (all hover settings) = 1 -->
+    <!-- Shaft power for the LiftFan, roll posts and yaw jet: 1 whenever the main engine runs at idle (N1 42) or above,
+         0 when it is stopped. No scaling in between: the 3BSM thrust is not scaled, so any other value upsets the pitch balance. -->
     <fcs_function name="fcs/stovl-power-norm">
       <function>
         <product>
@@ -22,15 +31,7 @@
             <independentVar lookup="row">propulsion/engine[0]/n1</independentVar>
             <tableData>
               20.0  0.00
-              42.0  0.35
-              75.0  1.00
-            </tableData>
-          </table>
-          <table>
-            <independentVar lookup="row">propulsion/engine[0]/n2</independentVar>
-            <tableData>
-              45.0  0.00
-              68.0  1.00
+              41.0  1.00
             </tableData>
           </table>
         </product>
@@ -38,13 +39,14 @@
       <clipto><min>0.0</min><max>1.0</max></clipto>
     </fcs_function>
 
-    <!-- Require main F135-PW-600 delivering shaft power and speed < 250 kt -->
+    <!-- Require main F135-PW-600 delivering shaft power. Entry is limited to 250 kt in stovl.nas; 255 kt here matches its auto-CTOL,
+         so a gust at the entry limit does not take the lift away while the hover stays commanded. -->
     <switch name="fcs/stovl-allowed">
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/stovl-cmd GT 0.5
         fcs/stovl-power-norm GT 0.05
-        velocities/vc-kts LT 250.0
+        velocities/vc-kts LT 255.0
       </test>
       <output>fcs/stovl-active</output>
     </switch>
@@ -76,29 +78,54 @@
       </test>
     </switch>
 
+    <!-- After an accelerating transition the lift fades out more slowly, so the wing takes the weight without a sag -->
+    <switch name="fcs/stovl-blend-rate">
+      <default value="2.0"/>
+      <test value="0.5">
+        fcs/stovl-out-cmd GT 0.5
+      </test>
+    </switch>
+
     <lag_filter name="fcs/stovl-transition">
       <input>fcs/stovl-target-blend</input>
-      <c1>2.0</c1>
+      <c1>fcs/stovl-blend-rate</c1>
       <output>fcs/stovl-blend</output>
     </lag_filter>
 
-    <!-- Auto-Hover active when commanded, blended, AND either airborne (>8 ft) OR throttle > 0.52 (0 leap on ground!) -->
+    <!-- Takeoff: lever above the detent -->
+    <fcs_function name="fcs/hover-thr-takeoff">
+      <function>
+        <sum>
+          <property>fcs/hover-thr-neutral</property>
+          <value>0.08</value>
+        </sum>
+      </function>
+    </fcs_function>
+
+    <!-- 1 from the touchdown of both main wheels until the lever asks for a climb: the lift is cut once and a bounce
+         does not bring it back. In the air it is 0 down to the last inch, so the hover control never lets go early. -->
+    <switch name="fcs/hover-landed">
+      <default value="fcs/hover-landed"/>
+      <test logic="AND" value="0">
+        fcs/throttle-cmd-norm GT fcs/hover-thr-takeoff
+        fcs/auto-hover-cmd GT 0.5
+        fcs/auto-vl-cmd LT 0.5
+      </test>
+      <test logic="AND" value="1">
+        gear/unit[1]/WOW GT 0.5
+        gear/unit[2]/WOW GT 0.5
+      </test>
+      <test value="0">
+        position/h-agl-ft GT 12.0
+      </test>
+    </switch>
+
     <switch name="fcs/auto-hover-active">
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/auto-hover-cmd GT 0.5
         fcs/stovl-blend GT 0.70
-        position/h-agl-ft GT 8.0
-      </test>
-      <test logic="AND" value="1">
-        fcs/auto-hover-cmd GT 0.5
-        fcs/stovl-blend GT 0.70
-        fcs/throttle-cmd-norm GT 0.52
-      </test>
-      <test logic="AND" value="1">
-        fcs/auto-vl-cmd GT 0.5
-        fcs/stovl-blend GT 0.70
-        position/h-agl-ft GT 2.8
+        fcs/hover-landed LT 0.5
       </test>
     </switch>
 
@@ -130,6 +157,11 @@
         fcs/stovl-blend GT 0.70
         position/h-agl-ft GT 8.0
       </test>
+      <!-- The tail keeps flying the attitude while the lift fades out -->
+      <test logic="AND" value="0">
+        fcs/stovl-out-cmd GT 0.5
+        position/h-agl-ft GT 8.0
+      </test>
     </switch>
 
     <deadband name="fcs/hover-elev-dz">
@@ -142,8 +174,9 @@
       <width>0.06</width>
     </deadband>
 
+    <!-- FlightGear hands the pedals over with the sign flipped (right pedal = -1), here right pedal is + -->
     <deadband name="fcs/hover-rud-dz">
-      <input>fcs/rudder-cmd-norm</input>
+      <input>-fcs/rudder-cmd-norm</input>
       <width>0.08</width>
     </deadband>
 
@@ -153,12 +186,12 @@
         <sum>
           <product>
             <property>fcs/hover-elev-dz</property>
-            <value>30.0</value>
+            <value>55.0</value>
           </product>
           <property>fcs/hover-pos-hold-u-fps</property>
         </sum>
       </function>
-      <clipto><min>-20.0</min><max>30.0</max></clipto>
+      <clipto><min>-30.0</min><max>55.0</max></clipto>
     </fcs_function>
 
     <fcs_function name="fcs/hover-u-err-fps">
@@ -173,6 +206,34 @@
       </function>
     </fcs_function>
 
+    <!-- Nozzle tilt trades lift for push. At full thrust with the jet sinking below its commanded rate, tilt is given up
+         first so a heavy jet keeps its height; with thrust in reserve 0.35 rad aft is available. Forward the 3BSM stops at 95 deg,
+         so braking uses 5 deg (0.0873 rad) of nozzle plus nose-up attitude (fcs/hover-lon-pitch-raw). -->
+    <fcs_function name="fcs/hover-tilt-limit-table">
+      <function>
+        <table>
+          <independentVar lookup="row">fcs/hover-vs-err-fps</independentVar>
+          <tableData>
+            0.3  0.35
+            1.5  0.15
+            4.0  0.05
+          </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
+    <switch name="fcs/hover-tilt-limit-raw">
+      <default value="0.35"/>
+      <test value="fcs/hover-tilt-limit-table">
+        fcs/hover-auto-thr GE 0.99
+      </test>
+    </switch>
+
+    <lag_filter name="fcs/hover-tilt-limit-rad">
+      <input>fcs/hover-tilt-limit-raw</input>
+      <c1>1.5</c1>
+    </lag_filter>
+
     <fcs_function name="fcs/hover-speed-brake-raw">
       <function>
         <product>
@@ -180,13 +241,94 @@
           <value>-0.015</value>
         </product>
       </function>
-      <clipto><min>-0.26</min><max>0.26</max></clipto>
+      <clipto><min>-fcs/hover-tilt-limit-rad</min><max>0.0873</max></clipto>
     </fcs_function>
 
     <lag_filter name="fcs/hover-speed-brake-rad">
       <input>fcs/hover-speed-brake-raw</input>
       <c1>2.5</c1>
     </lag_filter>
+
+    <!-- Thrust in reserve moves the nozzle further aft, so it goes into speed instead of being throttled away -->
+    <fcs_function name="fcs/stovl-out-reserve">
+      <function>
+        <difference>
+          <value>0.95</value>
+          <property>fcs/hover-auto-thr</property>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <switch name="fcs/stovl-out-trigger">
+      <default value="-1"/>
+      <test logic="AND" value="0">
+        fcs/stovl-out-cmd GT 0.5
+        fcs/hover-airborne GT 0.5
+        velocities/vc-kts GT 40.0
+      </test>
+    </switch>
+
+    <pid name="fcs/stovl-out-tilt-add">
+      <input>fcs/stovl-out-reserve</input>
+      <kp>0.0</kp>
+      <ki>0.60</ki>
+      <kd>0.0</kd>
+      <trigger>fcs/stovl-out-trigger</trigger>
+      <clipto><min>0.0</min><max>1.0</max></clipto>
+    </pid>
+
+    <!-- Accelerating transition: the nozzle goes aft step by step as the wing takes over the weight.
+         It waits whenever the jet sinks at high thrust. -->
+    <fcs_function name="fcs/stovl-out-tilt-raw">
+      <function>
+        <product>
+          <property>fcs/stovl-out-cmd</property>
+          <property>fcs/hover-airborne</property>
+          <sum>
+          <property>fcs/stovl-out-tilt-add</property>
+          <table>
+            <independentVar lookup="row">velocities/vc-kts</independentVar>
+            <tableData>
+                0.0  0.30
+               50.0  0.45
+               80.0  0.75
+              110.0  1.05
+              150.0  1.30
+            </tableData>
+          </table>
+          </sum>
+          <table>
+            <independentVar lookup="row">fcs/hover-vs-err-fps</independentVar>
+            <tableData>
+              1.0  1.0
+              5.0  0.3
+            </tableData>
+          </table>
+        </product>
+      </function>
+      <clipto><min>0.0</min><max>1.50</max></clipto>
+    </fcs_function>
+
+    <lag_filter name="fcs/stovl-out-tilt-rad">
+      <input>fcs/stovl-out-tilt-raw</input>
+      <c1>0.8</c1>
+    </lag_filter>
+
+    <!-- Nose up with speed, so that the wing carries the jet at the end of the transition -->
+    <fcs_function name="fcs/stovl-out-theta-deg">
+      <function>
+        <table>
+          <independentVar lookup="row">velocities/vc-kts</independentVar>
+          <tableData>
+             30.0  0.0
+             90.0  8.0
+            130.0 10.0
+            160.0  8.5
+            185.0  6.5
+          </tableData>
+        </table>
+      </function>
+    </fcs_function>
 
     <switch name="fcs/nozzle-base-rad">
       <default value="0.72"/>
@@ -202,40 +344,26 @@
             <property>fcs/stovl-blend</property>
             <property>fcs/nozzle-base-rad</property>
           </product>
-          <property>fcs/hover-speed-brake-rad</property>
+          <product>
+            <property>fcs/hover-speed-brake-rad</property>
+            <difference><value>1.0</value><property>fcs/stovl-out-cmd</property></difference>
+          </product>
+          <product>
+            <value>-1.0</value>
+            <property>fcs/stovl-out-tilt-rad</property>
+          </product>
         </sum>
       </function>
-      <clipto><min>0.0</min><max>1.79</max></clipto>
+      <clipto><min>0.0</min><max>1.6581</max></clipto>
       <output>propulsion/engine[0]/pitch-angle-rad</output>
     </fcs_function>
 
+    <!-- The engine thruster itself never yaws: the sideways swivel of the 3BSM is part of the nozzle force below -->
     <pure_gain name="fcs/nozzle-yaw-rad">
       <input>fcs/stovl-blend</input>
       <gain>0.0</gain>
       <output>propulsion/engine[0]/yaw-angle-rad</output>
     </pure_gain>
-
-    <!-- Pure Gimbal-Lock-Free Hover Yaw Control & Strong Damping -->
-    <fcs_function name="fcs/stovl-yaw-force-lbs">
-      <function>
-        <product>
-          <property>fcs/stovl-blend</property>
-          <property>fcs/stovl-power-norm</property>
-          <sum>
-            <product>
-              <property>fcs/hover-rud-dz</property>
-              <value>-5500.0</value>
-            </product>
-            <product>
-              <property>velocities/r-rad_sec</property>
-              <value>14000.0</value>
-            </product>
-          </sum>
-        </product>
-      </function>
-      <clipto><min>-6500.0</min><max>6500.0</max></clipto>
-      <output>external_reactions/stovl_yaw/magnitude</output>
-    </fcs_function>
 
   </channel>
 
@@ -257,15 +385,68 @@
       </function>
     </fcs_function>
 
+    <fcs_function name="fcs/hover-lever-offset">
+      <function>
+        <difference>
+          <property>fcs/throttle-cmd-norm</property>
+          <property>fcs/hover-thr-neutral</property>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <!-- Lever: detent (neutral +/-0.06) = hold altitude, full = +12 ft/s, idle = -10 ft/s -->
+    <fcs_function name="fcs/hover-lever-vs-fps">
+      <function>
+        <table>
+          <independentVar lookup="row">fcs/hover-lever-offset</independentVar>
+          <tableData>
+            -0.50  -10.0
+            -0.06    0.0
+             0.06    0.0
+             0.50   12.0
+          </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
+    <!-- Fastest descent the lever can ask for: slows down by itself toward a soft touchdown (gear on ground = 3.3 ft) -->
+    <fcs_function name="fcs/hover-sink-limit-fps">
+      <function>
+        <table>
+          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <tableData>
+              4.0   -2.0
+             15.0   -2.5
+             35.0   -4.5
+             70.0   -7.0
+            130.0  -10.0
+          </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
     <fcs_function name="fcs/hover-manual-vs-target-fps">
       <function>
-        <product>
-          <difference>
-            <property>fcs/throttle-cmd-norm</property>
-            <value>0.50</value>
-          </difference>
-          <value>20.0</value>
-        </product>
+        <max>
+          <property>fcs/hover-lever-vs-fps</property>
+          <property>fcs/hover-sink-limit-fps</property>
+        </max>
+      </function>
+    </fcs_function>
+
+    <!-- Climb gently during the accelerating transition; the lever can still ask for more -->
+    <fcs_function name="fcs/stovl-out-vs-fps">
+      <function>
+        <max>
+          <property>fcs/hover-lever-vs-fps</property>
+          <table>
+            <independentVar lookup="row">velocities/vc-kts</independentVar>
+            <tableData>
+              30.0  2.0
+              90.0  6.0
+            </tableData>
+          </table>
+        </max>
       </function>
     </fcs_function>
 
@@ -274,9 +455,15 @@
       <test value="fcs/auto-vl-vs-target-fps">
         fcs/auto-vl-cmd GT 0.5
       </test>
+      <test value="0.0">
+        fcs/hover-lever-hold GT 0.5
+      </test>
+      <test value="fcs/stovl-out-vs-fps">
+        fcs/stovl-out-cmd GT 0.5
+      </test>
     </switch>
 
-    <!-- Auto-Hover Vertical Speed Target: Throttle 0.50 -> 0 fps; Auto-VL overrides with soft flare -->
+    <!-- Auto-Hover Vertical Speed Target: Throttle at neutral -> 0 fps; Auto-VL overrides with soft flare -->
     <fcs_function name="fcs/hover-vs-err-fps">
       <function>
         <product>
@@ -298,52 +485,74 @@
       <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
 
-    <!-- Ground effect below 30 ft AGL (gear on ground = 3.3 ft), as a factor on total jet lift.
-         Cushion: fountain flow caught under the fuselage. HGI: thrust lost to hot gas ingestion.
-         Net: +3 % at touchdown height, about -1 % near 14 ft, 0 from 30 ft up. Fades out by 60 kt. -->
+    <!-- Ground effect below 30 ft AGL (gear on ground = 3.3 ft): fountain lift, and thrust lost to hot gas ingestion.
+         Net: +3 percent at touchdown height, about -1 percent near 14 ft, 0 from 30 ft up. Fades out by 60 kt -->
+    <fcs_function name="fcs/stovl-fountain-table">
+      <function>
+        <table>
+          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <tableData>
+                  3  0.07
+                  6  0.048
+                  10  0.024
+                  14  0.01
+                  20  0.003
+                  30  0
+                </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-hgi-loss-table">
+      <function>
+        <table>
+          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <tableData>
+                  3  0.04
+                  6  0.034
+                  10  0.027
+                  14  0.019
+                  20  0.009
+                  30  0
+                </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
     <fcs_function name="fcs/stovl-ground-lift-factor">
       <function>
         <sum>
-          <value>1.0</value>
+          <value>1</value>
           <product>
             <property>fcs/stovl-blend</property>
             <table>
               <independentVar lookup="row">velocities/vc-kts</independentVar>
               <tableData>
-                20.0  1.0
-                60.0  0.0
-              </tableData>
+                  20  1
+                  60  0
+                </tableData>
             </table>
             <difference>
-              <table name="fcs/stovl-ground-cushion">
-                <independentVar lookup="row">position/h-agl-ft</independentVar>
-                <tableData>
-                   3.0  0.070
-                   6.0  0.048
-                  10.0  0.024
-                  14.0  0.010
-                  20.0  0.003
-                  30.0  0.000
-                </tableData>
-              </table>
-              <table name="fcs/stovl-hgi-loss">
-                <independentVar lookup="row">position/h-agl-ft</independentVar>
-                <tableData>
-                   3.0  0.040
-                   6.0  0.034
-                  10.0  0.027
-                  14.0  0.019
-                  20.0  0.009
-                  30.0  0.000
-                </tableData>
-              </table>
+              <property>fcs/stovl-fountain-table</property>
+              <property>fcs/stovl-hgi-loss-table</property>
             </difference>
           </product>
         </sum>
       </function>
     </fcs_function>
 
-    <!-- Throttle that carries the current weight: lift = 40500 lb * ground factor * (0.0488 + 0.9512 * thr^2) at sea level -->
+    <!-- Air density relative to standard sea level: engine thrust scales with it -->
+    <fcs_function name="fcs/stovl-density-ratio">
+      <function>
+        <quotient>
+          <property>atmosphere/rho-slugs_ft3</property>
+          <value>0.0023769</value>
+        </quotient>
+      </function>
+      <clipto><min>0.10</min><max>1.30</max></clipto>
+    </fcs_function>
+
+    <!-- Throttle that carries what the wing does not carry (fbz-aero is negative upward): lift = 40500 lb * density ratio * ground factor * (0.0488 + 0.9512 * thr^2) -->
     <fcs_function name="fcs/hover-trim-thr">
       <function>
         <pow>
@@ -351,9 +560,16 @@
             <quotient>
               <difference>
                 <quotient>
-                  <property>inertia/weight-lbs</property>
+                  <max>
+                    <sum>
+                      <property>inertia/weight-lbs</property>
+                      <property>forces/fbz-aero-lbs</property>
+                    </sum>
+                    <value>0.0</value>
+                  </max>
                   <product>
                     <value>40500.0</value>
+                    <property>fcs/stovl-density-ratio</property>
                     <property>fcs/stovl-ground-lift-factor</property>
                   </product>
                 </quotient>
@@ -369,6 +585,24 @@
       <clipto><min>0.20</min><max>1.00</max></clipto>
     </fcs_function>
 
+    <!-- The same balance point as a CTOL lever position (inverse of the fadec-throttle table): stovl.nas puts the lever
+         there when the hover is left in the air, so the thrust does not drop -->
+    <fcs_function name="fcs/hover-eq-lever">
+      <function>
+        <table>
+          <independentVar lookup="row">fcs/hover-trim-thr</independentVar>
+          <tableData>
+            0.00  0.00
+            0.28  0.20
+            0.52  0.40
+            0.74  0.60
+            0.88  0.75
+            1.00  0.85
+          </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
     <fcs_function name="fcs/hover-auto-thr">
       <function>
         <sum>
@@ -380,23 +614,57 @@
     </fcs_function>
 
     <!-- Manual STOVL / Ground Idle uses direct linear throttle (0.0 -> 0.0) -->
+    <!-- Accelerating transition: from 100 kt up the thrust stays high although the wing needs less and less of it as
+         lift. With the nozzle aft it is acceleration; without this floor the jet stalls out near 145 kt. -->
+    <fcs_function name="fcs/stovl-out-thr">
+      <function>
+        <max>
+          <property>fcs/hover-auto-thr</property>
+          <table>
+            <independentVar lookup="row">velocities/vc-kts</independentVar>
+            <tableData>
+              100.0  0.20
+              130.0  0.92
+            </tableData>
+          </table>
+        </max>
+      </function>
+    </fcs_function>
+
     <switch name="fcs/stovl-eff-throttle">
       <default value="fcs/throttle-cmd-norm"/>
+      <test logic="AND" value="fcs/stovl-out-thr">
+        fcs/auto-hover-active GT 0.5
+        fcs/stovl-out-cmd GT 0.5
+      </test>
       <test value="fcs/hover-auto-thr">
         fcs/auto-hover-active GT 0.5
       </test>
       <output>fcs/hover-throttle-out</output>
     </switch>
 
-    <!-- Calm, decoupled Pitch Attitude Control (+/-1.8 deg gentle trim; 3BSM vectoring handles translation = zero washing-machine wobble!) -->
+    <!-- Pitch attitude: small trim in translation (nozzle and fan vanes do the work), nose up to brake from higher speed -->
+<!-- Nose-up attitude available for braking; back to 1.8 deg near the ground (tail and touchdown attitude) -->
+    <fcs_function name="fcs/hover-brake-pitch-deg">
+      <function>
+        <table>
+          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <tableData>
+                  30  1.8
+                  80  7
+                </tableData>
+        </table>
+      </function>
+    </fcs_function>
+
     <fcs_function name="fcs/hover-lon-pitch-raw">
       <function>
         <product>
           <property>fcs/hover-u-err-fps</property>
-          <value>-0.035</value>
+          <value>-0.050</value>
         </product>
       </function>
-      <clipto><min>-1.8</min><max>1.8</max></clipto>
+      <clipto><min>-1.8</min><max>fcs/hover-brake-pitch-deg</max></clipto>
     </fcs_function>
 
     <lag_filter name="fcs/hover-lon-pitch-cmd">
@@ -416,69 +684,121 @@
 
     <switch name="fcs/hover-target-theta-deg">
       <default value="fcs/manual-stovl-pitch-cmd"/>
-      <test value="fcs/hover-lon-pitch-cmd">
+      <test logic="AND" value="fcs/hover-lon-pitch-cmd">
         fcs/auto-hover-active GT 0.5
+        fcs/stovl-out-cmd LT 0.5
+      </test>
+      <!-- Not tied to auto-hover-active: the nose must stay up while the LiftFan fades out after STOVL goes off -->
+      <test value="fcs/stovl-out-theta-deg">
+        fcs/stovl-out-cmd GT 0.5
       </test>
     </switch>
 
     <fcs_function name="fcs/hover-pitch-err">
       <function>
-        <product>
-          <property>fcs/stovl-blend</property>
-          <difference>
-            <property>fcs/hover-target-theta-deg</property>
-            <property>attitude/theta-deg</property>
-          </difference>
-        </product>
+        <difference>
+          <property>fcs/hover-target-theta-deg</property>
+          <property>attitude/theta-deg</property>
+        </difference>
       </function>
     </fcs_function>
 
+    <!-- Pitch moment demand (ft*lb, nose up +): 2.2 rad/s, critically damped with the rate term below for Iyy 88000 -->
     <pid name="fcs/hover-pitch-pid">
       <input>fcs/hover-pitch-err</input>
-      <kp>500.0</kp>
-      <ki>45.0</ki>
-      <kd>45.0</kd>
+      <kp>7400</kp>
+      <ki>1500</ki>
+      <kd>0</kd>
       <trigger>fcs/stovl-pid-trigger</trigger>
-      <clipto><min>-6000.0</min><max>6000.0</max></clipto>
+      <clipto><min>-110000</min><max>110000</max></clipto>
     </pid>
 
-    <!-- EXACT Zero-Moment LiftFan Force:
-         Balances Aft 3BSM vertical thrust (T0 * sin(pitch) * 86.9 / 203.1 = 0.4279) identically at every millisecond! -->
-    <fcs_function name="fcs/stovl-liftfan-lbs">
+    <fcs_function name="fcs/stovl-pitch-moment-ftlb">
       <function>
-        <product>
-          <property>fcs/stovl-blend</property>
-          <property>fcs/stovl-power-norm</property>
-          <sum>
-            <product>
-              <property>propulsion/engine[0]/thrust-lbs</property>
-              <sin><property>propulsion/engine[0]/pitch-angle-rad</property></sin>
-              <value>0.4279</value>
-            </product>
+        <difference>
             <property>fcs/hover-pitch-pid</property>
             <product>
               <property>velocities/q-rad_sec</property>
-              <value>-34000.0</value>
+              <value>387000</value>
             </product>
-          </sum>
-        </product>
+          </difference>
       </function>
-      <clipto><min>0.0</min><max>24000.0</max></clipto>
-      <output>external_reactions/stovl_liftfan/magnitude</output>
+      <clipto>
+        <min>-140000</min>
+        <max>140000</max>
+      </clipto>
     </fcs_function>
 
-    <!-- Smoothly Lag-Filtered Lateral Velocity & Heavy Roll Damping (zero side-to-side wobble) -->
+    <!-- 1 while the hover control flies the jet, also while the lift fades out after a transition -->
+    <switch name="fcs/stovl-hover-law">
+      <default value="0"/>
+      <test logic="OR" value="1">
+        fcs/auto-hover-active GT 0.5
+        fcs/stovl-out-cmd GT 0.5
+      </test>
+    </switch>
+
+    <!-- The horizontal tail takes the pitch moment first, as soon as there is airspeed; fan and nozzle do the rest.
+         Moment per degree of tail (trailing edge down = nose down) -->
+    <fcs_function name="fcs/stovl-tail-ftlb-deg">
+      <function>
+        <product>
+          <property>aero/qbar-psf</property>
+          <value>63</value>
+        </product>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-tail-weight">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <property>fcs/stovl-hover-law</property>
+        </product>
+      </function>
+      <clipto><min>0</min><max>1</max></clipto>
+      <output>fcs/stovl-tail-w</output>
+    </fcs_function>
+
+    <!-- Neutral below 35 kt, where the tail has nothing to push against -->
+    <fcs_function name="fcs/stovl-tail-calc">
+      <function>
+        <product>
+          <table>
+            <independentVar lookup="row">velocities/vc-kts</independentVar>
+            <tableData>
+              35  0
+              70  1
+            </tableData>
+          </table>
+          <quotient>
+            <product>
+              <value>-1</value>
+              <property>fcs/stovl-pitch-moment-ftlb</property>
+            </product>
+            <max>
+              <property>fcs/stovl-tail-ftlb-deg</property>
+              <value>300</value>
+            </max>
+          </quotient>
+        </product>
+      </function>
+      <clipto><min>-22</min><max>22</max></clipto>
+      <output>fcs/stovl-tail-deg</output>
+    </fcs_function>
+
+    <!-- Lagged sideways speed with strong roll damping, so the hover does not rock -->
     <fcs_function name="fcs/hover-target-v-fps">
       <function>
         <sum>
           <product>
             <property>fcs/hover-ail-dz</property>
-            <value>22.0</value>
+            <value>35.0</value>
           </product>
           <property>fcs/hover-pos-hold-v-fps</property>
         </sum>
       </function>
-      <clipto><min>-22.0</min><max>22.0</max></clipto>
+      <clipto><min>-35.0</min><max>35.0</max></clipto>
     </fcs_function>
 
     <fcs_function name="fcs/hover-lat-roll-raw">
@@ -489,10 +809,10 @@
             <property>fcs/hover-target-v-fps</property>
             <property>velocities/v-fps</property>
           </difference>
-          <value>0.14</value>
+          <value>0.30</value>
         </product>
       </function>
-      <clipto><min>-3.5</min><max>3.5</max></clipto>
+      <clipto><min>-5.0</min><max>5.0</max></clipto>
     </fcs_function>
 
     <lag_filter name="fcs/hover-lat-roll-cmd">
@@ -509,39 +829,531 @@
       </function>
     </fcs_function>
 
-    <!-- Lift budget at military power (26000 lb * 0.97 bleed = 25220 lb): 3BSM 25220 + LiftFan 10790
-         + Roll Posts 2 x 2245 = 40500 lb. 3BSM/LiftFan split is set by the pitch moment balance. -->
-    <fcs_function name="fcs/roll-post-base-lbs">
-      <function>
-        <product>
-          <property>propulsion/engine[0]/thrust-lbs</property>
-          <value>0.0890</value>
-        </product>
-      </function>
-      <clipto><min>0.0</min><max>2300.0</max></clipto>
-    </fcs_function>
+    <!-- Roll posts, lb moved from one post to the other: 3.5 rad/s, damping ratio 1.1 for Ixx 18500 and 2 x 8.9 ft arm.
+         The integral carries an uneven store load -->
+    <pid name="fcs/hover-roll-pid">
+      <input>fcs/hover-roll-err</input>
+      <kp>220</kp>
+      <ki>60</ki>
+      <kd>0</kd>
+      <trigger>fcs/stovl-pid-trigger</trigger>
+      <clipto><min>-1500</min><max>1500</max></clipto>
+    </pid>
 
-    <!-- Limited to the base flow: roll control moves lift from one post to the other, total stays constant -->
-    <fcs_function name="fcs/roll-post-diff-lbs">
+  </channel>
+
+  <channel name="STOVL Lift System">
+
+    <!-- One engine drives everything. G = gross thrust of the F135 as JSBSim computes it (25220 lb static at military power).
+         Shares at military power, nozzle at 90 deg: cold LiftFan 20250 + hot 3BSM 16960 + cold roll posts 3290 = 40500 lb,
+         the published vertical thrust. The fan/nozzle split follows from the moment balance about the CG with the
+         forces where the 3D model has them: fan x 212.1 in, 3BSM swivel centre x 547.4 in, roll posts x 408.9 in, y +/-107.1 in.
+         Fan power comes out of the jet: 3BSM = 0.8696 G - 0.1971 G * (fan / 0.8029 G)^1.5 (power of a fan ~ thrust^1.5),
+         and fan + nozzle + posts never exceed 1.6059 G. Pitch control moves thrust between fan and nozzle, 1 lb for 1 lb. -->
+    <!-- Ground effect needs the jets under the aircraft: gone by 60 kt -->
+    <fcs_function name="fcs/stovl-low-speed">
       <function>
         <product>
           <property>fcs/stovl-blend</property>
+          <table>
+            <independentVar lookup="row">velocities/vc-kts</independentVar>
+            <tableData>
+                  20  1
+                  60  0
+                </tableData>
+          </table>
+        </product>
+      </function>
+    </fcs_function>
+
+    <!-- Hot gas ingestion: only the 3BSM jet is hot. The cold fan jet in front of it keeps most of it away from the intakes.
+         Inlet temperature rise (deg C), builds up and clears in about a second; thrust falls 0.7 percent per degree -->
+    <fcs_function name="fcs/stovl-inlet-temp-raw">
+      <function>
+        <product>
+          <property>fcs/stovl-low-speed</property>
+          <quotient>
+            <property>fcs/stovl-hgi-loss-table</property>
+            <value>0.007</value>
+          </quotient>
+        </product>
+      </function>
+    </fcs_function>
+
+    <lag_filter name="fcs/stovl-inlet-temp-rise-c">
+      <input>fcs/stovl-inlet-temp-raw</input>
+      <c1>1.2</c1>
+    </lag_filter>
+
+    <fcs_function name="fcs/stovl-gross-calc">
+      <function>
+        <product>
+          <max>
+            <property>propulsion/engine[0]/thrust-lbs</property>
+            <value>0</value>
+          </max>
+          <difference>
+            <value>1</value>
+            <product>
+              <value>0.007</value>
+              <property>fcs/stovl-inlet-temp-rise-c</property>
+            </product>
+          </difference>
+        </product>
+      </function>
+      <output>fcs/stovl-gross-lbs</output>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-nozzle-sin">
+      <function>
+        <max>
+          <sin>
+            <property>propulsion/engine[0]/pitch-angle-rad</property>
+          </sin>
+          <value>0</value>
+        </max>
+      </function>
+    </fcs_function>
+
+    <!-- LiftFan vane box follows the nozzle: 5 deg forward to 41.75 deg aft -->
+    <fcs_function name="fcs/stovl-fan-vector-rad">
+      <function>
+        <difference>
+          <value>1.5708</value>
+          <property>propulsion/engine[0]/pitch-angle-rad</property>
+        </difference>
+      </function>
+      <clipto>
+        <min>-0.0873</min>
+        <max>0.7287</max>
+      </clipto>
+    </fcs_function>
+
+    <!-- Fan share of G that balances nozzle and roll posts about the present CG -->
+    <fcs_function name="fcs/stovl-fan-sched">
+      <function>
+        <quotient>
           <sum>
             <product>
-              <property>fcs/hover-roll-err</property>
-              <value>650.0</value>
+              <difference>
+                <value>0.8696</value>
+                <product>
+                  <value>0.1971</value>
+                  <pow>
+                    <property>fcs/stovl-nozzle-sin</property>
+                    <value>1.5</value>
+                  </pow>
+                </product>
+              </difference>
+              <property>fcs/stovl-nozzle-sin</property>
+              <difference>
+                <value>547.4</value>
+                <property>inertia/cg-x-in</property>
+              </difference>
             </product>
             <product>
-              <property>velocities/p-rad_sec</property>
-              <value>-20000.0</value>
+              <value>0.1304</value>
+              <difference>
+                <value>408.9</value>
+                <property>inertia/cg-x-in</property>
+              </difference>
+            </product>
+          </sum>
+          <product>
+            <cos>
+              <property>fcs/stovl-fan-vector-rad</property>
+            </cos>
+            <difference>
+              <property>inertia/cg-x-in</property>
+              <value>212.1</value>
+            </difference>
+          </product>
+        </quotient>
+      </function>
+      <clipto>
+        <min>0</min>
+        <max>0.872</max>
+      </clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-nozzle-sched">
+      <function>
+        <min>
+          <difference>
+            <value>0.8696</value>
+            <product>
+              <value>0.1971</value>
+              <pow>
+                <quotient>
+                  <property>fcs/stovl-fan-sched</property>
+                  <value>0.8029</value>
+                </quotient>
+                <value>1.5</value>
+              </pow>
+            </product>
+          </difference>
+          <difference>
+            <value>1.4755</value>
+            <property>fcs/stovl-fan-sched</property>
+          </difference>
+        </min>
+      </function>
+    </fcs_function>
+
+    <!-- Thrust moved from nozzle to fan (lb): the pitch moment the tail does not deliver, over the 27.94 ft between fan and nozzle.
+         Limited by what the nozzle and the fan (22000 lb) can give -->
+    <fcs_function name="fcs/stovl-shift-raw">
+      <function>
+        <quotient>
+          <sum>
+            <product><property>fcs/stovl-blend</property><property>fcs/stovl-pitch-moment-ftlb</property></product>
+            <product>
+              <property>fcs/stovl-blend</property>
+              <property>fcs/fly-by-wire/pitch/horz-tail-deflection-deg</property>
+              <property>fcs/stovl-tail-ftlb-deg</property>
+            </product>
+          </sum>
+          <value>27.94</value>
+        </quotient>
+      </function>
+      <clipto>
+        <min>-6000</min>
+        <max>6000</max>
+      </clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-shift-limit">
+      <function>
+        <max>
+          <value>0</value>
+          <min>
+            <product>
+              <value>0.25</value>
+              <property>fcs/stovl-gross-lbs</property>
+            </product>
+            <product>
+              <property>fcs/stovl-gross-lbs</property>
+              <difference>
+                <value>0.8723</value>
+                <property>fcs/stovl-fan-sched</property>
+              </difference>
+            </product>
+          </min>
+        </max>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-shift-min">
+      <function>
+        <product>
+          <value>-1</value>
+          <min>
+            <product>
+              <value>0.25</value>
+              <property>fcs/stovl-gross-lbs</property>
+            </product>
+            <product>
+              <property>fcs/stovl-gross-lbs</property>
+              <property>fcs/stovl-fan-sched</property>
+            </product>
+          </min>
+        </product>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-shift-lim">
+      <function>
+        <max>
+          <property>fcs/stovl-shift-min</property>
+          <min>
+            <property>fcs/stovl-shift-raw</property>
+            <property>fcs/stovl-shift-limit</property>
+          </min>
+        </max>
+      </function>
+    </fcs_function>
+
+    <lag_filter name="fcs/stovl-shift-lbs">
+      <input>fcs/stovl-shift-lim</input>
+      <c1>10</c1>
+    </lag_filter>
+
+    <!-- Cold jet: LiftFan -->
+    <fcs_function name="fcs/stovl-liftfan-lbs">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <property>fcs/stovl-power-norm</property>
+          <sum>
+            <product>
+              <property>fcs/stovl-gross-lbs</property>
+              <property>fcs/stovl-fan-sched</property>
+            </product>
+            <property>fcs/stovl-shift-lbs</property>
+          </sum>
+        </product>
+      </function>
+      <clipto>
+        <min>0</min>
+        <max>22000</max>
+      </clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-fan-z">
+      <function>
+        <product>
+          <property>fcs/stovl-liftfan-lbs</property>
+          <cos>
+            <property>fcs/stovl-fan-vector-rad</property>
+          </cos>
+        </product>
+      </function>
+      <output>external_reactions/stovl_liftfan/magnitude</output>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-fan-x">
+      <function>
+        <product>
+          <property>fcs/stovl-liftfan-lbs</property>
+          <sin>
+            <property>fcs/stovl-fan-vector-rad</property>
+          </sin>
+        </product>
+      </function>
+      <output>external_reactions/stovl_liftfan_x/magnitude</output>
+    </fcs_function>
+
+    <!-- Air the fan swallows (slug/s; 22 = 20250 lb at a 920 ft/s jet, pressure ratio 1.6) has to be brought to rest first:
+         ram drag at the fan inlet, ahead of and above the CG. It resists speed and turns the nose away from a crosswind -->
+    <fcs_function name="fcs/stovl-fan-massflow">
+      <function>
+        <product>
+          <value>22</value>
+          <pow>
+            <max>
+              <value>0</value>
+              <quotient>
+                <product>
+                  <property>fcs/stovl-liftfan-lbs</property>
+                  <property>fcs/stovl-density-ratio</property>
+                </product>
+                <value>20250</value>
+              </quotient>
+            </max>
+            <value>0.5</value>
+          </pow>
+        </product>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-ram-x">
+      <function>
+        <product>
+          <value>-1</value>
+          <property>fcs/stovl-fan-massflow</property>
+          <property>velocities/u-aero-fps</property>
+        </product>
+      </function>
+      <output>external_reactions/stovl_ram_x/magnitude</output>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-ram-y">
+      <function>
+        <product>
+          <value>-1</value>
+          <property>fcs/stovl-fan-massflow</property>
+          <property>velocities/v-aero-fps</property>
+        </product>
+      </function>
+      <output>external_reactions/stovl_ram_y/magnitude</output>
+    </fcs_function>
+
+    <!-- Hot jet: 3BSM -->
+    <fcs_function name="fcs/stovl-nozzle-lbs">
+      <function>
+        <product>
+          <property>fcs/stovl-gross-lbs</property>
+          <value>1</value>
+          <sum>
+            <difference>
+              <value>1</value>
+              <property>fcs/stovl-blend</property>
+            </difference>
+            <product>
+              <property>fcs/stovl-blend</property>
+              <difference>
+                <property>fcs/stovl-nozzle-sched</property>
+                <quotient>
+                  <property>fcs/stovl-shift-lbs</property>
+                  <max>
+                    <property>fcs/stovl-gross-lbs</property>
+                    <value>500</value>
+                  </max>
+                </quotient>
+              </difference>
             </product>
           </sum>
         </product>
       </function>
-      <clipto><min>-fcs/roll-post-base-lbs</min><max>fcs/roll-post-base-lbs</max></clipto>
+      <clipto>
+        <min>0</min>
+        <max>30000</max>
+      </clipto>
     </fcs_function>
 
-    <!-- Right & Left Roll Posts (on CG x=368.52 in -> pure vertical lift + instant roll authority) -->
+    <!-- 0 = integrate the yaw rate (heading hold) with the pedals centred, < 0 = reset -->
+    <switch name="fcs/hover-yaw-trigger">
+      <default value="-1"/>
+      <test logic="AND" value="0">
+        fcs/hover-airborne GT 0.5
+        fcs/hover-rud-dz GT -0.01
+        fcs/hover-rud-dz LT 0.01
+        velocities/vc-kts LT 80.0
+      </test>
+    </switch>
+
+    <pid name="fcs/hover-yaw-hold">
+      <input>velocities/r-rad_sec</input>
+      <kp>0</kp>
+      <ki>6850</ki>
+      <kd>0</kd>
+      <trigger>fcs/hover-yaw-trigger</trigger>
+      <clipto><min>-2500</min><max>2500</max></clipto>
+    </pid>
+
+    <!-- Yaw: the 3BSM swivels sideways, 12.25 deg at most. The side force is part of the jet, so lift falls with its cosine -->
+    <fcs_function name="fcs/stovl-yaw-raw">
+      <function>
+        <quotient>
+          <sum>
+            <product>
+              <property>fcs/hover-rud-dz</property>
+              <value>-5500</value>
+            </product>
+            <product>
+              <property>velocities/r-rad_sec</property>
+              <value>14000</value>
+            </product>
+            <property>fcs/hover-yaw-hold</property>
+          </sum>
+          <max>
+            <property>fcs/stovl-nozzle-lbs</property>
+            <value>4000</value>
+          </max>
+        </quotient>
+      </function>
+      <clipto>
+        <min>-0.2138</min>
+        <max>0.2138</max>
+      </clipto>
+    </fcs_function>
+
+    <lag_filter name="fcs/stovl-yaw-rad">
+      <input>fcs/stovl-yaw-raw</input>
+      <c1>10</c1>
+    </lag_filter>
+
+    <fcs_function name="fcs/stovl-yaw-force-lbs">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <property>fcs/stovl-nozzle-lbs</property>
+          <sin>
+            <property>fcs/stovl-yaw-rad</property>
+          </sin>
+        </product>
+      </function>
+      <output>external_reactions/stovl_yaw/magnitude</output>
+    </fcs_function>
+
+    <switch name="fcs/stovl-stovl-on">
+      <default value="0"/>
+      <test value="1">fcs/stovl-blend GT 0.001</test>
+    </switch>
+
+    <!-- JSBSim applies the full gross thrust along the nozzle; this takes off what the fan and the roll posts use -->
+    <fcs_function name="fcs/stovl-nozzle-net-lbs">
+      <function>
+        <difference>
+          <product>
+            <property>fcs/stovl-nozzle-lbs</property>
+            <cos>
+              <product>
+                <property>fcs/stovl-blend</property>
+                <property>fcs/stovl-yaw-rad</property>
+              </product>
+            </cos>
+          </product>
+          <property>propulsion/engine[0]/thrust-lbs</property>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-nozzle-x">
+      <function>
+        <product>
+          <property>fcs/stovl-stovl-on</property>
+          <property>fcs/stovl-nozzle-net-lbs</property>
+          <cos>
+            <property>propulsion/engine[0]/pitch-angle-rad</property>
+          </cos>
+        </product>
+      </function>
+      <output>external_reactions/stovl_nozzle_x/magnitude</output>
+    </fcs_function>
+
+    <fcs_function name="fcs/stovl-nozzle-z">
+      <function>
+        <product>
+          <property>fcs/stovl-stovl-on</property>
+          <property>fcs/stovl-nozzle-net-lbs</property>
+          <sin>
+            <property>propulsion/engine[0]/pitch-angle-rad</property>
+          </sin>
+        </product>
+      </function>
+      <output>external_reactions/stovl_nozzle_z/magnitude</output>
+    </fcs_function>
+
+    <!-- Cold jets: roll posts, fan duct air at the 3D position in the wings -->
+    <fcs_function name="fcs/roll-post-base-lbs">
+      <function>
+        <product>
+          <property>fcs/stovl-gross-lbs</property>
+          <value>0.0652</value>
+        </product>
+      </function>
+      <clipto>
+        <min>0</min>
+        <max>2300</max>
+      </clipto>
+    </fcs_function>
+
+    <!-- Limited to the base flow: roll control moves lift from one post to the other, total stays constant -->
+    <fcs_function name="fcs/roll-post-diff-raw">
+      <function>
+        <product>
+          <property>fcs/stovl-blend</property>
+          <sum>
+            <property>fcs/hover-roll-pid</property>
+            <product>
+              <property>velocities/p-rad_sec</property>
+              <value>-8000</value>
+            </product>
+          </sum>
+        </product>
+      </function>
+      <clipto>
+        <min>-fcs/roll-post-base-lbs</min>
+        <max>fcs/roll-post-base-lbs</max>
+      </clipto>
+    </fcs_function>
+
+    <lag_filter name="fcs/roll-post-diff-lbs">
+      <input>fcs/roll-post-diff-raw</input>
+      <c1>15</c1>
+    </lag_filter>
+
     <fcs_function name="fcs/stovl-roll-right-lbs">
       <function>
         <product>
@@ -553,7 +1365,10 @@
           </difference>
         </product>
       </function>
-      <clipto><min>0.0</min><max>4600.0</max></clipto>
+      <clipto>
+        <min>0</min>
+        <max>4600</max>
+      </clipto>
       <output>external_reactions/stovl_roll_right/magnitude</output>
     </fcs_function>
 
@@ -568,24 +1383,26 @@
           </sum>
         </product>
       </function>
-      <clipto><min>0.0</min><max>4600.0</max></clipto>
+      <clipto>
+        <min>0</min>
+        <max>4600</max>
+      </clipto>
       <output>external_reactions/stovl_roll_left/magnitude</output>
     </fcs_function>
 
-    <!-- Ground effect force at the CG: changes total lift only, no pitch or roll moment -->
+    <!-- Fountain: the cold fan jet and the hot 3BSM jet meet under the fuselage and turn up against the belly,
+         halfway between fan and nozzle (x 379.7 in) -->
     <fcs_function name="fcs/stovl-ground-effect-lbs">
       <function>
         <product>
-          <difference>
-            <property>fcs/stovl-ground-lift-factor</property>
-            <value>1.0</value>
-          </difference>
+          <property>fcs/stovl-low-speed</property>
+          <property>fcs/stovl-fountain-table</property>
           <sum>
             <product>
-              <property>propulsion/engine[0]/thrust-lbs</property>
-              <sin><property>propulsion/engine[0]/pitch-angle-rad</property></sin>
+              <property>fcs/stovl-nozzle-lbs</property>
+              <property>fcs/stovl-nozzle-sin</property>
             </product>
-            <property>fcs/stovl-liftfan-lbs</property>
+            <property>fcs/stovl-fan-z</property>
             <property>fcs/stovl-roll-right-lbs</property>
             <property>fcs/stovl-roll-left-lbs</property>
           </sum>

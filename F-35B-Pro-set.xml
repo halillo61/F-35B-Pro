@@ -7,14 +7,15 @@
 
 		<description>Lockheed Martin F-35B Lightning II Pro (JSBSim)</description>
 		<minimum-fg-version>2024.1.0</minimum-fg-version>
-		<author>Halil Atas (F-35B Pro), Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown</author>
+		<author>Halil Atas (F-35B Pro), Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown, Erik Hofman, Nikolai V. Chr. (full list in CREDITS.md)</author>
 		<license>GPL v2+</license>
-		<status>1.0</status>
+		<status>early-production</status>
+		<!-- Own estimate, open to suggestions -->
 		<rating>
-			<FDM type="int">4</FDM>
-			<systems type="int">4</systems>
+			<FDM type="int">3</FDM>
+			<systems type="int">3</systems>
 			<cockpit type="int">4</cockpit>
-			<model type="int">5</model>
+			<model type="int">4</model>
 		</rating>
 
 		<previews>
@@ -22,6 +23,11 @@
 				<type>exterior</type>
 				<splash type="bool">true</splash>
 				<path>Previews/preview-exterior.jpg</path>
+			</preview>
+			<preview>
+				<type>exterior</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-takeoff.jpg</path>
 			</preview>
 			<preview>
 				<type>exterior</type>
@@ -39,9 +45,29 @@
 				<path>Previews/preview-vapor.jpg</path>
 			</preview>
 			<preview>
-				<type>panel</type>
+				<type>cockpit</type>
 				<splash type="bool">false</splash>
 				<path>Previews/preview-cockpit.jpg</path>
+			</preview>
+			<preview>
+				<type>cockpit</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-hud-night.jpg</path>
+			</preview>
+			<preview>
+				<type>cockpit</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-helmet.jpg</path>
+			</preview>
+			<preview>
+				<type>cockpit</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-eodas.jpg</path>
+			</preview>
+			<preview>
+				<type>cockpit</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-night-vision.jpg</path>
 			</preview>
 		</previews>
 
@@ -112,7 +138,8 @@
 				<x-offset-m archive="y" type="double"> 0.00</x-offset-m>
 				<y-offset-m archive="y" type="double"> 1.15</y-offset-m>
 				<z-offset-m archive="y" type="double">-4.70</z-offset-m>
-				<pitch-offset-deg>-7.5</pitch-offset-deg>
+				<pitch-offset-deg>-14</pitch-offset-deg>
+				<default-field-of-view-deg type="double">80</default-field-of-view-deg>
 			</config>
 		</view>
 
@@ -357,24 +384,29 @@
 			<key><name>{</name><desc>Cold &amp; Dark Shutdown</desc></key>
 			<key><name>Ctrl-B</name><desc>Toggle Speedbrake (Airbrake)</desc></key>
 			<key><name>k / j</name><desc>Extend / Retract Speedbrake</desc></key>
-			<key><name>f</name><desc>Toggle STOVL Mode (&lt; 250 kt)</desc></key>
-			<key><name>d</name><desc>Toggle Auto-Hover (50% Throttle = Hold Alt)</desc></key>
+			<key><name>f</name><desc>STOVL + Auto-Hover / back to CTOL (&lt; 250 kt)</desc></key>
+			<key><name>d</name><desc>In hover: Land Here / abort back to hover</desc></key>
+			<key><name>Shift-D</name><desc>Landing Site Selector (5 NM)</desc></key>
 			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
 			<key><name>r</name><desc>Cycle APG-81 Radar Mode</desc></key>
 			<key><name>h</name><desc>Toggle Canopy HUD ON/OFF</desc></key>
-			<key><name>Shift-H</name><desc>Toggle HUD Day (Black) / Night (Green) Mode</desc></key>
+			<key><name>Shift-H</name><desc>HUD Day (With Shadow) / Night</desc></key>
+			<key><name>Shift-K</name><desc>Cockpit Lights: Auto / Off / Dim / Bright</desc></key>
+			<key><name>Shift-L</name><desc>Toggle EO-DAS / HMDS Look-Through</desc></key>
+			<key><name>Shift-R</name><desc>Toggle HMDS / HUD IR Palette (Teal-Green / Amber)</desc></key>
+			<key><name>y</name><desc>PCD Close Look: Lean Towards the Display / Back</desc></key>
 			<key><name>Ctrl-Y</name><desc>Toggle 2D PCD Popup Window</desc></key>
 			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
 			<key><name>m</name><desc>Toggle Master Arm</desc></key>
 			<key><name>q</name><desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc></key>
 			<key><name>e</name><desc>Fire Weapon (Stealth Bay Auto-Open + Launch)</desc></key>
-			<key><name>Ctrl-F</name><desc>Toggle Fuel Dump</desc></key>
+			<key><name>Ctrl-F</name><desc>Fuel Dump to Hover Weight (stops automatically)</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
-			<key><name>Shift-C</name><desc>Cycle Canopy Mode: 1:Gold ITO / 2:Night Vision / 3:Full Clear</desc></key>
+			<key><name>Shift-C</name><desc>Cycle Canopy Mode: Clear / Tinted / Night Vision</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
 			<line>---</line>
 			<line>Zero conflicts with FGFS default keys (Ctrl-V view, Ctrl-M map, Ctrl-H/S/P autopilot all preserved).</line>
-			<line>Auto-Hover: Slow below 250 kt, press d (engages STOVL + Auto-Hover). Throttle 50% holds altitude.</line>
+			<line>Auto-Hover: Slow below 250 kt, press f. The throttle moves to the balance point, which holds altitude. Too heavy: f dumps fuel to hover weight first, then engages by itself; press f again to cancel.</line>
 		</help>
 
 		<menubar>
@@ -407,32 +439,84 @@
 						<binding><command>nasal</command><script>f35.PCD._request_shutdown();</script></binding>
 					</item>
 					<item>
-						<label>Toggle STOVL Mode (f)</label>
+						<label>STOVL + Auto-Hover / CTOL (f)</label>
 						<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
 					</item>
 					<item>
-						<label>Toggle Auto-Hover (d)</label>
-						<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+						<label>Land Here / Abort to Hover (d)</label>
+						<binding><command>nasal</command><script>f35.toggle_land_here();</script></binding>
 					</item>
 					<item>
-						<label>Auto Vertical Landing (Shift+D)</label>
-						<binding><command>nasal</command><script>f35.toggle_auto_vl();</script></binding>
+						<label>Landing Sites within 5 NM (Shift+D)</label>
+						<binding><command>nasal</command><script>f35.toggle_vl_sites();</script></binding>
 					</item>
 					<item>
-						<label>Toggle HMDS Visor HUD (h)</label>
+						<label>Toggle Canopy HUD (h)</label>
 						<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
 					</item>
 					<item>
-						<label>Cycle Canopy Mode: 1:Gold / 2:NVG / 3:Clear (Shift+C)</label>
+						<label>HUD Day / Night (Shift+H)</label>
+						<binding><command>nasal</command><script>f35.HMDS.toggle_day_mode();</script></binding>
+					</item>
+					<item>
+						<label>Toggle EO-DAS / HMDS Look-Through (Shift+L)</label>
+						<binding><command>nasal</command><script>f35.EODAS.toggle();</script></binding>
+					</item>
+					<item>
+						<label>Toggle HMDS IR Palette: Teal / Amber (Shift+R)</label>
+						<binding><command>nasal</command><script>f35.EODAS.toggle_ir();</script></binding>
+					</item>
+					<item>
+						<label>PCD Close Look / Back (y)</label>
+						<binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding>
+					</item>
+					<item>
+						<label>Cockpit Lights: Auto / Off / Dim / Bright (Shift+K)</label>
+						<binding><command>nasal</command><script>f35.COCKPIT_LIGHTS.cycle();</script></binding>
+					</item>
+					<item>
+						<label>Cycle Canopy Mode: Clear / Tinted / Night Vision (Shift+C)</label>
 						<binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding>
+					</item>
+					<item>
+						<label>Open / Close Canopy (c)</label>
+						<binding><command>nasal</command><script>f35.canopy_switch(2);</script></binding>
 					</item>
 					<item>
 						<label>Toggle PCD Display (Ctrl+Y)</label>
 						<binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
 					</item>
 					<item>
-						<label>Toggle Fuel Dump (Ctrl+F)</label>
+						<label>Fuel Dump to Hover Weight (Ctrl+F)</label>
 						<binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
+					</item>
+					<item>
+						<label>Toggle Speedbrake (Ctrl+B)</label>
+						<binding><command>nasal</command><script>setprop("/controls/flight/speedbrake", (getprop("/controls/flight/speedbrake") or 0) &gt; 0.1 ? 0.0 : 1.0);</script></binding>
+					</item>
+					<item>
+						<label>Cycle Radar Mode (r)</label>
+						<binding><command>nasal</command><script>f35.APG81.cycle_mode();</script></binding>
+					</item>
+					<item>
+						<label>Map and Radar Range Down (&lt;)</label>
+						<binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
+					</item>
+					<item>
+						<label>Map and Radar Range Up (&gt;)</label>
+						<binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
+					</item>
+					<item>
+						<label>Toggle Master Arm (m)</label>
+						<binding><command>nasal</command><script>f35.toggle_master_arm();</script></binding>
+					</item>
+					<item>
+						<label>Next Weapon (q)</label>
+						<binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
+					</item>
+					<item>
+						<label>Weapon Bay Doors (Ctrl+O)</label>
+						<binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
 					</item>
 					<item>
 						<label>Acknowledge Master Caution</label>
@@ -668,6 +752,11 @@
 				<desc>Ignition and Start F135-PW-600 Engine</desc>
 				<binding><command>nasal</command><script>f35.start_engine();</script></binding>
 			</key>
+			<key n="121">
+				<name>y</name>
+				<desc>PCD Close Look: lean towards the display / back</desc>
+				<binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding>
+			</key>
 			<key n="123">
 				<name>{</name>
 				<desc>F-35B Pro Cold &amp; Dark Shutdown</desc>
@@ -680,7 +769,7 @@
 			</key>
 			<key n="67">
 				<name>C</name>
-				<desc>Cycle Canopy Mode: 1:Gold ITO / 2:Night Vision / 3:Full Clear</desc>
+				<desc>Cycle Canopy Mode: Clear / Tinted / Night Vision</desc>
 				<binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding>
 			</key>
 			<key n="2">
@@ -719,28 +808,43 @@
 			</key>
 			<key n="102">
 				<name>f</name>
-				<desc>Toggle STOVL Mode (CTOL/STOVL)</desc>
+				<desc>STOVL + Auto-Hover / back to CTOL (below 250 kt)</desc>
 				<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
 			</key>
 			<key n="100">
 				<name>d</name>
-				<desc>Toggle STOVL Auto-Hover</desc>
-				<binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+				<desc>In hover: Vertical Landing here / abort back to hover</desc>
+				<binding><command>nasal</command><script>f35.toggle_land_here();</script></binding>
 			</key>
 			<key n="68">
 				<name>D</name>
-				<desc>Toggle Auto Vertical Landing (Auto-VL)</desc>
-				<binding><command>nasal</command><script>f35.toggle_auto_vl();</script></binding>
+				<desc>Toggle Landing Site Selector (5 NM)</desc>
+				<binding><command>nasal</command><script>f35.toggle_vl_sites();</script></binding>
 			</key>
 			<key n="104">
 				<name>h</name>
-				<desc>Toggle F-35B HMDS Visor HUD</desc>
+				<desc>Toggle Canopy HUD</desc>
 				<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
 			</key>
 			<key n="72">
 				<name>H</name>
-				<desc>Toggle HUD Day (Black) / Night (Green) Mode</desc>
+				<desc>HUD Day (With Shadow) / Night</desc>
 				<binding><command>nasal</command><script>f35.HMDS.toggle_day_mode();</script></binding>
+			</key>
+			<key n="75">
+				<name>K</name>
+				<desc>Cockpit Lights: Auto / Off / Dim / Bright</desc>
+				<binding><command>nasal</command><script>f35.COCKPIT_LIGHTS.cycle();</script></binding>
+			</key>
+			<key n="76">
+				<name>L</name>
+				<desc>Toggle EO-DAS / HMDS Look-Through</desc>
+				<binding><command>nasal</command><script>f35.EODAS.toggle();</script></binding>
+			</key>
+			<key n="82">
+				<name>R</name>
+				<desc>Toggle HMDS / HUD IR Palette (Teal-Green / Amber)</desc>
+				<binding><command>nasal</command><script>f35.EODAS.toggle_ir();</script></binding>
 			</key>
 			<key n="25">
 				<name>Ctrl-Y</name>
@@ -749,7 +853,7 @@
 			</key>
 			<key n="6">
 				<name>Ctrl-F</name>
-				<desc>Toggle Fuel Dump</desc>
+				<desc>Fuel Dump to Hover Weight (stops automatically)</desc>
 				<binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
 			</key>
 			<key n="114">
@@ -835,7 +939,12 @@
 			<file>Aircraft/F-35B-Pro/Nasal/systems/qa_bench.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/radar/apg81.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/hmds.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/displays/eodas.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/displays/hmds_visor.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/cockpit_lights.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/cockpit_switches.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_view.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/f35.nas</file>
 			<file>Aircraft/Generic/limits.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/liveries.nas</file>
@@ -860,8 +969,30 @@
 	<f35>
 		<!-- Set to 1 to restore the original canopy arch; 0 gives a clear single-piece view. -->
 		<canopy-frame-visible type="float">0.0</canopy-frame-visible>
-		<!-- 0 = Phase 1 (Gold ITO), 1 = Phase 2 (Near-Daylight Night Vision), 2 = Phase 3 (Full Clear / Glassless) -->
+		<!-- 0 = clear, 1 = tinted, 2 = night vision -->
 		<canopy-tint-mode type="int">0</canopy-tint-mode>
+		<!-- EO-DAS look-through + screen-locked HMDS (Nasal/displays/eodas.nas, hmds_visor.nas) -->
+		<!-- Cockpit night lighting (Nasal/systems/cockpit_lights.nas): mode 0 = auto, 1 = off, 2 = dim, 3 = bright -->
+		<lighting>
+			<cockpit-mode type="int">0</cockpit-mode>
+			<cockpit-norm type="double">0.0</cockpit-norm>
+		</lighting>
+		<hmds>
+			<das-active type="bool">false</das-active>
+			<ir-mode type="bool">false</ir-mode>
+			<!-- FlightGear alpha convention: 1.0 = opaque, 0.0 = invisible -->
+			<alpha-belly type="double">1.0</alpha-belly>
+			<alpha-rear type="double">1.0</alpha-rear>
+			<alpha-panel type="double">1.0</alpha-panel>
+			<look-through type="bool">false</look-through>
+			<!-- 1 while the region is not fully opaque: selects the blended technique in f35_das_tub.eff / f35_das_panel.eff -->
+			<fade-belly type="bool">false</fade-belly>
+			<fade-panel type="bool">false</fade-panel>
+			<!-- 1 while EO-DAS is on and the view is inside: skin, gear, bays, engine, stores and strip lights are not drawn -->
+			<hide-airframe type="bool">false</hide-airframe>
+			<!-- Size of the visor symbology: 1.0 = fills the screen -->
+			<visor-scale type="double">0.66</visor-scale>
+		</hmds>
 		<effects>
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>
 			<lex-vapor-scale type="float">0.0</lex-vapor-scale>

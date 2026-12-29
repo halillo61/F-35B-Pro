@@ -1,0 +1,593 @@
+#!/usr/bin/env python3
+"""Static regression & invariant gate for F-35B-Pro (does not start FlightGear).
+
+Checks the machine-verifiable rules of docs/INVARIANTS.md: XML validity, AC3D
+integrity, STOVL/fuel/display contracts and Nasal bracket balance.
+Exit code 0 = all passed, 1 = at least one failure.
+"""
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ERRORS: list[str] = []
+PASSED = 0
+
+
+def check(cond: object, msg: str) -> None:
+    global PASSED
+    if cond:
+        PASSED += 1
+    else:
+        ERRORS.append(msg)
+
+
+def read(rel: str) -> str:
+    return (ROOT / rel).read_text(encoding="utf-8", errors="replace")
+
+
+def xml(rel: str) -> ET.Element:
+    return ET.fromstring((ROOT / rel).read_bytes())
+
+
+def num(text: str | None) -> float:
+    return float(text) if text and text.strip() else float("nan")
+
+
+# --- Nasal -------------------------------------------------------------------
+
+def scan_nasal(src: str) -> tuple[str, list[str]]:
+    """Return the source without comments, and the bracket/string errors."""
+    out, stack, errors = [], [], []
+    pairs = {")": "(", "]": "[", "}": "{"}
+    i, line, n = 0, 1, len(src)
+    while i < n:
+        c = src[i]
+        if c == "#":
+            while i < n and src[i] != "\n":
+                i += 1
+            continue
+        if c in "\"'`":
+            start, start_line = i, line
+            i += 1
+            while i < n and src[i] != c:
+                if src[i] == "\\":
+                    i += 1
+                if i < n and src[i] == "\n":
+                    line += 1
+                i += 1
+            if i >= n:
+                errors.append(f"line {start_line}: unterminated string")
+            i += 1
+            out.append(src[start:i])
+            continue
+        if c == "\n":
+            line += 1
+        elif c in "([{":
+            stack.append((c, line))
+        elif c in ")]}":
+            if not stack or stack[-1][0] != pairs[c]:
+                errors.append(f"line {line}: unexpected '{c}'")
+                return "".join(out), errors
+            stack.pop()
+        out.append(c)
+        i += 1
+    errors += [f"line {ln}: '{c}' never closed" for c, ln in stack]
+    return "".join(out), errors
+
+
+def nasal(rel: str) -> str:
+    return scan_nasal(read(rel))[0]
+
+
+def func_body(code: str, name: str) -> str:
+    """Text of a top-level `var name = func ... };` block ('' when missing)."""
+    m = re.search(rf"^var {re.escape(name)} = func.*?^\}};", code, re.S | re.M)
+    return m.group(0) if m else ""
+
+
+def method_body(code: str, name: str) -> str:
+    """Text of a `    name: func(...) { ... }` member of a top-level object ('' when missing)."""
+    m = re.search(rf"^    {re.escape(name)}: func.*?^    \}}", code, re.S | re.M)
+    return m.group(0) if m else ""
+
+
+def const(code: str, name: str) -> float:
+    m = re.search(rf"^var {name}\s*=\s*(-?[\d.]+)\s*;", code, re.M)
+    return float(m.group(1)) if m else float("nan")
+
+
+# --- AC3D --------------------------------------------------------------------
+
+class AcError(Exception):
+    pass
+
+
+def parse_ac(rel: str) -> dict:
+    """Strict AC3D reader; raises AcError at the first structural fault."""
+    lines = read(rel).splitlines()
+    if not lines or not lines[0].startswith("AC3D"):
+        raise AcError("missing AC3D header")
+    mats: list[str] = []
+    objs: list[dict] = []
+    pos = 1
+
+    def skip_blank() -> None:
+        nonlocal pos
+        while pos < len(lines) and not lines[pos].strip():
+            pos += 1
+
+    def fail(msg: str) -> None:
+        raise AcError(f"line {pos + 1}: {msg}")
+
+    def read_object() -> None:
+        nonlocal pos
+        skip_blank()
+        if pos >= len(lines) or not lines[pos].startswith("OBJECT"):
+            fail("OBJECT expected (kids count larger than the real number of objects?)")
+        obj = {"type": lines[pos].split()[1], "name": "", "loc": (0.0, 0.0, 0.0), "verts": [], "kids": 0}
+        objs.append(obj)
+        pos += 1
+        while True:
+            if pos >= len(lines):
+                fail(f"object '{obj['name']}' has no kids line")
+            t = lines[pos].split()
+            key = t[0] if t else ""
+            if key == "OBJECT":
+                fail(f"object '{obj['name']}' has no kids line")
+            elif key == "name":
+                obj["name"] = lines[pos].split(None, 1)[1].strip().strip('"')
+            elif key == "loc":
+                obj["loc"] = tuple(map(float, t[1:4]))
+            elif key == "data":
+                size, got = int(t[1]), 0
+                while got < size:
+                    pos += 1
+                    got += len(lines[pos]) + 1
+            elif key == "numvert":
+                count = int(t[1])
+                for _ in range(count):
+                    pos += 1
+                    try:
+                        v = tuple(map(float, lines[pos].split()[:3]))
+                    except (ValueError, IndexError):
+                        v = ()
+                    if len(v) != 3:
+                        fail(f"bad vertex in '{obj['name']}'")
+                    obj["verts"].append(v)
+            elif key == "numsurf":
+                pos += 1
+                for _ in range(int(t[1])):
+                    read_surface(obj)
+                continue
+            elif key == "kids":
+                obj["kids"] = int(t[1])
+                pos += 1
+                for _ in range(obj["kids"]):
+                    read_object()
+                return
+            pos += 1
+
+    def read_surface(obj: dict) -> None:
+        nonlocal pos
+        if pos >= len(lines) or not lines[pos].startswith("SURF"):
+            fail(f"SURF expected in '{obj['name']}' (numsurf wrong?)")
+        pos += 1
+        while pos < len(lines):
+            t = lines[pos].split()
+            if t and t[0] == "mat":
+                if not 0 <= int(t[1]) < len(mats):
+                    fail(f"material index {t[1]} out of range 0..{len(mats) - 1} in '{obj['name']}'")
+                pos += 1
+            elif t and t[0] == "refs":
+                for _ in range(int(t[1])):
+                    pos += 1
+                    r = lines[pos].split() if pos < len(lines) else []
+                    if len(r) != 3 or not r[0].isdigit():
+                        fail(f"bad ref in '{obj['name']}'")
+                    if int(r[0]) >= len(obj["verts"]):
+                        fail(f"vertex index {r[0]} out of range (numvert {len(obj['verts'])}) in '{obj['name']}'")
+                pos += 1
+                return
+            else:
+                fail(f"mat/refs expected in '{obj['name']}'")
+        fail("file ends inside a surface")
+
+    try:
+        while pos < len(lines) and lines[pos].startswith("MATERIAL"):
+            mats.append(lines[pos])
+            pos += 1
+        read_object()
+    except (ValueError, IndexError) as exc:
+        raise AcError(f"near line {pos + 1}: {exc}") from exc
+    skip_blank()
+    if pos < len(lines):
+        fail("data after the last object (kids count smaller than the real number of objects?)")
+    return {"materials": mats, "objects": objs}
+
+
+def bbox(ac: dict, name: str) -> list[tuple[float, float]] | None:
+    """(min, max) per AC axis of the object, loc included."""
+    for o in ac["objects"]:
+        if o["name"] == name and o["verts"]:
+            return [(min(v[k] for v in o["verts"]) + o["loc"][k],
+                     max(v[k] for v in o["verts"]) + o["loc"][k]) for k in range(3)]
+    return None
+
+
+def near(a: float, b: float, tol: float = 0.002) -> bool:
+    return abs(a - b) <= tol
+
+
+# Names the XML animations, effects and pick bindings refer to. A renamed object loses them silently.
+AC_NAMES = {
+    "Models/Cockpit.ac": [
+        "cockpit", "pedal left", "pedal right", "throttle", "throttle base", "seat", "stick", "panel", "handle",
+        "armrest_R", "throttle_rail", "footwell_ribs", "eject_loop", "pedal_deck", "console_panel_L", "console_panel_R",
+        "stick_base", "harness", "panel_legends", "console_strip_L", "sw_engine", "sw_canopy", "stk_pickle", "stk_trigger", "thr_range"],
+    "Models/Instruments/PCD/pcd_3d.ac": [
+        "pcd_screen", "sfd_screen", "pcd_bezel", "pcd_bezel_top", "pcd_bezel_left", "pcd_bezel_right",
+        "sw_master_arm", "sw_right_batt", "sw_jettison", "sw_left_stovl", "sw_left_hover", "sw_auto_recovery",
+        "gear_light_N", "gear_light_L", "gear_light_R", "gear_caution_led", "panel_legends"]
+        + [f"btn_{i}" for i in range(8)] + [f"ufcp_knob_{i}" for i in range(5)],
+    "Models/Gear.ac": [
+        "wheel.F", "wheel.L", "wheel.R", "wheel.F.tread", "wheel.L.tread", "wheel.R.tread"]
+        + [f"gear{i}.{s}" for i in (1, 2, 3) for s in "FLR"] + ["gear4.L", "gear4.R"],
+}
+
+
+def check_xml() -> bool:
+    files = sorted({
+        ROOT / "F-35B-Pro-set.xml", ROOT / "F-35B-jsbsim.xml",
+        *(ROOT / "Systems").glob("*.xml"), *(ROOT / "Models").glob("*.xml"),
+        *(ROOT / "Models/Effects").glob("*.xml"), *(ROOT / "Models/Effects").glob("*.eff"),
+        *(ROOT / "Models/Instruments").rglob("*.xml"),
+    })
+    ok = True
+    for f in files:
+        try:
+            r = subprocess.run(["xmllint", "--noout", str(f)], capture_output=True, text=True)
+        except FileNotFoundError:
+            check(False, "xmllint not found (install libxml2)")
+            return False
+        first = (r.stderr.strip().splitlines() or ["unknown error"])[0]
+        check(r.returncode == 0, f"xmllint {f.relative_to(ROOT)}: {first}")
+        ok = ok and r.returncode == 0
+    return ok
+
+
+def check_nasal_balance() -> None:
+    for d in ("Nasal/systems", "Nasal/displays"):
+        files = sorted((ROOT / d).glob("*.nas"))
+        check(files, f"no .nas files in {d}")
+        for f in files:
+            errs = scan_nasal(f.read_text(encoding="utf-8", errors="replace"))[1]
+            check(not errs, f"{f.relative_to(ROOT)}: {'; '.join(errs[:3])}")
+
+
+def check_models() -> None:
+    acs = {}
+    for rel, names in AC_NAMES.items():
+        try:
+            ac = acs[rel] = parse_ac(rel)
+        except AcError as exc:
+            check(False, f"{rel}: {exc}")
+            continue
+        n_obj = len(ac["objects"]) - 1
+        n_kids = sum(o["kids"] for o in ac["objects"])
+        check(n_obj == n_kids, f"{rel}: {n_obj} objects but kids sum is {n_kids}")
+        have = Counter(o["name"] for o in ac["objects"])
+        for n in names:
+            check(have[n] == 1, f"{rel}: object '{n}' must exist exactly once (found {have[n]})")
+
+    pcd = acs.get("Models/Instruments/PCD/pcd_3d.ac")
+    if pcd:
+        left, right = bbox(pcd, "pcd_bezel_left"), bbox(pcd, "pcd_bezel_right")
+        check(left and right and all(near(left[k][i], right[k][i]) for k in (0, 1) for i in (0, 1))
+              and near(left[2][0], -right[2][1]) and near(left[2][1], -right[2][0]),
+              "pcd_3d.ac: pcd_bezel_left and pcd_bezel_right must mirror each other about Z=0")
+
+        top, brow = bbox(pcd, "pcd_bezel_top"), bbox(pcd, "glare_top")
+        check(top and brow and top[1][1] <= 0.13 and brow[1][1] > 0.2, "pcd_3d.ac: glare_top must close the area above the screen as a single layer (pcd_bezel_top stays below 0.13)")
+        scr = bbox(pcd, "pcd_screen")
+        check(scr and near((scr[2][1] - scr[2][0]) / (scr[1][1] - scr[1][0]), 1024 / 384, 0.01), "pcd_3d.ac: pcd_screen must keep the 8:3 shape of the canvas")
+
+    cockpit = acs.get("Models/Cockpit.ac")
+    if cockpit:
+        for name, lo, hi in (("console_panel_L", 0.515, 0.615), ("console_panel_R", -0.615, -0.515)):
+            b = bbox(cockpit, name)
+            check(b and near(b[2][0], lo) and near(b[2][1], hi), f"Cockpit.ac: {name} must span Z {lo}..{hi}")
+
+    # Cockpit placement and pivots
+    root = xml("Models/Cockpit.xml")
+    off = next((m.find("offsets") for m in root.findall("model")
+                if (m.findtext("path") or "").endswith("/pcd_3d.xml")), None)
+    check(off is not None and near(num(off.findtext("y-m")), -0.0087, 1e-6),
+          "Cockpit.xml: PCD y-m must be -0.0087 (tub alignment)")
+    pivots = {"stick": (-5.10, 0.46, 0.40), "handle": (-5.44, -0.43, 0.63)}
+    for name, want in pivots.items():
+        rot = [a for a in root.findall("animation") if a.findtext("type") == "rotate"
+               and name in [o.text for o in a.findall("object-name")]]
+        check(rot and all(near(num(a.findtext(f"center/{ax}-m")), w, 1e-6)
+                          for a in rot for ax, w in zip("xyz", want)),
+              f"Cockpit.xml: pivot of '{name}' must stay at {want}")
+
+    thr = [a for a in root.findall("animation") if "throttle" in [o.text for o in a.findall("object-name")]]
+    check([a.findtext("type") for a in thr] == ["translate"] and near(num(thr[0].findtext("factor")), -0.22, 1e-6)
+          and near(num(thr[0].findtext("axis/x")), 1.0, 1e-6),
+          "Cockpit.xml: 'throttle' slides 0.22 m forward on its track (translate, no pivot)")
+
+    # Baked cockpit textures and the night legends
+    for rel in ("Cockpit/ck_tub.png", "Cockpit/ck_seat.png", "Cockpit/ck_ctl.png", "Cockpit/ck_legends.png", "Instruments/PCD/ck_pnl.png", "Instruments/PCD/ck_legends.png"):
+        p = ROOT / "Models" / rel
+        head = p.read_bytes()[:24] if p.exists() else b""
+        w, h = int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+        check(w and h and w & (w - 1) == 0 and h & (h - 1) == 0, f"Models/{rel}: missing or not a power of two ({w}x{h})")
+    for rel in ("Models/Cockpit.xml", "Models/Instruments/PCD/pcd_3d.xml"):
+        sel = [a for a in xml(rel).findall("animation") if a.findtext("type") == "select" and "panel_legends" in [o.text for o in a.findall("object-name")]]
+        check(sel and sel[0].findtext("condition/greater-than/property") == "f35/lighting/cockpit-norm", f"{rel}: panel_legends must follow f35/lighting/cockpit-norm")
+
+    # Canopy: only the structure is frozen, the final look is still being tuned
+    model = xml("Models/F-35B.xml")
+    seen: Counter = Counter()
+    canopy_effect = None
+    for e in model.findall("effect"):
+        for o in e.findall("object-name"):
+            seen[o.text] += 1
+            if o.text == "canopy" and canopy_effect is None:
+                canopy_effect = e.findtext("inherits-from")
+    dup = [k for k, v in seen.items() if v > 1]
+    check(not dup, f"F-35B.xml: more than one <effect> for {dup} (SimGear keeps only the first, conditions are ignored)")
+    check((canopy_effect or "").endswith("/f35_canopy_glass"), "F-35B.xml: canopy must use f35_canopy_glass")
+    par = xml("Models/Effects/f35_canopy_glass.eff").find("parameters")
+    check(par is not None and par.findtext("transparent") == "true"
+          and par.findtext("rendering-hint") == "transparent"
+          and par.findtext("render-bin/bin-name") == "DepthSortedBin",
+          "f35_canopy_glass.eff: transparent, rendering-hint and DepthSortedBin are required")
+    mat = re.search(r'^MATERIAL "ac3dmat4" .*?emis (\S+) (\S+) (\S+) .*?trans (\S+)', read("Models/F-35B.ac"), re.M)
+    check(mat and all(float(mat.group(i)) == 0 for i in (1, 2, 3)), "F-35B.ac: ac3dmat4 emission must be 0 (no neon canopy)")
+    check(mat and 0.0 < float(mat.group(4)) < 1.0, "F-35B.ac: ac3dmat4 must stay translucent (0 < trans < 1)")
+    unf = xml("Models/Effects/f35_cockpit_unfiltered.eff").find("parameters")
+    check(unf is not None and all(unf.findtext(k) == "false" for k in ("use_filtering", "use_night_vision", "use_IR_vision")),
+          "f35_cockpit_unfiltered.eff: all three ALS filters must stay false")
+
+
+def check_rudder_and_rows() -> None:
+    fdm = (ROOT / "F-35B-jsbsim.xml").read_text()
+    check("<input>fcs/fly-by-wire/yaw/damper</input>" in fdm and "fcs/fly-by-wire/yaw/damper-gain-raw" in fdm,
+          "F-35B-jsbsim.xml: yaw feedback must fade out while taxiing")
+    hmds = (ROOT / "Nasal/displays/hmds.nas").read_text()
+    rows = re.findall(r"me\.elems\.(?:mode|status|wpn_l|wpn_r) = .*\n\s+\.setTranslation\(\w+, (\d+)\)", hmds)
+    check("var _hmds_colors = func(ir)" in hmds, "hmds.nas: canopy HUD and helmet display share one set of colours")
+    gear = (ROOT / "Models/Gear.xml").read_text()
+    check("fdm/jsbsim/fcs/nose-wheel-deg" in gear and 'name="fcs/nose-wheel-deg"' in fdm, "Gear.xml: the nose wheel follows the steering angle")
+    check(len(rows) == 4 and all(int(y) + 18 <= lim for y, lim in zip(sorted(map(int, rows)), (780, 780, 860, 860))), "hmds.nas: bottom rows must stay above the hood")
+
+
+def check_contour_map() -> None:
+    pcd = (ROOT / "Nasal/displays/pcd.nas").read_text()
+    table = ROOT / "Nasal/displays/elevation-5min.dat"
+    check(table.is_file() and table.stat().st_size == 2160 * 4320, "elevation-5min.dat must hold 2160 x 4320 bytes")
+    check("_coarse_elev" in pcd and "tsd_rose" not in pcd, "pcd.nas: contour map without a ring, coarse elevation outside the scenery")
+
+
+def check_stovl_fdm() -> None:
+    root = xml("Systems/stovl.xml")
+
+    def comp(name: str) -> ET.Element:
+        for e in root.iter():
+            if e.get("name") == name and e.tag != "table":
+                return e
+        check(False, f"stovl.xml: {name} is missing")
+        return ET.Element("missing")
+
+    def clip(name: str) -> tuple[str, str]:
+        c = comp(name)
+        return (c.findtext("clipto/min") or "").strip(), (c.findtext("clipto/max") or "").strip()
+
+    # stovl-power-norm = set-running * table(N1), 1.0 from idle upwards
+    power = comp("fcs/stovl-power-norm")
+    rows = [tuple(map(float, r.split())) for r in (power.findtext(".//tableData") or "").strip().splitlines() if r.split()]
+    props = [(p.text or "").strip() for p in power.iter("property")]
+    check("propulsion/engine[0]/set-running" in props, "stovl-power-norm must be 0 with the engine stopped (set-running)")
+    check(rows and any(n1 <= 42.0 and v == 1.0 for n1, v in rows) and all(v == 1.0 for n1, v in rows if n1 >= 42.0),
+          "stovl-power-norm must be 1.0 from N1 42 upwards (no ramp above idle)")
+
+    allowed = " ".join(t.text or "" for t in comp("fcs/stovl-allowed").findall("test"))
+    m = re.search(r"velocities/vc-kts\s+LT\s+([\d.]+)", allowed)
+    code = nasal("Nasal/systems/stovl.nas")
+    entry = const(code, "STOVL_MAX_KIAS")
+    margin = re.search(r"ias > STOVL_MAX_KIAS \+ ([\d.]+)", code)
+    check(entry == 250.0, "stovl.nas: STOVL_MAX_KIAS must be 250")
+    check(margin and entry + float(margin.group(1)) == 255.0, "stovl.nas: auto-CTOL must trigger at 255 kt")
+    check(m and float(m.group(1)) == 255.0, "stovl.xml: stovl-allowed must use 255 kt, same as the auto-CTOL in stovl.nas")
+    check(const(code, "LAND_MAX_KIAS") == 180.0, "stovl.nas: LAND_MAX_KIAS must be 180")
+
+    dens = comp("fcs/stovl-density-ratio")
+    check("atmosphere/rho-slugs_ft3" in "".join(dens.itertext()) and "0.0023769" in "".join(dens.itertext()),
+          "stovl-density-ratio must be rho-slugs_ft3 / 0.0023769")
+    check("atmosphere/density-ratio" not in "".join(root.itertext()), "stovl.xml: atmosphere/density-ratio does not exist in JSBSim")
+    trim = "".join(comp("fcs/hover-trim-thr").itertext())
+    check("fcs/stovl-density-ratio" in trim, "hover-trim-thr must include the density ratio")
+    for name in ("fcs/hover-lever-offset", "fcs/hover-thr-takeoff"):
+        check("fcs/hover-thr-neutral" in "".join(comp(name).itertext()), f"{name} must use hover-thr-neutral, not a fixed 50 %")
+    comp("fcs/hover-eq-lever")
+    # Leaving the hover in the air accelerates first, the lift is never cut at low speed
+    check(const(code, "OUT_END_KIAS") == 185.0, "OUT_END_KIAS must be 185")
+    check(code.count("leave_hover();") == 2, "toggle_stovl() and toggle_hover() must leave the hover through leave_hover()")
+    check("fcs/stovl-out-cmd" in "".join(comp("fcs/hover-target-theta-deg").itertext()), "hover-target-theta-deg must hold the nose up during stovl-out-cmd")
+    # The hover lever is a climb rate command with a detent, never raw thrust
+    vs = [tuple(map(float, r.split())) for r in (comp("fcs/hover-lever-vs-fps").findtext(".//tableData") or "").strip().splitlines() if r.split()]
+    check(vs == [(-0.5, -10.0), (-0.06, 0.0), (0.06, 0.0), (0.5, 12.0)], "hover-lever-vs-fps: -10 / 0 / 0 / +12 ft/s with a +/-0.06 detent (hover_lever() in stovl.nas is its inverse)")
+    check(const(code, "HOVER_NEUTRAL") == 0.5 and const(code, "HOVER_DETENT") == 0.06, "stovl.nas: HOVER_NEUTRAL / HOVER_DETENT must match hover-lever-vs-fps")
+    check("fcs/hover-sink-limit-fps" in "".join(comp("fcs/hover-manual-vs-target-fps").itertext()), "the manual descent must slow down near the ground (hover-sink-limit-fps)")
+    check("fcs/hover-landed" in "".join(comp("fcs/auto-hover-active").itertext()) and "h-agl-ft" not in "".join(comp("fcs/auto-hover-active").itertext()),
+          "auto-hover-active must end at the touchdown (hover-landed), not at a height above the ground")
+
+    for name, want in (("fcs/hover-target-u-fps", (-30.0, 55.0)), ("fcs/hover-target-v-fps", (-35.0, 35.0))):
+        lo, hi = clip(name)
+        check((num(lo), num(hi)) == want, f"{name} limits must be {want}")
+    lim = "fcs/hover-tilt-limit-rad"
+    lo, hi = clip("fcs/hover-speed-brake-raw")
+    check(lo == "-" + lim and num(hi) == 0.0873, "hover-speed-brake-raw: aft limit hover-tilt-limit-rad, forward 5 deg (0.0873 rad, 3BSM stop at 95 deg)")
+    raw = comp("fcs/hover-tilt-limit-raw")
+    default = raw.find("default")
+    check(default is not None and num(default.get("value")) == 0.35, "hover tilt limit must be 0.35 rad with thrust in reserve")
+    check("fcs/hover-auto-thr GE" in " ".join("".join(raw.itertext()).split()), "hover tilt must be reduced at full thrust (sink protection)")
+    check(num(clip("fcs/nozzle-pitch-rad")[1]) == 1.6581, "nozzle-pitch-rad must stop at 95 deg (1.6581 rad)")
+
+    # Lift system: one engine budget, forces at the 3D positions, no lift without an engine source
+    def numbers(name): return [num(v.text) for v in comp(name).iter("value")]
+    share = numbers("fcs/stovl-nozzle-sched")
+    check(0.8696 in share and 0.1971 in share and 1.4755 in share, "stovl-nozzle-sched: fan power must come out of the 3BSM jet, fan + 3BSM <= 1.4755 G")
+    check(numbers("fcs/roll-post-base-lbs") == [0.0652], "roll posts: 0.0652 G each")
+    check(abs(26000 * 0.97 * (1.4755 + 2 * 0.0652) - 40500) < 15, "lift budget must be 40500 lb at military power")
+    check("fcs/stovl-shift-lbs" in "".join(comp("fcs/stovl-nozzle-lbs").itertext()) and "fcs/stovl-shift-lbs" in "".join(comp("fcs/stovl-liftfan-lbs").itertext()),
+          "pitch control must move thrust between fan and 3BSM (stovl-shift-lbs in both)")
+    pedal = next((c.findtext("input") or "" for c in root.iter("deadband") if c.get("name") == "fcs/hover-rud-dz"), "")
+    check(pedal.strip() == "-fcs/rudder-cmd-norm", "hover-rud-dz: FlightGear flips the pedal sign, so the input must be negated")
+    check(abs(num(clip("fcs/stovl-yaw-raw")[1]) - 0.2138) < 1e-6, "yaw: 3BSM swivel 12.25 deg")
+    fdm = xml("F-35B-jsbsim.xml")
+    pos = {f.get("name"): (num(f.findtext("location/x")), abs(num(f.findtext("location/y")))) for f in fdm.find("external_reactions").findall("force")}
+    want = {"stovl_liftfan": (212.1, 0.0), "stovl_nozzle_x": (547.4, 0.0), "stovl_nozzle_z": (547.4, 0.0), "stovl_yaw": (547.4, 0.0),
+            "stovl_roll_right": (408.9, 107.1), "stovl_roll_left": (408.9, 107.1)}
+    check(all(pos.get(k) == v for k, v in want.items()), "external_reactions: jets must sit at the 3D model positions")
+
+
+def check_nasal_contracts() -> None:
+    fuel, stovl = nasal("Nasal/systems/electrical_fuel.nas"), nasal("Nasal/systems/stovl.nas")
+    pcd, hmds = nasal("Nasal/displays/pcd.nas"), nasal("Nasal/displays/hmds.nas")
+
+    for name, code in (("electrical_fuel.nas", fuel), ("stovl.nas", stovl), ("pcd.nas", pcd), ("hmds.nas", hmds)):
+        check("screen.log" not in code, f"{name}: screen.log is not allowed (use ICAWS or notice())")
+        check("[Ctrl+F]" not in code, f"{name}: stale 'DUMP [Ctrl+F]' prompt")
+
+    for name, want in (("HOVER_MAX_SL_LBS", 39500.0), ("HOVER_MARGIN_LBS", 300.0),
+                       ("DUMP_RATE_LBS_SEC", 400.0), ("FUEL_RESERVE_LBS", 1500.0)):
+        check(const(fuel, name) == want, f"electrical_fuel.nas: {name} must be {want:g}")
+    check(re.search(r"hover_max_lbs = func\(\) HOVER_MAX_SL_LBS \* density_ratio\(\)", fuel), "hover_max_lbs() must scale with air density")
+    check("/fdm/jsbsim/fcs/stovl-density-ratio" in fuel, "electrical_fuel.nas must read fcs/stovl-density-ratio")
+    check("t < 4" in func_body(fuel, "_update_fuel_dump"), "fuel dump must drain all 4 tanks")
+    check("NO HOVER AT THIS ALT/LOAD" in func_body(fuel, "report_no_hover"), "report_no_hover() text missing")
+    check("hover_out_of_reach()" in func_body(fuel, "toggle_fuel_dump"), "manual dump must refuse when hover is out of reach")
+    check("set_auto_stovl(0)" in func_body(fuel, "stop_fuel_dump"), "stop_fuel_dump() must clear the pending STOVL entry")
+    check("stop_fuel_dump()" in func_body(fuel, "shutdown"), "shutdown() must stop the fuel dump")
+    win = re.search(r"screen\.window\.new\(nil, (-?\d+)", func_body(fuel, "notice"))
+    check(win and int(win.group(1)) <= -110, "notice() window must stay at least 110 px below the top (Autoflight strip y 30..62)")
+
+    enter = func_body(stovl, "enter_hover")
+    for part, why in (("hover_out_of_reach()", "check whether hover is reachable"), ("start_fuel_dump(1)", "start the automatic dump"),
+                      ("release_autopilot()", "release the autopilot locks"), ("set_hover_throttle()", "set the balance throttle")):
+        check(part in enter, f"stovl.nas: enter_hover() must {why}")
+    check(enter.find("hover_max_lbs()") < enter.find("stovl_cmd_prop.setValue(1)"), "enter_hover() must check the weight before engaging STOVL")
+    check(all(f'"{k}"' in func_body(stovl, "release_autopilot") for k in ("speed", "altitude", "heading")),
+          "release_autopilot() must clear the speed, altitude and heading locks")
+    check(all(k in func_body(stovl, "toggle_stovl") for k in ("cancel_auto_stovl", "leave_hover()", "enter_hover()")),
+          "toggle_stovl() must cancel, exit or enter")
+    check(all(k in func_body(stovl, "toggle_land_here") for k in ("abort_gps_landing()", "fly_and_land_gps(")),
+          "toggle_land_here() must land here or abort")
+    check("LAND_MAX_KIAS" in func_body(stovl, "fly_and_land_gps"), "fly_and_land_gps() must respect LAND_MAX_KIAS")
+
+    for label in ("DUMP", "LAND HERE", "STOVL/HVR", "VL SITES", "BATT", "IPP"):
+        check(f'"{label}"' in pcd, f"pcd.nas: softkey '{label}' missing")
+    modes = [hmds.find(t) for t in ("CANOPY [1/3]: CLEAR", "CANOPY [2/3]: SMOKED TINT", "CANOPY [3/3]: NIGHT VISION")]
+    check(-1 not in modes and modes == sorted(modes), "hmds.nas: visor order must be 0=CLEAR, 1=TINT, 2=NVG")
+    check("mode == 2 and is_internal" in hmds, "hmds.nas: the night filter belongs to mode 2 only")
+
+    eodas, visor = nasal("Nasal/displays/eodas.nas"), nasal("Nasal/displays/hmds_visor.nas")
+    for name, code in (("eodas.nas", eodas), ("hmds_visor.nas", visor)):
+        check("screen.log" not in code, f"{name}: screen.log is not allowed (use ICAWS or notice())")
+        check("als-filters" not in code, f"{name}: the night filter belongs to hmds.nas")
+    check(re.search(r"idx == 7\) \{\s*f35\.EODAS\.cycle_hud\(\);", method_body(pcd, "press_key")), "pcd.nas: softkey 7 must call EODAS.cycle_hud()")
+    check("canvas.Window" not in visor and "canvas.getDesktop()" in visor,
+          "hmds_visor.nas: draw on the desktop, a canvas.Window blocks the cockpit clicks below it")
+    place = method_body(visor, "_place")
+    check("me._limit_fpm(fpm)" in place and "me._set_lift(" in place, "hmds_visor.nas: _place() must limit the flight path marker and keep the numbers above the coaming")
+    check("_set_alpha(1.0, 1.0, 1.0)" in method_body(eodas, "_restore"), "eodas.nas: _restore() must make every region opaque")
+
+
+def check_bindings() -> None:
+    root = xml("F-35B-Pro-set.xml")
+    keys = {k.get("n"): " ".join(s.text or "" for s in k.iter("script")) for k in root.iter("key") if k.get("n")}
+    for n, label, fn in (("125", "}", "power_up_electrical"), ("115", "s", "start_engine"), ("123", "{", "_request_shutdown"),
+                         ("102", "f", "toggle_stovl"), ("100", "d", "toggle_land_here"),
+                         ("68", "Shift+D", "toggle_vl_sites"), ("6", "Ctrl+F", "toggle_fuel_dump"),
+                         ("75", "Shift+K", "COCKPIT_LIGHTS.cycle"), ("121", "y", "PCD_VIEW.toggle"), ("76", "Shift+L", "EODAS.toggle"), ("82", "Shift+R", "EODAS.toggle_ir")):
+        check(fn + "()" in keys.get(n, ""), f"F-35B-Pro-set.xml: key {label} must call {fn}()")
+    check((root.findtext(".//f35/canopy-tint-mode") or "").strip() == "0", "F-35B-Pro-set.xml: canopy-tint-mode default must be 0 (CLEAR)")
+    for name in ("das-active", "ir-mode", "look-through", "fade-belly", "fade-panel", "hide-airframe"):
+        check((root.findtext(f".//f35/hmds/{name}") or "").strip() == "false", f"F-35B-Pro-set.xml: /f35/hmds/{name} default must be false")
+    for name in ("alpha-belly", "alpha-rear", "alpha-panel"):
+        check(num(root.findtext(f".//f35/hmds/{name}")) == 1.0, f"F-35B-Pro-set.xml: /f35/hmds/{name} default must be 1.0 (opaque)")
+    for rel, obj, effect in (("Models/Cockpit.xml", "cockpit", "f35_das_tub"), ("Models/Cockpit.xml", "handle", "f35_das_tub"),
+                             ("Models/Instruments/PCD/pcd_3d.xml", "pcd_screen", "f35_das_panel"),
+                             ("Models/Instruments/PCD/pcd_3d.xml", "glare_top", "f35_das_panel"),
+                             ("Models/Instruments/PCD/pcd_3d.xml", "pedestal_body", "f35_das_tub"),
+                             ("Models/F-35B.xml", "case", "f35_das_tub"), ("Models/F-35B.xml", "tail", "f35_das_rear")):
+        used = [e.findtext("inherits-from") or "" for e in xml(rel).findall("effect") if obj in {o.text for o in e.findall("object-name")}]
+        check(len(used) == 1 and used[0].endswith("/" + effect), f"{rel}: {obj} must use only {effect}")
+    lamps = xml("Models/Lights/cockpit_lights.xml").findall("light")
+    check(lamps and all(l.findtext("dim-factor/property") == "f35/lighting/cockpit-norm" for l in lamps),
+          "cockpit_lights.xml: every lamp must be dimmed by f35/lighting/cockpit-norm (relative path)")
+    hide = "f35/hmds/hide-airframe"
+    hidden = {o.text for a in xml("Models/F-35B.xml").findall("animation") if a.findtext("condition/not/property") == hide for o in a.findall("object-name")}
+    check({"fuselage", "tail", "arch", "door bayLO", "doorFL", "box"} <= hidden, f"F-35B.xml: the airframe must follow {hide} (relative path)")
+    for rel, part in (("Models/F-35B.xml", "Gear.xml"), ("Models/F-35B.xml", "Payload.xml"), ("Models/F-35B.xml", "Engine.xml"), ("Models/Lights.xml", "slime_lights.xml")):
+        check(any((m.findtext("path") or "").endswith("/" + part) and m.findtext("condition/not/property") == hide for m in xml(rel).findall("model")),
+              f"{rel}: {part} must follow {hide} (relative path)")
+
+    pcd = xml("Models/Instruments/PCD/pcd_3d.xml")
+    picks = {o.text: " ".join(s.text or "" for s in a.iter("script"))
+             for a in pcd.findall("animation") if a.findtext("type") == "pick" for o in a.findall("object-name")}
+    want = {"sw_left_stovl": "toggle_stovl()", "sw_left_hover": "toggle_land_here()", "sw_jettison": "toggle_fuel_dump()",
+            **{f"btn_{i}": f"PCD.press_key({i})" for i in range(8)}}
+    for obj, fn in want.items():
+        check(fn in picks.get(obj, ""), f"pcd_3d.xml: {obj} must call {fn}")
+    ckpt = nasal("Nasal/systems/cockpit_switches.nas")
+    methods = set(re.findall(r"^    (\w+): func", ckpt, re.M))
+    for rel in ("Models/Cockpit.xml", "Models/Instruments/PCD/pcd_3d.xml"):
+        have = {o["name"] for o in parse_ac(rel.replace(".xml", ".ac"))["objects"]}
+        for a in xml(rel).findall("animation"):
+            if a.findtext("type") != "pick":
+                continue
+            names = [o.text for o in a.findall("object-name")]
+            check(set(names) <= have, f"{rel}: clickable {names} missing in the model")
+            check(a.findtext("hovered/binding/label"), f"{rel}: {names[0]} has no tooltip")
+            for fn in re.findall(r"f35\.CKPT\.(\w+)\(", " ".join(x.text or "" for x in a.iter("script"))):
+                check(fn in methods, f"{rel}: {names[0]} calls CKPT.{fn}(), which does not exist")
+    for obj, prop in (("pcd_screen", "/f35/lighting/pcd-norm"), ("sfd_screen", "/f35/lighting/sfd-norm")):
+        lit = [a.findtext("emission/factor-prop") for a in pcd.findall("animation") if a.findtext("type") == "material" and obj in [o.text for o in a.findall("object-name")]]
+        check(lit == [prop], f"pcd_3d.xml: {obj} brightness must follow {prop}")
+    labels = {t.findtext("name") for t in pcd.findall("text")}
+    for lbl in ("master_arm", "right_batt", "auto_rec", "jettison", "left_stovl", "left_hover", "gear_ind"):
+        check(f"lbl_{lbl}" in labels, f"pcd_3d.xml: stencil label lbl_{lbl} missing")
+
+
+def main() -> int:
+    steps = [check_nasal_balance, check_nasal_contracts]
+    if check_xml():
+        steps += [check_models, check_stovl_fdm, check_contour_map, check_rudder_and_rows, check_bindings]
+    else:
+        ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
+    for step in steps:
+        try:
+            step()
+        except (OSError, ET.ParseError, ValueError) as exc:
+            check(False, f"{step.__name__}: {exc}")
+
+    if ERRORS:
+        print(f"INVARIANTS FAILED ({len(ERRORS)} failures, {PASSED} passed):")
+        for e in ERRORS:
+            print(f"  [FAIL] {e}")
+        return 1
+    print(f"INVARIANTS OK ({PASSED} checks passed)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

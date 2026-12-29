@@ -17,6 +17,8 @@ var stage_p   = props.globals.getNode("/systems/f35/startup-stage", 1);
 var status_p  = props.globals.getNode("/systems/f35/startup-status", 1);
 var boot_pct  = props.globals.getNode("/systems/f35/boot-progress", 1);
 
+setprop("/f35/fuel/dump-status", "");
+
 var _start_elapsed = 0.0;
 var _ready_elapsed = 0.0;
 var _boot_elapsed  = 0.0;
@@ -109,25 +111,143 @@ var ICAWS = {
 };
 ICAWS._publish();
 
+# Startup / shutdown messages: own window, 120 px below the top edge, clear of the autoflight telemetry strip (y 30..62)
+var _notice_win = nil;
+var notice = func(msg, r = 0.3, g = 0.9, b = 1.0) {
+    if (_notice_win == nil) _notice_win = screen.window.new(nil, -120, 3, 6);
+    _notice_win.write(msg, r, g, b);
+};
+
+# --- Smart fuel dump: down to hover weight, then stops by itself ---
+#   /f35/fuel/hover-max-lbs        heaviest gross weight that can hover in the present air density
+#   /f35/fuel/hover-target-lbs     weight at which the dump stops (hover-max minus 300 lb)
+#   /f35/fuel/dump-remaining-lbs   still to dump
+#   /f35/fuel/dump-progress        0..1 of the running dump
+#   /f35/fuel/dump-status          "", ACTIVE, READY (hover weight reached), RESERVE (fuel reserve reached first),
+#                                  NOHOVER (too heavy for this altitude even at the fuel reserve)
+#   /f35/fuel/auto-stovl           1 = STOVL + Auto-Hover engages by itself when the dump ends (see stovl.nas)
+var HOVER_MAX_SL_LBS  = 39500.0;   # 40,500 lb vertical thrust minus control margin, standard sea level
+var HOVER_MARGIN_LBS  = 300.0;
+var DUMP_RATE_LBS_SEC = 400.0;
+var FUEL_RESERVE_LBS  = 1500.0;
+var _dump_start_gross = nil;
+var _dump_last_t      = 0.0;
+var _dump_stat_until  = 0.0;
+var _auto_stovl_after_dump = 0;
+
+var gross_lbs     = func() getprop("/fdm/jsbsim/inertia/weight-lbs") or 0.0;
+var density_ratio = func() getprop("/fdm/jsbsim/fcs/stovl-density-ratio") or 1.0;
+var hover_max_lbs = func() HOVER_MAX_SL_LBS * density_ratio();
+var hover_target_lbs = func() hover_max_lbs() - HOVER_MARGIN_LBS;
+var dump_remaining_lbs = func() math.max(0.0, gross_lbs() - hover_target_lbs());
+
+# True when burning down to the reserve would still leave the jet too heavy (high altitude or heavy stores)
+var hover_out_of_reach = func() {
+    var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0.0;
+    return dump_remaining_lbs() > math.max(0.0, fuel - FUEL_RESERVE_LBS);
+};
+
+var set_dump_status = func(txt, hold_sec = 0) {
+    setprop("/f35/fuel/dump-status", txt);
+    _dump_stat_until = hold_sec > 0 ? (getprop("/sim/time/elapsed-sec") or 0.0) + hold_sec : 0.0;
+};
+
+var set_auto_stovl = func(on) {
+    _auto_stovl_after_dump = on;
+    setprop("/f35/fuel/auto-stovl", on);
+};
+set_auto_stovl(0);
+
+# then_stovl = 1: go on to STOVL + Auto-Hover when the dump ends. Joins a dump that is already running.
+var start_fuel_dump = func(then_stovl = 0) {
+    if (then_stovl) set_auto_stovl(1);
+    if (dump_sw.getBoolValue()) return;
+    _dump_start_gross = gross_lbs();
+    set_dump_status("ACTIVE");
+    dump_sw.setBoolValue(1);
+};
+
+# Stopped by the pilot or a shutdown: also drops the pending STOVL entry
+var stop_fuel_dump = func() {
+    dump_sw.setBoolValue(0);
+    set_auto_stovl(0);
+    set_dump_status("");
+};
+
+var report_no_hover = func() {
+    set_dump_status("NOHOVER", 8);
+    ICAWS.set("no-hover", ICAWS.CAUTION, "NO HOVER AT THIS ALT/LOAD", 6, 8);
+};
+
+# Ctrl+F, PCD DUMP, left panel JETT switch: dump early by hand
 var toggle_fuel_dump = func() {
-    var cur = dump_sw.getValue() or 0;
-    dump_sw.setBoolValue(!cur);
-    screen.log.write(!cur ? "F-35B: FUEL DUMP ACTIVE" : "F-35B: Fuel Dump OFF", 1, 0.7, 0.2);
+    if (dump_sw.getBoolValue()) {
+        stop_fuel_dump();
+        return;
+    }
+    if (dump_remaining_lbs() <= 0.0) {
+        set_dump_status("READY", 5);
+    } elsif (hover_out_of_reach()) {
+        report_no_hover();
+    } else {
+        start_fuel_dump();
+    }
+};
+
+var _update_fuel_dump = func() {
+    var now = getprop("/sim/time/elapsed-sec") or 0.0;
+    var dt  = math.clamp(now - _dump_last_t, 0.0, 1.0);
+    _dump_last_t = now;
+    var rem = dump_remaining_lbs();
+
+    if (dump_sw.getBoolValue()) {
+        var total = getprop("/consumables/fuel/total-fuel-lbs") or 0.0;
+        if (_dump_start_gross == nil) {
+            _dump_start_gross = gross_lbs();
+            set_dump_status("ACTIVE");
+        }
+        # Always full steps: JSBSim ignores very small tank changes, so a trimmed last step would never reach the target
+        var out = DUMP_RATE_LBS_SEC * dt;
+        if (rem <= 0.0 or total - out < FUEL_RESERVE_LBS) {
+            dump_sw.setBoolValue(0);
+            set_dump_status(rem <= 0.0 ? "READY" : "RESERVE", 6);
+        } else {
+            # Share the flow over the 4 tanks by content
+            for (var t = 0; t < 4; t += 1) {
+                var p  = "/consumables/fuel/tank[" ~ t ~ "]/level-lbs";
+                var fv = getprop(p) or 0.0;
+                if (fv > 0.0) setprop(p, math.max(0.0, fv - out * fv / total));
+            }
+        }
+    }
+    if (!dump_sw.getBoolValue()) {
+        _dump_start_gross = nil;
+        # Closed by another system (e.g. shutdown): do not leave ACTIVE on the display
+        if ((getprop("/f35/fuel/dump-status") or "") == "ACTIVE") set_dump_status("");
+    }
+    if (_dump_stat_until > 0 and now >= _dump_stat_until) set_dump_status("");
+
+    var tgt  = hover_target_lbs();
+    var span = _dump_start_gross == nil ? 0.0 : _dump_start_gross - tgt;
+    setprop("/f35/fuel/hover-max-lbs", hover_max_lbs());
+    setprop("/f35/fuel/hover-target-lbs", tgt);
+    setprop("/f35/fuel/dump-remaining-lbs", rem);
+    setprop("/f35/fuel/dump-progress", span > 1.0 ? math.clamp(1.0 - rem / span, 0.0, 1.0) : (rem > 0.0 ? 0.0 : 1.0));
 };
 
 var toggle_ipp = func() {
     var cur = ipp_sw.getValue() or 0;
     ipp_sw.setBoolValue(!cur);
     apu_sw.setBoolValue(!cur);
-    screen.log.write(!cur ? "F-35B: IPP (APU) Running" : "F-35B: IPP OFF", 0.3, 0.9, 1);
+    notice(!cur ? "F-35B: IPP (APU) Running" : "F-35B: IPP OFF", 0.3, 0.9, 1);
 };
 
-# Step 1: } key — Power up Battery, 28V Bus & IPP/APU
+# Step 1 (key }): battery, 28 V bus and IPP
 var power_up_electrical = func() {
     var st = stage_p.getValue() or 0;
     if (st >= 1) {
         if (st == 2) {
-            screen.log.write("Electrical bus ready — Press [s] for engine ignition!", 0.3, 1.0, 0.5);
+            notice("Electrical bus ready - Press [s] for engine ignition!", 0.3, 1.0, 0.5);
         }
         return;
     }
@@ -140,15 +260,15 @@ var power_up_electrical = func() {
     boot_pct.setValue(0.0);
     stage_p.setValue(1);
     status_p.setValue("ELECTRICAL & AVIONICS BIT...");
-    screen.log.write("F-35B: Battery + IPP (APU) ONLINE — Running BIT...", 0.25, 0.92, 1.0);
+    notice("F-35B: Battery + IPP (APU) ONLINE - Running BIT...", 0.25, 0.92, 1.0);
 };
 
-# Step 2: s key — Ignition & F135-PW-600 Engine Start
+# Step 2 (key s): engine start
 var start_engine = func() {
     var st = stage_p.getValue() or 0;
     var v  = bus_v.getValue() or 0.0;
     if (v < 20.0 or st < 1) {
-        screen.log.write("CAUTION: Power ON battery & electrical first using } key!", 1.0, 0.45, 0.2);
+        notice("CAUTION: Power ON battery & electrical first using } key!", 1.0, 0.45, 0.2);
         return;
     }
     if (st == 1) {
@@ -156,7 +276,7 @@ var start_engine = func() {
         boot_pct.setValue(1.0);
     }
     if (st >= 3) {
-        if (st >= 4) screen.log.write("F135-PW-600 engine is already running!", 0.3, 1.0, 0.4);
+        if (st >= 4) notice("F135-PW-600 engine is already running!", 0.3, 1.0, 0.4);
         return;
     }
 
@@ -165,7 +285,7 @@ var start_engine = func() {
     stage_p.setValue(3);
     status_p.setValue("STARTER & IGNITION ENGAGED...");
 
-    # Force idle throttle & parking brake so jet never leaps on ignition
+    # Idle throttle and parking brake, so the aircraft stays put at engine start
     setprop("/controls/engines/engine[0]/throttle", 0.0);
     setprop("/controls/gear/brake-parking", 1);
     # Start ONLY main F135-PW-600 (engine[0]); LiftFan/SideFans stay OFF until STOVL
@@ -173,7 +293,7 @@ var start_engine = func() {
     setprop("/controls/engines/engine[0]/starter", 1);
     setprop("/fdm/jsbsim/propulsion/engine[0]/cutoff", 0);
     setprop("/fdm/jsbsim/propulsion/engine[0]/starter", 1);
-    screen.log.write("F-35B: F135-PW-600 Ignition Initiated (Starter + Fuel Open)", 1.0, 0.78, 0.2);
+    notice("F-35B: F135-PW-600 Ignition Initiated (Starter + Fuel Open)", 1.0, 0.78, 0.2);
 };
 
 var shutdown = func() {
@@ -187,12 +307,26 @@ var shutdown = func() {
     apu_sw.setBoolValue(0);
     gen_sw.setBoolValue(0);
     batt_sw.setBoolValue(0);
-    dump_sw.setBoolValue(0);
+    stop_fuel_dump();
     bus_v.setValue(0.0);
     stage_p.setValue(0);
     boot_pct.setValue(0.0);
     status_p.setValue("COLD & DARK");
-    screen.log.write("F-35B Pro: Cold & Dark Shutdown (All Systems OFF)", 1, 0.5, 0.3);
+    notice("F-35B Pro: Cold & Dark Shutdown (All Systems OFF)", 1, 0.5, 0.3);
+};
+
+# ENGINE switch to OFF: the engine stops, battery and IPP keep the displays alive; [s] or the switch starts it again
+var engine_cutoff = func() {
+    for (var i = 0; i < 4; i += 1) {
+        setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 1);
+        setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
+        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 1);
+        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/starter", 0);
+    }
+    stop_fuel_dump();
+    stage_p.setValue(2);
+    status_p.setValue("ELECTRICAL READY - PRESS [s] TO START ENGINE");
+    notice("F-35B: ENGINE OFF", 1.0, 0.78, 0.2);
 };
 
 # Compatibility aliases for PCD bezel buttons / menu
@@ -241,8 +375,8 @@ var _sys_timer = maketimer(0.20, func() {
         status_p.setValue("ELECTRICAL & AVIONICS BIT...");
         if (_boot_elapsed >= 1.6) {
             stage_p.setValue(2);
-            status_p.setValue("ELECTRICAL READY — PRESS [s] TO START ENGINE");
-            screen.log.write("F-35B: Electrical & IPP READY — Press [s] to start engine!", 0.25, 1.0, 0.45);
+            status_p.setValue("ELECTRICAL READY - PRESS [s] TO START ENGINE");
+            notice("F-35B: Electrical & IPP READY - Press [s] to start engine!", 0.25, 1.0, 0.45);
         }
     } elsif (st == 3) {
         _start_elapsed += 0.20;
@@ -273,8 +407,8 @@ var _sys_timer = maketimer(0.20, func() {
             }
             _ready_elapsed = 0.0;
             stage_p.setValue(4);
-            status_p.setValue("F135-PW-600 ONLINE — READY FOR FLIGHT!");
-            screen.log.write("F-35B: F135-PW-600 ONLINE! Switching to flight display...", 0.25, 1.0, 0.45);
+            status_p.setValue("F135-PW-600 ONLINE - READY FOR FLIGHT!");
+            notice("F-35B: F135-PW-600 ONLINE! Switching to flight display...", 0.25, 1.0, 0.45);
         }
     } elsif (st == 4) {
         _ready_elapsed += 0.20;
@@ -284,20 +418,7 @@ var _sys_timer = maketimer(0.20, func() {
         }
     }
 
-    # Fuel dump
-    if (dump_sw.getBoolValue()) {
-        var total = getprop("/consumables/fuel/total-fuel-lbs") or 0;
-        if (total <= 1500) {
-            dump_sw.setBoolValue(0);
-            screen.log.write("F-35B: Fuel Dump stopped (1500 lb reserve)", 1, 0.8, 0.2);
-        } else {
-            for (var t = 0; t < 4; t += 1) {
-                var p = "/consumables/fuel/tank[" ~ t ~ "]/level-lbs";
-                var fv = getprop(p) or 0;
-                if (fv > 375) setprop(p, math.max(375, fv - 10.0));
-            }
-        }
-    }
+    _update_fuel_dump();
 
     # ICAWS: electrical / engine / fuel alerts
     var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0;
@@ -313,7 +434,7 @@ var _sys_timer = maketimer(0.20, func() {
 });
 
 setlistener("/sim/signals/fdm-initialized", func() {
-    # True Cold & Dark startup: everything powered OFF until pilot presses }
+    # Cold and dark: everything stays off until the pilot presses }
     for (var i = 0; i < 4; i += 1) {
         setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 1);
         setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
@@ -324,11 +445,22 @@ setlistener("/sim/signals/fdm-initialized", func() {
     apu_sw.setBoolValue(0);
     gen_sw.setBoolValue(0);
     ipp_sw.setBoolValue(0);
-    dump_sw.setBoolValue(0);
+    stop_fuel_dump();
     bus_v.setValue(0.0);
     stage_p.setValue(0);
     boot_pct.setValue(0.0);
     status_p.setValue("COLD & DARK");
     _sys_timer.start();
-    screen.log.write("F-35B Pro: Cold & Dark — 1) } Electrical ON  2) s Start Engine", 0.3, 0.9, 1.0);
+    notice("F-35B Pro: Cold & Dark - 1) } Electrical ON  2) s Start Engine", 0.3, 0.9, 1.0);
 });
+
+# Landing gear lever lock: with weight on the wheels the lever cannot be raised (key g and the cockpit lever)
+var _stock_gear_down = controls.gearDown;
+controls.gearDown = func(v) {
+    if (v < 0 and getprop("/controls/gear/gear-down")
+        and (getprop("/gear/gear[0]/wow") or getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow"))) {
+        gui.popupTip("LDG GEAR LEVER LOCKED: WEIGHT ON WHEELS", 2.5);
+        return;
+    }
+    _stock_gear_down(v);
+};

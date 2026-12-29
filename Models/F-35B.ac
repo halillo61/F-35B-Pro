@@ -2,7 +2,7 @@ AC3Db
 MATERIAL "ac3dmat1" rgb 1 1 1  amb 1 1 1  emis 0 0 0  spec 0.10 0.10 0.10  shi 28  trans 0
 MATERIAL "ac3dmat3" rgb 1 0 0  amb 1 0 0  emis 0 0 0  spec 0.2 0.2 0.2  shi 128  trans 0
 MATERIAL "ac3dmat6" rgb 0 1 0  amb 0 1 0  emis 0 0 0  spec 0.2 0.2 0.2  shi 128  trans 0
-MATERIAL "ac3dmat4" rgb 0.20 0.20 0.22  amb 0.30 0.30 0.33  emis 0 0 0  spec 0.72 0.72 0.76  shi 116  trans 0.58
+MATERIAL "ac3dmat4" rgb 1.00 0.68 0.40  amb 1.00 0.68 0.40  emis 0 0 0  spec 1.00 0.95 0.82  shi 128  trans 0.28
 OBJECT world
 kids 42
 OBJECT poly

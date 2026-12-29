@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EO-DAS look-through for the PCD, glareshield and pedestal. See f35_das_tub.eff. -->
+<PropertyList>
+  <name>f35_das_panel</name>
+  <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
+  <parameters>
+    <das-alpha><use>f35/hmds/alpha-panel</use></das-alpha>
+  </parameters>
+  <technique n="4">
+    <predicate>
+      <and>
+        <property n="1">/f35/hmds/fade-panel</property>
+      </and>
+    </predicate>
+  </technique>
+</PropertyList>

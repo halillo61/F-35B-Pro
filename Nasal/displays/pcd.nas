@@ -1,12 +1,12 @@
 # F-35B-Pro PCD (20x8" Panoramic Cockpit Display) + SFD (Standby Flight Display)
 # Features:
 #   - Top Bar: ICAWS + Aircraft Status + Fuel (synced to /consumables/fuel/total-fuel-norm)
-#   - Left 50% TSD: LIVE Topographic Isohypse (Contour) Map + Live Airports + Live AI/MP Contacts + Compass Rose
+#   - Left 50% TSD: contour map, airports, AI and multiplayer contacts
 #   - Right Upper-Left 25%: EFI (Green tactical HUD-style artificial horizon + IAS/ALT)
 #   - Right Upper-Right 25%: ENG / STOVL / SMS telemetry
 #   - Right Lower Strip: N1 & Fuel vertical bars
 #   - Bottom Strip: 8 backlit softkeys matching 3D bezel buttons
-#   - Center Pedestal SFD: Live blue/brown Standby Attitude Indicator + IAS/ALT/HDG
+#   - Center Pedestal SFD: standby attitude, speed, altitude and heading
 
 var PCD = {
     canvas3d: nil,
@@ -19,11 +19,19 @@ var PCD = {
     sweep_deg: -60,
     sweep_dir: 1,
 
-    # Topographic contour map state (17x17 heading-up grid, 1 row sampled per tick -> 0 FPS impact)
-    GRID_N: 17,
-    topo_grid: [],
+    # Contour map. The grid is north-up and fixed to the ground at the point where sampling started; the finished
+    # lines move and turn with the aircraft (_move_topo). One grid row per tick, then one path per tick into the hidden
+    # layer, which replaces the visible one when it is complete.
+    TOPO_N: 43,
+    TOPO_STEP: 15.0,       # grid spacing in px; 43 x 15 covers the corners of the map at any heading
+    TOPO_BANDS: 4,         # each contour level is split into this many paths
     topo_row: 0,
-    topo_levels: [1.0, 180.0, 500.0, 1000.0, 1800.0],
+    topo_layer: 0,         # visible layer
+    topo_prev: nil,
+    topo_segs: [],
+    topo_next: nil,        # [lat, lon, px per NM] of the grid being sampled
+    topo_shown: nil,       # the same for the lines on the screen
+    topo_levels: [0.5, 180.0, 500.0, 1000.0, 1800.0],
     apt_timer: 0,
     tgt_timer: 0,
 
@@ -47,7 +55,7 @@ var PCD = {
         var tcx = 256;
         var tcy = 186;
 
-        # Clip group for live topographic contours, airports & targets inside TSD portal
+        # Clip group for contours, airports and targets
         var tsd_clip = root.createChild("group");
         tsd_clip.set("clip", "rect(32, 510, 338, 2)");
 
@@ -59,13 +67,17 @@ var PCD = {
             [0.62, 0.92, 0.24, 0.85, 1.3], # 1000m mountains (lime-yellow)
             [1.00, 0.62, 0.14, 0.92, 1.5], # 1800m high peaks (amber)
         ];
+        ui.topo = [];
         ui.contours = [];
-        for (var c = 0; c < size(topo_cols); c += 1) {
-            var tc = topo_cols[c];
-            var p = tsd_clip.createChild("path")
-                .setStrokeLineWidth(tc[4])
-                .setColor(tc[0], tc[1], tc[2], tc[3]);
-            append(ui.contours, p);
+        for (var l = 0; l < 2; l += 1) {
+            append(ui.topo, tsd_clip.createChild("group").setVisible(0));
+            append(ui.contours, []);
+            foreach (var tc; topo_cols) {
+                for (var b = 0; b < me.TOPO_BANDS; b += 1) {
+                    append(ui.contours[l], ui.topo[l].createChild("path")
+                        .setStrokeLineWidth(tc[4]).setColor(tc[0], tc[1], tc[2], tc[3]));
+                }
+            }
         }
 
         # Pre-allocated live airport markers (10 slots: diamond icon + ICAO label)
@@ -98,34 +110,24 @@ var PCD = {
             append(ui.tgts, { g: tg, t: tt });
         }
 
-        # TSD Range rings & compass rose overlay (drawn on top of topo map)
-        var rings = root.createChild("path")
-            .setStrokeLineWidth(1.2).setColor(0.22, 0.85, 0.40, 0.55);
-        foreach (var rr; [46, 92, 136]) {
-            rings.moveTo(tcx + rr, tcy)
-                 .arcSmallCW(rr, rr, 0, -2*rr, 0)
-                 .arcSmallCW(rr, rr, 0,  2*rr, 0);
+        # Range marks ahead of the aircraft: half and full range
+        var marks = root.createChild("path").setStrokeLineWidth(1.2).setColor(0.22, 0.85, 0.40, 0.75);
+        ui.tsd_marks = [];
+        foreach (var my; [68, 136]) {
+            marks.moveTo(tcx - 7, tcy - my).lineTo(tcx + 7, tcy - my);
+            append(ui.tsd_marks, root.createChild("text")
+                .setTranslation(tcx + 11, tcy - my).setAlignment("left-center")
+                .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(10)
+                .setColor(0.30, 1.0, 0.50, 0.9).setText(""));
         }
-        rings.moveTo(tcx - 136, tcy).lineTo(tcx + 136, tcy)
-             .moveTo(tcx, tcy - 136).lineTo(tcx, tcy + 136);
 
-        # Rotating compass tick ring
-        ui.tsd_rose = root.createChild("group").setTranslation(tcx, tcy);
-        var ticks = ui.tsd_rose.createChild("path")
-            .setStrokeLineWidth(1.4).setColor(0.35, 1.0, 0.50, 0.85);
-        for (var deg = 0; deg < 360; deg += 15) {
-            var rad = deg * D2R;
-            var r0 = (math.mod(deg, 30) == 0) ? 124 : 130;
-            ticks.moveTo(math.sin(rad)*r0, -math.cos(rad)*r0)
-                 .lineTo(math.sin(rad)*136, -math.cos(rad)*136);
-        }
-        foreach (var card; [[0,"N"], [90,"E"], [180,"S"], [270,"W"]]) {
-            var rad = card[0] * D2R;
-            ui.tsd_rose.createChild("text")
-                .setTranslation(math.sin(rad)*112, -math.cos(rad)*112)
+        # Compass letters along the edge of the map
+        ui.tsd_card = [];
+        foreach (var card; ["N", "E", "S", "W"]) {
+            append(ui.tsd_card, root.createChild("text")
                 .setAlignment("center-center")
-                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
-                .setColor(0.45, 1.0, 0.55, 0.95).setText(card[1]);
+                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+                .setColor(0.45, 1.0, 0.55, 0.95).setText(card));
         }
 
         # Subtle radar sweep line
@@ -158,7 +160,7 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
             .setColor(0.30, 1.0, 0.50, 0.95).setText("APT 0 | TRK 0 | GS 0 kt");
 
-        # Portal borders (real F-35 crisp green lines)
+        # Borders between the pages
         var grid = root.createChild("path")
             .setStrokeLineWidth(1.5).setColor(0.20, 0.72, 0.35, 0.85);
         grid.moveTo(0, 30).lineTo(1024, 30);
@@ -274,6 +276,9 @@ var PCD = {
         # --- INTEGRATED VL / AUTO-HOVER / 5NM NEAREST LANDING SELECTOR PAGE (x:0..1024, y:32..338) ---
         me._build_vl_panel(root, ui);
 
+        # --- FUEL DUMP STATUS BOX (compact, drawn over every flight page) ---
+        me._build_dump_box(root, ui);
+
         # --- COLD-TO-READY GUIDED STARTUP & ENGINE IGNITION SCREEN (x:0..1024, y:0..384) ---
         me._build_boot_panel(root, ui);
 
@@ -286,11 +291,11 @@ var PCD = {
         ui.gcas_g.createChild("text")
             .setTranslation(512, 74).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(26)
-            .setColor(1.0, 0.92, 0.20, 1.0).setText("!! PULL UP — TERRAIN !!");
+            .setColor(1.0, 0.92, 0.20, 1.0).setText("!! PULL UP - TERRAIN !!");
 
         # --- BOTTOM SOFTKEY BAR (340..384): 8 dynamic backlit softkeys (3D bezel + 2D click) ---
         var self = me;
-        var labels = ["BATT", "IPP", "START", "STOVL", "VL MENU", "ARM", "BAY", "HMDS"];
+        var labels = ["BATT", "IPP", "START", "STOVL/HVR", "VL SITES", "ARM", "BAY", "HMDS"];
         ui.keys = [];
         for (var k = 0; k < 8; k += 1) {
             (func(idx) {
@@ -312,51 +317,150 @@ var PCD = {
         return ui;
     },
 
+    _build_dump_box: func(root, ui) {
+        var g = root.createChild("group").setVisible(0);
+        ui.dump_g = g;
+        ui.dump_frame = g.createChild("path")
+            .rect(0, 0, 344, 38)
+            .setColorFill(0.07, 0.045, 0.01, 0.97)
+            .setStrokeLineWidth(1.4).setColor(1.0, 0.70, 0.18, 0.98);
+        ui.dump_title = g.createChild("text")
+            .setTranslation(8, 9).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(1.0, 0.75, 0.20, 1.0).setText("");
+        ui.dump_pct = g.createChild("text")
+            .setTranslation(336, 9).setAlignment("right-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
+            .setColor(1.0, 0.92, 0.55, 1.0).setText("");
+        g.createChild("path")
+            .rect(8, 17, 328, 6)
+            .setColorFill(0.03, 0.05, 0.04, 1.0)
+            .setStrokeLineWidth(0.8).setColor(0.70, 0.50, 0.15, 0.9);
+        ui.dump_bar = g.createChild("path")
+            .rect(0, 18, 326, 4)
+            .setColorFill(1.0, 0.70, 0.18, 1.0)
+            .setStrokeLineWidth(0).setTranslation(9, 0);
+        ui.dump_txt = g.createChild("text")
+            .setTranslation(8, 31).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
+            .setColor(0.92, 0.95, 0.88, 1.0).setText("");
+    },
+
+    _update_dump_box: func(d, page) {
+        var ui = me.ui3d;
+        var stat = getprop("/f35/fuel/dump-status") or "";
+        ui.dump_g.setVisible(stat != "");
+        if (stat == "") return;
+        # Free corner of each page: flight / hover camera / landing sites
+        if (page == "hover") ui.dump_g.setTranslation(136, 274);
+        elsif (page == "vl") ui.dump_g.setTranslation(10, 296);
+        else ui.dump_g.setTranslation(652, 299);
+
+        var auto = getprop("/f35/fuel/auto-stovl") or 0;
+        var title = auto ? "AUTO-DUMP -> STOVL" : "FUEL DUMP ACTIVE";
+        var col = [1.0, 0.75, 0.20, 1.0];
+        if (stat == "NOHOVER") title = "NO HOVER AT THIS ALT/LOAD";
+        elsif (stat == "RESERVE") title = "DUMP STOPPED: FUEL RESERVE";
+        elsif (stat == "READY") {
+            title = d.stovl > 0.1 ? "HOVER WEIGHT OK" : "HOVER WEIGHT OK: STOVL [f]";
+            col = [0.30, 1.0, 0.50, 1.0];
+        }
+        var prog = stat == "READY" ? 1.0 : (getprop("/f35/fuel/dump-progress") or 0.0);
+        ui.dump_title.setText(title).setColor(col);
+        ui.dump_frame.setColor(col);
+        ui.dump_bar.setColorFill(col).setScale(math.max(0.005, prog), 1.0);
+        ui.dump_pct.setText(stat == "NOHOVER" ? "" : sprintf("%d%%", int(prog * 100.0)));
+        ui.dump_txt.setText(sprintf("FUEL %d  GROSS %d  TGT %d  REM %d LB",
+            int(d.fuel_lbs), int(gross_lbs()),
+            int(getprop("/f35/fuel/hover-target-lbs") or 0), int(getprop("/f35/fuel/dump-remaining-lbs") or 0)));
+    },
+
+    # In flight the first two keys carry DUMP / LAND HERE; for start-up or with the engine off they are BATT / IPP
+    _flight_keys: func() {
+        return (getprop("/systems/f35/startup-stage") or 0) == 5 and (getprop("/engines/engine[0]/running") or 0);
+    },
+
+    # Standby Flight Display, 384 x 256 (the glass is 87 x 58 mm): attitude ball, speed / altitude boxes, heading, bank scale
     _build_sfd: func(root) {
         var ui = {};
-        var clip_g = root.createChild("group");
-        clip_g.set("clip", "rect(4, 252, 220, 4)");
-        ui.adi = clip_g.createChild("group").setTranslation(128, 112);
+        var CX = 192;
+        var CY = 124;
+        ui.roll = root.createChild("group").setTranslation(CX, CY);
+        ui.adi = ui.roll.createChild("group");
         ui.adi.createChild("path")
-            .moveTo(-260, -260).lineTo(260, -260).lineTo(260, 0).lineTo(-260, 0).close()
-            .setColorFill(0.09, 0.44, 0.86, 1.0);
+            .moveTo(-420, -700).lineTo(420, -700).lineTo(420, 0).lineTo(-420, 0).close()
+            .setColorFill(0.10, 0.42, 0.74, 1.0);
         ui.adi.createChild("path")
-            .moveTo(-260, 0).lineTo(260, 0).lineTo(260, 260).lineTo(-260, 260).close()
-            .setColorFill(0.46, 0.28, 0.11, 1.0);
-        var lad = ui.adi.createChild("path").setStrokeLineWidth(2.5).setColor(1.0, 1.0, 1.0, 0.95);
-        lad.moveTo(-200, 0).lineTo(200, 0);
-        foreach (var p; [-20, -10, 10, 20]) {
-            var yy = -p * 3.0;
-            lad.moveTo(-36, yy).lineTo(36, yy);
+            .moveTo(-420, 0).lineTo(420, 0).lineTo(420, 700).lineTo(-420, 700).close()
+            .setColorFill(0.42, 0.25, 0.11, 1.0);
+        var lad = ui.adi.createChild("path").setStrokeLineWidth(2).setColor(1.0, 1.0, 1.0, 0.95);
+        lad.moveTo(-420, 0).lineTo(420, 0);
+        for (var p = -90; p <= 90; p += 5) {
+            if (p == 0) continue;
+            var yy = -p * 4.0;
+            var hw = math.mod(p, 10) == 0 ? 34 : 15;
+            lad.moveTo(-hw, yy).lineTo(hw, yy);
+            if (math.mod(p, 10) != 0) continue;
+            foreach (var sx; [-1, 1])
+                ui.adi.createChild("text")
+                    .setTranslation(sx * 48, yy).setAlignment("center-center")
+                    .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(13)
+                    .setColor(1, 1, 1, 0.95).setText(sprintf("%d", math.abs(p)));
         }
-        root.createChild("path")
-            .moveTo(86, 112).lineTo(116, 112).lineTo(116, 120)
-            .moveTo(170, 112).lineTo(140, 112).lineTo(140, 120)
-            .moveTo(124, 112).lineTo(132, 112)
-            .setStrokeLineWidth(4).setColor(1.0, 0.92, 0.1, 1.0);
-        root.createChild("path")
-            .moveTo(0, 220).lineTo(256, 220).lineTo(256, 256).lineTo(0, 256).close()
-            .setColorFill(0.03, 0.04, 0.06, 1.0);
-        ui.txt = root.createChild("text")
-            .setTranslation(128, 238).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(17)
-            .setColor(0.95, 1.0, 0.95, 1.0).setText("000 | 000 | 00000");
+        # Bank pointer turns with the horizon, the scale is fixed
+        ui.roll.createChild("path").moveTo(0, -84).lineTo(-7, -72).lineTo(7, -72).close().setColorFill(1, 1, 1, 1);
+        var scale = root.createChild("path").setStrokeLineWidth(2).setColor(1, 1, 1, 0.95);
+        foreach (var a; [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60]) {
+            var r1 = (math.abs(a) == 30 or math.abs(a) == 60) ? 99 : 94;
+            var sn = math.sin(a * D2R);
+            var cs = math.cos(a * D2R);
+            scale.moveTo(CX + 86 * sn, CY - 86 * cs).lineTo(CX + r1 * sn, CY - r1 * cs);
+        }
+        root.createChild("path").moveTo(CX, CY - 86).lineTo(CX - 7, CY - 98).lineTo(CX + 7, CY - 98).close().setColorFill(1, 1, 1, 1);
+
+        # Fixed aircraft symbol: black outline under yellow
+        foreach (var st; [[7, 0.0, 0.0, 0.0], [4, 1.0, 0.88, 0.10]])
+            root.createChild("path")
+                .moveTo(CX - 62, CY).lineTo(CX - 24, CY).lineTo(CX - 24, CY + 10)
+                .moveTo(CX + 62, CY).lineTo(CX + 24, CY).lineTo(CX + 24, CY + 10)
+                .moveTo(CX - 3, CY).lineTo(CX + 3, CY)
+                .setStrokeLineWidth(st[0]).setColor(st[1], st[2], st[3], 1.0);
+
+        var box = func(x0, y0, x1, y1) {
+            root.createChild("path")
+                .moveTo(x0, y0).lineTo(x1, y0).lineTo(x1, y1).lineTo(x0, y1).close()
+                .setColorFill(0.01, 0.015, 0.02, 0.92).setStrokeLineWidth(2).setColor(0.85, 0.88, 0.88, 1);
+        };
+        var text = func(x, y, size, r, g, b, str) {
+            return root.createChild("text")
+                .setTranslation(x, y).setAlignment("center-center")
+                .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(size)
+                .setColor(r, g, b, 1.0).setText(str);
+        };
+        box(6, 106, 78, 142);
+        box(296, 106, 378, 142);
+        box(158, 4, 226, 28);
+        root.createChild("path").rect(0, 222, 384, 34).setColorFill(0.01, 0.015, 0.02, 1.0);
+        root.createChild("path").moveTo(0, 222).lineTo(384, 222).setStrokeLineWidth(1.5).setColor(0.6, 0.63, 0.63, 1);
+        text(42, 97, 12, 0.85, 0.9, 0.9, "KIAS");
+        text(337, 97, 12, 0.85, 0.9, 0.9, "BARO FT");
+        ui.ias  = text(42, 125, 26, 0.95, 1.0, 0.95, "0");
+        ui.alt  = text(337, 125, 26, 0.95, 1.0, 0.95, "0");
+        ui.hdg  = text(192, 17, 19, 0.95, 1.0, 0.95, "000");
+        ui.mach = text(52, 240, 17, 0.35, 0.95, 0.45, "M 0.00");
+        ui.qnh  = text(192, 240, 17, 0.35, 0.85, 0.95, "29.92 IN");
+        ui.vs   = text(326, 240, 17, 0.35, 0.95, 0.45, "VS 0");
         return ui;
     },
 
     init: func() {
         # Initialize 17x17 elevation grid
-        me.topo_grid = [];
-        for (var r = 0; r < me.GRID_N; r += 1) {
-            var row = [];
-            for (var c = 0; c < me.GRID_N; c += 1) append(row, -10.0);
-            append(me.topo_grid, row);
-        }
+        me._load_elevation();
 
         # 1. Main 20x8" PCD Canvas on 3D mesh "pcd_screen"
         me.canvas3d = canvas.new({
             "name": "F35B_PCD_3D",
-            "size": [1024, 384],
+            "size": [2048, 768],   # texture pixels; the layout below stays in 1024 x 384 units
             "view": [1024, 384],
             "mipmapping": 1
         });
@@ -369,8 +473,8 @@ var PCD = {
         # 2. Standby Flight Display (SFD) Canvas on 3D mesh "sfd_screen"
         me.sfd_canvas = canvas.new({
             "name": "F35B_SFD_3D",
-            "size": [256, 256],
-            "view": [256, 256],
+            "size": [768, 512],
+            "view": [384, 256],
             "mipmapping": 1
         });
         me.sfd_canvas.addPlacement({ "node": "sfd_screen" });
@@ -406,122 +510,146 @@ var PCD = {
         }
     },
 
-    # Incremental heading-up terrain elevation sampler + Marching Squares contour drawer
-    _step_topo: func(lat, lon, hdg_deg, rng_nm) {
-        var N = me.GRID_N;
-        var half_span_px = 148.0;
-        var tcx = 256.0;
-        var tcy = 186.0;
-        var px_per_nm = 136.0 / math.max(5.0, rng_nm);
-        var span_nm = half_span_px / px_per_nm;
-        var cos_h = math.cos(hdg_deg * D2R);
-        var sin_h = math.sin(hdg_deg * D2R);
-        var cos_lat = math.max(0.15, math.cos(lat * D2R));
+    # World elevation in 5 arc-minute cells for everything outside the loaded scenery (tools/terrain/make_elevation.py)
+    _load_elevation: func() {
+        var file = getprop("/sim/aircraft-dir") ~ "/Nasal/displays/elevation-5min.dat";
+        if (io.stat(file) == nil) return;
+        var n = 2160 * 4320;
+        var buf = bits.buf(n);
+        var f = io.open(file, "rb");
+        if (io.read(f, buf, n) == n) me.elev = buf;
+        io.close(f);
+    },
 
-        # Sample one row (N points) this frame
-        var r = me.topo_row;
-        var fy = 1.0 - 2.0 * (r / (N - 1.0)); # +1 at top (forward), -1 at bottom (aft)
-        var fwd_nm = fy * span_nm;
-        for (var c = 0; c < N; c += 1) {
-            var fx = 2.0 * (c / (N - 1.0)) - 1.0; # -1 at left, +1 at right
-            var rgt_nm = fx * span_nm;
-            var north_nm = fwd_nm * cos_h - rgt_nm * sin_h;
-            var east_nm  = fwd_nm * sin_h + rgt_nm * cos_h;
-            var gi = geodinfo(lat + north_nm / 60.0, lon + east_nm / (60.0 * cos_lat));
-            if (gi == nil) {
-                me.topo_grid[r][c] = -10.0;
-            } else {
-                var elev = gi[0] or 0.0;
-                if (gi[1] != nil and gi[1]["solid"] != nil and gi[1]["solid"] == 0) {
-                    elev = 0.0;
-                }
-                me.topo_grid[r][c] = elev;
+    elev: nil,
+
+    # Metres above the sea, negative at sea, interpolated between the cell centres
+    _coarse_elev: func(lat, lon) {
+        if (me.elev == nil) return -10.0;
+        var y = math.clamp((90.0 - lat) * 12.0 - 0.5, 0.0, 2158.999);
+        var x = (lon + 180.0) * 12.0 - 0.5;
+        var r = int(y);
+        var c = math.floor(x);
+        var fy = y - r;
+        var fx = x - c;
+        var i0 = r * 4320 + math.mod(c + 4320, 4320);
+        var i1 = r * 4320 + math.mod(c + 4321, 4320);
+        var v = ((me.elev[i0] * (1.0 - fx) + me.elev[i1] * fx) * (1.0 - fy)
+              + (me.elev[i0 + 4320] * (1.0 - fx) + me.elev[i1 + 4320] * fx) * fy - 128.0) / 1.35;
+        return v < 0 ? -v * v : v * v;
+    },
+
+    _sample_elev: func(lat, lon, near) {
+        if (near) {
+            var gi = geodinfo(lat, lon);
+            if (gi != nil) return (gi[1] != nil and gi[1]["solid"] == 0) ? -2.0 : math.max(gi[0], 1.0);
+        }
+        return me._coarse_elev(lat, lon);
+    },
+
+    # One step of the contour map (marching squares): a grid row, or a finished contour level
+    _step_topo: func(lat, lon, rng_nm) {
+        var N = me.TOPO_N;
+        var step = me.TOPO_STEP;
+        var half = (N - 1) * 0.5;
+
+        if (me.topo_row >= N) {
+            var k = me.topo_row - N;
+            var cmds = [];
+            for (var i = 0; i < size(me.topo_segs[k]); i += 4) append(cmds, canvas.Path.VG_MOVE_TO, canvas.Path.VG_LINE_TO);
+            me.ui3d.contours[1 - me.topo_layer][k].setData(cmds, me.topo_segs[k]);
+            me.topo_row += 1;
+            if (k == size(me.topo_segs) - 1) {
+                me.ui3d.topo[me.topo_layer].setVisible(0);
+                me.topo_layer = 1 - me.topo_layer;
+                me.topo_shown = me.topo_next;
+                me.topo_row = 0;
             }
+            return;
         }
 
+        if (me.topo_row == 0) {
+            me.topo_next = [lat, lon, 136.0 / math.max(5.0, rng_nm)];
+            me.topo_prev = nil;
+            me.topo_segs = [];
+            for (var i = 0; i < size(me.topo_levels) * me.TOPO_BANDS; i += 1) append(me.topo_segs, []);
+        }
+        var o = me.topo_next;
+        var cell_nm = step / o[2];
+        var cos_lat = math.max(0.15, math.cos(o[0] * D2R));
+        var y0 = (me.topo_row - half) * step;
+        var row = [];
+        var rlat = o[0] - (me.topo_row - half) * cell_nm / 60.0;
+        for (var c = 0; c < N; c += 1)
+            append(row, me._sample_elev(rlat, o[1] + (c - half) * cell_nm / (60.0 * cos_lat), cell_nm < 3.0));
+        if (me.topo_prev != nil) me._contour_row(me.topo_prev, row, y0 - step, int((me.topo_row - 1) * me.TOPO_BANDS / (N - 1)));
+        me.topo_prev = row;
         me.topo_row += 1;
-        if (me.topo_row < N) return;
-        me.topo_row = 0;
+    },
 
-        # Full grid ready: render 5 Marching-Squares isohypse contour layers
-        var step_px = (2.0 * half_span_px) / (N - 1.0);
-        var x0_base = tcx - half_span_px;
-        var y0_base = tcy - half_span_px;
-
-        for (var li = 0; li < size(me.topo_levels); li += 1) {
-            var lvl = me.topo_levels[li];
-            var path = me.ui3d.contours[li];
-            path.reset();
-
-            for (var rr = 0; rr < N - 1; rr += 1) {
-                var py0 = y0_base + rr * step_px;
-                var py1 = py0 + step_px;
-                var row0 = me.topo_grid[rr];
-                var row1 = me.topo_grid[rr + 1];
-                for (var cc = 0; cc < N - 1; cc += 1) {
-                    var v00 = row0[cc];
-                    var v10 = row0[cc + 1];
-                    var v11 = row1[cc + 1];
-                    var v01 = row1[cc];
-
-                    # Quick reject if all corners are strictly above or below level
-                    if ((v00 < lvl and v10 < lvl and v11 < lvl and v01 < lvl) or
-                        (v00 >= lvl and v10 >= lvl and v11 >= lvl and v01 >= lvl)) {
-                        continue;
-                    }
-
-                    var px0 = x0_base + cc * step_px;
-                    var px1 = px0 + step_px;
-                    var pts = [];
-
-                    # Top edge (v00 -> v10)
-                    if ((v00 < lvl) != (v10 < lvl)) {
-                        var t = (lvl - v00) / (v10 - v00);
-                        append(pts, [px0 + t * step_px, py0]);
-                    }
-                    # Right edge (v10 -> v11)
-                    if ((v10 < lvl) != (v11 < lvl)) {
-                        var t = (lvl - v10) / (v11 - v10);
-                        append(pts, [px1, py0 + t * step_px]);
-                    }
-                    # Bottom edge (v11 -> v01)
-                    if ((v11 < lvl) != (v01 < lvl)) {
-                        var t = (lvl - v11) / (v01 - v11);
-                        append(pts, [px1 - t * step_px, py1]);
-                    }
-                    # Left edge (v01 -> v00)
-                    if ((v01 < lvl) != (v00 < lvl)) {
-                        var t = (lvl - v01) / (v00 - v01);
-                        append(pts, [px0, py1 - t * step_px]);
-                    }
-
-                    if (size(pts) == 2) {
-                        path.moveTo(pts[0][0], pts[0][1]).lineTo(pts[1][0], pts[1][1]);
-                    } elsif (size(pts) == 4) {
-                        path.moveTo(pts[0][0], pts[0][1]).lineTo(pts[1][0], pts[1][1]);
-                        path.moveTo(pts[2][0], pts[2][1]).lineTo(pts[3][0], pts[3][1]);
-                    }
-                }
+    # Contour lines between two grid rows, y0 = upper row, band = which path of the level they go to
+    _contour_row: func(up, dn, y0, band) {
+        var step = me.TOPO_STEP;
+        var x0 = -(me.TOPO_N - 1) * 0.5 * step;
+        for (var c = 0; c < me.TOPO_N - 1; c += 1) {
+            var a = up[c];
+            var b = up[c + 1];
+            var e = dn[c + 1];
+            var f = dn[c];
+            var lo = math.min(a, b, e, f);
+            var hi = math.max(a, b, e, f);
+            var x = x0 + c * step;
+            forindex (var li; me.topo_levels) {
+                var l = me.topo_levels[li];
+                if (hi < l) break;
+                if (lo >= l) continue;
+                var p = [];
+                if ((a < l) != (b < l)) append(p, x + (l - a) / (b - a) * step, y0);
+                if ((b < l) != (e < l)) append(p, x + step, y0 + (l - b) / (e - b) * step);
+                if ((e < l) != (f < l)) append(p, x + (l - f) / (e - f) * step, y0 + step);
+                if ((f < l) != (a < l)) append(p, x, y0 + (l - a) / (f - a) * step);
+                foreach (var q; p) append(me.topo_segs[li * me.TOPO_BANDS + band], q);
             }
+        }
+    },
+
+    # Keep the finished lines on the ground while the aircraft moves and turns
+    _move_topo: func(lat, lon, hdg_deg, rng_nm) {
+        var s = me.topo_shown;
+        if (s == nil) return;
+        var px = 136.0 / math.max(5.0, rng_nm);
+        var dx = _norm180(s[1] - lon) * 60.0 * math.max(0.15, math.cos(lat * D2R)) * px;
+        var dy = (lat - s[0]) * 60.0 * px;
+        var h = -hdg_deg * D2R;
+        me.ui3d.topo[me.topo_layer].setVisible(1).setScale(px / s[2]).setRotation(h)
+            .setTranslation(256.0 + dx * math.cos(h) - dy * math.sin(h), 186.0 + dx * math.sin(h) + dy * math.cos(h));
+
+        # Compass letters: from the aircraft symbol towards the edge of the map
+        for (var i = 0; i < 4; i += 1) {
+            var a = i * 90.0 * D2R + h;
+            var sx = math.sin(a);
+            var sy = -math.cos(a);
+            var t = math.min(243.0 / math.max(math.abs(sx), 0.001), (sy < 0 ? 122.0 : 126.0) / math.max(math.abs(sy), 0.001));
+            me.ui3d.tsd_card[i].setTranslation(256.0 + sx * t, 186.0 + sy * t);
         }
     },
 
     # Project world (lat, lon) onto heading-up TSD pixel coordinates
     _project_tsd: func(ac_lat, ac_lon, hdg_deg, rng_nm, tgt_lat, tgt_lon) {
         var north_nm = (tgt_lat - ac_lat) * 60.0;
-        var east_nm  = (tgt_lon - ac_lon) * 60.0 * math.max(0.15, math.cos(ac_lat * D2R));
-        var dist_nm  = math.sqrt(north_nm * north_nm + east_nm * east_nm);
-        if (dist_nm > rng_nm * 1.05) return nil;
+        var east_nm  = _norm180(tgt_lon - ac_lon) * 60.0 * math.max(0.15, math.cos(ac_lat * D2R));
         var cos_h = math.cos(hdg_deg * D2R);
         var sin_h = math.sin(hdg_deg * D2R);
         var fwd_nm =  north_nm * cos_h + east_nm * sin_h;
         var rgt_nm = -north_nm * sin_h + east_nm * cos_h;
         var scale  = 136.0 / math.max(5.0, rng_nm);
-        return [256.0 + rgt_nm * scale, 186.0 - fwd_nm * scale];
+        var x = 256.0 + rgt_nm * scale;
+        var y = 186.0 - fwd_nm * scale;
+        return (x < 8 or x > 504 or y < 38 or y > 332) ? nil : [x, y];
     },
 
     _update_airports: func(lat, lon, hdg_deg, rng_nm) {
-        var apts = findAirportsWithinRange(rng_nm);
+        var apts = findAirportsWithinRange(math.min(rng_nm * 2.0, 160.0));   # up to the corners of the map
         var shown = 0;
         if (apts != nil) {
             for (var i = 0; i < size(apts) and shown < size(me.ui3d.apts); i += 1) {
@@ -558,6 +686,7 @@ var PCD = {
 
     _last_apt_cnt: 0,
     _last_rng: 40,
+    tsd_marks_set: 0,
     _last_tgt_cnt: 0,
 
     update: func(d) {
@@ -586,19 +715,24 @@ var PCD = {
         me.ui3d.top_mid.setText(sprintf("F-35B PRO | %s | %.1fV", stovl_s, d.bus_volts));
         me.ui3d.top_right.setText(sprintf("FUEL %3.0f%% (%5d lb)", fuel_pct * 100.0, int(d.fuel_lbs)));
 
-        # Left TSD: Rotating compass + live topo contour map + live airports + live AI/MP targets
+        # Left TSD: topo contour map + live airports + live AI/MP targets
         var lat = getprop("/position/latitude-deg") or 0.0;
         var lon = getprop("/position/longitude-deg") or 0.0;
         var rng = getprop("/instrumentation/f35-radar/range-nm") or 40;
-        if (me._last_rng != rng) { me._last_rng = rng; me.topo_row = 0; me.apt_timer = 20; }
+        if (me._last_rng != rng) { me._last_rng = rng; me.topo_row = 0; me.apt_timer = 20; me.tsd_marks_set = 0; }
 
-        me.ui3d.tsd_rose.setRotation(-d.hdg_deg * D2R);
+        if (!me.tsd_marks_set) {
+            me.tsd_marks_set = 1;
+            me.ui3d.tsd_marks[0].setText(sprintf("%g", rng * 0.5));
+            me.ui3d.tsd_marks[1].setText(sprintf("%g", rng));
+        }
+        me._move_topo(lat, lon, d.hdg_deg, rng);
         me.sweep_deg += me.sweep_dir * 4.0;
         if (me.sweep_deg >= 60) { me.sweep_deg = 60; me.sweep_dir = -1; }
         if (me.sweep_deg <= -60) { me.sweep_deg = -60; me.sweep_dir = 1; }
         me.ui3d.radar_sweep.setRotation(me.sweep_deg * D2R);
 
-        me._step_topo(lat, lon, d.hdg_deg, rng);
+        me._step_topo(lat, lon, rng);
 
         me.apt_timer += 1;
         if (me.apt_timer >= 20) { # every ~1.0s
@@ -654,7 +788,6 @@ var PCD = {
         var sb_pos = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
         var st_msg = "SYSTEMS: ALL GREEN";
         if (getprop("/sim/crashed") or 0) st_msg = "!! AIRCRAFT CRASHED !!";
-        elsif (getprop("/controls/fuel/dump-valve") or 0) st_msg = "!! FUEL DUMP ACTIVE !!";
         elsif (sb_pos > 0.1) st_msg = sprintf(">> SPD BRK %3d%% <<", int(sb_pos * 100));
         me.ui3d.low_txt.setText(sprintf(
             "VS  %+5d fpm  |  AGL %4d ft\n%s",
@@ -668,7 +801,7 @@ var PCD = {
             me.ui3d.gcas_g.setVisible(gcas_w and (me._boot_blink < 11));
         }
 
-        # Update 3-Phase Canopy Visor / NVG indicator button in top bar (0=GOLD, 1=NVG, 2=CLR)
+        # Update 3-Phase Canopy Visor / NVG indicator button in top bar (0 = clear, 1 = tinted, 2 = night vision)
         var c_mode = getprop("/f35/canopy-tint-mode") or 0;
         if (me.ui3d.visor_btn != nil) {
             if (c_mode == 0) {
@@ -695,7 +828,7 @@ var PCD = {
         var eng    = getprop("/engines/engine[0]/running") or 0;
         var vl_act = ((getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5) or (getprop("/f35/stovl/gps-transit") or 0);
         if (me.vl_menu_open) {
-            var vl_lbls = ["BACK", "HOVER", "HERE", "NEAR 5NM", "PREV", "NEXT", "GO LAND", vl_act ? "ABORT" : "ROUTE WP"];
+            var vl_lbls = ["BACK", "STOVL/HVR", "LAND HERE", "NEAR 5NM", "PREV", "NEXT", "GO LAND", vl_act ? "ABORT" : "ROUTE WP"];
             for (var ki = 0; ki < 8; ki += 1) me.ui3d.keys[ki].txt.setText(vl_lbls[ki]);
             me._set_key(0, 0, [0.5, 0.8, 0.9]);
             me._set_key(1, d.hover, [1.0, 0.85, 0.1]);
@@ -706,24 +839,37 @@ var PCD = {
             me._set_key(6, size(me.vl_sites) > 0, [0.20, 1.0, 0.45]);
             me._set_key(7, vl_act, vl_act ? [1.0, 0.22, 0.18] : [0.2, 0.85, 1.0]);
         } else {
-            var main_lbls = ["BATT", "IPP", "START", "STOVL", "VL MENU", "ARM", "BAY", "HMDS"];
+            var flt = me._flight_keys();
+            var main_lbls = [flt ? "DUMP" : "BATT", flt ? "LAND HERE" : "IPP", "START", "STOVL/HVR", "VL SITES", "ARM", "BAY", "HMDS"];
             for (var ki = 0; ki < 8; ki += 1) me.ui3d.keys[ki].txt.setText(main_lbls[ki]);
-            me._set_key(0, batt, [0.2, 1.0, 0.4]);
-            me._set_key(1, ipp,  [0.2, 1.0, 0.4]);
+            if (flt) {
+                me._set_key(0, getprop("/controls/fuel/dump-valve") or 0, [1.0, 0.65, 0.1]);
+                me._set_key(1, vl_act, [1.0, 0.85, 0.1]);
+            } else {
+                me._set_key(0, batt, [0.2, 1.0, 0.4]);
+                me._set_key(1, ipp,  [0.2, 1.0, 0.4]);
+            }
             me._set_key(2, eng,  [0.2, 0.95, 1.0]);
-            me._set_key(3, d.stovl > 0.5, [0.2, 0.95, 1.0]);
-            me._set_key(4, d.hover or vl_act, [1.0, 0.85, 0.1]);
+            if (getprop("/f35/fuel/auto-stovl") or 0) me._set_key(3, 1, [1.0, 0.65, 0.1]);
+            else me._set_key(3, d.stovl > 0.5, [0.2, 0.95, 1.0]);
+            me._set_key(4, getprop("/f35/stovl/gps-transit") or 0, [1.0, 0.85, 0.1]);
             me._set_key(5, d.master_arm, [1.0, 0.25, 0.2]);
             me._set_key(6, (getprop("/controls/armament/bay-doors") or 0), [1.0, 0.65, 0.1]);
-            me._set_key(7, HMDS.enabled, [0.2, 1.0, 0.4]);
+            # HMDS key: green = canopy HUD, cyan = visor, unlit = HUDs off
+            var das_on = getprop("/f35/hmds/das-active") or 0;
+            me._set_key(7, das_on or HMDS.enabled, das_on ? [0.2, 0.95, 1.0] : [0.2, 1.0, 0.4]);
         }
 
         # Update Center Pedestal SFD (Standby Flight Display)
         if (me.sfd_ui != nil) {
-            var spy = math.clamp(d.pitch_deg * 3.0, -85, 85);
-            me.sfd_ui.adi.setTranslation(128, 112 + spy);
-            me.sfd_ui.adi.setRotation(-d.roll_deg * D2R);
-            me.sfd_ui.txt.setText(sprintf("%3d | %03d | %5d", int(d.ias+0.5), hdg, int(d.alt_ft+0.5)));
+            me.sfd_ui.roll.setRotation(-d.roll_deg * D2R);
+            me.sfd_ui.adi.setTranslation(0, d.pitch_deg * 4.0);
+            me.sfd_ui.ias.setText(sprintf("%d", int(d.ias + 0.5)));
+            me.sfd_ui.alt.setText(sprintf("%d", int(d.alt_ft + 0.5)));
+            me.sfd_ui.hdg.setText(sprintf("%03d", hdg));
+            me.sfd_ui.mach.setText(sprintf("M %.2f", getprop("/velocities/mach") or 0));
+            me.sfd_ui.qnh.setText(sprintf("%.2f IN", getprop("/instrumentation/altimeter/setting-inhg") or 29.92));
+            me.sfd_ui.vs.setText(sprintf("VS %+d", math.round((getprop("/velocities/vertical-speed-fps") or 0) * 60, 50)));
         }
 
         # Guided Startup & Engine Ignition Screen (stages 1..4 -> full status screen; stage 5 -> normal flight PCD)
@@ -758,6 +904,7 @@ var PCD = {
         if (show_hvr) {
             me._update_hover_panel(d, lat, lon, hdg);
         }
+        me._update_dump_box(d, show_vl ? "vl" : (show_hvr ? "hover" : "flight"));
     },
 
     _build_hover_panel: func(root, ui) {
@@ -950,7 +1097,7 @@ var PCD = {
             .setColorFill(1.0, 1.0, 1.0, 0.98)
             .setTranslation(0, 118);
 
-        # Live THR % Bar with 50% HOVER neutral line (x: 842..854, y: 66..218)
+        # Live THR % Bar with HOVER neutral line (x: 842..854, y: 66..218)
         hg.createChild("text")
             .setTranslation(848, 228).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
@@ -963,9 +1110,9 @@ var PCD = {
             .rect(844, 68, 8, 148)
             .setColorFill(0.22, 0.92, 0.96, 0.90)
             .setStrokeLineWidth(0);
-        # Bright yellow 50% Altitude-Hold reference tick
-        hg.createChild("path")
-            .moveTo(837, 142).lineTo(859, 142)
+        # Bright yellow Altitude-Hold reference tick (lever neutral point, moved in _update_hover_panel)
+        ui.hvr_thr_neutral = hg.createChild("path")
+            .moveTo(837, 0).lineTo(859, 0).setTranslation(0, 142)
             .setStrokeLineWidth(1.8).setColor(1.0, 0.88, 0.18, 0.98);
 
         # Bottom-right STOVL Landing Status Box (x: 626..1014, y: 248..330)
@@ -1196,7 +1343,7 @@ var PCD = {
             }
         }
 
-        # Live Ballistic / Drift Touchdown Predictor ("gaz kessek nereye ineriz?")
+        # Predicted touchdown point if the throttle were cut now
         var u_fps = getprop("/fdm/jsbsim/velocities/u-fps") or 0.0;
         var v_fps = getprop("/fdm/jsbsim/velocities/v-fps") or 0.0;
         var u_mps = u_fps * 0.3048;
@@ -1226,7 +1373,7 @@ var PCD = {
             td_txt = "TD: SAFE RUNWAY / TARMAC";
             td_col = [0.25, 1.0, 0.65, 0.98];
         } elsif (td_tp == 0) {
-            td_txt = "TD: WATER — DO NOT LAND!";
+            td_txt = "TD: WATER - DO NOT LAND!";
             td_col = [1.0, 0.22, 0.20, 0.98];
         } elsif (td_tp == 3) {
             td_txt = "TD: SLOPE / OBSTACLE";
@@ -1273,6 +1420,7 @@ var PCD = {
         if (ui.hvr_thr_fill != nil) {
             ui.hvr_thr_fill.setScale(1.0, thr_n).setTranslation(0, 216.0 * (1.0 - thr_n));
         }
+        ui.hvr_thr_neutral.setTranslation(0, 216.0 - 148.0 * (getprop("/fdm/jsbsim/fcs/hover-thr-neutral") or 0.5));
         ui.hvr_stat3.setText(sprintf("UNDER AC: %s | THR %3d%% | N1 %3d%%",
             surf_names[ac_res[0]], h_thr, int(d.n1)));
     },
@@ -1283,7 +1431,7 @@ var PCD = {
         var bg = root.createChild("group").setVisible(0);
         ui.boot_g = bg;
 
-        # Full-screen sleek dark avionics startup backdrop (covers y:0..338, softkeys stay visible below)
+        # Dark background of the start-up page (covers y:0..338, softkeys stay visible below)
         bg.createChild("path")
             .rect(0, 0, 1024, 338)
             .setColorFill(0.012, 0.022, 0.026, 1.0)
@@ -1303,7 +1451,7 @@ var PCD = {
         bg.createChild("text")
             .setTranslation(20, 19).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
-            .setColor(0.30, 0.98, 1.0, 0.98).setText("F-35B PRO — POWER-UP & ENGINE STARTUP (BIT)");
+            .setColor(0.30, 0.98, 1.0, 0.98).setText("F-35B PRO - POWER-UP & ENGINE STARTUP (BIT)");
         ui.boot_volt_hdr = bg.createChild("text")
             .setTranslation(1004, 19).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
@@ -1468,10 +1616,10 @@ var PCD = {
             ui.boot_banner_txt.setText("ELECTRICAL & AVIONICS BOOTING...").setColor(col_cyn);
             ui.boot_banner_sub.setText(sprintf("Avionics & Bus BIT %d%%", int(bp * 100)));
         } elsif (st == 2) {
-            ui.boot_rows[4].setText("READY — PRESS [s]").setColor(col_amb);
+            ui.boot_rows[4].setText("READY - PRESS [s]").setColor(col_amb);
             var bcol = (me._boot_blink < 12) ? col_ok : col_amb;
             ui.boot_banner_box.setColor(bcol);
-            ui.boot_banner_txt.setText("ELECTRICAL READY — PRESS [s] FOR IGNITION").setColor(bcol);
+            ui.boot_banner_txt.setText("ELECTRICAL READY - PRESS [s] FOR IGNITION").setColor(bcol);
             ui.boot_banner_sub.setText("Press [s] key to engage starter and fuel ignition");
         } elsif (st == 3) {
             ui.boot_rows[4].setText(sprintf("STARTING (N2 %2.0f%%)", d.n2)).setColor(col_amb);
@@ -1481,7 +1629,7 @@ var PCD = {
         } else {
             ui.boot_rows[4].setText("IDLE ONLINE").setColor(col_ok);
             ui.boot_banner_box.setColor(col_ok);
-            ui.boot_banner_txt.setText("ENGINE ONLINE — ENTERING FLIGHT DISPLAY").setColor(col_ok);
+            ui.boot_banner_txt.setText("ENGINE ONLINE - ENTERING FLIGHT DISPLAY").setColor(col_ok);
             ui.boot_banner_sub.setText("F135-PW-600 stabilized at idle | All systems green");
         }
 
@@ -1550,14 +1698,19 @@ var PCD = {
             f35.cold_and_dark();
         } else {
             me._shutdown_armed_t = now;
-            screen.log.write("ENGINE SHUTDOWN: repeat the shutdown command within 3 s to confirm!", 1.0, 0.45, 0.2);
+            notice("ENGINE SHUTDOWN: repeat the shutdown command within 3 s to confirm!", 1.0, 0.45, 0.2);
         }
     },
 
     press_key: func(idx) {
         if (!me.vl_menu_open) {
             # MAIN PCD PAGE SOFTKEYS
-            if (idx == 0) {
+            var flt = me._flight_keys();
+            if (idx == 0 and flt) {
+                f35.toggle_fuel_dump();
+            } elsif (idx == 1 and flt) {
+                f35.toggle_land_here();
+            } elsif (idx == 0) {
                 setprop("/controls/electric/battery-switch", !(getprop("/controls/electric/battery-switch") or 0));
             } elsif (idx == 1) {
                 setprop("/controls/electric/apu-generator", !(getprop("/controls/electric/apu-generator") or 0));
@@ -1576,7 +1729,7 @@ var PCD = {
             } elsif (idx == 6) {
                 f35.SMS.toggle_bay();
             } elsif (idx == 7) {
-                f35.HMDS.toggle();
+                f35.EODAS.cycle_hud();
             }
         } else {
             # INTEGRATED VL / STOVL / 5NM NEAREST PAGE SOFTKEYS
@@ -1584,13 +1737,12 @@ var PCD = {
             if (idx == 0) {
                 me.close_vl_menu();
             } elsif (idx == 1) {
-                f35.toggle_hover();
+                f35.toggle_stovl();
             } elsif (idx == 2) {
-                f35.fly_and_land_gps(getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), "HERE", -1);
+                f35.toggle_land_here();
                 me.close_vl_menu();
             } elsif (idx == 3) {
                 me.refresh_vl_sites();
-                screen.log.write(sprintf("PCD VL: %d landing sites found within 5 NM", size(me.vl_sites)), 0.25, 0.95, 1.0);
             } elsif (idx == 4) {
                 if (size(me.vl_sites) > 0) {
                     me.vl_sel = math.max(0, me.vl_sel - 1);
@@ -1607,7 +1759,7 @@ var PCD = {
                     f35.fly_and_land_gps(s.lat, s.lon, s.label, s.carrier_idx);
                     me.close_vl_menu();
                 } else {
-                    screen.log.write("PCD VL: No 5 NM site selected — use HERE or ROUTE WP!", 1.0, 0.65, 0.2);
+                    stovl_inhibit("NO SITE: LAND HERE / ROUTE WP");
                 }
             } elsif (idx == 7) {
                 if (vl_act) {
@@ -1687,7 +1839,7 @@ var PCD = {
             .setTranslation(18, 266).setAlignment("left-top")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
             .setColor(0.60, 0.82, 0.78, 0.90)
-            .setText("SOFTKEYS BELOW:\n[HOVER] Auto-Hover  [HERE] Land Now\n[PREV/NEXT] Pick Runway/Carrier (<=5NM)\n[GO LAND] Fly & Center-Land on Target");
+            .setText("SOFTKEYS BELOW:\n[STOVL/HVR] Hover  [LAND HERE] Land Now\n[PREV/NEXT] Pick Runway/Carrier (<=5NM)\n[GO LAND] Fly & Center-Land on Target");
 
         # Right column: Scrollable 5 NM Airports / Runways / Carriers list (7 rows)
         vg.createChild("text")
@@ -1738,7 +1890,7 @@ var PCD = {
         }
         var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
         var gps_tr = getprop("/f35/stovl/gps-transit") or 0;
-        var mode_s = vl_on ? "AUTO-VL (DESCENDING)" : (gps_tr ? "GPS AUTO-FLY TO TARGET" : (d.hover ? "AUTO-HOVER LOCKED" : (d.stovl > 0.5 ? "MANUAL STOVL" : "CTOL (<180 KT FOR VL)")));
+        var mode_s = vl_on ? "AUTO-VL (DESCENDING)" : (gps_tr ? "GPS AUTO-FLY TO TARGET" : (d.hover ? "AUTO-HOVER LOCKED" : (d.stovl > 0.5 ? "MANUAL STOVL" : "CTOL (<250 KT FOR STOVL)")));
         ui.vl_mode.setText("MODE: " ~ mode_s);
         ui.vl_mode.setColor((vl_on or gps_tr) ? [0.25, 0.98, 1.0, 1.0] : (d.hover ? [1.0, 0.88, 0.20, 1.0] : [0.30, 1.0, 0.55, 1.0]));
         ui.vl_tel.setText(sprintf("IAS %3d KT | GS %3d KT | AGL %4d FT | NOZ %2d°", int(d.ias + 0.5), int(d.gs + 0.5), int(d.agl_ft + 0.5), int(d.nozzle_deg + 0.5)));
@@ -1749,9 +1901,9 @@ var PCD = {
         ui.vl_hdr_cnt.setText(sprintf("5 NM SCAN: %d SITES", n));
 
         if (n == 0) {
-            ui.vl_empty.setText("NO AIRPORTS / CARRIERS WITHIN 5 NM — USE [HERE] OR [ROUTE WP]");
+            ui.vl_empty.setText("NO AIRPORTS / CARRIERS WITHIN 5 NM - USE [LAND HERE] OR [ROUTE WP]");
             ui.vl_tgt_name.setText(gps_tr ? (getprop("/f35/stovl/gps-tgt-name") or "ACTIVE") : "-- NO 5NM TARGET --");
-            ui.vl_tgt_info.setText("Press [HERE] to land here or [ROUTE WP] for waypoint");
+            ui.vl_tgt_info.setText("Press [LAND HERE] to land here or [ROUTE WP] for waypoint");
         } else {
             ui.vl_empty.setText("");
             var sel = me.vl_sites[math.clamp(me.vl_sel, 0, n - 1)];

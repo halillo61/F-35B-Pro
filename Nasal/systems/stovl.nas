@@ -1,4 +1,4 @@
-# F-35B-Pro STOVL, Auto-Hover, Dynamic Nozzle & Afterburner Controller
+# F-35B Pro: STOVL modes, hover, landing sites, nozzle and afterburner
 
 var stovl_cmd_prop    = props.globals.getNode("/fdm/jsbsim/fcs/stovl-cmd", 1);
 var hover_cmd_prop    = props.globals.getNode("/fdm/jsbsim/fcs/auto-hover-cmd", 1);
@@ -24,64 +24,181 @@ var glow_prop         = props.globals.getNode("/f35/engine/reheat-glow", 1);
 var ab_act_prop       = props.globals.getNode("/f35/engine/ab-active", 1);
 var ab_scl_prop       = props.globals.getNode("/f35/engine/ab-scale", 1);
 var _flicker          = 0.0;
-var HOVER_MAX_LBS     = 39500.0;   # 40,500 lb vertical thrust minus control margin (sea level)
+var neutral_prop      = props.globals.getNode("/fdm/jsbsim/fcs/hover-thr-neutral", 1);
+var STOVL_MAX_KIAS    = 250.0;   # entry limit; STOVL drops out 5 kt above it (stovl.xml fcs/stovl-allowed uses the same 255)
+var LAND_MAX_KIAS     = 180.0;   # descent and GPS approach start only after the hover has slowed the jet down
 
-var toggle_stovl = func() {
-    var cur = stovl_cmd_prop.getValue() or 0;
-    var ias = getprop("/velocities/airspeed-kt") or 0;
-    if (!cur and ias > 250) {
-        screen.log.write("STOVL INHIBITED: Reduce airspeed below 250 KIAS!", 1, 0.4, 0.2);
+var OUT_END_KIAS      = 185.0;   # the wing carries enough from here: the accelerating transition drops STOVL
+var out_cmd_prop      = props.globals.getNode("/fdm/jsbsim/fcs/stovl-out-cmd", 1);
+
+# Status goes to the cockpit displays (PCD top bar): inhibits as CAUTION, information as ADVISORY
+var stovl_inhibit = func(msg) ICAWS.set("stovl-inhibit", ICAWS.CAUTION, msg, 6, 5);
+var stovl_info    = func(msg) ICAWS.set("stovl-info", ICAWS.ADVISORY, msg, 6, 5);
+
+var _airborne = func() !(getprop("/gear/gear[1]/wow") or 0) and !(getprop("/gear/gear[2]/wow") or 0);
+
+# In the hover the lever commands a climb rate: detent 0.44..0.56 = hold altitude, full = +12 ft/s, idle = -10 ft/s.
+# The thrust for the present weight is found by the FADEC (Systems/stovl.xml, fcs/hover-lever-vs-fps).
+var HOVER_NEUTRAL = 0.5;
+var HOVER_DETENT  = 0.06;
+var lever_hold_prop = props.globals.getNode("/fdm/jsbsim/fcs/hover-lever-hold", 1);
+var _lever_sent = nil;   # last lever position written here while the pilot has not moved the lever yet
+var _lever_ref  = 0.0;
+
+# Lever position for a wanted climb rate (ft/s, -10..12) in the hover; 0 = hold altitude
+var hover_lever = func(vs_fps) {
+    var span = 0.5 - HOVER_DETENT;
+    if (vs_fps > 0) return math.clamp(HOVER_NEUTRAL + HOVER_DETENT + vs_fps / 12.0 * span, 0.0, 1.0);
+    if (vs_fps < 0) return math.clamp(HOVER_NEUTRAL - HOVER_DETENT + vs_fps / 10.0 * span, 0.0, 1.0);
+    return HOVER_NEUTRAL;
+};
+
+var send_lever = func(pos) {
+    lever_hold_prop.setValue(0);
+    throttle_prop.setValue(pos);
+    _lever_sent = pos;
+};
+
+# In the air the hover starts in the detent. On the ground the lever goes to idle, so the jet lifts off only when the
+# pilot advances it.
+var set_hover_throttle = func() {
+    neutral_prop.setValue(HOVER_NEUTRAL);
+    send_lever(_airborne() ? HOVER_NEUTRAL : 0.0);
+};
+
+# A joystick lever keeps its old position when the hover moves the simulated one, and its first movement would jump to
+# that position. Such a jump holds the altitude until the lever comes through the detent or is pushed further out.
+var update_lever_hold = func(thr) {
+    if ((hover_cmd_prop.getValue() or 0) < 0.5 or !_airborne()) {
+        lever_hold_prop.setValue(0);
+        _lever_sent = nil;   # a takeoff is always the pilot's own lever movement
         return;
     }
-    var nxt = cur ? 0 : 1;
-    stovl_cmd_prop.setValue(nxt);
-    if (!nxt) {
-        hover_cmd_prop.setValue(0);
-        screen.log.write("F-35B: CTOL (Conventional Flight) Mode", 0.3, 1, 0.4);
-    } else {
-        # Engage shaft-driven LiftFan clutch & Roll Posts immediately if main F135 is running
-        if (!(getprop("/engines/engine[0]/running") or 0)) {
-            stovl_cmd_prop.setValue(0);
-            screen.log.write("STOVL INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
-            return;
+    var off = math.abs(thr - HOVER_NEUTRAL);
+    if (lever_hold_prop.getValue() or 0) {
+        if (off <= HOVER_DETENT or off > _lever_ref + 0.12) lever_hold_prop.setValue(0);
+        else stovl_info("ALT HOLD - CENTER THROTTLE");
+    } elsif (_lever_sent != nil and math.abs(thr - _lever_sent) > 0.001) {
+        if (math.abs(thr - _lever_sent) > 0.12 and off > HOVER_DETENT) {
+            lever_hold_prop.setValue(1);
+            _lever_ref = off;
         }
-        # LiftFan & Roll Posts driven directly by main F135 via JSBSim external_reactions (zero spool spike)
-        screen.log.write("F-35B: STOVL Mode ENGAGED (LiftFan + 3BSM 90 deg)", 0.2, 0.9, 1);
+        _lever_sent = nil;
     }
 };
 
+# The autopilot must not write the throttle and the stick while Auto-Hover uses them
+var release_autopilot = func() {
+    foreach (var l; ["speed", "altitude", "heading"]) {
+        var p = "/autopilot/locks/" ~ l;
+        if ((getprop(p) or "") != "") setprop(p, "");
+    }
+};
+
+# STOVL + balance throttle + Auto-Hover in one step. Returns 1 when engaged.
+# Too heavy: dumps fuel to hover weight first, then _stovl_loop calls this again.
+var enter_hover = func() {
+    out_cmd_prop.setValue(0);
+    if ((getprop("/velocities/airspeed-kt") or 0) > STOVL_MAX_KIAS) {
+        stovl_inhibit("STOVL INHIBIT: >250 KIAS");
+        return 0;
+    }
+    if (!(getprop("/engines/engine[0]/running") or 0)) {
+        stovl_inhibit("STOVL INHIBIT: ENGINE OFF");
+        return 0;
+    }
+    if (gross_lbs() > hover_max_lbs()) {
+        if (hover_out_of_reach()) report_no_hover();
+        else start_fuel_dump(1);
+        return 0;
+    }
+    _gps_lock_lat = nil;
+    _gps_lock_lon = nil;
+    auto_vl_prop.setValue(0);
+    release_autopilot();
+    set_hover_throttle();
+    # LiftFan & Roll Posts are driven by the main F135 via JSBSim external_reactions
+    stovl_cmd_prop.setValue(1);
+    hover_cmd_prop.setValue(1);
+    return 1;
+};
+
+var exit_to_ctol = func() {
+    out_cmd_prop.setValue(0);
+    # Leaving in the air: the lever means thrust again, so put it where the engine is now
+    if ((hover_cmd_prop.getValue() or 0) > 0.5 and _airborne())
+        throttle_prop.setValue(math.clamp(getprop("/fdm/jsbsim/fcs/hover-eq-lever") or 0.8, 0.5, 0.85));
+    lever_hold_prop.setValue(0);
+    _lever_sent = nil;
+    _gps_transit = 0;
+    _gps_carrier_idx = -1;
+    gps_tr_prop.setBoolValue(0);
+    auto_vl_prop.setValue(0);
+    hover_cmd_prop.setValue(0);
+    stovl_cmd_prop.setValue(0);
+};
+
+# Leaving a hover in the air: dropping the lift at once would drop the jet too. The hover control keeps a gentle climb
+# while the nozzle moves aft and accelerates the jet; update_transition() ends it at OUT_END_KIAS.
+var start_transition = func() {
+    _gps_transit = 0;
+    _gps_carrier_idx = -1;
+    gps_tr_prop.setBoolValue(0);
+    auto_vl_prop.setValue(0);
+    _gps_lock_lat = nil;
+    _gps_lock_lon = nil;
+    pos_lock_prop.setBoolValue(0);
+    send_lever(HOVER_NEUTRAL);
+    out_cmd_prop.setValue(1);
+    stovl_info("TRANSITION TO CTOL");
+};
+
+var cancel_transition = func() {
+    out_cmd_prop.setValue(0);
+    set_hover_throttle();
+    stovl_info("TRANSITION CANCELLED - HOVER");
+};
+
+var leave_hover = func() {
+    if (out_cmd_prop.getValue() or 0) cancel_transition();
+    elsif (_airborne() and (getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0)
+        and (getprop("/velocities/airspeed-kt") or 0) < OUT_END_KIAS) start_transition();
+    else exit_to_ctol();
+};
+
+var update_transition = func(ias, blend) {
+    if (!(out_cmd_prop.getValue() or 0)) return;
+    if ((stovl_cmd_prop.getValue() or 0) < 0.5) {
+        # STOVL is off, the lift fades out: the nose is held up until it is gone
+        if (blend < 0.03) out_cmd_prop.setValue(0);
+    } elsif (!_airborne()) {
+        cancel_transition();
+    } elsif (ias >= OUT_END_KIAS) {
+        exit_to_ctol();
+        out_cmd_prop.setValue(1);
+        throttle_prop.setValue(0.85);
+        stovl_info("CTOL - THROTTLE UP");
+    }
+};
+
+# While the automatic dump runs, f means "cancel": stop dumping and stay in CTOL
+var cancel_auto_stovl = func(msg) {
+    stop_fuel_dump();
+    stovl_info(msg);
+};
+
+# f key, PCD STOVL/HVR, left panel STOVL switch: STOVL + Auto-Hover <-> CTOL
+var toggle_stovl = func() {
+    if (_auto_stovl_after_dump) cancel_auto_stovl("AUTO-DUMP CANCELLED - CTOL");
+    elsif ((stovl_cmd_prop.getValue() or 0) > 0.5) leave_hover();
+    else enter_hover();
+};
+
+# Same, but re-engages Auto-Hover when STOVL is on without it (after an Auto-VL touchdown)
 var toggle_hover = func() {
-    var stovl = stovl_cmd_prop.getValue() or 0;
-    if (!stovl) {
-        # Automatically engage STOVL if below 250 kt so Auto-Hover works in one click
-        var ias = getprop("/velocities/airspeed-kt") or 0;
-        if (ias > 250) {
-            screen.log.write("AUTO-HOVER INHIBITED: Reduce airspeed below 250 KIAS!", 1, 0.5, 0.2);
-            return;
-        }
-        if (!(getprop("/engines/engine[0]/running") or 0)) {
-            screen.log.write("AUTO-HOVER INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
-            return;
-        }
-        stovl_cmd_prop.setValue(1);
-        # LiftFan & Roll Posts driven directly by main F135 via JSBSim external_reactions (zero spool spike)
-    }
-    var cur = hover_cmd_prop.getValue() or 0;
-    var nxt = cur ? 0 : 1;
-    hover_cmd_prop.setValue(nxt);
-    if (!nxt) {
-        # Exit cleanly to CTOL forward flight so the nozzle does not stay at 90 deg
-        stovl_cmd_prop.setValue(0);
-        screen.log.write("F-35B: Auto-Hover Disengaged — Transitioning to CTOL", 0.3, 1.0, 0.5);
-    } else {
-        _gps_lock_lat = nil;
-        _gps_lock_lon = nil;
-        auto_vl_prop.setValue(0);
-        var gross = getprop("/fdm/jsbsim/inertia/weight-lbs") or 0;
-        if (gross > HOVER_MAX_LBS)
-            screen.log.write(sprintf("TOO HEAVY TO HOVER: %.0f lb, max %.0f lb - dump fuel (Ctrl+F)", gross, HOVER_MAX_LBS), 1, 0.5, 0.2);
-        screen.log.write("F-35B: AUTO-HOVER ENGAGED (Stick Center = Auto GPS Lock | Shift+D = Auto-VL)", 0.2, 1.0, 0.8);
-    }
+    if (_auto_stovl_after_dump) cancel_auto_stovl("AUTO-DUMP CANCELLED - CTOL");
+    elsif ((hover_cmd_prop.getValue() or 0) > 0.5) leave_hover();
+    else enter_hover();
 };
 
 var abort_gps_landing = func() {
@@ -89,21 +206,18 @@ var abort_gps_landing = func() {
     _gps_carrier_idx = -1;
     gps_tr_prop.setBoolValue(0);
     auto_vl_prop.setValue(0);
-    screen.log.write("F-35B: GPS Landing Aborted — Holding in Auto-Hover", 1.0, 0.85, 0.2);
+    if (_airborne() and (hover_cmd_prop.getValue() or 0) > 0.5) send_lever(hover_lever(0));
+    stovl_info("LANDING ABORTED - HOVER");
 };
 
 var fly_and_land_gps = func(lat, lon, label = "GPS", carrier_idx = -1) {
     var ias = getprop("/velocities/airspeed-kt") or 0;
-    if (ias > 180) {
-        screen.log.write("GPS-LAND INHIBITED: Reduce airspeed below 180 KIAS!", 1, 0.4, 0.2);
+    if (ias > LAND_MAX_KIAS) {
+        stovl_inhibit("LAND INHIBIT: >180 KIAS");
         return;
     }
-    if (!(getprop("/engines/engine[0]/running") or 0)) {
-        screen.log.write("GPS-LAND INHIBITED: Start main engine first (} -> s)!", 1, 0.4, 0.2);
-        return;
-    }
-    stovl_cmd_prop.setValue(1);
-    hover_cmd_prop.setValue(1);
+    if ((hover_cmd_prop.getValue() or 0) < 0.5 and !enter_hover()) return;
+    out_cmd_prop.setValue(0);
     _gps_lock_lat = lat;
     _gps_lock_lon = lon;
     _gps_tgt_name = label;
@@ -122,13 +236,11 @@ var fly_and_land_gps = func(lat, lon, label = "GPS", carrier_idx = -1) {
         _gps_transit = 1;
         gps_tr_prop.setBoolValue(1);
         auto_vl_prop.setValue(0);
-        throttle_prop.setValue(0.50);
-        screen.log.write(sprintf("F-35B: GPS AUTO-FLY -> %s (%.0f m) then Centered Vertical Land!", label, dist), 0.2, 0.95, 1.0);
+        send_lever(hover_lever(0));
     } else {
         _gps_transit = 0;
         gps_tr_prop.setBoolValue(0);
         auto_vl_prop.setValue(1);
-        screen.log.write("F-35B: AUTO VERTICAL LANDING -> " ~ label, 0.2, 1.0, 0.9);
     }
 };
 
@@ -194,7 +306,7 @@ var scan_landing_sites_5nm = func(max_nm = 5.0) {
             foreach (var rname; rkeys) {
                 var r = apt.runways[rname];
                 if (r == nil) continue;
-                # Compute exact geometric center of runway (threshold + half length along runway heading)
+                # Centre of the runway (threshold + half length along runway heading)
                 var rc = geo.Coord.new().set_latlon(r.lat, r.lon);
                 var rlen_m = (r.length != nil and r.length > 10.0) ? r.length : 0.0;
                 if (rlen_m > 10.0) {
@@ -246,16 +358,6 @@ var scan_landing_sites_5nm = func(max_nm = 5.0) {
     return sort(sites, func(a, b) a.dist_m - b.dist_m);
 };
 
-var land_nearest_runway = func() {
-    var sites = scan_landing_sites_5nm(5.0);
-    if (size(sites) == 0) {
-        screen.log.write("GPS-LAND: No airport or carrier within 5 NM!", 1, 0.4, 0.2);
-        return;
-    }
-    var s = sites[0];
-    fly_and_land_gps(s.lat, s.lon, s.label, s.carrier_idx);
-};
-
 var land_route_wp = func() {
     var wp_idx = getprop("/autopilot/route-manager/current-wp");
     if (wp_idx == nil or wp_idx < 0) wp_idx = 0;
@@ -263,48 +365,57 @@ var land_route_wp = func() {
     var lon = getprop("/autopilot/route-manager/route/wp[" ~ wp_idx ~ "]/longitude-deg");
     var id  = getprop("/autopilot/route-manager/route/wp[" ~ wp_idx ~ "]/id") or "WP";
     if (lat == nil or lon == nil) {
-        screen.log.write("GPS-LAND: No Route Manager waypoint set! Add one in Route Manager first.", 1, 0.6, 0.2);
+        stovl_inhibit("NO ROUTE WAYPOINT SET");
         return;
     }
     fly_and_land_gps(lat, lon, id, -1);
 };
 
-# Shift+D and the menu open the PCD VL/STOVL page
-var toggle_auto_vl = func() {
-    var cur = auto_vl_prop.getValue() or 0;
-    if (cur > 0.5 or _gps_transit) {
+# d key, PCD LAND HERE, left panel HOVER switch: vertical landing at this spot; again = back to hover.
+# Outside hover it engages the hover first.
+var toggle_land_here = func() {
+    if ((auto_vl_prop.getValue() or 0) > 0.5 or _gps_transit) {
         abort_gps_landing();
-        return;
-    }
-    if (contains(f35, "PCD") and f35.PCD != nil) {
-        f35.PCD.toggle_vl_menu();
+    } elsif ((hover_cmd_prop.getValue() or 0) < 0.5) {
+        enter_hover();
+    } elsif (_airborne()) {
+        fly_and_land_gps(getprop("/position/latitude-deg"), getprop("/position/longitude-deg"), "HERE", -1);
     }
 };
 
+# Shift+D and PCD VL SITES: 5 NM landing site selector
+var toggle_vl_sites = func() {
+    if (contains(f35, "PCD") and f35.PCD != nil) f35.PCD.toggle_vl_menu();
+};
+
+# Called by name from the FGFS-Nasal-Autoflight add-on: same start sequence as the menu
 var quickstart = func() {
-    for (var i = 0; i < 4; i += 1) {
-        setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 0);
-        setprop("/controls/engines/engine[" ~ i ~ "]/starter", 1);
-    }
-    setprop("/controls/electric/battery-switch", 1);
-    setprop("/controls/electric/engine[0]/generator", 1);
-    setprop("/systems/f35/ipp-running", 1);
-    stovl_cmd_prop.setValue(0);
-    hover_cmd_prop.setValue(0);
-    screen.log.write("F-35B Pro: Autostart (F135-PW-600) initiated", 0.3, 1, 0.4);
+    exit_to_ctol();
+    autostart();
 };
 
 var _stovl_loop = maketimer(0.05, func() {
     var thr   = throttle_prop.getValue() or 0.0;
     var blend = stovl_blend_prop.getValue() or 0.0;
     var ias   = getprop("/velocities/airspeed-kt") or 0.0;
-    # Safety auto-transition to CTOL above 180 KIAS so STOVL never fights high-speed flight
-    if ((stovl_cmd_prop.getValue() or 0) > 0.5 and ias > 180.0) {
-        stovl_cmd_prop.setValue(0);
-        hover_cmd_prop.setValue(0);
-        screen.log.write("F-35B: Airspeed > 180 KIAS — Auto-Transition to CTOL", 0.3, 0.95, 1.0);
+    # Safety auto-transition to CTOL just above the entry limit so that STOVL is never active at high speed
+    if ((stovl_cmd_prop.getValue() or 0) > 0.5 and ias > STOVL_MAX_KIAS + 5.0) {
+        exit_to_ctol();
+        stovl_info("AUTO CTOL: >250 KIAS");
     }
-    if ((hover_cmd_prop.getValue() or 0) > 0.5 and (getprop("/fdm/jsbsim/inertia/weight-lbs") or 0) > HOVER_MAX_LBS)
+    # Automatic dump requested by f: engage the hover as soon as the dump has ended
+    if (_auto_stovl_after_dump) {
+        if (ias > STOVL_MAX_KIAS) cancel_auto_stovl("AUTO-DUMP CANCELLED: >250 KIAS");
+        elsif (!(getprop("/engines/engine[0]/running") or 0)) cancel_auto_stovl("AUTO-DUMP CANCELLED: ENGINE OFF");
+        elsif (!dump_sw.getBoolValue()) {
+            set_auto_stovl(0);
+            if (gross_lbs() <= hover_max_lbs()) enter_hover();
+            else report_no_hover();
+        }
+    }
+    update_transition(ias, blend);
+    update_lever_hold(thr);
+    if ((hover_cmd_prop.getValue() or 0) > 0.5 and gross_lbs() > hover_max_lbs())
         ICAWS.set("hover-weight", ICAWS.CAUTION, "HOVER WEIGHT", 4);
     else ICAWS.clear("hover-weight");
     var n2    = getprop("/engines/engine[0]/n2") or 0.0;
@@ -314,8 +425,8 @@ var _stovl_loop = maketimer(0.05, func() {
     mix_legacy_prop.setValue(1.0 - (blend * 0.95));
 
     # Sync nozzle yaw for 3D model
-    var rud = getprop("/fdm/jsbsim/fcs/rudder-cmd-norm") or 0.0;
-    noz_yaw_prop.setValue(rud * blend);
+    var yaw = getprop("/fdm/jsbsim/fcs/stovl-yaw-rad") or 0.0;
+    noz_yaw_prop.setValue(-yaw * 57.29578 / 13.0 * blend);   # model animation: 1 = 13 deg
 
     # GPS position hold + Auto-VL touchdown cutoff
     var hover_act = getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0;
@@ -329,23 +440,23 @@ var _stovl_loop = maketimer(0.05, func() {
     if (vl_cmd > 0.5 and wow_main and agl_ft < 6.0) {
         _gps_transit = 0;
         gps_tr_prop.setBoolValue(0);
+        # The hover control stays on: the lift is cut by fcs/hover-landed, and the lever takes off again
         auto_vl_prop.setValue(0);
-        hover_cmd_prop.setValue(0);
         throttle_prop.setValue(0.0);
         pos_u_prop.setValue(0.0);
         pos_v_prop.setValue(0.0);
         pos_lock_prop.setBoolValue(0);
         _gps_lock_lat = nil;
         _gps_lock_lon = nil;
-        screen.log.write("F-35B: AUTO-VL TOUCHDOWN COMPLETE (Throttle Idle)", 0.3, 1.0, 0.4);
-    } elsif (hover_act > 0.5 and agl_ft > 3.5 and elev_in < 0.06 and ail_in < 0.06) {
+        stovl_info("TOUCHDOWN - THROTTLE IDLE");
+    } elsif (hover_act > 0.5 and !(out_cmd_prop.getValue() or 0) and agl_ft > 3.5 and elev_in < 0.06 and ail_in < 0.06) {
         if (_gps_lock_lat == nil and gs_kt < 12.0) {
             _gps_lock_lat = getprop("/position/latitude-deg");
             _gps_lock_lon = getprop("/position/longitude-deg");
             pos_lock_prop.setBoolValue(1);
         }
         if (_gps_lock_lat != nil) {
-            # Live-track moving AI aircraft carrier deck if landing on a carrier
+            # Landing on a carrier: follow the moving deck
             if (_gps_carrier_idx >= 0) {
                 var clt = getprop("/ai/models/carrier[" ~ _gps_carrier_idx ~ "]/position/latitude-deg");
                 var cln = getprop("/ai/models/carrier[" ~ _gps_carrier_idx ~ "]/position/longitude-deg");
@@ -366,14 +477,13 @@ var _stovl_loop = maketimer(0.05, func() {
 
             if (_gps_transit) {
                 # Stage 1: Auto-Fly horizontally to chosen GPS target, hold safe altitude
-                throttle_prop.setValue(agl_ft < 55.0 ? 0.62 : 0.50);
+                send_lever(hover_lever(agl_ft < 55.0 ? 2.4 : 0.0));
                 pos_u_prop.setValue(math.clamp(dFwd * 0.75, -20.0, 28.0));
                 pos_v_prop.setValue(math.clamp(dRight * 0.75, -20.0, 20.0));
                 if (dist_m < 4.0 and gs_kt < 5.0) {
                     _gps_transit = 0;
                     gps_tr_prop.setBoolValue(0);
                     auto_vl_prop.setValue(1);
-                    screen.log.write("F-35B: OVER TARGET (" ~ _gps_tgt_name ~ ") — Starting Vertical Touchdown!", 0.2, 1.0, 0.8);
                 }
             } else {
                 pos_u_prop.setValue(math.clamp(dFwd * 0.75, -12.0, 12.0));
@@ -394,6 +504,9 @@ var _stovl_loop = maketimer(0.05, func() {
         pos_u_prop.setValue(0.0);
         pos_v_prop.setValue(0.0);
     }
+
+    # Nozzle and glow follow the engine, not the climb rate lever
+    if (hover_act > 0.5) thr = getprop("/fdm/jsbsim/fcs/hover-throttle-out") or thr;
 
     # Afterburner interlock: only when engine running, CTOL mode, and throttle > 0.85
     var ab_on = (run and blend < 0.15 and thr > 0.85) ? 1 : 0;
@@ -442,8 +555,7 @@ var _stovl_loop = maketimer(0.05, func() {
 });
 
 setlistener("/sim/signals/fdm-initialized", func() {
-    stovl_cmd_prop.setValue(0);
-    hover_cmd_prop.setValue(0);
+    exit_to_ctol();
     glow_prop.setValue(0.0);
     ab_act_prop.setValue(0);
     ab_scl_prop.setValue(0.0);

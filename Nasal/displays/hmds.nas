@@ -1,15 +1,46 @@
-# F-35B-Pro Wide Panoramic Luminous Optical HUD (2048x1024 on real F-35B canopy glass)
-# - Spans full width above the PCD glareshield corners for effortless readability from wide cockpit FOV
+# F-35B Pro canopy HUD (2048x1024 canvas on the canopy glass)
+# - As wide as the PCD hood, so it stays readable at a wide field of view
 # - Uses the FlightGear Effects/hud additive shader (hud-brightness=2.6)
 # - Master Arm (m) -> Combat Mode (ASE Ring / Gun Pipper / CCIP + Target Box + DLZ + SHOOT)
-# - Pull-Out Arc Auto-GCAS Break-X + PULL UP warning
-# - Golden-Canopy Night Clarity Enhancement
+# - Break-X and PULL UP from the ground collision warning
+# - Night vision filter for the canopy modes
 
 var _norm180 = func(a) {
     while (a > 180.0) a -= 360.0;
     while (a < -180.0) a += 360.0;
     return a;
 };
+
+# Shared palette of the canopy HUD and the EO-DAS visor (hmds_visor.nas).
+# Both displays use these colours: teal, or amber with ir-mode = 1.
+var _hmds_colors = func(ir) {
+    if (ir) return {
+        PRI:  [1.00, 0.68, 0.15, 0.85],
+        DIM:  [1.00, 0.68, 0.15, 0.62],
+        ARM:  [1.00, 0.94, 0.50, 1.00],
+        WARN: [1.00, 0.24, 0.18, 1.00],
+        HVR:  [0.24, 1.00, 0.96, 1.00]
+    };
+    return {
+        PRI:  [0.00, 1.00, 0.72, 0.90],
+        DIM:  [0.00, 1.00, 0.72, 0.66],
+        ARM:  [1.00, 0.78, 0.20, 1.00],
+        WARN: [1.00, 0.24, 0.18, 1.00],
+        HVR:  [0.24, 1.00, 0.96, 1.00]
+    };
+};
+
+# /f35/hud/brightness (HMD BRT key): line opacity; warnings stay at full strength
+var hmds_palette = func(ir) {
+    var p = _hmds_colors(ir);
+    var b = math.clamp(getprop("/f35/hud/brightness") or 1.0, 0.3, 1.0);
+    foreach (var k; ["PRI", "DIM", "ARM", "HVR"]) p[k][3] *= b;
+    return p;
+};
+
+# Dark offset copy of the symbols, drawn below the coloured ones: readable against bright sky and dark ground
+var HUD_SHADOW = [0.0, 0.0, 0.0, 0.80];
+var hmds_shadow_palette = func(c) { return { PRI: c, DIM: c, ARM: c, WARN: c, HVR: c }; };
 
 var HMDS = {
     enabled: 1,
@@ -22,12 +53,15 @@ var HMDS = {
     root: nil,
     elems: {},
 
-    # High-contrast luminous HUD phosphor palette (cuts cleanly through golden canopy tint)
-    COL_PRI:  [0.18, 1.00, 0.48, 1.00],
-    COL_DIM:  [0.18, 1.00, 0.48, 0.72],
+    # HUD colours, readable through the tinted canopy
+    COL_PRI:  [0.00, 1.00, 0.72, 0.90],
+    COL_DIM:  [0.00, 1.00, 0.72, 0.66],
     COL_ARM:  [1.00, 0.78, 0.20, 1.00],
     COL_WARN: [1.00, 0.24, 0.18, 1.00],
     COL_HVR:  [0.24, 1.00, 0.96, 1.00],
+
+    _in_texture: 1,
+    shade: nil,    # the dark copy, shown in day mode (the visor has its own)
 
     init: func() {
         me.canvas3d = canvas.new({
@@ -38,6 +72,10 @@ var HMDS = {
         });
         me.canvas3d.addPlacement({ "node": "hud_glass" });
         me.canvas3d.setColorBackground(0, 0, 0, 0);
+        me.shade = { parents: [HMDS], canvas3d: nil, root: me.canvas3d.createGroup(), elems: {}, _blink_t: 0 };
+        me.shade.root.setTranslation(2.5, 2.5);
+        me.shade._set_palette(hmds_shadow_palette(HUD_SHADOW));
+        me.shade.root.setVisible(0);
         me.root = me.canvas3d.createGroup();
 
         var sun_init = getprop("/sim/time/sun-angle-rad") or 0.0;
@@ -50,21 +88,24 @@ var HMDS = {
         if (is_day == me._day_mode) return;
         me._day_mode = is_day;
         setprop("/f35/hud/day-mode", is_day);
-        if (is_day) {
-            me.COL_PRI  = [0.03, 0.05, 0.04, 0.96];
-            me.COL_DIM  = [0.03, 0.05, 0.04, 0.65];
-            me.COL_ARM  = [0.78, 0.28, 0.02, 0.98];
-            me.COL_WARN = [0.85, 0.06, 0.05, 1.00];
-            me.COL_HVR  = [0.02, 0.22, 0.30, 0.96];
-            if (me.canvas3d != nil) me.canvas3d.setColorBackground(0.03, 0.05, 0.04, 0.00);
-        } else {
-            me.COL_PRI  = [0.18, 1.00, 0.48, 1.00];
-            me.COL_DIM  = [0.18, 1.00, 0.48, 0.72];
-            me.COL_ARM  = [1.00, 0.78, 0.20, 1.00];
-            me.COL_WARN = [1.00, 0.24, 0.18, 1.00];
-            me.COL_HVR  = [0.24, 1.00, 0.96, 1.00];
-            if (me.canvas3d != nil) me.canvas3d.setColorBackground(0, 0, 0, 0);
+        if (size(me.elems) == 0) me._set_palette(hmds_palette(getprop("/f35/hmds/ir-mode") or 0));
+    },
+
+    # Recolor and rebuild the symbology
+    _set_palette: func(p) {
+        # The canopy HUD is drawn into a texture first, which applies the opacity twice; the visor is not
+        if (me._in_texture) {
+            var q = {};
+            foreach (var k; keys(p)) q[k] = [p[k][0], p[k][1], p[k][2], math.sqrt(p[k][3])];
+            p = q;
+            # Thin lines blend with the transparent background: in the primary colour they stay clean
+            if (me.canvas3d != nil) me.canvas3d.setColorBackground(p.PRI[0], p.PRI[1], p.PRI[2], 0.0);
         }
+        me.COL_PRI  = p.PRI;
+        me.COL_DIM  = p.DIM;
+        me.COL_ARM  = p.ARM;
+        me.COL_WARN = p.WARN;
+        me.COL_HVR  = p.HVR;
         if (me.root != nil) {
             me.root.removeAllChildren();
             me.elems = {};
@@ -72,11 +113,16 @@ var HMDS = {
         }
     },
 
+    refresh_palette: func() {
+        me._set_palette(hmds_palette(getprop("/f35/hmds/ir-mode") or 0));
+        HMDS_VISOR._recolor();
+    },
+
     toggle_day_mode: func() {
         me._day_manual = 1;
         var nxt = me._day_mode ? 0 : 1;
         me._apply_theme(nxt);
-        screen.log.write(nxt ? "F-35B HUD: DAY MODE (High-Contrast Black)" : "F-35B HUD: NIGHT MODE (Luminous Green)", 0.3, 0.95, 1.0);
+        notice(nxt ? "HUD: DAY (WITH SHADOW)" : "HUD: NIGHT", 0.3, 0.95, 1.0);
     },
 
     _build_hud: func() {
@@ -88,18 +134,22 @@ var HMDS = {
         var cw = me.COL_WARN;
         var ch = me.COL_HVR;
 
+        # Blocks the visor moves as a whole; the canopy HUD leaves them in place
+        foreach (var g; ["top_g", "left_g", "right_g", "bot_g"]) me.elems[g] = me.root.createChild("group");
+
         # --- 1. WIDE CENTRAL PITCH LADDER & HORIZON ---
         var lad_clip = me.root.createChild("group");
+        me.elems.lad_clip = lad_clip;
         lad_clip.set("clip", "rect(210, 1520, 820, 528)");
         me.elems.ladder = lad_clip.createChild("group").setTranslation(cx, cy);
 
-        # Wide crisp horizon line with center gap
+        # Horizon line with a gap in the centre
         me.elems.ladder.createChild("path")
             .moveTo(-420, 0).lineTo(-76, 0)
             .moveTo(76, 0).lineTo(420, 0)
             .setStrokeLineWidth(2.1).setColor(c);
 
-        # Crisp articulated pitch rungs (-30..+30 every 5 deg, 18 px/deg in 2048 space)
+        # Pitch rungs (-30..+30 every 5 deg, 18 px/deg in 2048 space)
         for (var deg = -30; deg <= 30; deg += 5) {
             if (deg == 0) continue;
             var y = -deg * 18.0;
@@ -132,12 +182,12 @@ var HMDS = {
         }
 
         # --- 2. BORESIGHT (-v-) & LIVE FPM (-o-) ---
-        me.root.createChild("path")
+        me.elems.bore = me.root.createChild("path")
             .moveTo(cx - 28, cy).lineTo(cx - 8, cy).lineTo(cx, cy + 8).lineTo(cx + 8, cy).lineTo(cx + 28, cy)
             .setStrokeLineWidth(2.0).setColor(c);
 
         me.elems.fpm = me.root.createChild("group").setTranslation(cx, cy);
-        me.elems.fpm.createChild("path")
+        me.elems.fpm_sym = me.elems.fpm.createChild("path")
             .moveTo(-15, 0).arcSmallCW(15, 15, 0, 30, 0).arcSmallCW(15, 15, 0, -30, 0)
             .moveTo(-42, 0).lineTo(-15, 0)
             .moveTo(15, 0).lineTo(42, 0)
@@ -150,7 +200,8 @@ var HMDS = {
 
         # --- 3. WIDE TOP COMPASS HEADING TAPE ---
         var hdg_y = 132.0;
-        var hdg_clip = me.root.createChild("group");
+        var hdg_clip = me.elems.top_g.createChild("group");
+        me.elems.hdg_clip = hdg_clip;
         hdg_clip.set("clip", "rect(56, 1540, 150, 508)");
         me.elems.hdg_tape = hdg_clip.createChild("group").setTranslation(cx, hdg_y);
         var ht_p = me.elems.hdg_tape.createChild("path").setStrokeLineWidth(1.9).setColor(c);
@@ -171,72 +222,76 @@ var HMDS = {
                     .setColor(c).setText(hl);
             }
         }
-        me.root.createChild("path")
+        me.elems.top_g.createChild("path")
             .moveTo(cx, hdg_y + 4).lineTo(cx - 10, hdg_y + 16).moveTo(cx, hdg_y + 4).lineTo(cx + 10, hdg_y + 16)
             .moveTo(cx - 54, hdg_y + 20).lineTo(cx + 54, hdg_y + 20)
             .lineTo(cx + 54, hdg_y + 66).lineTo(cx - 54, hdg_y + 66).close()
             .setStrokeLineWidth(2.0).setColor(c);
-        me.elems.hdg = me.root.createChild("text")
+        me.elems.hdg = me.elems.top_g.createChild("text")
             .setTranslation(cx, hdg_y + 43).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(34)
             .setColor(c).setText("000");
 
         # --- 4. LEFT WIDE-SPAN IAS TAPE & DIGITAL BOX (aligned above left PCD corner) ---
         var ias_x = 450.0;
-        me.root.createChild("path")
+        me.elems.ias_line = me.elems.left_g.createChild("path")
             .moveTo(ias_x, cy - 210).lineTo(ias_x, cy + 210)
+            .setStrokeLineWidth(2.0).setColor(c);
+        me.elems.left_g.createChild("path")
             .moveTo(ias_x - 134, cy - 28).lineTo(ias_x - 24, cy - 28)
             .lineTo(ias_x - 6, cy).lineTo(ias_x - 24, cy + 28)
             .lineTo(ias_x - 134, cy + 28).close()
             .setStrokeLineWidth(2.0).setColor(c);
-        var ias_clip = me.root.createChild("group");
+        var ias_clip = me.elems.left_g.createChild("group");
         ias_clip.set("clip", "rect(302, 454, 722, 418)");
         me.elems.ias_ticks = ias_clip.createChild("path").setStrokeLineWidth(1.8).setColor(cd);
         for (var i = -11; i <= 11; i += 1) {
             var ty = cy + i * 24;
             me.elems.ias_ticks.moveTo(ias_x, ty).lineTo(math.mod(i + 22, 2) == 0 ? ias_x - 20 : ias_x - 10, ty);
         }
-        me.elems.ias = me.root.createChild("text")
+        me.elems.ias = me.elems.left_g.createChild("text")
             .setTranslation(ias_x - 32, cy).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(44)
             .setColor(c).setText("000");
-        me.elems.mach = me.root.createChild("text")
+        me.elems.mach = me.elems.left_g.createChild("text")
             .setTranslation(ias_x - 24, cy + 248).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("M 0.00");
-        me.elems.aoa = me.root.createChild("text")
+        me.elems.aoa = me.elems.left_g.createChild("text")
             .setTranslation(ias_x - 24, cy + 286).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("a  0.0");
-        me.elems.gload = me.root.createChild("text")
+        me.elems.gload = me.elems.left_g.createChild("text")
             .setTranslation(ias_x - 24, cy + 324).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("G  1.0");
 
         # --- 5. RIGHT WIDE-SPAN ALT TAPE & DIGITAL BOX (aligned above right PCD corner) ---
         var alt_x = 1598.0;
-        me.root.createChild("path")
+        me.elems.alt_line = me.elems.right_g.createChild("path")
             .moveTo(alt_x, cy - 210).lineTo(alt_x, cy + 210)
+            .setStrokeLineWidth(2.0).setColor(c);
+        me.elems.right_g.createChild("path")
             .moveTo(alt_x + 168, cy - 28).lineTo(alt_x + 24, cy - 28)
             .lineTo(alt_x + 6, cy).lineTo(alt_x + 24, cy + 28)
             .lineTo(alt_x + 168, cy + 28).close()
             .setStrokeLineWidth(2.0).setColor(c);
-        var alt_clip = me.root.createChild("group");
+        var alt_clip = me.elems.right_g.createChild("group");
         alt_clip.set("clip", "rect(302, 1630, 722, 1594)");
         me.elems.alt_ticks = alt_clip.createChild("path").setStrokeLineWidth(1.8).setColor(cd);
         for (var j = -11; j <= 11; j += 1) {
             var ay = cy + j * 24;
             me.elems.alt_ticks.moveTo(alt_x, ay).lineTo(math.mod(j + 22, 2) == 0 ? alt_x + 20 : alt_x + 10, ay);
         }
-        me.elems.alt = me.root.createChild("text")
+        me.elems.alt = me.elems.right_g.createChild("text")
             .setTranslation(alt_x + 32, cy).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(44)
             .setColor(c).setText("00000");
-        me.elems.agl = me.root.createChild("text")
+        me.elems.agl = me.elems.right_g.createChild("text")
             .setTranslation(alt_x + 24, cy + 248).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("");
-        me.elems.vsi = me.root.createChild("text")
+        me.elems.vsi = me.elems.right_g.createChild("text")
             .setTranslation(alt_x + 24, cy + 286).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("VS +0");
@@ -298,11 +353,11 @@ var HMDS = {
             .setColor(cw).setText("SHOOT").setVisible(0);
 
         me.elems.wpn_l = me.elems.combat_g.createChild("text")
-            .setTranslation(470, 868).setAlignment("left-center")
+            .setTranslation(470, 836).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(ca).setText("");
         me.elems.wpn_r = me.elems.combat_g.createChild("text")
-            .setTranslation(1578, 868).setAlignment("right-center")
+            .setTranslation(1578, 836).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(cw).setText("");
 
@@ -317,15 +372,15 @@ var HMDS = {
             .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(54)
             .setColor(cw).setText("PULL UP");
 
-        # --- 8. BOTTOM STATUS STRIP ---
-        me.elems.mode = me.root.createChild("text")
-            .setTranslation(cx, 868).setAlignment("center-center")
+        # --- 8. BOTTOM STATUS STRIP --- (between the -10 and -15 degree rungs in level flight, well above the hood)
+        me.elems.mode = me.elems.bot_g.createChild("text")
+            .setTranslation(cx, 724).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("NAV | CTOL");
-        me.elems.status = me.root.createChild("text")
-            .setTranslation(cx, 912).setAlignment("center-center")
+        me.elems.status = me.elems.bot_g.createChild("text")
+            .setTranslation(cx, 755).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(24)
-            .setColor(cd).setText("");
+            .setColor(c).setText("");
     },
 
     toggle_canopy_mode: func() {
@@ -343,16 +398,16 @@ var HMDS = {
             [0.35, 1.0, 0.70]
         ];
         gui.popupTip(msgs[nxt]);
-        screen.log.write("F-35B " ~ msgs[nxt], cols[nxt][0], cols[nxt][1], cols[nxt][2]);
-        me._update_golden_night_clarity(getprop("/sim/current-view/internal") or 0);
+        notice("F-35B " ~ msgs[nxt], cols[nxt][0], cols[nxt][1], cols[nxt][2]);
+        me._update_canopy_filter(getprop("/sim/current-view/internal") or 0);
     },
 
-    _update_golden_night_clarity: func(is_internal) {
+    _update_canopy_filter: func(is_internal) {
         if (!me.night_boost_enabled) return;
         var mode = getprop("/f35/canopy-tint-mode") or 0;
-        # Mode 0 = Gold ITO (original, no ALS filter)
-        # Mode 1 = High-detail near-daylight Night Vision (negative gamma lifts shadows in filters-ALS.frag; cockpit panels excluded via f35_cockpit_unfiltered)
-        # Mode 2 = Full Clear / Glassless (no yellow canopy inside, no ALS filter)
+        # Mode 0 = clear, no filter
+        # Mode 1 = tinted, no filter
+        # Mode 2 = night vision: negative gamma lifts the shadows (filters-ALS.frag); f35_cockpit_unfiltered keeps it off the cockpit
         if (mode == 2 and is_internal) {
             var sun_rad = getprop("/sim/time/sun-angle-rad") or 0.0;
             var night_f = math.clamp((sun_rad - 1.38) / 0.22, 0.0, 1.0);
@@ -373,15 +428,26 @@ var HMDS = {
     },
 
     toggle: func() {
-        me.enabled = !me.enabled;
-        if (me.root != nil) me.root.setVisible(me.enabled);
+        if (getprop("/f35/hmds/das-active") or 0) {
+            notice("CANOPY HUD IS REPLACED BY THE HMDS WHILE EO-DAS IS ON", 0.3, 0.95, 1.0);
+            return;
+        }
+        me.set_enabled(!me.enabled);
+    },
+
+    set_enabled: func(on) {
+        me.enabled = on;
+        if (me.root == nil) return;
+        var show = on and !(getprop("/f35/hmds/das-active") or 0);
+        me.root.setVisible(show);
+        if (!show) me.shade.root.setVisible(0);
     },
 
     update: func(d) {
         if (me.root == nil) return;
 
         var internal = getprop("/sim/current-view/internal") or 0;
-        me._update_golden_night_clarity(internal);
+        me._update_canopy_filter(internal);
         if (!me._day_manual) {
             var sun_r = getprop("/sim/time/sun-angle-rad") or 0.0;
             var want_day = (sun_r < 1.38) ? 1 : 0;
@@ -389,10 +455,17 @@ var HMDS = {
         }
 
         var st_stage = getprop("/systems/f35/startup-stage") or 0;
-        var show = (d.bus_volts >= 18.0) and (st_stage >= 4) and me.enabled and (internal == 1);
+        var show = (d.bus_volts >= 18.0) and (st_stage >= 4) and me.enabled and (internal == 1)
+                   and !(getprop("/f35/hmds/das-active") or 0);
+        var shaded = show and me._day_mode == 1;
         me.root.setVisible(show);
-        if (!show) return;
+        me.shade.root.setVisible(shaded);
+        if (show) me._draw(d);
+        if (shaded) me.shade._draw(d);
+    },
 
+    # Symbology update, shared with HMDS_VISOR (hmds_visor.nas)
+    _draw: func(d) {
         var cx = 1024.0;
         var cy = 512.0;
         me._blink_t = math.mod(me._blink_t + 1, 20);
@@ -534,6 +607,13 @@ var HMDS = {
         } else {
             mtxt ~= " | CTOL";
         }
+        var dump_s = getprop("/f35/fuel/dump-status") or "";
+        if (dump_s == "ACTIVE") {
+            mtxt ~= sprintf(" | %s %d LB %d%%", (getprop("/f35/fuel/auto-stovl") or 0) ? "AUTO-DUMP -> STOVL" : "DUMP",
+                int(getprop("/f35/fuel/dump-remaining-lbs") or 0), int((getprop("/f35/fuel/dump-progress") or 0) * 100.0));
+        }
+        elsif (dump_s == "NOHOVER") mtxt ~= " | NO HOVER AT THIS ALT/LOAD";
+        elsif (dump_s == "READY") mtxt ~= " | HOVER WT OK";
         var look_h = getprop("/sim/current-view/heading-offset-deg") or 0.0;
         if (look_h > 180.0) look_h -= 360.0;
         if (math.abs(look_h) > 15.0) {
@@ -542,9 +622,11 @@ var HMDS = {
         me.elems.mode.setText(mtxt);
         me.elems.mode.setColor(armed ? me.COL_ARM : me.COL_PRI);
         var thr_pct = int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5);
-        me.elems.status.setText(sprintf("THR %3d%% | N1 %3d%% | FUEL %2.0f%%%s%s",
+        # In the hover the lever is a climb rate command: show the share of the available lift in use instead
+        if (getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0) thr_pct = int(gross_lbs() / (40500.0 * density_ratio()) * 100.0 + 0.5);
+        me.elems.status.setText(sprintf(((getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0) ? "LIFT" : "THR") ~ " %3d%% | N1 %3d%% | FUEL %2.0f%%%s%s",
             thr_pct, int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0,
-            d.gear_down ? " | GEAR" : "", me._night_active ? " | GOLD-NV" : ""));
+            d.gear_down ? " | GEAR" : "", me._night_active ? " | NV" : ""));
     }
 };
 

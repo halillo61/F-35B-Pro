@@ -14,14 +14,14 @@
 	<!-- Rembrandt -->
 	
 	<!-- Turns auto switching for glass -->
+	<!-- SimGear ignores <condition> in <effect> and keeps only the first effect given for an object,
+	     so canopy and eots must not be listed here: it would block f35_canopy_glass below. -->
 	
 	<effect>
 		<inherits-from>Effects/model-transparent</inherits-from>
 		<condition>
 			<property>sim/rendering/rembrandt/enabled</property>
 		</condition>
-		<object-name>canopy</object-name>
-		<object-name>eots</object-name>
 		<object-name>lights</object-name>
 	</effect>
 	
@@ -63,6 +63,8 @@
 	
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Engine.xml</path>
+		<!-- Relative path: multiplayer F-35Bs have no such node and are always drawn -->
+		<condition><not><property>f35/hmds/hide-airframe</property></not></condition>
 		<offsets>
 			<x-m>0</x-m>
 			<y-m>0</y-m>
@@ -72,6 +74,8 @@
 	
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Gear.xml</path>
+		<!-- Relative path: multiplayer F-35Bs have no such node and are always drawn -->
+		<condition><not><property>f35/hmds/hide-airframe</property></not></condition>
 		<offsets>
 			<x-m>0</x-m>
 			<y-m>0</y-m>
@@ -81,6 +85,8 @@
 	
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Payload.xml</path>
+		<!-- Relative path: multiplayer F-35Bs have no such node and are always drawn -->
+		<condition><not><property>f35/hmds/hide-airframe</property></not></condition>
 		<offsets>
 			<x-m>0</x-m>
 			<y-m>0</y-m>
@@ -148,32 +154,49 @@
 		<texture>Liveries/Default.png</texture>
 	</animation>
 	
-	<!-- ALS Shaders: Have Glass V metallic stealth fuselage + interior/exterior canopy glass -->
+	<!-- ALS Shaders: Have Glass satin RAM skin. Wings and fuselage get the same skin through f35_wingflex below. -->
 	<effect>
-		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_fuselage</inherits-from>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_have_glass</inherits-from>
+		<object-name>antennas</object-name>
+		<object-name>thrusterL</object-name>
+		<object-name>thrusterR</object-name>
 		<object-name>arch</object-name>
 		<object-name>fuel top</object-name>
-		<object-name>elevators</object-name>
-		<object-name>tail</object-name>
-		<object-name>rudderL</object-name>
-		<object-name>rudderR</object-name>
-		<object-name>door engineL</object-name>
-		<object-name>door engineR</object-name>
+		<object-name>door fan</object-name>
+		<object-name>door topL</object-name>
+		<object-name>door topR</object-name>
+	</effect>
+
+	<!-- Same skin + EO-DAS look-through: belly doors follow f35/hmds/alpha-belly, the tail f35/hmds/alpha-rear (1.0 = opaque) -->
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_belly</inherits-from>
 		<object-name>door bayLI</object-name>
 		<object-name>door bayLO</object-name>
 		<object-name>door bayRI</object-name>
 		<object-name>door bayRO</object-name>
 		<object-name>doorFL</object-name>
 		<object-name>doorFR</object-name>
-		<object-name>door fan</object-name>
 		<object-name>door fanL</object-name>
 		<object-name>door fanR</object-name>
-		<object-name>door topL</object-name>
-		<object-name>door topR</object-name>
 		<object-name>doorB1L</object-name>
 		<object-name>doorB2L</object-name>
 		<object-name>doorB1R</object-name>
 		<object-name>doorB2R</object-name>
+	</effect>
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_rear</inherits-from>
+		<object-name>elevators</object-name>
+		<object-name>tail</object-name>
+		<object-name>rudderL</object-name>
+		<object-name>rudderR</object-name>
+		<object-name>door engineL</object-name>
+		<object-name>door engineR</object-name>
+	</effect>
+
+	<!-- Outer shell of the cockpit tub: it would block the look-through view of the ground -->
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
+		<object-name>case</object-name>
 	</effect>
 
 	<!-- GPU vertex deformation for the main wing and its attached control surfaces -->
@@ -191,6 +214,53 @@
 		<object-name>canopy</object-name>
 		<object-name>eots</object-name>
 	</effect>
+
+	<!-- EO-DAS: while it is on and the view is inside, nothing but the faded cockpit is drawn.
+	     Relative path: multiplayer F-35Bs have no such node and are always drawn. -->
+	<animation>
+		<type>select</type>
+		<object-name>antennas</object-name>
+		<object-name>fuselage</object-name>
+		<object-name>arch</object-name>
+		<object-name>fan</object-name>
+		<object-name>box</object-name>
+		<object-name>doorFL</object-name>
+		<object-name>doorFR</object-name>
+		<object-name>door fan</object-name>
+		<object-name>door fanL</object-name>
+		<object-name>door fanR</object-name>
+		<object-name>intake</object-name>
+		<object-name>tail</object-name>
+		<object-name>door bayLO</object-name>
+		<object-name>door bayRO</object-name>
+		<object-name>door bayLI</object-name>
+		<object-name>door bayRI</object-name>
+		<object-name>door topL</object-name>
+		<object-name>door topR</object-name>
+		<object-name>doorB1L</object-name>
+		<object-name>doorB1R</object-name>
+		<object-name>doorB2R</object-name>
+		<object-name>doorB2L</object-name>
+		<object-name>spoilerL</object-name>
+		<object-name>spoilerR</object-name>
+		<object-name>thrusterL</object-name>
+		<object-name>thrusterR</object-name>
+		<object-name>flaperonL</object-name>
+		<object-name>flaperonR</object-name>
+		<object-name>door engineL</object-name>
+		<object-name>door engineR</object-name>
+		<object-name>elevators</object-name>
+		<object-name>rudderL</object-name>
+		<object-name>rudderR</object-name>
+		<object-name>fuel top</object-name>
+		<object-name>fuel box</object-name>
+		<object-name>fuel intake</object-name>
+		<object-name>fuel lever</object-name>
+		<object-name>pylons</object-name>
+		<object-name>eots</object-name>
+		<object-name>canopy</object-name>
+		<condition><not><property>f35/hmds/hide-airframe</property></not></condition>
+	</animation>
 
 	<!-- Animations -->
     
@@ -214,9 +284,9 @@
 		</axis>
 	</animation>
 
-	<!-- 3-Phase Canopy Visibility:
-	     Exterior view: always visible (gold F-35 stealth canopy).
-	     Interior view: Phase 1 (mode=0) = gold canopy visible; Phase 2 (mode=1, NVG) & Phase 3 (mode=2, Clear) = hidden inside for zero yellow tint. -->
+	<!-- Canopy visibility
+	     Exterior view: always visible.
+	     Interior view: mode 0 (CLEAR, default) and mode 2 (NVG) = hidden; mode 1 (TINT) = visible as a light tint. -->
 	<animation>
 		<type>select</type>
 		<object-name>canopy</object-name>
@@ -231,7 +301,18 @@
 		</condition>
 	</animation>
 
-	<!-- Realistic matte-black stealth canopy frame (always visible outside; unobstructed inside) -->
+	<!-- Opacity: 0.72 outside (same as ac3dmat4), 0.20 from the cockpit so TINT stays see-through -->
+	<animation>
+		<type>material</type>
+		<object-name>canopy</object-name>
+		<transparency>
+			<alpha-prop>/sim/current-view/internal</alpha-prop>
+			<factor>-0.52</factor>
+			<offset>0.72</offset>
+		</transparency>
+	</animation>
+
+	<!-- Canopy frame: matt black, always visible from outside, hidden from inside -->
 	<animation>
 		<type>material</type>
 		<object-name>arch</object-name>
@@ -429,7 +510,7 @@
 		</axis>
 	</animation>
 
-	<!-- Left Gear Doors (doors close 0.24->0.04 ONLY AFTER wheel is 100% tucked inside bay at 0.26) -->
+	<!-- Left Gear Doors (they close from 0.24 to 0.04; the wheel is inside the bay at 0.26) -->
 
 	<animation>
 		<type>rotate</type>

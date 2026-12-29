@@ -1,5 +1,5 @@
 # F-35B-Pro Flight Test & QA Bench (Shift+T or Menu -> F-35B Pro -> QA Test Bench)
-# Standalone non-intrusive automated test panel for rapid visual/audio/flight verification.
+# Test panel for quick checks of looks, sound and flight behaviour.
 
 var QA_BENCH = {
     win: nil,
@@ -112,7 +112,7 @@ var QA_BENCH = {
         me._set_status(sprintf("GEAR SET -> %d%%", int(pos * 100 + 0.5)));
     },
 
-    # 2. High-G Pull & Vapor Test (6s crisp pull -> smooth level-off)
+    # 2. High-G Pull & Vapor Test (6 s pull, then level off)
     run_high_g_vapor: func() {
         var self = me;
         setprop("/controls/flight/speedbrake", 0.0);

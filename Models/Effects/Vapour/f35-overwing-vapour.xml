@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PropertyList>
-  <!-- Single-system over-wing condensation cloud (mounted L & R in Effects.xml so OSG binds texture identically on both wings!) -->
+  <!-- Single-system over-wing condensation cloud (mounted L & R in Effects.xml so both wings use the same texture) -->
   <particlesystem>
     <name>f35-wing-vapour</name>
     <texture>../smoke.png</texture>

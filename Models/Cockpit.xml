@@ -19,81 +19,81 @@
 		</condition>
 	</model>
 	
-	<!-- Hide legacy static panel mesh to eliminate Z-fighting with new 3D PCD & glareshield -->
+	<!-- Old panel hidden, it would flicker against the PCD -->
 	<animation>
 		<type>select</type>
 		<object-name>panel</object-name>
 		<condition><false/></condition>
 	</animation>
 
+	<!-- Amber night lighting -->
+	<model>
+		<path>Aircraft/F-35B-Pro/Models/Lights/cockpit_lights.xml</path>
+	</model>
+
 	<!-- Live 3D Panoramic Cockpit Display (PCD) + 8 Clickable Softkeys -->
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Instruments/PCD/pcd_3d.xml</path>
 		<offsets>
-			<x-m>-5.585</x-m>
-			<y-m> 0.000</y-m>
-			<z-m> 0.722</z-m>
+			<x-m>-5.525</x-m>
+			<y-m>-0.0087</y-m>
+			<z-m> 0.715</z-m>
 			<pitch-deg>-17</pitch-deg>
 		</offsets>
 	</model>
 
 
-	<!-- Live 3D Canopy-Projected HUD Glass: Night/Dusk Luminous Green (Effects/hud) -->
+	<!-- Canopy HUD -->
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Instruments/HUD/hud_3d.xml</path>
 		<offsets><x-m>0.0</x-m><y-m>0.0</y-m><z-m>0.0</z-m></offsets>
 		<condition>
 			<and>
 				<property>/sim/current-view/internal</property>
-				<not><property>/f35/hud/day-mode</property></not>
+				<not><property>/f35/hmds/das-active</property></not>
 				<less-than><property>canopy/position-norm</property><value>0.05</value></less-than>
 			</and>
 		</condition>
 	</model>
 
-	<!-- Live 3D Canopy-Projected HUD Glass: Daylight High-Contrast Black -->
-	<model>
-		<path>Aircraft/F-35B-Pro/Models/Instruments/HUD/hud_3d_day.xml</path>
-		<offsets><x-m>0.0</x-m><y-m>0.0</y-m><z-m>0.0</z-m></offsets>
-		<condition>
-			<and>
-				<property>/sim/current-view/internal</property>
-				<property>/f35/hud/day-mode</property>
-				<less-than><property>canopy/position-norm</property><value>0.05</value></less-than>
-			</and>
-		</condition>
-	</model>
-
-	<!-- Real F-35B Two-Tone Interior: Gunship Grey Tub + Matte Black Seat/Panels (immune to canopy NVG filter) -->
+	<!-- F-35B interior: baked textures Models/Cockpit/ck_*.png carry colour, wear and ambient occlusion (immune to canopy NVG filter)
+	     f35_das_tub = f35_cockpit_unfiltered + EO-DAS look-through (/f35/hmds/alpha-belly, 1.0 = opaque) -->
 	<effect>
-		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_cockpit_unfiltered</inherits-from>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
 		<object-name>cockpit</object-name>
 		<object-name>throttle base</object-name>
 		<object-name>seat</object-name>
 		<object-name>stick</object-name>
 		<object-name>throttle</object-name>
+		<object-name>armrest_R</object-name>
+		<object-name>throttle_rail</object-name>
+		<object-name>footwell_ribs</object-name>
+		<object-name>eject_loop</object-name>
+		<object-name>console_panel_L</object-name>
+		<object-name>console_panel_R</object-name>
+		<object-name>pedal_deck</object-name>
+		<object-name>stick_base</object-name>
+		<object-name>harness</object-name>
+		<object-name>panel_legends</object-name>
 	</effect>
+	<effect>
+		<inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
+		<object-name>pedal left</object-name>
+		<object-name>pedal right</object-name>
+		<object-name>handle</object-name>
+	</effect>
+	<!-- Backlit panel legends: drawn only while the cockpit lights are on (Nasal/systems/cockpit_lights.nas) -->
 	<animation>
-		<type>material</type>
-		<object-name>cockpit</object-name>
-		<ambient><red>0.24</red><green>0.27</green><blue>0.30</blue></ambient>
-		<diffuse><red>0.36</red><green>0.40</green><blue>0.44</blue></diffuse>
-		<specular><red>0.22</red><green>0.24</green><blue>0.26</blue></specular>
+		<type>select</type>
+		<object-name>panel_legends</object-name>
+		<condition><greater-than><property>f35/lighting/cockpit-norm</property><value>0.01</value></greater-than></condition>
 	</animation>
-
 	<animation>
 		<type>material</type>
-		<object-name>panel</object-name>
-		<object-name>throttle base</object-name>
-		<object-name>seat</object-name>
-		<object-name>stick</object-name>
-		<object-name>throttle</object-name>
-		<ambient><red>0.06</red><green>0.065</green><blue>0.075</blue></ambient>
-		<diffuse><red>0.09</red><green>0.095</green><blue>0.11</blue></diffuse>
-		<specular><red>0.20</red><green>0.20</green><blue>0.22</blue></specular>
+		<object-name>panel_legends</object-name>
 		<emission>
-			<red>0.008</red><green>0.024</green><blue>0.018</blue>
-			<factor-prop>/controls/electric/battery-switch</factor-prop>
+			<red>1.0</red><green>0.62</green><blue>0.24</blue>
+			<factor-prop>f35/lighting/cockpit-norm</factor-prop>
 		</emission>
 	</animation>
 
@@ -132,20 +132,15 @@
 		</axis>
 	</animation>
 	
-	<!-- Animated F135 Throttle (fixed to engine[0]) -->
+	<!-- F135 throttle: the real grip slides on a straight track (0 = IDLE, 1 = MAX, 0.22 m forward) -->
 	<animation>
-		<type>rotate</type>
+		<type>translate</type>
 		<object-name>throttle</object-name>
 		<property>controls/engines/engine[0]/throttle</property>
-		<factor>-55</factor>
-		<center>
-			<x-m>-5.03</x-m>
-			<y-m>-0.43</y-m>
-			<z-m> 0.40</z-m>
-		</center>
+		<factor>-0.22</factor>
 		<axis>
-			<x>0</x>
-			<y>1</y>
+			<x>1</x>
+			<y>0</y>
 			<z>0</z>
 		</axis>
 	</animation>
@@ -190,6 +185,477 @@
 		</hovered>
 	</animation>
 	
+	<!-- BEGIN generated controls -->
+	<!-- Written by tools/cockpit/genxml.py: change the table there, not here -->
+	<effect>
+	  <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
+	  <object-name>console_strip_L</object-name>
+	  <object-name>deco_bos</object-name>
+	  <object-name>deco_edtc</object-name>
+	  <object-name>deco_incep_stk</object-name>
+	  <object-name>deco_incep_thr</object-name>
+	  <object-name>defog_lever</object-name>
+	  <object-name>kn_int_lights</object-name>
+	  <object-name>seat_safe</object-name>
+	  <object-name>seat_safe_lever</object-name>
+	  <object-name>stk_das</object-name>
+	  <object-name>stk_pickle</object-name>
+	  <object-name>stk_trigger</object-name>
+	  <object-name>stk_wpn</object-name>
+	  <object-name>sw_canopy</object-name>
+	  <object-name>sw_canopy_base</object-name>
+	  <object-name>sw_engine</object-name>
+	  <object-name>sw_engine_base</object-name>
+	  <object-name>sw_engine_guard</object-name>
+	  <object-name>sw_fcs_reset</object-name>
+	  <object-name>sw_fcs_reset_base</object-name>
+	  <object-name>sw_hud_ir</object-name>
+	  <object-name>sw_hud_ir_base</object-name>
+	  <object-name>sw_rud_trim</object-name>
+	  <object-name>sw_rud_trim_base</object-name>
+	  <object-name>sw_vs_bit</object-name>
+	  <object-name>thr_radar</object-name>
+	  <object-name>thr_range</object-name>
+	  <object-name>thr_spdbrk</object-name>
+	</effect>
+	<animation>
+	<type>translate</type>
+	<object-name>thr_range</object-name>
+	<object-name>thr_spdbrk</object-name>
+	<object-name>thr_radar</object-name>
+	<property>controls/engines/engine[0]/throttle</property>
+	<factor>-0.22</factor>
+	<axis>
+	<x>1</x>
+	<y>0</y>
+	<z>0</z>
+	</axis>
+	</animation>
+	<animation>
+	<type>rotate</type>
+	<object-name>stk_pickle</object-name>
+	<object-name>stk_wpn</object-name>
+	<object-name>stk_das</object-name>
+	<object-name>stk_trigger</object-name>
+	<property>controls/flight/elevator</property>
+	<factor>9</factor>
+	<center>
+	<x-m>-5.10</x-m>
+	<y-m> 0.46</y-m>
+	<z-m> 0.40</z-m>
+	</center>
+	<axis>
+	<x> 0</x>
+	<y>-1</y>
+	<z> 0</z>
+	</axis>
+	</animation>
+	<animation>
+	<type>rotate</type>
+	<object-name>stk_pickle</object-name>
+	<object-name>stk_wpn</object-name>
+	<object-name>stk_das</object-name>
+	<object-name>stk_trigger</object-name>
+	<property>controls/flight/aileron</property>
+	<factor>9</factor>
+	<center>
+	<x-m>-5.10</x-m>
+	<y-m> 0.46</y-m>
+	<z-m> 0.40</z-m>
+	</center>
+	<axis>
+	<x>-1</x>
+	<y> 0</y>
+	<z> 0</z>
+	</axis>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>sw_rud_trim</object-name>
+	  <property>f35/cockpit/trim-lever</property>
+	  <factor>24</factor>
+	  <center><x-m>-5.22200</x-m> <y-m>-0.40150</y-m> <z-m>0.43470</z-m></center>
+	  <axis><x>-1.00000</x><y>0.00000</y><z>0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>sw_rud_trim</object-name>
+	  <object-name>sw_rud_trim_base</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.rudder_trim(-1);</script></binding>
+	  </action>
+	  <action>
+	    <button>1</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.rudder_trim(1);</script></binding>
+	  </action>
+	  <action>
+	    <button>3</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.rudder_trim(-1);</script></binding>
+	  </action>
+	  <action>
+	    <button>4</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.rudder_trim(1);</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-rud-trim</tooltip-id><label>Rudder Trim: click = Left, middle click = Right, wheel</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>sw_fcs_reset</object-name>
+	  <property>f35/cockpit/press/sw_fcs_reset</property>
+	  <factor>26</factor>
+	  <center><x-m>-5.15800</x-m> <y-m>-0.40150</y-m> <z-m>0.43470</z-m></center>
+	  <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>sw_fcs_reset</object-name>
+	  <object-name>sw_fcs_reset_base</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.fcs_reset();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-fcs-reset</tooltip-id><label>FCS / Engine Reset: trims, FBW, Master Caution</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>sw_canopy</object-name>
+	  <property>f35/cockpit/canopy-switch</property>
+	  <factor>48</factor>
+	  <offset-deg>-24</offset-deg>
+	  <center><x-m>-5.02720</x-m> <y-m>-0.40150</y-m> <z-m>0.41060</z-m></center>
+	  <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>sw_canopy</object-name>
+	  <object-name>sw_canopy_base</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.canopy_switch(2);</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-canopy</tooltip-id><label>Canopy Open / Close (c)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>sw_engine</object-name>
+	  <property>f35/cockpit/engine-switch</property>
+	  <factor>48</factor>
+	  <offset-deg>-24</offset-deg>
+	  <center><x-m>-4.72200</x-m> <y-m>-0.56100</y-m> <z-m>0.42450</z-m></center>
+	  <axis><x>1.00000</x><y>0.00000</y><z>-0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>sw_engine</object-name>
+	  <object-name>sw_engine_base</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.engine_switch();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-engine</tooltip-id><label>Engine RUN (s) / OFF</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>sw_engine_guard</object-name>
+	  <property>f35/cockpit/engine-guard</property>
+	  <factor>-105</factor>
+	  <center><x-m>-4.69400</x-m> <y-m>-0.56100</y-m> <z-m>0.42050</z-m></center>
+	  <axis><x>0.00000</x><y>1.00000</y><z>0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>sw_engine_guard</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.engine_switch();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-engine-guard</tooltip-id><label>Engine RUN (s) / OFF</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>translate</type>
+	  <object-name>sw_vs_bit</object-name>
+	  <property>f35/cockpit/press/sw_vs_bit</property>
+	  <factor>0.0016</factor>
+	  <axis><x>-0.00000</x><y>-0.00000</y><z>-1.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>sw_vs_bit</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.press("sw_vs_bit");</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-vs-bit</tooltip-id><label>Vehicle Systems BIT</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>translate</type>
+	  <object-name>defog_lever</object-name>
+	  <property>f35/cockpit/defog</property>
+	  <factor>0.075</factor>
+	  <axis><x>-1.00000</x><y>0.00000</y><z>0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>defog_lever</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.defog();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-defog-lever</tooltip-id><label>Canopy Defog</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>deco_incep_thr</object-name>
+	  <visible>true</visible>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-incep-thr</tooltip-id><label>Throttle Active / Passive</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>deco_incep_stk</object-name>
+	  <visible>true</visible>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-incep-stk</tooltip-id><label>Side Stick Active / Passive</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>deco_bos</object-name>
+	  <visible>true</visible>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-bos</tooltip-id><label>Back-up Oxygen / Survival Kit</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>deco_edtc</object-name>
+	  <visible>true</visible>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-edtc</tooltip-id><label>Data Transfer Cartridge</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>seat_safe_lever</object-name>
+	  <property>f35/cockpit/seat-armed</property>
+	  <factor>-34</factor>
+	  <center><x-m>-5.19850</x-m> <y-m>0.35200</y-m> <z-m>0.35000</z-m></center>
+	  <axis><x>0.00000</x><y>1.00000</y><z>0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>seat_safe_lever</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.seat_safe();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-seat-safe-lever</tooltip-id><label>Ejection Seat SAFE / ARMED</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>kn_int_lights</object-name>
+	  <property>f35/lighting/cockpit-mode</property>
+	  <factor>60</factor>
+	  <offset-deg>-120</offset-deg>
+	  <center><x-m>-4.72000</x-m> <y-m>0.56600</y-m> <z-m>0.42050</z-m></center>
+	  <axis><x>-0.00000</x><y>-0.00000</y><z>-1.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>kn_int_lights</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.cockpit_lights(1);</script></binding>
+	  </action>
+	  <action>
+	    <button>3</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.cockpit_lights(1);</script></binding>
+	  </action>
+	  <action>
+	    <button>1</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.cockpit_lights(-1);</script></binding>
+	  </action>
+	  <action>
+	    <button>4</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.cockpit_lights(-1);</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-kn-int-lights</tooltip-id><label>Cockpit Lights: Auto / Off / Dim / Bright (Shift+K) (click / wheel: +, middle click: -)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>rotate</type>
+	  <object-name>sw_hud_ir</object-name>
+	  <property>f35/hmds/ir-mode</property>
+	  <factor>-48</factor>
+	  <offset-deg>24</offset-deg>
+	  <center><x-m>-4.65200</x-m> <y-m>0.56600</y-m> <z-m>0.42450</z-m></center>
+	  <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>sw_hud_ir</object-name>
+	  <object-name>sw_hud_ir_base</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.EODAS.toggle_ir();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-hud-ir</tooltip-id><label>HUD Color: Green / Amber IR (Shift+R)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>thr_range</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
+	  </action>
+	  <action>
+	    <button>3</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
+	  </action>
+	  <action>
+	    <button>1</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
+	  </action>
+	  <action>
+	    <button>4</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-thr-range</tooltip-id><label>Radar and Map Range (&lt; &gt;) (click / wheel: +, middle click: -)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>thr_spdbrk</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.CKPT.speedbrake();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-thr-spdbrk</tooltip-id><label>Speedbrake (Ctrl+B)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>thr_radar</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.APG81.cycle_mode();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-thr-radar</tooltip-id><label>Radar Mode (r)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>stk_pickle</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.fire_weapon();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-stk-pickle</tooltip-id><label>Weapon Release (e)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>stk_trigger</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.fire_weapon();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-stk-trigger</tooltip-id><label>Trigger: Fire Selected Weapon (e)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>stk_wpn</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-stk-wpn</tooltip-id><label>Select Weapon (q)</label></binding>
+	  </hovered>
+	</animation>
+	<animation>
+	  <type>pick</type>
+	  <object-name>stk_das</object-name>
+	  <visible>true</visible>
+	  <action>
+	    <button>0</button>
+	    <repeatable>false</repeatable>
+	    <binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
+	  </action>
+	  <hovered>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-stk-das</tooltip-id><label>Weapon Bay Doors (Ctrl+O)</label></binding>
+	  </hovered>
+	</animation>
+	<!-- END generated controls -->
+
 	<!-- Rudder Pedals -->
 	<animation>
 		<type>translate</type>
@@ -210,6 +676,20 @@
 		<factor>0.07</factor>
 		<axis>
 			<x>-1</x>
+			<y>0</y>
+			<z>0</z>
+		</axis>
+	</animation>
+
+	<!-- PEDAL ADJ handle: both pedals 5 cm fore and aft -->
+	<animation>
+		<type>translate</type>
+		<object-name>pedal left</object-name>
+		<object-name>pedal right</object-name>
+		<property>f35/cockpit/pedal-adj</property>
+		<factor>-0.05</factor>
+		<axis>
+			<x>1</x>
 			<y>0</y>
 			<z>0</z>
 		</axis>

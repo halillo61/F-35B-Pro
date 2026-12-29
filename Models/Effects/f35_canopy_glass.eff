@@ -1,19 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Smoked bronze-gold ITO canopy. In model-ALS-ultra.frag the final colour is
+       material diffuse * mix(base, sky reflection, factor)
+     so the diffuse colour of ac3dmat4 (F-35B.ac) is the gold tint of the mirror and must stay bright,
+     and the smoke comes from the black base below. -->
 <PropertyList>
   <name>f35_canopy_glass</name>
-  <inherits-from>Effects/glass</inherits-from>
+  <inherits-from>Effects/model-combined-transparent</inherits-from>
   <parameters>
-    <!-- Authentic F-35 Indium-Tin-Oxide (ITO) Stealth Gold Canopy Tint (Phase 1 & exterior) -->
-    <tint type="vec4d">0.24 0.23 0.22 0.16</tint>
-    <surface-mapping-scheme type="int">0</surface-mapping-scheme>
-    <frost-level type="float">0.0</frost-level>
-    <fog-level type="float">0.0</fog-level>
-    <use-reflection type="int">1</use-reflection>
-    <reflection-strength type="float">0.42</reflection-strength>
-    <use-mask type="int">0</use-mask>
-    <use-wipers type="int">0</use-wipers>
+    <normalmap-enabled type="int">0</normalmap-enabled>
+    <lightmap-enabled type="int">0</lightmap-enabled>
     <rain-enabled type="int">1</rain-enabled>
-    <texture n="2">
+
+    <!-- model-combined is opaque (bin 1, blending off) unless these three are set -->
+    <rendering-hint>transparent</rendering-hint>
+    <transparent>true</transparent>
+    <render-bin>
+      <bin-number>111</bin-number>
+      <bin-name>DepthSortedBin</bin-name>
+    </render-bin>
+
+    <!-- Smoked base: solid black. The mesh has no texture, and texture[0] cannot be set from an effect then. -->
+    <grain-texture-enabled type="int">1</grain-texture-enabled>
+    <texture n="7">
+      <image>Aircraft/Generic/Effects/ReflectMaps/null_reflectdirt.png</image>
+      <type>2d</type>
+      <filter>linear-mipmap-linear</filter>
+      <wrap-s>repeat</wrap-s>
+      <wrap-t>repeat</wrap-t>
+      <internal-format>normalized</internal-format>
+    </texture>
+
+    <!-- Reflection factor = shininess/128 + correction = 0.75 face on, rising to 1.0 at grazing angles.
+         Type 1 mixes the sky in as a mirror; type 2 only adds a weak offset to the base. -->
+    <reflection-enabled type="int">1</reflection-enabled>
+    <reflection-type type="int">1</reflection-type>
+    <reflection-dynamic type="int">1</reflection-dynamic>
+    <reflection-correction type="float">-0.25</reflection-correction>
+    <reflection-fresnel-factor type="float">0.25</reflection-fresnel-factor>
+    <reflection-fresnel type="float">0.0</reflection-fresnel>
+    <reflection-rainbow type="float">0.04</reflection-rainbow>
+    <reflection-noise type="float">0.0</reflection-noise>
+    <reflect-map-enabled type="int">0</reflect-map-enabled>
+
+    <texture n="5">
       <type>cubemap</type>
       <images>
         <positive-x>Aircraft/Generic/Effects/CubeMaps/fair-sky/fair-sky_px.png</positive-x>

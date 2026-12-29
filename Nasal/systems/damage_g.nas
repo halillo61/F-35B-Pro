@@ -1,7 +1,7 @@
-# F-35B-Pro Realistic Flight Physics, G-Load Pressure, Auto-GCAS & Structural Damage
+# F-35B Pro: G effects on the pilot, ground collision warning and structural damage
 # - G-force head sink / seat pressure + native greyout/blackout
 # - Pull-out arc Auto-GCAS (Ground Collision Avoidance) Break-X + PULL UP alert up to 8,000 ft AGL
-# - Refined runway concrete-slab thumps & hydraulic touchdown jolt
+# - Runway joints and touchdown jolt
 
 var DAMAGE = {
     crashed: 0,
@@ -34,7 +34,7 @@ var DAMAGE = {
     _surf_tick: 0,
 
     init: func() {
-        # Smooth, heavy fighter G-load greyout/blackout (F-35B 30-deg reclined seat + ATAGS anti-G suit)
+        # Greyout and blackout (F-35B 30-deg reclined seat + ATAGS anti-G suit)
         setprop("/sim/rendering/redout/enabled", 1);
         setprop("/sim/rendering/redout/parameters/blackout-onset-g", 5.2);
         setprop("/sim/rendering/redout/parameters/blackout-complete-g", 8.8);
@@ -227,14 +227,14 @@ var DAMAGE = {
             }
         }
         setprop("/f35/gcas/warning", gcas_warn);
-        if (gcas_warn) ICAWS.set("gcas", ICAWS.WARNING, "PULL UP — TERRAIN", 8);
+        if (gcas_warn) ICAWS.set("gcas", ICAWS.WARNING, "PULL UP - TERRAIN", 8);
         else ICAWS.clear("gcas");
 
         # 2b. Low-speed stall warning (wing-borne flight only: hover is slow by design)
         if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.ias < 90.0) ICAWS.set("stall", ICAWS.WARNING, "STALL", 7);
         else ICAWS.clear("stall");
         if (gcas_warn and !me._gcas_prev) {
-            screen.log.write("GCAS WARNING: PULL UP — TERRAIN!", 1.0, 0.20, 0.15);
+            screen.log.write("GCAS WARNING: PULL UP - TERRAIN!", 1.0, 0.20, 0.15);
         }
         me._gcas_prev = gcas_warn;
 
@@ -276,7 +276,7 @@ var DAMAGE = {
             me.vne_sec = 0.0;
         }
 
-        # 4b. Smooth Volumetric LEX, Over-Wing Condensation & Parabolic Wingtip Vortex Driver
+        # 4b. Condensation over the wing and LEX, wingtip vortices
         var alt_ft = getprop("/position/altitude-ft") or 0.0;
         var dens_k = math.clamp(1.0 - alt_ft / 36000.0, 0.15, 1.0);
         # Relative humidity is percent in FlightGear. Let it modulate visibility
@@ -327,10 +327,10 @@ var DAMAGE = {
         setprop("/f35/effects/wing-vapor-scale", me.wing_vap);
         setprop("/f35/effects/tip-vortex-scale", me.tip_vap);
 
-        # 5. Pure-Delta Cockpit G-Force, Real Longitudinal Accel/Decel & Organic Stress Buffet
-        #    (Additive delta mode: compatible with msfs_mouse head-lean & dynamic head motion)
+        # 5. Head movement under G and acceleration, buffet
+        #    (Added as a difference, so other head movement keeps working)
         if ((getprop("/sim/current-view/view-number") or 0) == 0) {
-            # Smooth physical G-load vertical head compression into ejection seat (+G pushes down, -G lifts up)
+            # Vertical: +G pushes the head down, -G lifts it
             var target_g_sink = 0.0;
             if (!on_ground) {
                 target_g_sink = math.clamp(-(d.g_load - 1.0) * 0.0052, -0.040, 0.020);
@@ -342,7 +342,7 @@ var DAMAGE = {
             var target_lean = !on_ground ? math.clamp(-p_rs * 0.010, -0.020, 0.020) : 0.0;
             me.g_lean += (target_lean - me.g_lean) * 0.22;
 
-            # Real JSBSim longitudinal acceleration (a-pilot-x-ft_sec2): continuous dry->MIL->AB push + braking/speedbrake forward lean
+            # Longitudinal acceleration (a-pilot-x-ft_sec2): continuous dry->MIL->AB push + braking/speedbrake forward lean
             var sb = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
             if (me._prev_ias == nil) me._prev_ias = d.ias;
             var ias_dot = (d.ias - me._prev_ias) / (dt > 0.001 ? dt : 0.05);
@@ -358,7 +358,7 @@ var DAMAGE = {
             var vib_y = 0.0;
             var mach = getprop("/velocities/mach") or 0.0;
             if (!on_ground) {
-                # Split low-speed low-lift stall/mush buffet (slow heavy pulses) from high-speed G/transonic/SB shudder
+                # Two kinds of buffet: slow pulses near the stall, fast shudder under G, near Mach 1 and with the speed brake
                 var fast_amp = 0.0;
                 var stall_t = 0.0;
                 var low_lift_mush = (d.ias < 225.0 and d.g_load < 2.6);
@@ -401,7 +401,7 @@ var DAMAGE = {
                     vib_y += sy * me.stall_amp * 0.85;
                 }
             } else {
-                # Runway tire rumble (~0.5 mm) & soft concrete slab joint feel
+                # Tyre rumble (about 0.5 mm) and runway joints
                 me.vib_amp *= 0.7;
                 me.stall_amp *= 0.6;
                 var gs_mps = d.gs * 0.51444;

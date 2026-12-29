@@ -2,7 +2,7 @@
 <PropertyList>
   <path>F35-STOVL-Elbow.ac</path>
 
-  <!-- Visible only in STOVL mode (mixture < 0.45) to seamlessly bridge fuselage cowling to 95-deg nozzle -->
+  <!-- Visible only in STOVL mode (mixture < 0.45) to close the gap between fuselage and turned nozzle -->
   <animation>
     <type>select</type>
     <object-name>STOVLElbow</object-name>

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PropertyList>
   <path>pcd_3d.ac</path>
-  <!-- Keep PCD/SFD displays, bezels, switches and glareshield immune to canopy Night Vision filtering -->
+  <!-- Keep PCD/SFD displays, bezels, switches and glareshield immune to canopy Night Vision filtering.
+       f35_das_panel = f35_cockpit_unfiltered + EO-DAS look-through (/f35/hmds/alpha-panel, 1.0 = opaque) -->
   <effect>
-    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_cockpit_unfiltered</inherits-from>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_panel</inherits-from>
     <object-name>pcd_screen</object-name>
-    <object-name>sfd_screen</object-name>
     <object-name>glare_top</object-name>
     <object-name>glare_left</object-name>
     <object-name>glare_right</object-name>
-    <object-name>glare_pod</object-name>
     <object-name>pcd_bezel</object-name>
     <object-name>pcd_bezel_top</object-name>
     <object-name>pcd_bezel_right</object-name>
+    <object-name>pcd_bezel_left</object-name>
     <object-name>btn_0</object-name>
     <object-name>btn_1</object-name>
     <object-name>btn_2</object-name>
@@ -21,6 +21,11 @@
     <object-name>btn_5</object-name>
     <object-name>btn_6</object-name>
     <object-name>btn_7</object-name>
+  </effect>
+  <!-- Pedestal and side panels fade with the cockpit tub (/f35/hmds/alpha-belly) -->
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
+    <object-name>sfd_screen</object-name>
     <object-name>pedestal_body</object-name>
     <object-name>pedestal_lower_plate</object-name>
     <object-name>pedestal_vent</object-name>
@@ -31,38 +36,56 @@
     <object-name>ufcp_knob_3</object-name>
     <object-name>ufcp_knob_4</object-name>
     <object-name>sfd_bezel</object-name>
-    <object-name>sfd_knob_0</object-name>
     <object-name>sfd_knob_1</object-name>
     <object-name>sfd_knob_2</object-name>
     <object-name>sfd_knob_3</object-name>
-    <object-name>eject_handle</object-name>
     <object-name>left_aux_base</object-name>
     <object-name>left_aux_face</object-name>
-    <object-name>sw_jettison_haz</object-name>
     <object-name>sw_jettison</object-name>
     <object-name>sw_left_stovl</object-name>
     <object-name>sw_left_hover</object-name>
     <object-name>right_aux_base</object-name>
     <object-name>right_aux_face</object-name>
-    <object-name>sw_arm_haz</object-name>
     <object-name>sw_master_arm</object-name>
     <object-name>sw_right_batt</object-name>
+    <object-name>gear_light_N</object-name>
+    <object-name>gear_light_L</object-name>
+    <object-name>gear_light_R</object-name>
+    <object-name>gear_caution_led</object-name>
+    <object-name>sw_auto_recovery</object-name>
+    <object-name>sw_right_aux_334</object-name>
+    <object-name>sw_right_aux_374</object-name>
+    <object-name>aux_details</object-name>
+    <object-name>master_arm_base</object-name>
+    <object-name>pedestal_keys</object-name>
+    <object-name>pedestal_handle</object-name>
+    <object-name>panel_legends</object-name>
   </effect>
-  <!-- Power off screen backlighting & diffuse reflection completely in Cold & Dark (day & night!) -->
+  <!-- Screen completely dark without power, by day and night -->
+  <!-- Brightness: battery x MFD knob x BRT key (Nasal/systems/cockpit_switches.nas) -->
   <animation>
     <type>material</type>
     <object-name>pcd_screen</object-name>
+    <ambient><red>0.02</red><green>0.025</green><blue>0.03</blue></ambient>
+    <diffuse><red>0.02</red><green>0.025</green><blue>0.03</blue></diffuse>
+    <emission>
+      <red>0.96</red><green>0.96</green><blue>0.96</blue>
+      <factor-prop>/f35/lighting/pcd-norm</factor-prop>
+    </emission>
+  </animation>
+  <animation>
+    <type>material</type>
     <object-name>sfd_screen</object-name>
     <ambient><red>0.02</red><green>0.025</green><blue>0.03</blue></ambient>
     <diffuse><red>0.02</red><green>0.025</green><blue>0.03</blue></diffuse>
     <emission>
       <red>0.96</red><green>0.96</green><blue>0.96</blue>
-      <factor-prop>/controls/electric/battery-switch</factor-prop>
+      <factor-prop>/f35/lighting/sfd-norm</factor-prop>
     </emission>
   </animation>
 
 
-  <!-- Softkey 0: BATT (Main) / BACK (VL Menu) -->
+  <!-- Softkey 0: DUMP (Flight) / BATT (Start-up) / BACK (VL Sites) -->
   <animation>
     <type>pick</type>
     <object-name>btn_0</object-name>
@@ -79,12 +102,12 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn0</tooltip-id>
-        <label>PCD Key 1: BATT / BACK</label>
+        <label>PCD Key 1: DUMP (Ctrl+F) / BATT / BACK</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 1: IPP (Main) / HOVER (VL Menu) -->
+  <!-- Softkey 1: LAND HERE (Flight) / IPP (Start-up) / STOVL-HVR (VL Sites) -->
   <animation>
     <type>pick</type>
     <object-name>btn_1</object-name>
@@ -101,7 +124,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn1</tooltip-id>
-        <label>PCD Key 2: IPP / AUTO-HOVER</label>
+        <label>PCD Key 2: LAND HERE (d) / IPP / STOVL-HVR</label>
       </binding>
     </hovered>
   </animation>
@@ -128,7 +151,7 @@
     </hovered>
   </animation>
 
-  <!-- Softkey 3: STOVL (Main) / NEAREST 5NM SCAN (VL Menu) -->
+  <!-- Softkey 3: STOVL/HVR (Main) / NEAREST 5NM SCAN (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_3</object-name>
@@ -145,12 +168,12 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn3</tooltip-id>
-        <label>PCD Key 4: STOVL / NEAR 5NM</label>
+        <label>PCD Key 4: STOVL + HOVER (f) / NEAR 5NM</label>
       </binding>
     </hovered>
   </animation>
 
-  <!-- Softkey 4: VL MENU (Main) / PREV TARGET (VL Menu) -->
+  <!-- Softkey 4: VL SITES (Main) / PREV TARGET (VL Menu) -->
   <animation>
     <type>pick</type>
     <object-name>btn_4</object-name>
@@ -167,7 +190,7 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn4</tooltip-id>
-        <label>PCD Key 5: VL MENU (Shift+D) / PREV</label>
+        <label>PCD Key 5: VL SITES (Shift+D) / PREV</label>
       </binding>
     </hovered>
   </animation>
@@ -233,165 +256,8 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn7</tooltip-id>
-        <label>PCD Key 8: HMDS / ROUTE WP / ABORT</label>
+        <label>PCD Key 8: HUD Canopy / Visor / Off / ROUTE WP / ABORT</label>
       </binding>
-    </hovered>
-  </animation>
-
-  <!-- Right Aux Panel: Red Guarded Master Arm Switch -->
-  <animation>
-    <type>pick</type>
-    <object-name>sw_master_arm</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.SMS.toggle_arm();</script></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-arm</tooltip-id><label>Master Arm Guarded Switch (m)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Right Aux Panel: Battery Master Rotary -->
-  <animation>
-    <type>pick</type>
-    <object-name>sw_right_batt</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>property-toggle</command><property>/controls/electric/battery-switch</property></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-batt</tooltip-id><label>Battery Master ON/OFF</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Left Aux Panel: Yellow-Black Jettison / Fuel Dump Rotary -->
-  <animation>
-    <type>pick</type>
-    <object-name>sw_jettison</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>property-toggle</command><property>/controls/fuel/dump-valve</property></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-jet</tooltip-id><label>Emergency Fuel Dump / Jettison (Ctrl+F)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Left Aux Panel: Red STOVL Switch -->
-  <animation>
-    <type>pick</type>
-    <object-name>sw_left_stovl</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-stovl</tooltip-id><label>STOVL Mode Toggle (f)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Left Aux Panel: Hook/Hover Button -->
-  <animation>
-    <type>pick</type>
-    <object-name>sw_left_hover</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-hover</tooltip-id><label>Auto-Hover Toggle (d)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Center Pedestal UFCP Knob 0: TSD Map Zoom IN (-) -->
-  <animation>
-    <type>pick</type>
-    <object-name>ufcp_knob_0</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-in</tooltip-id><label>TSD Map Zoom IN (&lt;)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Center Pedestal UFCP Knob 1: TSD Map Zoom OUT (+) -->
-  <animation>
-    <type>pick</type>
-    <object-name>ufcp_knob_1</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ufcp-zoom-out</tooltip-id><label>TSD Map Zoom OUT (&gt;)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Center Pedestal UFCP Knob 2: APG-81 Radar Mode (r) -->
-  <animation>
-    <type>pick</type>
-    <object-name>ufcp_knob_2</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.APG81.cycle_mode();</script></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ufcp-radar</tooltip-id><label>APG-81 Radar Mode (r)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Center Pedestal UFCP Knob 3: Cycle Weapon (q) -->
-  <animation>
-    <type>pick</type>
-    <object-name>ufcp_knob_3</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ufcp-wpn</tooltip-id><label>Cycle Weapon (q) | Fire (e)</label></binding>
-    </hovered>
-  </animation>
-
-  <!-- Center Pedestal UFCP Knob 4: Speedbrake Toggle (Ctrl+B) -->
-  <animation>
-    <type>pick</type>
-    <object-name>ufcp_knob_4</object-name>
-    <visible>true</visible>
-    <action>
-      <button>0</button>
-      <repeatable>false</repeatable>
-      <binding>
-        <command>nasal</command>
-        <script>
-          var sb = (getprop("/controls/flight/speedbrake") or 0) > 0.1 ? 0.0 : 1.0;
-          setprop("/controls/flight/speedbrake", sb);
-          gui.popupTip(sb > 0.5 ? "SPEEDBRAKE: EXTENDED" : "SPEEDBRAKE: RETRACTED");
-        </script>
-      </binding>
-    </action>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ufcp-sb</tooltip-id><label>Speedbrake Toggle (Ctrl+B / k / j)</label></binding>
     </hovered>
   </animation>
 
@@ -422,7 +288,157 @@
     </condition>
   </animation>
 
-  <!-- Right Aux Panel: Red-Guarded Auto Recovery Switch (direct autopilot/wing-level toggle) -->
+  <!-- BEGIN generated controls -->
+  <!-- Written by tools/cockpit/genxml.py: change the table there, not here -->
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
+    <object-name>kn_vol_a</object-name>
+    <object-name>kn_vol_b</object-name>
+    <object-name>kn_vol_c</object-name>
+    <object-name>sw_alt_gear</object-name>
+    <object-name>sw_ldg_lights</object-name>
+    <object-name>sw_ldg_lights_base</object-name>
+    <object-name>sw_master_arm_base</object-name>
+    <object-name>sw_park_brake</object-name>
+    <object-name>sw_park_brake_base</object-name>
+    <object-name>sw_pedal_adj</object-name>
+    <object-name>sw_right_aux_334_base</object-name>
+    <object-name>sw_right_batt_base</object-name>
+    <object-name>ufcp_knob_5</object-name>
+  </effect>
+  <animation>
+    <type>translate</type>
+    <object-name>sw_left_stovl</object-name>
+    <property>f35/cockpit/press/sw_left_stovl</property>
+    <factor>0.0016</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_left_stovl</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.press("sw_left_stovl"); f35.toggle_stovl();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-left-stovl</tooltip-id><label>STOVL + Auto-Hover / CTOL (f)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>sw_left_hover</object-name>
+    <property>f35/cockpit/press/sw_left_hover</property>
+    <factor>0.0016</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_left_hover</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.press("sw_left_hover"); f35.toggle_land_here();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-left-hover</tooltip-id><label>Land Here / Back to Hover (d)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>sw_jettison</object-name>
+    <property>f35/cockpit/press/sw_jettison</property>
+    <factor>0.003</factor>
+    <axis><x>-1.00000</x><y>0.00000</y><z>0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_jettison</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.press("sw_jettison"); f35.toggle_fuel_dump();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-jettison</tooltip-id><label>Jettison: Fuel Dump to Hover Weight (Ctrl+F)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>sw_alt_gear</object-name>
+    <property>f35/cockpit/press/sw_alt_gear</property>
+    <factor>0.003</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_alt_gear</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.alt_gear();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-alt-gear</tooltip-id><label>Alternate Gear Extension</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>sw_ldg_lights</object-name>
+    <property>controls/lighting/landing-lights</property>
+    <factor>44</factor>
+    <offset-deg>-22</offset-deg>
+    <center><x-m>0.09200</x-m> <y-m>-0.42850</y-m> <z-m>-0.27200</z-m></center>
+    <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_ldg_lights</object-name>
+    <object-name>sw_ldg_lights_base</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.landing_lights();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-ldg-lights</tooltip-id><label>Landing / Taxi Lights</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>sw_park_brake</object-name>
+    <property>controls/gear/brake-parking</property>
+    <factor>48</factor>
+    <offset-deg>-24</offset-deg>
+    <center><x-m>0.09200</x-m> <y-m>-0.50750</y-m> <z-m>-0.28200</z-m></center>
+    <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_park_brake</object-name>
+    <object-name>sw_park_brake_base</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.parking_brake();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-park-brake</tooltip-id><label>Parking Brake (Shift+B)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>sw_auto_recovery</object-name>
+    <property>f35/cockpit/press/sw_auto_recovery</property>
+    <factor>0.003</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
   <animation>
     <type>pick</type>
     <object-name>sw_auto_recovery</object-name>
@@ -430,14 +446,701 @@
     <action>
       <button>0</button>
       <repeatable>false</repeatable>
-      <binding><command>nasal</command><script>f35.toggle_hover();</script></binding>
+      <binding><command>nasal</command><script>f35.CKPT.press("sw_auto_recovery"); f35.toggle_hover();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>sw-auto-rec</tooltip-id><label>Auto Recovery / Hover Level</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-auto-recovery</tooltip-id><label>Auto Recovery / Hover Level</label></binding>
     </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>sw_right_batt</object-name>
+    <property>controls/electric/battery-switch</property>
+    <factor>48</factor>
+    <offset-deg>-24</offset-deg>
+    <center><x-m>0.09200</x-m> <y-m>0.50750</y-m> <z-m>-0.20700</z-m></center>
+    <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_right_batt</object-name>
+    <object-name>sw_right_batt_base</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>setprop("/controls/electric/battery-switch", !(getprop("/controls/electric/battery-switch") or 0));</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-batt</tooltip-id><label>Battery Master ON/OFF</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>sw_right_aux_334</object-name>
+    <property>controls/electric/apu-generator</property>
+    <factor>48</factor>
+    <offset-deg>-24</offset-deg>
+    <center><x-m>0.09200</x-m> <y-m>0.50750</y-m> <z-m>-0.27300</z-m></center>
+    <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_right_aux_334</object-name>
+    <object-name>sw_right_aux_334_base</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.toggle_ipp();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-aux-334</tooltip-id><label>IPP (APU) ON/OFF</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_right_aux_374</object-name>
+    <visible>true</visible>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-aux-374</tooltip-id><label>Aircraft Zeroize</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>ufcp_knob_0</object-name>
+    <property>f35/cockpit/press/ufcp_knob_0</property>
+    <factor>0.0014</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_0</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_brt(0.1);</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_brt(0.1);</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_brt(-0.1);</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_brt(-0.1);</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-0</tooltip-id><label>HMD Brightness (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>ufcp_knob_1</object-name>
+    <property>f35/cockpit/hmd-knob</property>
+    <factor>48</factor>
+    <offset-deg>-78</offset-deg>
+    <center><x-m>0.07900</x-m> <y-m>-0.04700</y-m> <z-m>-0.15200</z-m></center>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_1</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_knob(1);</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_knob(1);</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_knob(-1);</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.hmd_knob(-1);</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-1</tooltip-id><label>HMD: Off / Night / Auto / Day (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>ufcp_knob_2</object-name>
+    <property>f35/cockpit/press/ufcp_knob_2</property>
+    <factor>0.0014</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_2</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.press("ufcp_knob_2"); f35.EODAS.toggle();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-2</tooltip-id><label>HMD Video: EO-DAS Look-Through (Shift+L)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>ufcp_knob_3</object-name>
+    <property>f35/cockpit/press/ufcp_knob_3</property>
+    <factor>0.0014</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_3</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.press("ufcp_knob_3"); f35.HMDS.toggle_canopy_mode();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-3</tooltip-id><label>HMD Video: Canopy Clear / Tint / Night Vision (Shift+C)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>ufcp_knob_4</object-name>
+    <property>f35/cockpit/mfd-knob</property>
+    <factor>48</factor>
+    <offset-deg>-78</offset-deg>
+    <center><x-m>0.07900</x-m> <y-m>0.05200</y-m> <z-m>-0.15200</z-m></center>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_4</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_knob(1);</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_knob(1);</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_knob(-1);</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_knob(-1);</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-4</tooltip-id><label>PCD: Off / Night / Auto / Day (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>ufcp_knob_5</object-name>
+    <property>f35/cockpit/press/ufcp_knob_5</property>
+    <factor>0.0014</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>ufcp_knob_5</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_brt(0.1);</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_brt(0.1);</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_brt(-0.1);</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.mfd_brt(-0.1);</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-5</tooltip-id><label>PCD Brightness (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>sw_master_arm</object-name>
+    <property>controls/armament/master-arm</property>
+    <factor>48</factor>
+    <offset-deg>-24</offset-deg>
+    <center><x-m>0.08150</x-m> <y-m>-0.03700</y-m> <z-m>-0.21850</z-m></center>
+    <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_master_arm</object-name>
+    <object-name>sw_master_arm_base</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.SMS.toggle_arm();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-master-arm</tooltip-id><label>Master Arm (m)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>kn_vol_a</object-name>
+    <property>instrumentation/comm/volume</property>
+    <factor>270</factor>
+    <offset-deg>-135</offset-deg>
+    <center><x-m>0.07750</x-m> <y-m>-0.06300</y-m> <z-m>-0.19250</z-m></center>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>kn_vol_a</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm/volume", 0.05, "RADIO A");</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm/volume", 0.05, "RADIO A");</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm/volume", -0.05, "RADIO A");</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm/volume", -0.05, "RADIO A");</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-a</tooltip-id><label>Radio A (COM1) Volume (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>kn_vol_b</object-name>
+    <property>instrumentation/comm[1]/volume</property>
+    <factor>270</factor>
+    <offset-deg>-135</offset-deg>
+    <center><x-m>0.07750</x-m> <y-m>-0.08600</y-m> <z-m>-0.21850</z-m></center>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>kn_vol_b</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm[1]/volume", 0.05, "RADIO B");</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm[1]/volume", 0.05, "RADIO B");</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm[1]/volume", -0.05, "RADIO B");</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm[1]/volume", -0.05, "RADIO B");</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-b</tooltip-id><label>Radio B (COM2) Volume (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>kn_vol_c</object-name>
+    <property>sim/sound/volume</property>
+    <factor>270</factor>
+    <offset-deg>-135</offset-deg>
+    <center><x-m>0.07750</x-m> <y-m>-0.06300</y-m> <z-m>-0.24550</z-m></center>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>kn_vol_c</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/sim/sound/volume", 0.05, "SOUND");</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/sim/sound/volume", 0.05, "SOUND");</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/sim/sound/volume", -0.05, "SOUND");</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.volume("/sim/sound/volume", -0.05, "SOUND");</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-c</tooltip-id><label>Overall Sound Volume (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>sw_pedal_adj</object-name>
+    <property>f35/cockpit/press/sw_pedal_adj</property>
+    <factor>0.004</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_pedal_adj</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.pedal_adj(0.25);</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.pedal_adj(0.25);</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.pedal_adj(-0.25);</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.pedal_adj(-0.25);</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-pedal-adj</tooltip-id><label>Pedal Adjust (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>translate</type>
+    <object-name>sfd_knob_1</object-name>
+    <property>f35/cockpit/press/sfd_knob_1</property>
+    <factor>0.0012</factor>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sfd_knob_1</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.sfd_brt();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sfd-knob-1</tooltip-id><label>Standby Display Brightness</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sfd_knob_2</object-name>
+    <visible>true</visible>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sfd-knob-2</tooltip-id><label>Standby Display Align</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>sfd_knob_3</object-name>
+    <property>instrumentation/altimeter/setting-inhg</property>
+    <factor>360</factor>
+    <center><x-m>0.09350</x-m> <y-m>0.08950</y-m> <z-m>-0.24050</z-m></center>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sfd_knob_3</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.baro(0.01);</script></binding>
+    </action>
+    <action>
+      <button>3</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.baro(0.01);</script></binding>
+    </action>
+    <action>
+      <button>1</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.baro(-0.01);</script></binding>
+    </action>
+    <action>
+      <button>4</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.CKPT.baro(-0.01);</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sfd-knob-3</tooltip-id><label>Altimeter Setting (click / wheel: +, middle click: -)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>pedestal_vent</object-name>
+    <visible>true</visible>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-pedestal-vent</tooltip-id><label>Air Outlet</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>pedestal_keys</object-name>
+    <visible>true</visible>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-pedestal-keys</tooltip-id><label>Maintenance Connector</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>pcd_bezel_left</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-pcd-bezel-left</tooltip-id><label>Close Look at the Display / Back (y)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>pcd_bezel_right</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-pcd-bezel-right</tooltip-id><label>Close Look at the Display / Back (y)</label></binding>
+    </hovered>
+  </animation>
+  <!-- END generated controls -->
+
+  <!-- Backlit panel legends: drawn only while the cockpit lights are on (Nasal/systems/cockpit_lights.nas) -->
+  <animation>
+    <type>select</type>
+    <object-name>panel_legends</object-name>
+    <condition><greater-than><property>f35/lighting/cockpit-norm</property><value>0.01</value></greater-than></condition>
+  </animation>
+  <animation>
+    <type>material</type>
+    <object-name>panel_legends</object-name>
+    <emission>
+      <red>1.0</red><green>0.62</green><blue>0.24</blue>
+      <factor-prop>f35/lighting/cockpit-norm</factor-prop>
+    </emission>
+  </animation>
+
+  <!-- Subtle military stencil labels for off-panel switches -->
+  <text>
+    <name>lbl_master_arm</name>
+    <offsets>
+      <x-m>0.0782</x-m>
+      <y-m>-0.0370</y-m>
+      <z-m>-0.2032</z-m>
+    </offsets>
+    <alignment>center-center</alignment>
+    <axis-alignment>yz-plane</axis-alignment>
+    <type type="string">literal</type>
+    <text type="string">ARM</text>
+    <font>Helvetica.txf</font>
+    <character-size>0.0040</character-size>
+    <character-aspect-ratio type="double">1.0</character-aspect-ratio>
+    <font-resolution>
+      <width type="int">32</width>
+      <height type="int">32</height>
+    </font-resolution>
+  </text>
+  <text>
+    <name>lbl_right_batt</name>
+    <offsets>
+      <x-m>0.0887</x-m>
+      <y-m>0.5075</y-m>
+      <z-m>-0.1770</z-m>
+    </offsets>
+    <alignment>center-center</alignment>
+    <axis-alignment>yz-plane</axis-alignment>
+    <type type="string">literal</type>
+    <text type="string">BATT</text>
+    <font>Helvetica.txf</font>
+    <character-size>0.0044</character-size>
+    <character-aspect-ratio type="double">1.0</character-aspect-ratio>
+    <font-resolution>
+      <width type="int">32</width>
+      <height type="int">32</height>
+    </font-resolution>
+  </text>
+  <text>
+    <name>lbl_auto_rec</name>
+    <offsets>
+      <x-m>0.0887</x-m>
+      <y-m>0.4285</y-m>
+      <z-m>-0.0310</z-m>
+    </offsets>
+    <alignment>center-center</alignment>
+    <axis-alignment>yz-plane</axis-alignment>
+    <type type="string">literal</type>
+    <text type="string">AUTO RECOVERY</text>
+    <font>Helvetica.txf</font>
+    <character-size>0.0042</character-size>
+    <character-aspect-ratio type="double">1.0</character-aspect-ratio>
+    <font-resolution>
+      <width type="int">32</width>
+      <height type="int">32</height>
+    </font-resolution>
+  </text>
+  <text>
+    <name>lbl_jettison</name>
+    <offsets>
+      <x-m>0.0887</x-m>
+      <y-m>-0.5075</y-m>
+      <z-m>-0.1100</z-m>
+    </offsets>
+    <alignment>center-center</alignment>
+    <axis-alignment>yz-plane</axis-alignment>
+    <type type="string">literal</type>
+    <text type="string">JETTISON</text>
+    <font>Helvetica.txf</font>
+    <character-size>0.0042</character-size>
+    <character-aspect-ratio type="double">1.0</character-aspect-ratio>
+    <font-resolution>
+      <width type="int">32</width>
+      <height type="int">32</height>
+    </font-resolution>
+  </text>
+  <text>
+    <name>lbl_left_stovl</name>
+    <offsets>
+      <x-m>0.0930</x-m>
+      <y-m>-0.4270</y-m>
+      <z-m>0.0370</z-m>
+    </offsets>
+    <alignment>center-center</alignment>
+    <axis-alignment>yz-plane</axis-alignment>
+    <type type="string">literal</type>
+    <text type="string">STOVL</text>
+    <font>Helvetica.txf</font>
+    <character-size>0.0042</character-size>
+    <character-aspect-ratio type="double">1.0</character-aspect-ratio>
+    <font-resolution>
+      <width type="int">32</width>
+      <height type="int">32</height>
+    </font-resolution>
+  </text>
+  <text>
+    <name>lbl_left_hover</name>
+    <offsets>
+      <x-m>0.0930</x-m>
+      <y-m>-0.4040</y-m>
+      <z-m>0.0370</z-m>
+    </offsets>
+    <alignment>center-center</alignment>
+    <axis-alignment>yz-plane</axis-alignment>
+    <type type="string">literal</type>
+    <text type="string">LAND</text>
+    <font>Helvetica.txf</font>
+    <character-size>0.0042</character-size>
+    <character-aspect-ratio type="double">1.0</character-aspect-ratio>
+    <font-resolution>
+      <width type="int">32</width>
+      <height type="int">32</height>
+    </font-resolution>
+  </text>
+  <text>
+    <name>lbl_gear_ind</name>
+    <offsets>
+      <x-m>0.0887</x-m>
+      <y-m>-0.4515</y-m>
+      <z-m>-0.0890</z-m>
+    </offsets>
+    <alignment>center-center</alignment>
+    <axis-alignment>yz-plane</axis-alignment>
+    <type type="string">literal</type>
+    <text type="string">GEAR</text>
+    <font>Helvetica.txf</font>
+    <character-size>0.0032</character-size>
+    <character-aspect-ratio type="double">1.0</character-aspect-ratio>
+    <font-resolution>
+      <width type="int">32</width>
+      <height type="int">32</height>
+    </font-resolution>
+  </text>
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_tub</inherits-from>
+    <object-name>lbl_master_arm</object-name>
+    <object-name>lbl_right_batt</object-name>
+    <object-name>lbl_auto_rec</object-name>
+    <object-name>lbl_jettison</object-name>
+    <object-name>lbl_left_stovl</object-name>
+    <object-name>lbl_left_hover</object-name>
+    <object-name>lbl_gear_ind</object-name>
+  </effect>
+  <animation>
+    <type>material</type>
+    <object-name>lbl_master_arm</object-name>
+    <object-name>lbl_right_batt</object-name>
+    <object-name>lbl_auto_rec</object-name>
+    <object-name>lbl_jettison</object-name>
+    <object-name>lbl_left_stovl</object-name>
+    <object-name>lbl_left_hover</object-name>
+    <object-name>lbl_gear_ind</object-name>
+    <ambient><red>0.72</red><green>0.74</green><blue>0.76</blue></ambient>
+    <diffuse><red>0.82</red><green>0.84</green><blue>0.86</blue></diffuse>
+    <emission>
+      <red>0.42</red><green>0.54</green><blue>0.46</blue>
+      <factor-prop>/controls/electric/battery-switch</factor-prop>
+    </emission>
   </animation>
 
 </PropertyList>
-
-
-

@@ -2,7 +2,7 @@
 <PropertyList>
   <path>Engine.ac</path>
 
-  <!-- 16 Parçalı Hareketli Dış & İç Nozul Yaprakları: Kuyruk ucunda (x=5.65, gövde dudağından dışarı) -->
+  <!-- Nozzle at the tail (x=5.65, just behind the fuselage lip): 16 moving outer and inner petals -->
   <model>
     <name>NozzleAssembly</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle.xml</path>
@@ -25,7 +25,7 @@
     </condition>
   </animation>
 
-  <!-- Dış motor kovanını (engine) genişlet: Alt ve yan boşlukları gövde içine gömerek tamamen kapatır -->
+  <!-- Engine casing scaled up into the fuselage to close the gaps below and beside it -->
   <animation>
     <type>scale</type>
     <object-name>engine</object-name>
@@ -35,7 +35,7 @@
     <z-offset>1.19</z-offset>
   </animation>
 
-  <!-- ReheatL iç tünelini x=4.24'ten nozul köküne (x=5.65) kadar kesintisiz uzat; ~0.03 m binme payı -->
+  <!-- Inner duct (ReheatL) stretched from x=4.24 to the nozzle root at x=5.65, with about 0.03 m overlap -->
   <animation>
     <type>scale</type>
     <object-name>ReheatL</object-name>
@@ -45,7 +45,7 @@
     <z-offset>1.10</z-offset>
   </animation>
 
-  <!-- NozzleCavity: yüzeye değil, x=4.20'ye çekilmiş koyu arka perde; kasa-nozul aralığındaki boşlukları da kapatır -->
+  <!-- NozzleCavity: dark back wall moved to x=4.20; also closes the gap between casing and nozzle -->
   <animation>
     <type>translate</type>
     <object-name>NozzleCavity</object-name>
@@ -71,7 +71,7 @@
     <emission><red>0</red><green>0</green><blue>0</blue></emission>
   </animation>
 
-  <!-- Flameholder Izgarası (seyrek kaburgalı): x~4.92'de, tüpün çapına kadar büyütülmüş -->
+  <!-- Flame holder grid at x=4.92, scaled to the diameter of the duct -->
   <animation>
     <type>translate</type>
     <object-name>exhaustGrid</object-name>
@@ -88,7 +88,7 @@
     <z-offset>1.90</z-offset>
   </animation>
 
-  <!-- Türbin Fanı (dolu disk): x~4.40'a, grid'in arkasına; tüpü duvardan duvara dolduran koyu arka yüz -->
+  <!-- Turbine fan (solid disc) at x=4.40 behind the grid; dark end wall of the duct -->
   <animation>
     <type>translate</type>
     <object-name>exhaustFan</object-name>
@@ -119,9 +119,9 @@
     <object-name>engine</object-name>
   </effect>
 
-  <!-- exhaustFan/exhaustGrid bewusst OHNE f35_nozzle-Effekt: die Cubemap-Reflexion (metallic 0.9) ließ sie wie einen glänzenden Deckel wirken -->
+  <!-- exhaustFan and exhaustGrid do not use f35_nozzle: its reflection makes them look like a shiny lid -->
 
-  <!-- Fan: koyu, mat çelik (parlak metal kapak gibi görünmesin); AB'de sıcak parlama -->
+  <!-- Fan: dark matt steel, glows with the afterburner -->
   <animation>
     <type>material</type>
     <object-name>exhaustFan</object-name>
@@ -149,7 +149,7 @@
     </emission>
   </animation>
 
-  <!-- Grid (flameholder): alevin tutunduğu yer, en sıcak nokta -->
+  <!-- Grid (flame holder): hottest point of the flame -->
   <animation>
     <type>material</type>
     <object-name>exhaustGrid</object-name>
@@ -177,7 +177,7 @@
     </emission>
   </animation>
 
-  <!-- Afterburner Liner (ReheatL): Liveries/Engine.png nervürlü dokusuyla iç tünel -->
+  <!-- Afterburner liner (ReheatL): ribbed duct, texture Liveries/Engine.png -->
   <animation>
     <type>material</type>
     <object-name>ReheatL</object-name>
@@ -192,7 +192,7 @@
     </emission>
   </animation>
 
-  <!-- ReheatL parlaması: yalnızca afterburner aktifken (reheat-glow > 0.05) -->
+  <!-- ReheatL glow: only with the afterburner lit (reheat-glow > 0.05) -->
   <animation>
     <type>material</type>
     <object-name>ReheatL</object-name>
@@ -230,11 +230,11 @@
     <object-name>plume</object-name>
     <object-name>plumeCore</object-name>
     <object-name>NozzleAssembly</object-name>
-    <property>/controls/engines/engine/mixture</property>
+    <!-- The angle the flight model really uses (rad) -->
+    <property>/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad</property>
     <interpolation>
-      <entry><ind>0.0</ind><dep>95</dep></entry>
-      <entry><ind>0.5</ind><dep>0</dep></entry>
-      <entry><ind>1.0</ind><dep>0</dep></entry>
+      <entry><ind>0.0</ind><dep>0</dep></entry>
+      <entry><ind>1.6581</ind><dep>95</dep></entry>
     </interpolation>
     <center><x-m>5.55</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
     <axis><x>0</x><y>1</y><z>0</z></axis>

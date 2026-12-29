@@ -15,7 +15,7 @@
 		<specular><red>0.025</red><green>0.025</green><blue>0.025</blue></specular>
 	</animation>
 
-<!-- Landing Gear Visibility (hide ONLY after doors are 100% shut at <0.01, or if collapsed in crash) -->
+<!-- Landing Gear Visibility (hidden once the doors are shut, below 0.01, or after a gear collapse) -->
 
 	<animation>
 		<type>select</type>
@@ -70,7 +70,7 @@
 		</condition>
 	</animation>
 
-<!-- Authentic F-35B Nose Gear: Forward-retracting into nose bay (1.00->0.26, doors close 0.24->0.04) -->
+<!-- Nose gear: retracts forward into nose bay (1.00->0.26, doors close 0.24->0.04) -->
 
 	<animation>
 		<type>translate</type>
@@ -117,7 +117,7 @@
 		<axis><x>0</x><y>0</y><z>1</z></axis>
 	</animation>
 
-<!-- Left Main Gear: Forward-retracting deep inside doorB1L/doorB2L bay (Y=[-1.72,-1.49], Z=[-0.32,+0.47], 100% hidden behind doors by 0.30) -->
+<!-- Left Main Gear: retracts forward into the doorB1L/doorB2L bay (Y=[-1.72,-1.49], Z=[-0.32,+0.47], out of sight behind the doors by 0.30) -->
 
 	<animation>
 		<type>translate</type>
@@ -186,7 +186,7 @@
 		<axis><x>0</x><y>0.18</y><z>0.00</z></axis>
 	</animation>
 
-<!-- Right Main Gear: Forward-retracting deep inside doorB1R/doorB2R bay (Y=[+1.49,+1.72], Z=[-0.32,+0.47], 100% hidden behind doors by 0.30) -->
+<!-- Right Main Gear: retracts forward into the doorB1R/doorB2R bay (Y=[+1.49,+1.72], Z=[-0.32,+0.47], out of sight behind the doors by 0.30) -->
 
 	<animation>
 		<type>translate</type>
@@ -261,8 +261,8 @@
 		<type>rotate</type>
 		<object-name>wheel.F</object-name>
 		<object-name>gear1.F</object-name>
-		<property>gear/gear[0]/caster-angle-deg[0]</property>
-		<factor>-1</factor>
+		<property>fdm/jsbsim/fcs/nose-wheel-deg</property>
+		<factor>1</factor>
 		<offset-deg>0</offset-deg>
 		<axis>
 			<x1-m>-3.74</x1-m>

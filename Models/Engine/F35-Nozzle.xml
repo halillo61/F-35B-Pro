@@ -2,7 +2,7 @@
 <PropertyList>
   <path>F35-Nozzle-Collar.ac</path>
 
-  <!-- 60-Tooth Micro-Serrated Dark RAM Shroud Collar -->
+  <!-- Dark collar with 60 teeth -->
   <effect>
     <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
     <parameters>
@@ -22,7 +22,7 @@
     <shininess>12</shininess>
   </animation>
 
-  <!-- 15 Pratt & Whitney F135 Sawtooth Stealth Nozzle Sectors (24.0 deg pitch) -->
+  <!-- 15 nozzle sectors, 24 degrees each -->
   <model>
     <name>sector_01</name>
     <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle-Sector.xml</path>

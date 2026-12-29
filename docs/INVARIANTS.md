@@ -1,0 +1,125 @@
+# F-35B Pro: behaviour that must not change by accident
+
+Read this before changing the aircraft, and run `python3 scripts/check_invariants.py` before and after every change. It takes under a second and does not start FlightGear.
+
+- If you change something listed here on purpose, update this file and the check together. Do not loosen a check just to make it pass.
+- The script only sees static rules. Flight behaviour and looks have to be checked in the simulator.
+- **[C]** marks rules, or their main values, that the script checks.
+
+## 1. Start-up, electrics and fuel (`Nasal/systems/electrical_fuel.nas`)
+- **Cold and dark:** the aircraft starts with everything off. `}` = `power_up_electrical()`, `s` = `start_engine()`, `{` = `PCD._request_shutdown()` **[C]**. `{` works at once on the ground below 30 kt, otherwise it wants a second press within 3 s.
+- **Stages (`/systems/f35/startup-stage`):** 0 off, 1 built-in test, 2 ready, 3 cranking, 4 engine ready, 5 flight.
+- **Only `engine[0]` is used.** `quickstart()` keeps its name because the Autoflight add-on calls it; it runs `exit_to_ctol()` and `autostart()`.
+- **Fuel dump [C]:**
+  - Highest hover weight: `39500 lb * fcs/stovl-density-ratio` (`hover_max_lbs()`).
+  - The target is 300 lb below that, the rate 400 lb/s, and 1500 lb always stay on board. The flow is shared between the four tanks in proportion to their contents.
+  - It stops at the target. The last step is not shortened: JSBSim ignores very small tank changes and the valve would stay open.
+- **If the hover is out of reach** even at the reserve, nothing is dumped and `NO HOVER AT THIS ALT/LOAD` appears **[C]**.
+- **`stop_fuel_dump()` is the only way to stop.** It closes the valve and clears a pending hover entry **[C]**. Do not write to `dump-valve` from elsewhere.
+- **Published properties (`/f35/fuel/`):** `hover-max-lbs`, `hover-target-lbs`, `dump-remaining-lbs`, `dump-progress`, `auto-stovl`, `dump-status` (empty, `ACTIVE`, `READY`, `RESERVE`, `NOHOVER`).
+- **Messages:** no `screen.log` in `electrical_fuel.nas`, `stovl.nas`, `pcd.nas`, `hmds.nas`, `eodas.nas`, `hmds_visor.nas` **[C]**. Warnings go through `ICAWS`, short notes through `notice()`. Its window sits 120 px below the top so that the Autoflight strip (`y = 30..62`) stays free **[C]**.
+
+## 2. STOVL, hover and vertical landing (`Systems/stovl.xml`, `Nasal/systems/stovl.nas`)
+### Keys [C]
+| Key | Function | Behaviour |
+|---|---|---|
+| `f` | `toggle_stovl()` | STOVL, trim throttle and hover. Dumps fuel first if too heavy, then enters by itself. Pressed again: cancels the dump, leaves the hover, or returns to it during the transition |
+| `d` | `toggle_land_here()` | Lands here from the hover; pressed again, returns to the hover. Outside the hover it enters the hover first |
+| `Shift+D` | `toggle_vl_sites()` | Landing sites within 5 NM |
+| `Ctrl+F` | `toggle_fuel_dump()` | Manual fuel dump |
+
+### Speed limits [C]
+- **250 kt:** STOVL entry (`STOVL_MAX_KIAS`). A pending automatic entry is also cancelled above it.
+- **255 kt:** automatic return to CTOL. `stovl.nas` (`STOVL_MAX_KIAS + 5`) and `stovl.xml` (`fcs/stovl-allowed`) must agree.
+- **180 kt:** start of a landing (`LAND_MAX_KIAS`). Lower on purpose, because the descent starts only after the aircraft has slowed down.
+
+### Entering and leaving the hover
+- Order in `enter_hover()`: speed, engine, weight, `release_autopilot()`, `set_hover_throttle()`, then the STOVL and hover commands.
+- **The autopilot locks** (`speed`, `altitude`, `heading`) are released on entry **[C]**. Otherwise the autothrottle writes to the same lever.
+- **In the hover the throttle commands vertical speed, not thrust [C].** Centre (0.44 to 0.56) holds altitude, full is +12 ft/s, idle is -10 ft/s. `fcs/hover-trim-thr` finds the thrust for the weight, so the lever feels the same at any load.
+- **Pedals [C]:** right pedal turns the nose right. FlightGear passes the pedals to JSBSim with the sign flipped, so `fcs/hover-rud-dz` negates its input.
+- **Taxiing [C]:** with the main wheels on the ground the yaw rate and side acceleration feedback to the rudders is off below 50 kt and complete from 80 kt (`fcs/fly-by-wire/yaw/damper-gain-raw`). Otherwise the rudders shake.
+- **Nose wheel [C]:** the model turns with the real steering angle (`fcs/nose-wheel-deg`), not with `caster-angle-deg`, which stays 0 here. It is centred with the wheel off the ground.
+- **Near the ground** the descent is limited by `fcs/hover-sink-limit-fps` (2 ft/s at touchdown). The hover law runs until both main wheels are down (`fcs/hover-landed`) and is not released at some height above the ground **[C]**.
+- **Hardware throttle:** the lever is set to 0.5 on entry. If a joystick then reports its old position, `fcs/hover-lever-hold` holds altitude until the lever has passed the centre (`ALT HOLD - CENTER THROTTLE`).
+- **Leaving in the air [C]:** lift is not cut at once. `fcs/stovl-out-cmd` turns the nozzle back gradually, the aircraft climbs slightly and accelerates, and STOVL ends at 185 kt (`OUT_END_KIAS`). The pitch target (`fcs/stovl-out-theta-deg`) stays until the lift has faded.
+- **On the ground** the throttle goes to idle and the aircraft does not lift off by itself. It takes off above 0.58, also after an automatic landing. Touchdown does not clear the hover command; `fcs/hover-landed` removes the lift.
+- The hover is cancelled by `f`, `Ctrl+F`, more than 250 kt, or an engine stop.
+
+### Flight model (`Systems/stovl.xml`)
+- **`fcs/stovl-power-norm`** is 1.0 with the engine running and N1 at 42 or more, 0 when stopped **[C]**. No ramp above idle: the thrust already comes from the engine (`fcs/stovl-gross-lbs`).
+- **`fcs/stovl-density-ratio`** = `atmosphere/rho-slugs_ft3 / 0.0023769` and is part of `hover-trim-thr` **[C]**. JSBSim has no `atmosphere/density-ratio`.
+- **Speed targets [C]:** -30 to 55 ft/s fore and aft, ±35 ft/s sideways.
+- **Nozzle:** 0 to 95° (1.6581 rad). In the hover it tilts back up to 0.35 rad (`fcs/hover-tilt-limit-rad`) and forward only 5°. The rest of the braking comes from raising the nose (`fcs/hover-brake-pitch-deg`, up to 7° above 80 ft). If the aircraft sinks at full thrust, the tilt is reduced to 0.05 rad.
+- **Thrust budget [C]:** 40,500 lb (Lockheed Martin product card), all from the one engine: lift fan 20,250, rear nozzle 16,960, roll posts 2 × 1,645. The split between fan and nozzle follows from the moment balance. The forces act where the parts sit on the 3D model (fan `x 212.1`, nozzle `x 547.4`, roll posts `x 408.9, y ±107.1 in`). No lift is added that does not come from the engine.
+- **Fan power is taken from the jet** (`fcs/stovl-nozzle-sched`). Pitch control moves thrust one for one between fan and nozzle (`fcs/stovl-shift-lbs`); the total does not grow. Yaw comes from swivelling the nozzle (±12.25°), not from a separate force. The roll posts do not change the total either.
+- **Tail and jets are one control law.** While the hover law is active `fcs/stovl-tail-deg` drives the tail; the FLCS integrator follows it (`stovl-tail-track`) and takes over without a jump. Do not multiply the tail command by `stovl-blend`: the nose pitches up to 60° on the way out.
+- The hover limit of 39,500 lb leaves 2.5% for control and differs from 40,500 lb on purpose.
+
+## 3. Displays (`Nasal/displays/`, `Models/Instruments/PCD/pcd_3d.xml`, `Models/Cockpit.xml`)
+- **PCD bottom keys [C: labels and `btn_N` to `PCD.press_key(N)`]:**
+
+| Page | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| Flight | `DUMP` | `LAND HERE` | `START` | `STOVL/HVR` | `VL SITES` | `ARM` | `BAY` | `HMDS` |
+| Engine off, starting | `BATT` | `IPP` | same | same | same | same | same | same |
+| VL SITES | `BACK` | `STOVL/HVR` | `LAND HERE` | `NEAR 5NM` | `PREV` | `NEXT` | `GO LAND` | `ROUTE WP` / `ABORT` |
+
+- The same label calls the same function on every page (`STOVL/HVR` = `f`, `LAND HERE` = `d`).
+- **`HMDS` = `EODAS.cycle_hud()` [C]:** canopy HUD (green), helmet display with EO-DAS (cyan), off (dim). `h` still switches the canopy HUD.
+- **Left panel [C]:** `sw_left_stovl` = `f`, `sw_left_hover` = `d`, `sw_jettison` = `Ctrl+F`.
+- **Contour map [C]:** fills the whole left half without a ring. The grid is fixed to the ground and one step runs per tick; lines are drawn on a hidden layer and swapped in when complete. Outside the loaded scenery, and above 20 NM range, the elevation comes from `elevation-5min.dat` (2160 × 4320 bytes, `tools/terrain/make_elevation.py`). A map point and a symbol at the same place must coincide (`_move_topo`, `_project_tsd`).
+- **Fuel dump box:** `AUTO-DUMP -> STOVL` or `FUEL DUMP ACTIVE` with fuel, weight, target, remainder and percentage; the HUD status line gives the short form. The old `DUMP [Ctrl+F]` prompt stays removed **[C]**.
+- **Stencil labels [C]:** `lbl_master_arm`, `lbl_right_batt`, `lbl_auto_rec`, `lbl_jettison`, `lbl_left_stovl`, `lbl_left_hover`, `lbl_gear_ind`.
+- **Canopy modes (`/f35/canopy-tint-mode`) [C]:** 0 clear (default), 1 tinted, 2 night vision. From inside, the canopy is visible only in 1; the ALS night filter runs only in 2.
+- **`f35_cockpit_unfiltered.eff`:** `use_filtering`, `use_night_vision` and `use_IR_vision` stay `false` **[C]**, so the night filter does not touch the cockpit. This includes the gear handle, the pedals and the outer shell (`case` in `F-35B.xml`): with the filter on they glow bright orange under the cockpit lights. New cockpit objects must be added to the effect lists in `Cockpit.xml` or `pcd_3d.xml`.
+
+### EO-DAS and helmet display (`eodas.nas`, `hmds_visor.nas`)
+- **Optional:** `/f35/hmds/das-active` and `ir-mode` default to `false`, all `alpha-*` to 1.0 **[C]**. With EO-DAS off nothing looks different.
+- **Keys [C]:** `Shift+L` = `EODAS.toggle()`, `Shift+R` = `EODAS.toggle_ir()`.
+- **Look direction:** looking down (-20° to -35°) or to the side and back (8° to 32°) fades tub, seat, centre console and side panels to 0.06. `hide-airframe` is 1 at every angle while EO-DAS is on in the cockpit view **[C]**; tied to the angle, parts would pop out of sight. The path is relative, so multiplayer aircraft are not affected.
+- **Approach:** below 180 kt in the air with more than 6° AoA or the gear down, the PCD goes to 0.45 and the tub to 0.30 whatever the look direction. On the ground only when looking down. PCD screen, frame, keys and hood follow `alpha-panel`, the other PCD parts follow the tub.
+- **Return:** switching EO-DAS off or leaving the cockpit view sets all three opacities to 1.0 at once.
+- **Fading is done in the effects, not with `alpha-prop` [C: effect assignments].** `alpha-prop` flattens objects with several materials to one colour, and `model-combined` disables transparency. The effects are `f35_das_*.eff`.
+- **Write opacities only when they change** (`_das_set`). Writing the same value already invalidates the technique and the object stays opaque.
+- **No `canvas.Window` for the helmet display [C].** FlightGear 2024.1 blocks clicks under the window even with `capture-events = 0`. The symbols go straight onto `canvas.getDesktop()`.
+- **One set of symbols:** the helmet display uses `HMDS._build_hud()` and `_draw()` and thins them out with `_restyle()`. Add new symbols in `hmds.nas` only.
+- **Bottom rows of the canopy HUD [C]:** they stay above `y = 780`, because the hood covers the lower part of the glass. The helmet display keeps its own positions.
+- **Two depths:** horizon, pitch ladder, nose marker, flight path and target are fixed to the world (`_place()`, every frame). Numbers move with the head. Size: `/f35/hmds/visor-scale` (0.66).
+- **Layout [C]:** numbers stay above the edge over the PCD. When zoomed out `_set_lift()` raises them by up to `VISOR_LIFT_MAX`; the scale stays. `_limit_fpm()` keeps the flight path marker inside `VISOR_BOX` and draws it dashed at the limit.
+- **Colour:** with `ir-mode` on, both displays are amber, otherwise both are teal, by day and night (`_hmds_colors`) **[C]**. By day the canopy HUD draws a dark offset copy behind its symbols (`HMDS.shade`), the helmet display always. `ir-mode` switches on when the sun angle passes 1.38 rad and off by day; `Shift+R` holds until the next change.
+
+### Cockpit night lighting (`cockpit_lights.nas`, `Models/Lights/cockpit_lights.xml`)
+- Five amber point lights, brightness `/f35/lighting/cockpit-norm`. `Shift+K` = `COCKPIT_LIGHTS.cycle()`: automatic (default, 0.60 at night), off, dim, bright **[C]**. Off below 18 V.
+- The `dim-factor` path is relative **[C]**, so the lamps of multiplayer aircraft stay dark.
+
+## 4. Models and materials (`Models/`)
+- **AC3D files [C]:** in `Cockpit.ac`, `Gear.ac` and `pcd_3d.ac` the object count matches the sum of `kids`, and material and vertex indices are valid.
+- **Object names [C]:** animations, effects and click actions refer to objects by name. A renamed object loses them without an error. Adding objects is fine.
+- **Pivots (`Cockpit.xml`) [C]:** `stick` `(-5.10, 0.46, 0.40)`, `handle` `(-5.44, -0.43, 0.63)`. `throttle` does not rotate; it slides 0.22 m forward on a rail.
+- **PCD position:** `x-m = -5.525`, `y-m = -0.0087` (aligned with the tub, **[C]**), `z-m = 0.715`, `pitch = -17°`.
+- **PCD frame [C]:** `pcd_bezel_left` and `pcd_bezel_right` exist together and are symmetric about `Z = 0` (`|Z| = 0.305..0.380`).
+- **PCD screen [C]:** `pcd_screen` is 600 × 225 mm, the same 8:3 as the image. The texture is 2048 × 768, the drawing units stay 1024 × 384.
+- **PCD hood [C]:** `glare_top` is a single open sheet from the top of the screen to the cockpit edge and uses only `f35_das_panel`. `pcd_bezel_top` does not rise behind it (limit 0.13 m). A second layer would darken the outside view in EO-DAS.
+- **PCD close look (`pcd_view.nas`) [C]:** `y` = `PCD_VIEW.toggle()`. It adds its eye offset as a difference only, because `damage_g.nas` uses the same values.
+- **Screen brightness [C]:** `pcd_screen` = `/f35/lighting/pcd-norm`, `sfd_screen` = `/f35/lighting/sfd-norm` (battery times knob), default 1.0.
+- **Side consoles [C]:** `console_panel_L` and `console_panel_R` sit outside the throttle and stick, `|Z_ac| = 0.515..0.615`. In AC axes `+Z` is left (FlightGear `-y`).
+- **Gear lever:** `controls.gearDown(-1)` is refused with weight on the wheels (`electrical_fuel.nas`). Retracting the gear on the ground can crash JSBSim.
+- **Cockpit textures [C]:** `Models/Cockpit/ck_tub.png`, `ck_seat.png`, `ck_ctl.png` and `Instruments/PCD/ck_pnl.png` contain colour, wear and shading; the materials are white. A `material` animation on these objects darkens them. Sizes must be powers of two.
+- **`panel_legends`** (in both models) is the panel lettering at night, drawn only when `f35/lighting/cockpit-norm > 0.01` **[C]**. The path is relative.
+- **Cockpit generator (`tools/cockpit/`):** `Cockpit.ac`, `pcd_3d.ac` and `ck_*.png` are generated by `build.sh`. Manual edits are lost with the next run.
+- **Clickable controls [C]:** the parts between `BEGIN/END generated controls` in `Cockpit.xml` and `pcd_3d.xml` are written by `genxml.py`, which holds the table of actions and tooltips. The logic is in `cockpit_switches.nas` (`CKPT`). Every generated `pick` object must exist in the model and have a tooltip.
+- **Cockpit walls:** side walls, floor and front wall belong to the object `cockpit` and cover the inside of the fuselage. They must stay inside `case` and `arch`, or the outside paint shows through.
+- **The old `panel` object** stays in the file but is hidden in `Cockpit.xml`, so that it does not flicker against the PCD.
+- **Canopy [C]:**
+  - An object in `F-35B.xml` has only one `<effect>`. SimGear keeps the first one and ignores a `<condition>` inside `<effect>`.
+  - `canopy` uses `f35_canopy_glass`. `rendering-hint = transparent`, `transparent = true` and `DepthSortedBin` are required, otherwise `model-combined` draws the glass opaque.
+  - `ac3dmat4`: `emis 0 0 0` and `0 < trans < 1`. `rgb` tints the reflection; making it darker removes the reflection. `eots` uses this material too.
+  - Opacity is 0.72 from outside and 0.20 from inside (tinted). If `trans` of `ac3dmat4` changes, the `offset` in `F-35B.xml` has to change with it.
+
+## 5. Known limits
+- **Autoflight add-on:** while `autoland` or `autotaxi` runs, the add-on writes to the throttle itself. `release_autopilot()` releases only the stock autopilot locks, so switch the add-on off before entering the hover.
+- **`f` on the ground when too heavy** dumps the fuel on the ground and then switches to STOVL. Press `f` again to cancel.
+- **High altitude:** with the default load there is no hover above about 3,700 ft, even at reserve fuel.
+- **`screen.log`** is still used in `damage_g.nas`, `weapons.nas`, `apg81.nas` and `qa_bench.nas`.
+- **Harmless log line:** `Cannot add listener to tied property .../replay-state` comes from FlightGear's own `view.nas`.

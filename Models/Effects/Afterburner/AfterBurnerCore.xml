@@ -13,7 +13,7 @@
     <object-name>Bounding_box</object-name>
   </animation>
 
-  <!-- Nur bei aktivem Nachbrenner sichtbar (wie AfterBurner.xml) -->
+  <!-- Visible only with the afterburner lit, like AfterBurner.xml -->
   <animation>
     <type>select</type>
     <object-name>Bounding_box</object-name>

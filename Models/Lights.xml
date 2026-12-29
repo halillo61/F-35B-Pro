@@ -6,6 +6,7 @@
 	<model>
 		<name>greenlight</name>
 		<path>Aircraft/F-35B-Pro/Models/Lights/GreenLight.xml</path>
+		<condition><not><property>f35/hmds/hide-airframe</property></not></condition>
 		<offsets>
 			<x-m> 2.87 </x-m>
 			<y-m> 5.52 </y-m>
@@ -16,6 +17,7 @@
 	<model>
 		<name>redlight</name>
 		<path>Aircraft/F-35B-Pro/Models/Lights/RedLight.xml</path>
+		<condition><not><property>f35/hmds/hide-airframe</property></not></condition>
 		<offsets>
 			<x-m> 2.87 </x-m>
 			<y-m>-5.52 </y-m>
@@ -71,6 +73,7 @@
 		<nopreview/>
 		<condition>
 			<and>
+				<property>controls/lighting/landing-lights</property>
 				<greater-than>
 					<property>/systems/electrical/outputs/main-bus-v</property>
 					<value>18.0</value>
@@ -182,9 +185,10 @@
 		</condition>
 	</animation>
 
-	<!-- F-35B Green Electroluminescent Formation "Slime Lights" -->
+	<!-- Green formation lights -->
 	<model>
 		<path>Aircraft/F-35B-Pro/Models/Lights/slime_lights.xml</path>
+		<condition><not><property>f35/hmds/hide-airframe</property></not></condition>
 		<offsets><x-m>0</x-m><y-m>0</y-m><z-m>0</z-m></offsets>
 	</model>
 

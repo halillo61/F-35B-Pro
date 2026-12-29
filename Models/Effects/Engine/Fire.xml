@@ -50,7 +50,7 @@
     <program><fluid>air</fluid><gravity type="bool">false</gravity><wind type="bool">true</wind></program>
   </particlesystem>
 
-  <!-- Layer 2: Flying Glowing Crash Sparks & Embers (1.8s burst) -->
+  <!-- Layer 2: Crash sparks and embers (1.8s burst) -->
   <particlesystem>
     <name>CrashSparks</name>
     <texture>../smoke.png</texture>
