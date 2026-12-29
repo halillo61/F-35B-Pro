@@ -33,5 +33,5 @@ All of them are GPL and part of FGAddon. Author lists are copied from the aircra
 | `Systems/f35-wingflexer*.xml` | FlightGear Wingflexer, as set up for the F-16 |
 | `Models/Effects/lightsR/`: landing, taxi, plate and interior lights | DR400-jsbSim by PAF team, April 2012, http://equipe-flightgear.forumactif.com |
 | `Models/Effects/lightsR/`: navigation, tail and panel lights | Tecnam P92 Echo: Clément de l'Hamaide, January 2012 |
-| `Nasal/displays/elevation-5min.dat` | Averaged from NOAA ETOPO1 (public domain) with `tools/terrain/make_elevation.py` |
+| `Data/elevation-5min.dat` | Averaged from NOAA ETOPO1 (public domain) with `tools/terrain/make_elevation.py` |
 | `Models/Lights/light-cone.xml` | FlightGear F-106 (`106-dart`), already part of the original F-35B package |

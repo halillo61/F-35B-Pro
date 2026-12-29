@@ -512,7 +512,7 @@ var PCD = {
 
     # World elevation in 5 arc-minute cells for everything outside the loaded scenery (tools/terrain/make_elevation.py)
     _load_elevation: func() {
-        var file = getprop("/sim/aircraft-dir") ~ "/Nasal/displays/elevation-5min.dat";
+        var file = getprop("/sim/aircraft-dir") ~ "/Data/elevation-5min.dat";
         if (io.stat(file) == nil) return;
         var n = 2160 * 4320;
         var buf = bits.buf(n);

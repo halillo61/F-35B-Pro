@@ -371,7 +371,7 @@ def check_rudder_and_rows() -> None:
 
 def check_contour_map() -> None:
     pcd = (ROOT / "Nasal/displays/pcd.nas").read_text()
-    table = ROOT / "Nasal/displays/elevation-5min.dat"
+    table = ROOT / "Data/elevation-5min.dat"
     check(table.is_file() and table.stat().st_size == 2160 * 4320, "elevation-5min.dat must hold 2160 x 4320 bytes")
     check("_coarse_elev" in pcd and "tsd_rose" not in pcd, "pcd.nas: contour map without a ring, coarse elevation outside the scenery")
 

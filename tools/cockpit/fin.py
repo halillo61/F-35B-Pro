@@ -15,7 +15,7 @@ for tx in ('tub','seat','ctl','pnl'):
     ix=nd.distance_transform_edt(~cov,return_distances=False,return_indices=True); c=c[ix[0],ix[1]]; del ix
     ao=np.asarray(Image.fromarray(ao).resize((n,n),Image.BICUBIC)).clip(0,1)
     c=c*(1.30*(.34+.66*ao**1.1))[...,None]; c=np.where(c<=.0031308,c*12.92,1.055*np.maximum(c,1e-6)**(1/2.4)-.055)
-    im=Image.fromarray(np.uint8((c[::-1]*255+.5).clip(0,255))); p=R+('Models/Instruments/PCD/' if tx=='pnl' else 'Models/Cockpit/')+'ck_%s.png'%tx; im.save(p,optimize=False,compress_level=6); print(p,im.size,os.path.getsize(p)//1024,'KB')
+    im=Image.fromarray(np.uint8((c[::-1]*255+.5).clip(0,255))); im=im.resize((im.width//2,im.height//2),Image.LANCZOS); p=R+('Models/Instruments/PCD/' if tx=='pnl' else 'Models/Cockpit/')+'ck_%s.png'%tx; im.save(p,optimize=False,compress_level=6); print(p,im.size,os.path.getsize(p)//1024,'KB')
 # night legends: one overlay object per file, lit by the cockpit lighting level
 K=3.0; N=2048
 for fk,isP,tn in (('C',False,'Cockpit/ck_legends.png'),('P',True,'ck_legends.png')):

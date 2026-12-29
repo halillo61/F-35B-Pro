@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds Nasal/displays/elevation-5min.dat, the coarse world elevation used by the PCD map beyond the loaded scenery.
+"""Builds Data/elevation-5min.dat, the coarse world elevation used by the PCD map beyond the loaded scenery.
 
 Source: NOAA ETOPO1, ice surface, cell registered (public domain)
 https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO1/data/ice_surface/cell_registered/binary/etopo1_ice_c_i2.zip
@@ -15,7 +15,7 @@ import zipfile
 
 import numpy as np
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Nasal/displays/elevation-5min.dat")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Data/elevation-5min.dat")
 
 with zipfile.ZipFile(sys.argv[1]) as f:
     raw = f.read(next(n for n in f.namelist() if n.endswith(".bin")))
