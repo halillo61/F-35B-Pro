@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!-- Written by tools/engine/build_engine.py: change it there -->
+<PropertyList>
+  <path>F35-Swivel-C.ac</path>
+
+  <model>
+    <name>NozzleAssembly</name>
+    <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle.xml</path>
+    <offsets><x-m>5.65</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
+  </model>
+  <model>
+    <name>plume</name>
+    <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurner.xml</path>
+    <offsets><x-m>6.15</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
+  </model>
+  <model>
+    <name>plumeCore</name>
+    <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurnerCore.xml</path>
+    <offsets><x-m>4.92</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
+  </model>
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
+    <parameters>
+      <metallic type="float">0.65</metallic>
+      <ambient-factor type="float">0.30</ambient-factor>
+      <reflection-enabled type="int">1</reflection-enabled>
+    </parameters>
+    <object-name>DuctC</object-name>
+    <object-name>SwivelStruts</object-name>
+    <object-name>SwivelLines</object-name>
+  </effect>
+  <animation>
+    <type>material</type>
+    <object-name>ReheatLC</object-name>
+    <condition>
+      <greater-than>
+        <property>/f35/engine/reheat-glow</property>
+        <value>0.05</value>
+      </greater-than>
+    </condition>
+    <emission>
+      <red>0.60</red>
+      <green>0.27</green>
+      <blue>0.07</blue>
+      <factor-prop>/f35/engine/reheat-glow</factor-prop>
+    </emission>
+  </animation>
+</PropertyList>

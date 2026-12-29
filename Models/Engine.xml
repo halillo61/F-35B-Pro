@@ -1,116 +1,67 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <path>Engine.ac</path>
+  <!-- F135 exhaust section. Geometry, texture and bearing tables: tools/engine/build_engine.py -->
+  <path>Engine/F35-Engine-Core.ac</path>
 
-  <!-- Nozzle at the tail (x=5.65, just behind the fuselage lip): 16 moving outer and inner petals -->
+  <!-- Three bearing swivel duct: part 1 carries part 2, part 2 carries part 3 with the nozzle and the flame -->
   <model>
-    <name>NozzleAssembly</name>
-    <path>Aircraft/F-35B-Pro/Models/Engine/F35-Nozzle.xml</path>
-    <offsets><x-m>5.65</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
+    <name>SwivelA</name>
+    <path>Aircraft/F-35B-Pro/Models/Engine/F35-Swivel-A.xml</path>
   </model>
 
-  <!-- 3BSM 95-deg Curved STOVL Elbow: hidden in CTOL, seals fuselage cowling to NozzleAssembly in STOVL -->
-  <model>
-    <name>STOVLElbowModel</name>
-    <path>Aircraft/F-35B-Pro/Models/Engine/F35-STOVL-Elbow.xml</path>
-    <offsets><x-m>5.55</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
-  </model>
-
-  <!-- Legacy NozzlePlug hidden (replaced by F35-STOVL-Elbow.ac) -->
+  <!-- Bearing 1: keeps the jet in the middle while parts 2 and 3 turn -->
   <animation>
-    <type>select</type>
-    <object-name>NozzlePlug</object-name>
-    <condition>
-      <false/>
-    </condition>
+    <type>rotate</type>
+    <object-name>SwivelA</object-name>
+    <property>/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad</property>
+    <interpolation>
+      <entry><ind>0.0000</ind><dep>90.00</dep></entry>
+      <entry><ind>0.0524</ind><dep>88.30</dep></entry>
+      <entry><ind>0.1047</ind><dep>86.59</dep></entry>
+      <entry><ind>0.1745</ind><dep>84.31</dep></entry>
+      <entry><ind>0.2618</ind><dep>81.43</dep></entry>
+      <entry><ind>0.3491</ind><dep>78.53</dep></entry>
+      <entry><ind>0.4363</ind><dep>75.59</dep></entry>
+      <entry><ind>0.5236</ind><dep>72.59</dep></entry>
+      <entry><ind>0.6109</ind><dep>69.53</dep></entry>
+      <entry><ind>0.6981</ind><dep>66.38</dep></entry>
+      <entry><ind>0.7854</ind><dep>63.12</dep></entry>
+      <entry><ind>0.8727</ind><dep>59.75</dep></entry>
+      <entry><ind>0.9599</ind><dep>56.21</dep></entry>
+      <entry><ind>1.0472</ind><dep>52.49</dep></entry>
+      <entry><ind>1.1345</ind><dep>48.52</dep></entry>
+      <entry><ind>1.2217</ind><dep>44.23</dep></entry>
+      <entry><ind>1.3090</ind><dep>39.51</dep></entry>
+      <entry><ind>1.3963</ind><dep>34.19</dep></entry>
+      <entry><ind>1.4661</ind><dep>29.26</dep></entry>
+      <entry><ind>1.5184</ind><dep>24.95</dep></entry>
+      <entry><ind>1.5708</ind><dep>19.72</dep></entry>
+      <entry><ind>1.6057</ind><dep>15.27</dep></entry>
+      <entry><ind>1.6319</ind><dep>10.80</dep></entry>
+      <entry><ind>1.6493</ind><dep>6.23</dep></entry>
+      <entry><ind>1.6581</ind><dep>0.00</dep></entry>
+    </interpolation>
+    <center><x-m>4.230</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
+    <axis><x>1.000000</x><y>0</y><z>0.000000</z></axis>
   </animation>
 
-  <!-- Engine casing scaled up into the fuselage to close the gaps below and beside it -->
+  <!-- Bearing 1 also swings the jet sideways for yaw in the hover (-13 to +13 deg) -->
   <animation>
-    <type>scale</type>
-    <object-name>engine</object-name>
-    <center><x-m>4.735</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <x-offset>1.05</x-offset>
-    <y-offset>1.18</y-offset>
-    <z-offset>1.19</z-offset>
-  </animation>
-
-  <!-- Inner duct (ReheatL) stretched from x=4.24 to the nozzle root at x=5.65, with about 0.03 m overlap -->
-  <animation>
-    <type>scale</type>
-    <object-name>ReheatL</object-name>
-    <center><x-m>4.24168</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <x-offset>2.47</x-offset>
-    <y-offset>1.10</y-offset>
-    <z-offset>1.10</z-offset>
-  </animation>
-
-  <!-- NozzleCavity: dark back wall moved to x=4.20; also closes the gap between casing and nozzle -->
-  <animation>
-    <type>translate</type>
-    <object-name>NozzleCavity</object-name>
-    <offset-m>0.10</offset-m>
+    <type>rotate</type>
+    <object-name>SwivelA</object-name>
+    <property>/surface-positions/nozzle-yaw</property>
+    <factor>-13</factor>
+    <center><x-m>4.230</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
     <axis><x>1</x><y>0</y><z>0</z></axis>
   </animation>
 
-  <animation>
-    <type>scale</type>
-    <object-name>NozzleCavity</object-name>
-    <center><x-m>4.20</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <x-offset>1.0</x-offset>
-    <y-offset>1.12</y-offset>
-    <z-offset>1.12</z-offset>
-  </animation>
-
-  <animation>
-    <type>material</type>
-    <object-name>NozzleCavity</object-name>
-    <ambient><red>0.0</red><green>0.0</green><blue>0.0</blue></ambient>
-    <diffuse><red>0.01</red><green>0.01</green><blue>0.012</blue></diffuse>
-    <specular><red>0.0</red><green>0.0</green><blue>0.0</blue></specular>
-    <emission><red>0</red><green>0</green><blue>0</blue></emission>
-  </animation>
-
-  <!-- Flame holder grid at x=4.92, scaled to the diameter of the duct -->
-  <animation>
-    <type>translate</type>
-    <object-name>exhaustGrid</object-name>
-    <offset-m>-0.415</offset-m>
-    <axis><x>1</x><y>0</y><z>0</z></axis>
-  </animation>
-
-  <animation>
-    <type>scale</type>
-    <object-name>exhaustGrid</object-name>
-    <center><x-m>4.92</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <x-offset>1.0</x-offset>
-    <y-offset>1.90</y-offset>
-    <z-offset>1.90</z-offset>
-  </animation>
-
-  <!-- Turbine fan (solid disc) at x=4.40 behind the grid; dark end wall of the duct -->
-  <animation>
-    <type>translate</type>
-    <object-name>exhaustFan</object-name>
-    <offset-m>-0.965</offset-m>
-    <axis><x>1</x><y>0</y><z>0</z></axis>
-  </animation>
-
-  <animation>
-    <type>scale</type>
-    <object-name>exhaustFan</object-name>
-    <center><x-m>4.40</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <x-offset>1.0</x-offset>
-    <y-offset>1.95</y-offset>
-    <z-offset>1.95</z-offset>
-  </animation>
-
+  <!-- Last turbine stage -->
   <animation>
     <type>spin</type>
     <object-name>exhaustFan</object-name>
     <property>/engines/engine[0]/n1</property>
     <factor>1001</factor>
-    <center><x-m>4.40</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
+    <center><x-m>3.45</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
     <axis><x>1</x><y>0</y><z>0</z></axis>
   </animation>
 
@@ -118,8 +69,6 @@
     <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
     <object-name>engine</object-name>
   </effect>
-
-  <!-- exhaustFan and exhaustGrid do not use f35_nozzle: its reflection makes them look like a shiny lid -->
 
   <!-- Fan: dark matt steel, glows with the afterburner -->
   <animation>
@@ -129,7 +78,6 @@
     <diffuse><red>0.05</red><green>0.052</green><blue>0.058</blue></diffuse>
     <specular><red>0.08</red><green>0.08</green><blue>0.09</blue></specular>
     <shininess>16</shininess>
-    <emission><red>0</red><green>0</green><blue>0</blue></emission>
   </animation>
 
   <animation>
@@ -157,7 +105,6 @@
     <diffuse><red>0.12</red><green>0.125</green><blue>0.14</blue></diffuse>
     <specular><red>0.15</red><green>0.15</green><blue>0.17</blue></specular>
     <shininess>20</shininess>
-    <emission><red>0</red><green>0</green><blue>0</blue></emission>
   </animation>
 
   <animation>
@@ -177,21 +124,6 @@
     </emission>
   </animation>
 
-  <!-- Afterburner liner (ReheatL): ribbed duct, texture Liveries/Engine.png -->
-  <animation>
-    <type>material</type>
-    <object-name>ReheatL</object-name>
-    <ambient><red>0.28</red><green>0.27</green><blue>0.25</blue></ambient>
-    <diffuse><red>0.62</red><green>0.60</green><blue>0.56</blue></diffuse>
-    <specular><red>0.40</red><green>0.38</green><blue>0.35</blue></specular>
-    <shininess>48</shininess>
-    <emission>
-      <red>0.07</red>
-      <green>0.065</green>
-      <blue>0.06</blue>
-    </emission>
-  </animation>
-
   <!-- ReheatL glow: only with the afterburner lit (reheat-glow > 0.05) -->
   <animation>
     <type>material</type>
@@ -208,51 +140,5 @@
       <blue>0.07</blue>
       <factor-prop>/f35/engine/reheat-glow</factor-prop>
     </emission>
-  </animation>
-
-  <!-- Afterburner Plume (Shock Diamonds) -->
-  <model>
-    <name>plume</name>
-    <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurner.xml</path>
-    <offsets><x-m>6.36</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
-  </model>
-
-  <!-- Inner flame core: starts at the flameholder (x=4.92) so the fire comes from inside the duct -->
-  <model>
-    <name>plumeCore</name>
-    <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurnerCore.xml</path>
-    <offsets><x-m>4.92</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
-  </model>
-
-  <!-- STOVL 3-Bearing Swivel Nozzle Pitch (0 -> 95 deg), pivoted at aft cowling lip (x=5.55) -->
-  <animation>
-    <type>rotate</type>
-    <object-name>plume</object-name>
-    <object-name>plumeCore</object-name>
-    <object-name>NozzleAssembly</object-name>
-    <!-- The angle the flight model really uses (rad) -->
-    <property>/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad</property>
-    <interpolation>
-      <entry><ind>0.0</ind><dep>0</dep></entry>
-      <entry><ind>1.6581</ind><dep>95</dep></entry>
-    </interpolation>
-    <center><x-m>5.55</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <axis><x>0</x><y>1</y><z>0</z></axis>
-  </animation>
-
-  <!-- STOVL Nozzle Yaw (-13 -> +13 deg) -->
-  <animation>
-    <type>rotate</type>
-    <object-name>plume</object-name>
-    <object-name>plumeCore</object-name>
-    <object-name>NozzleAssembly</object-name>
-    <property>/surface-positions/nozzle-yaw</property>
-    <interpolation>
-      <entry><ind>-1.0</ind><dep>13</dep></entry>
-      <entry><ind>0.0</ind><dep>0</dep></entry>
-      <entry><ind>1.0</ind><dep>-13</dep></entry>
-    </interpolation>
-    <center><x-m>5.55</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
-    <axis><x>0</x><y>0</y><z>1</z></axis>
   </animation>
 </PropertyList>

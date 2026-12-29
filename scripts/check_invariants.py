@@ -441,6 +441,17 @@ def check_stovl_fdm() -> None:
     check("fcs/hover-auto-thr GE" in " ".join("".join(raw.itertext()).split()), "hover tilt must be reduced at full thrust (sink protection)")
     check(num(clip("fcs/nozzle-pitch-rad")[1]) == 1.6581, "nozzle-pitch-rad must stop at 95 deg (1.6581 rad)")
 
+    # Swivel duct: three nested parts, bearings 2 and 3 opposite, tables up to the nozzle limit
+    def bearing(rel, part):
+        for an in ET.parse(ROOT / rel).getroot().iter("animation"):
+            if an.findtext("type") == "rotate" and part in [o.text for o in an.findall("object-name")] and an.find("interpolation") is not None:
+                return [(float(e.findtext("ind")), float(e.findtext("dep"))) for e in an.find("interpolation")]
+        return [(0.0, 0.0)]
+    b1, b2, b3 = (bearing("Models/" + f, n) for f, n in (("Engine.xml", "SwivelA"), ("Engine/F35-Swivel-A.xml", "SwivelB"), ("Engine/F35-Swivel-B.xml", "SwivelC")))
+    check(all(abs(t[-1][0] - 1.6581) < 0.001 for t in (b1, b2, b3)), "swivel duct: bearing tables must end at 95 deg (1.6581 rad)")
+    check(len(b2) == len(b3) and all(abs(p[1] + q[1]) < 0.02 for p, q in zip(b2, b3)), "swivel duct: bearings 2 and 3 must turn against each other by the same angle")
+    check(abs(b1[-1][1]) < 1.0 and abs(b2[-1][1] - 180) < 1.0, "swivel duct: at 95 deg bearing 1 is at 0 and bearing 2 at 180 deg")
+
     # Lift system: one engine budget, forces at the 3D positions, no lift without an engine source
     def numbers(name): return [num(v.text) for v in comp(name).iter("value")]
     share = numbers("fcs/stovl-nozzle-sched")
