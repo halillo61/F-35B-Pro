@@ -149,8 +149,8 @@ var HMDS = {
             .moveTo(76, 0).lineTo(420, 0)
             .setStrokeLineWidth(2.1).setColor(c);
 
-        # Pitch rungs (-30..+30 every 5 deg, 18 px/deg in 2048 space)
-        for (var deg = -30; deg <= 30; deg += 5) {
+        # Pitch rungs (-90..+90 every 5 deg, 18 px/deg in 2048 space); the clip above hides those off the glass
+        for (var deg = -90; deg <= 90; deg += 5) {
             if (deg == 0) continue;
             var y = -deg * 18.0;
             var is10 = (math.mod(math.abs(deg), 10) == 0);
@@ -476,9 +476,11 @@ var HMDS = {
         me.elems.hdg_tape.setTranslation(cx - hdg * 12.0, 132.0);
 
         # 2. Pitch Ladder & Horizon (18 px/deg)
-        var pitch_px = math.clamp(d.pitch_deg * 18.0, -450, 450);
-        me.elems.ladder.setTranslation(cx, cy + pitch_px);
-        me.elems.ladder.setRotation(-d.roll_deg * D2R);
+        var pitch_px = d.pitch_deg * 18.0;
+        var roll = d.roll_deg * D2R;
+        # Turn about the nose marker, not about the horizon line
+        me.elems.ladder.setTranslation(cx + math.sin(roll) * pitch_px, cy + math.cos(roll) * pitch_px);
+        me.elems.ladder.setRotation(-roll);
 
         # 3. FPM
         var beta = getprop("/orientation/side-slip-deg") or 0.0;
