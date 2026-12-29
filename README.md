@@ -63,4 +63,4 @@ FDM 3, systems 3, cockpit 4, model 4. This is my own estimate and I am open to s
 Sounds, effects and other material came from several FlightGear aircraft. [CREDITS.md](CREDITS.md) lists them with their authors.
 
 ## Licence
-GNU General Public License, version 2 or later.
+GNU General Public License, version 2 or later. The text is in [COPYING](COPYING).

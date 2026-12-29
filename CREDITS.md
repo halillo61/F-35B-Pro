@@ -30,7 +30,6 @@ All of them are GPL and part of FGAddon. Author lists are copied from the aircra
 | Stall horn entry in `Sounds/Sound.xml` | FlightGear A340 |
 | "Pull up" voice | FlightGear base package, `Sounds/mk-viii/pull-up.wav` (not copied) |
 | `Models/Effects/Vapour/f35-overwing-vapour.xml`, `f35-puff.png` | Based on the FlightGear JA37 Viggen vapour effect |
-| `Models/Effects/Vapour/Vapour.xml`, `Vapour2.xml` | AeroFab FA-22A Raptor project: Fabrizio Fracaroli (GPL header kept in the files) |
 | `Systems/f35-wingflexer*.xml` | FlightGear Wingflexer, as set up for the F-16 |
 | `Models/Effects/lightsR/`: landing, taxi, plate and interior lights | DR400-jsbSim by PAF team, April 2012, http://equipe-flightgear.forumactif.com |
 | `Models/Effects/lightsR/`: navigation, tail and panel lights | Tecnam P92 Echo: Clément de l'Hamaide, January 2012 |
