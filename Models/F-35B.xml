@@ -10,6 +10,12 @@
 		<usage>interior</usage>
 		<path>Aircraft/F-35B-Pro/Models/Cockpit.xml</path>
 	</model>
+
+	<!-- Lift fan, bay walls and the inside of the doors: tools/airframe/build_bays.py -->
+	<model>
+		<name>Bays</name>
+		<path>Aircraft/F-35B-Pro/Models/Airframe/Bays.xml</path>
+	</model>
 	
 	<!-- Rembrandt -->
 	
@@ -222,7 +228,7 @@
 		<object-name>antennas</object-name>
 		<object-name>fuselage</object-name>
 		<object-name>arch</object-name>
-		<object-name>fan</object-name>
+		<object-name>Bays</object-name>
 		<object-name>box</object-name>
 		<object-name>doorFL</object-name>
 		<object-name>doorFR</object-name>
@@ -593,39 +599,6 @@
 			<x2-m> 1.18</x2-m>
 			<y2-m> 2.28</y2-m>
 			<z2-m> 0.41</z2-m>
-		</axis>
-	</animation>
-
-	<!-- Fan -->
-
-	<animation>
-		<type>select</type>
-		<object-name>fan</object-name>
-		<condition>
-			<not>
-				<greater-than>
-					<property>controls/engines/engine/mixture</property>
-					<value>0.99</value>
-				</greater-than>
-			</not>
-		</condition>
-	</animation>
-
-
-	<animation>
-		<type>spin</type>
-		<object-name>fan</object-name>
-		<property>engines/engine[0]/n2</property>
-		<factor>20</factor>
-		<center>
-			<x-m>-2.9674</x-m>
-			<y-m> 0.0000</y-m>
-			<z-m> 1.3679</z-m>
-		</center>
-		<axis>
-			<x>0.0</x>
-			<y>0.0</y>
-			<z>1.0</z>
 		</axis>
 	</animation>
 

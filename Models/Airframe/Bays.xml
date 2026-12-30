@@ -1,0 +1,233 @@
+<?xml version="1.0"?>
+<!-- Written by tools/airframe/build_bays.py: change it there. The door movements are copied from Models/F-35B.xml -->
+<PropertyList>
+  <path>Bays.ac</path>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorfanSkin</object-name>
+    <object-name>InDoorfanRibs</object-name>
+    <object-name>InDoorfanPipes</object-name> 
+    <property>controls/engines/engine/mixture</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>80</dep> </entry> <entry> <ind>0.5</ind> <dep>80</dep> </entry> <entry> <ind>1.0</ind> <dep>0</dep> </entry> </interpolation>
+    <axis> <x1-m>-1.97</x1-m> <y1-m>-0.49</y1-m> <z1-m> 1.33</z1-m> <x2-m>-1.97</x2-m> <y2-m> 0.49</y2-m> <z2-m> 1.33</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorfanLSkin</object-name>
+    <object-name>InDoorfanLRibs</object-name>
+    <object-name>InDoorfanLPipes</object-name> 
+    <property>controls/engines/engine/mixture</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>-100</dep> </entry> <entry> <ind>0.5</ind> <dep>-100</dep> </entry> <entry> <ind>1.0</ind> <dep>0</dep> </entry> </interpolation>
+    <axis> <x1-m>-3.57</x1-m> <y1-m>-0.52</y1-m> <z1-m>-0.33</z1-m> <x2-m>-1.82</x2-m> <y2-m>-0.44</y2-m> <z2-m>-0.74</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorfanRSkin</object-name>
+    <object-name>InDoorfanRRibs</object-name>
+    <object-name>InDoorfanRPipes</object-name> 
+    <property>controls/engines/engine/mixture</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>100</dep> </entry> <entry> <ind>0.5</ind> <dep>100</dep> </entry> <entry> <ind>1.0</ind> <dep>0</dep> </entry> </interpolation>
+    <axis> <x1-m>-3.57</x1-m> <y1-m> 0.52</y1-m> <z1-m>-0.33</z1-m> <x2-m>-1.82</x2-m> <y2-m> 0.44</y2-m> <z2-m>-0.74</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoortopLSkin</object-name>
+    <object-name>InDoortopLRibs</object-name>
+    <object-name>InDoortopLPipes</object-name> 
+    <property>controls/engines/engine/mixture</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>95</dep> </entry> <entry> <ind>0.5</ind> <dep>95</dep> </entry> <entry> <ind>1.0</ind> <dep>0</dep> </entry> </interpolation>
+    <axis> <x1-m>-1.11</x1-m> <y1-m>-0.61</y1-m> <z1-m> 1.26</z1-m> <x2-m>-0.07</x2-m> <y2-m>-0.61</y2-m> <z2-m> 1.20</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoortopRSkin</object-name>
+    <object-name>InDoortopRRibs</object-name>
+    <object-name>InDoortopRPipes</object-name> 
+    <property>controls/engines/engine/mixture</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>-95</dep> </entry> <entry> <ind>0.5</ind> <dep>-95</dep> </entry> <entry> <ind>1.0</ind> <dep>0</dep> </entry> </interpolation>
+    <axis> <x1-m>-1.11</x1-m> <y1-m> 0.61</y1-m> <z1-m> 1.26</z1-m> <x2-m>-0.07</x2-m> <y2-m> 0.61</y2-m> <z2-m> 1.20</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorengineLSkin</object-name>
+    <object-name>InDoorengineLRibs</object-name>
+    <object-name>InDoorengineLPipes</object-name> 
+    <property>controls/engines/engine/mixture</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>-90</dep> </entry> <entry> <ind>0.5</ind> <dep>-90</dep> </entry> <entry> <ind>1.0</ind> <dep>0</dep> </entry> </interpolation>
+    <axis> <x1-m> 3.68</x1-m> <y1-m>-0.685</y1-m> <z1-m>-0.335</z1-m> <x2-m> 5.47</x2-m> <y2-m>-0.725</y2-m> <z2-m>-0.025</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorengineRSkin</object-name>
+    <object-name>InDoorengineRRibs</object-name>
+    <object-name>InDoorengineRPipes</object-name> 
+    <property>controls/engines/engine/mixture</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>90</dep> </entry> <entry> <ind>0.5</ind> <dep>90</dep> </entry> <entry> <ind>1.0</ind> <dep>0</dep> </entry> </interpolation>
+    <axis> <x1-m> 3.68</x1-m> <y1-m>0.685</y1-m> <z1-m>-0.335</z1-m> <x2-m> 5.47</x2-m> <y2-m>0.725</y2-m> <z2-m>-0.025</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorFLSkin</object-name>
+    <object-name>InDoorFLRibs</object-name>
+    <object-name>InDoorFLPipes</object-name> 
+    <property>gear/gear[0]/position-norm</property>
+    <interpolation> <entry><ind>0.00</ind><dep>0</dep></entry> <entry><ind>0.02</ind><dep>0</dep></entry> <entry><ind>0.28</ind><dep>-90</dep></entry> <entry><ind>1.00</ind><dep>-90</dep></entry> </interpolation>
+    <axis> <x1-m>-5.78</x1-m> <y1-m>-0.41</y1-m> <z1-m>-0.16</z1-m> <x2-m>-3.64</x2-m> <y2-m>-0.47</y2-m> <z2-m>-0.36</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorFRSkin</object-name>
+    <object-name>InDoorFRRibs</object-name>
+    <object-name>InDoorFRPipes</object-name> 
+    <property>gear/gear[0]/position-norm</property>
+    <interpolation> <entry><ind>0.00</ind><dep>0</dep></entry> <entry><ind>0.02</ind><dep>0</dep></entry> <entry><ind>0.28</ind><dep>90</dep></entry> <entry><ind>1.00</ind><dep>90</dep></entry> </interpolation>
+    <axis> <x1-m>-5.78</x1-m> <y1-m> 0.41</y1-m> <z1-m>-0.16</z1-m> <x2-m>-3.64</x2-m> <y2-m> 0.47</y2-m> <z2-m>-0.36</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorB1LSkin</object-name>
+    <object-name>InDoorB1LRibs</object-name>
+    <object-name>InDoorB1LPipes</object-name> 
+    <property>gear/gear[1]/position-norm</property>
+    <interpolation> <entry><ind>0.00</ind><dep>0</dep></entry> <entry><ind>0.02</ind><dep>0</dep></entry> <entry><ind>0.26</ind><dep>-90</dep></entry> <entry><ind>0.92</ind><dep>-90</dep></entry> <entry><ind>1.00</ind><dep>0</dep></entry> </interpolation>
+    <axis> <x1-m> 0.36</x1-m> <y1-m>-2.30</y1-m> <z1-m> 0.42</z1-m> <x2-m> 1.18</x2-m> <y2-m>-2.28</y2-m> <z2-m> 0.41</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorB1RSkin</object-name>
+    <object-name>InDoorB1RRibs</object-name>
+    <object-name>InDoorB1RPipes</object-name> 
+    <property>gear/gear[2]/position-norm</property>
+    <interpolation> <entry><ind>0.00</ind><dep>0</dep></entry> <entry><ind>0.02</ind><dep>0</dep></entry> <entry><ind>0.26</ind><dep>90</dep></entry> <entry><ind>0.92</ind><dep>90</dep></entry> <entry><ind>1.00</ind><dep>0</dep></entry> </interpolation>
+    <axis> <x1-m> 0.36</x1-m> <y1-m> 2.30</y1-m> <z1-m> 0.42</z1-m> <x2-m> 1.18</x2-m> <y2-m> 2.28</y2-m> <z2-m> 0.41</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorB2LSkin</object-name>
+    <object-name>InDoorB2LRibs</object-name>
+    <object-name>InDoorB2LPipes</object-name> 
+    <property>gear/gear[1]/position-norm</property>
+    <interpolation> <entry><ind>0.00</ind><dep>0</dep></entry> <entry><ind>0.02</ind><dep>0</dep></entry> <entry><ind>0.28</ind><dep>85</dep></entry> <entry><ind>1.00</ind><dep>85</dep></entry> </interpolation>
+    <axis> <x1-m> 1.97</x1-m> <y1-m>-2.26</y1-m> <z1-m> 0.42</z1-m> <x2-m> 1.18</x2-m> <y2-m>-2.28</y2-m> <z2-m> 0.41</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorB2RSkin</object-name>
+    <object-name>InDoorB2RRibs</object-name>
+    <object-name>InDoorB2RPipes</object-name> 
+    <property>gear/gear[2]/position-norm</property>
+    <interpolation> <entry><ind>0.00</ind><dep>0</dep></entry> <entry><ind>0.02</ind><dep>0</dep></entry> <entry><ind>0.28</ind><dep>-85</dep></entry> <entry><ind>1.00</ind><dep>-85</dep></entry> </interpolation>
+    <axis> <x1-m> 1.97</x1-m> <y1-m> 2.26</y1-m> <z1-m> 0.42</z1-m> <x2-m> 1.18</x2-m> <y2-m> 2.28</y2-m> <z2-m> 0.41</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorbayLISkin</object-name>
+    <object-name>InDoorbayLIRibs</object-name>
+    <object-name>InDoorbayLIPipes</object-name> 
+    <property>baydoors/position-norm</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>110</dep> </entry> </interpolation>
+    <axis>    <x1-m>-1.48</x1-m> <y1-m>-0.32</y1-m> <z1-m>-0.74</z1-m> <x2-m> 1.82</x2-m> <y2-m>-0.31</y2-m> <z2-m>-0.73</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorbayRISkin</object-name>
+    <object-name>InDoorbayRIRibs</object-name>
+    <object-name>InDoorbayRIPipes</object-name> 
+    <property>baydoors/position-norm</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>-110</dep> </entry> </interpolation>
+    <axis>    <x1-m>-1.48</x1-m> <y1-m> 0.32</y1-m> <z1-m>-0.74</z1-m> <x2-m> 1.82</x2-m> <y2-m> 0.31</y2-m> <z2-m>-0.73</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorbayLOSkin</object-name>
+    <object-name>InDoorbayLORibs</object-name>
+    <object-name>InDoorbayLOPipes</object-name> 
+    <property>baydoors/position-norm</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>-100</dep> </entry> </interpolation>
+    <axis>    <x1-m>-1.94</x1-m> <y1-m>-1.45</y1-m> <z1-m>-0.49</z1-m> <x2-m> 0.40</x2-m> <y2-m>-1.44</y2-m> <z2-m>-0.69</z2-m> </axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>InDoorbayROSkin</object-name>
+    <object-name>InDoorbayRORibs</object-name>
+    <object-name>InDoorbayROPipes</object-name> 
+    <property>baydoors/position-norm</property>
+    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>100</dep> </entry> </interpolation>
+    <axis>    <x1-m>-1.94</x1-m> <y1-m> 1.45</y1-m> <z1-m>-0.49</z1-m> <x2-m> 0.40</x2-m> <y2-m> 1.44</y2-m> <z2-m>-0.69</z2-m> </axis>
+  </animation>
+
+  <!-- Lift fan: two stages turning against each other, seen only with the doors open -->
+  <animation>
+    <type>select</type>
+    <object-name>FanCase</object-name>
+    <object-name>FanRotorUpper</object-name>
+    <object-name>FanStator</object-name>
+    <object-name>FanRotorLower</object-name>
+    <object-name>FanHub</object-name>
+    <object-name>VaneFrame</object-name>
+    <object-name>FanVane1</object-name>
+    <object-name>FanVane2</object-name>
+    <object-name>FanVane3</object-name>
+    <object-name>FanVane4</object-name>
+    <object-name>FanVane5</object-name>
+    <condition><less-than><property>controls/engines/engine/mixture</property><value>0.99</value></less-than></condition>
+  </animation>
+  <animation>
+    <type>spin</type>
+    <object-name>FanRotorUpper</object-name>
+    <property>engines/engine[0]/n2</property>
+    <factor>20</factor>
+    <center><x-m>-2.972</x-m><y-m>0</y-m><z-m>0</z-m></center>
+    <axis><x>0</x><y>0</y><z>1</z></axis>
+  </animation>
+  <animation>
+    <type>spin</type>
+    <object-name>FanRotorLower</object-name>
+    <property>engines/engine[0]/n2</property>
+    <factor>-20</factor>
+    <center><x-m>-2.972</x-m><y-m>0</y-m><z-m>0</z-m></center>
+    <axis><x>0</x><y>0</y><z>1</z></axis>
+  </animation>
+
+  <!-- Exit vanes follow the vane angle of the flight model: 5 deg forward to 41.75 deg aft -->
+  <animation>
+    <type>rotate</type>
+    <object-name>FanVane1</object-name>
+    <property>fdm/jsbsim/fcs/stovl-fan-vector-rad</property>
+    <factor>57.2958</factor>
+    <center><x-m>-3.372</x-m><y-m>0</y-m><z-m>-0.300</z-m></center>
+    <axis><x>0</x><y>-1</y><z>0</z></axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>FanVane2</object-name>
+    <property>fdm/jsbsim/fcs/stovl-fan-vector-rad</property>
+    <factor>57.2958</factor>
+    <center><x-m>-3.172</x-m><y-m>0</y-m><z-m>-0.300</z-m></center>
+    <axis><x>0</x><y>-1</y><z>0</z></axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>FanVane3</object-name>
+    <property>fdm/jsbsim/fcs/stovl-fan-vector-rad</property>
+    <factor>57.2958</factor>
+    <center><x-m>-2.972</x-m><y-m>0</y-m><z-m>-0.300</z-m></center>
+    <axis><x>0</x><y>-1</y><z>0</z></axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>FanVane4</object-name>
+    <property>fdm/jsbsim/fcs/stovl-fan-vector-rad</property>
+    <factor>57.2958</factor>
+    <center><x-m>-2.772</x-m><y-m>0</y-m><z-m>-0.300</z-m></center>
+    <axis><x>0</x><y>-1</y><z>0</z></axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>FanVane5</object-name>
+    <property>fdm/jsbsim/fcs/stovl-fan-vector-rad</property>
+    <factor>57.2958</factor>
+    <center><x-m>-2.572</x-m><y-m>0</y-m><z-m>-0.300</z-m></center>
+    <axis><x>0</x><y>-1</y><z>0</z></axis>
+  </animation>
+</PropertyList>
