@@ -125,7 +125,7 @@
     <object-name>InDoorbayLIRibs</object-name>
     <object-name>InDoorbayLIPipes</object-name> 
     <property>baydoors/position-norm</property>
-    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>110</dep> </entry> </interpolation>
+    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>90</dep> </entry> </interpolation>
     <axis>    <x1-m>-1.48</x1-m> <y1-m>-0.32</y1-m> <z1-m>-0.74</z1-m> <x2-m> 1.82</x2-m> <y2-m>-0.31</y2-m> <z2-m>-0.73</z2-m> </axis>
   </animation>
   <animation>
@@ -134,7 +134,7 @@
     <object-name>InDoorbayRIRibs</object-name>
     <object-name>InDoorbayRIPipes</object-name> 
     <property>baydoors/position-norm</property>
-    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>-110</dep> </entry> </interpolation>
+    <interpolation> <entry> <ind>0.0</ind> <dep>0</dep> </entry> <entry> <ind>1.0</ind> <dep>-90</dep> </entry> </interpolation>
     <axis>    <x1-m>-1.48</x1-m> <y1-m> 0.32</y1-m> <z1-m>-0.74</z1-m> <x2-m> 1.82</x2-m> <y2-m> 0.31</y2-m> <z2-m>-0.73</z2-m> </axis>
   </animation>
   <animation>

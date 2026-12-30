@@ -18,7 +18,7 @@ An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B
 - **Panoramic display.** Contour map with airports and radar contacts out to 160 NM, flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
 - **HUD and helmet display.** A HUD on the canopy, or helmet symbology with a see-through cockpit (EO-DAS). Both turn amber at night.
 - **Cockpit.** Levers, switches and knobs that have a function can be clicked. Panel lettering lights up at night. Night vision brightens the view outside and leaves the cockpit as it is.
-- **Weapons.** AIM-120, AIM-9X, AGM-65, GBU-32, B61-12 and the 25 mm gun, with master arm and bay doors.
+- **Weapons.** AIM-120C, AIM-9X, GBU-32, GBU-12 and the 25 mm gun pod on eleven stations, with master arm and bay doors.
 - **Liveries.** VMFA-121, VMFAT-501 (weathered), RAF 617 Squadron and factory primer, with panel seams, stencils and repair patches. Pick one under **Select Livery** in the aircraft menu.
 - **Automatic ground collision avoidance.** `PULL UP` on the HUD and the display; if you do not react, the aircraft rolls wings level and pulls up by itself. Can be switched off on the right panel.
 

@@ -62,7 +62,8 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **JSBSim integrators** keep counting behind their `clipto` limit. Set the input to 0 at the limit.
 - **Refuelling door [C]:** `fcs/fly-by-wire/aar-door` switches the normal law to its approach gains. Never read `/systems/refuel/serviceable` for it, that one is always true and halves the roll rate below 430 kt.
 - **Start in the air [C]:** `fcs/fly-by-wire/pitch/integrator-trigger` holds the pitch integrator at zero until the simulation runs. The FlightGear trim leaves it wound up, and without the trigger the flight begins with a 40° dive.
-- **Drop tanks [C]:** fuel tanks 2 and 3 belong to stations 3 and 6 and are used first (`priority` 1). `SMS._sync_tanks()` sets their capacity and contents, and the capacity must be 0 without them, or the fuel percentage is wrong. They need their entries under `/consumables/fuel` in `F-35B-Pro-set.xml`.
+- **Stores models [C]:** `Models/Payload/stores/` and `Models/Payload.xml` are written by `tools/stores/build_stores.py`. Stations 5 and 7 hang on the inner bay doors and turn with them. The inner doors open to 90°: more would run into the gun pod.
+- **Fuel tanks [C]:** two internal tanks, no drop tanks. A `<feed>` to a tank that does not exist crashes JSBSim at start.
 - **Altitude [C]:** no STOVL entry above 10,000 ft (`STOVL_MAX_ALT_FT`).
 - The hover is cancelled by `f`, `Ctrl+F`, more than 250 kt, or an engine stop.
 
@@ -95,7 +96,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Left panel [C]:** `sw_left_stovl` = `f`, `sw_left_hover` = `d`, `sw_jettison` = `Ctrl+F`.
 - **PCD right half [C: tiles]:** sections `ENG`, `STORES`, `FUEL` and the status tiles (`_build_*` / `_update_*` in `pcd.nas`). The fuel dump box sits on the map, because the lower strip is full.
 - **Weapon reach [C]:** `ENVELOPE` in `weapons.nas` is the only source for the `SHOOT` cue, the range text and the arc on the map. `speed` has to match `Submodels.xml`. Bombs are checked by azimuth only, since the target is far below the nose at the moment of release.
-- **Stations:** `SMS.station_load()` empties the stations in the order of `STATION_ORDER`, outer pylons first. The aircraft outline (`PLANFORM` in `pcd.nas`) is the output of `tools/planform.py`; run it again when the shape of `F-35B.ac` changes.
+- **Stations [C]:** `/sim/weight[n]/selected` (n = station - 1) is the only place that says what hangs where. Models, weight, drag, counts and the PCD read it, and a release sets it to `none` (`SMS._take()`, order in `STATION_ORDER`). `SMS.spent` keeps the outline on the PCD and the pylon on the wing. The aircraft outline (`PLANFORM` in `pcd.nas`) is the output of `tools/planform.py`; run it again when the shape of `F-35B.ac` changes.
 - **Contour map [C]:** fills the whole left half without a ring. The grid is fixed to the ground and one step runs per tick; lines are drawn on a hidden layer and swapped in when complete. Outside the loaded scenery, and above 20 NM range, the elevation comes from `elevation-5min.dat` (2160 × 4320 bytes, `tools/terrain/make_elevation.py`). A map point and a symbol at the same place must coincide (`_move_topo`, `_project_tsd`).
 - **Fuel dump box:** `AUTO-DUMP -> STOVL` or `FUEL DUMP ACTIVE` with fuel, weight, target, remainder and percentage; the HUD status line gives the short form. The old `DUMP [Ctrl+F]` prompt stays removed **[C]**.
 - **Stencil labels [C]:** `lbl_master_arm`, `lbl_right_batt`, `lbl_auto_rec`, `lbl_jettison`, `lbl_left_stovl`, `lbl_left_hover`, `lbl_gear_ind`.

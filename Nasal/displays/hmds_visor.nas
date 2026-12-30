@@ -271,7 +271,7 @@ var HMDS_VISOR = {
             e.wpn_r.setTranslation(1400, 735 - me._lift);
             me._at(e.ase_ring, wpn == "AIM-120C" ? bore : nil);
             me._at(e.gun_ret, wpn == "GAU-22 25mm" ? bore : nil);
-            if (wpn == "GBU-32" and fpm != nil) {
+            if (SMS.is_bomb(wpn) and fpm != nil) {
                 e.ccip_path.reset().moveTo(0, 20).lineTo(0, 160).lineTo(18, 180).lineTo(0, 200).lineTo(-18, 180).lineTo(0, 160);
                 me._at(e.ccip_path, fpm);
             } else e.ccip_path.hide();

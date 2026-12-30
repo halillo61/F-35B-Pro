@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- Written by tools/stores/build_stores.py: change it there -->
+<PropertyList>
+  <!-- In free fall: SMS opens the tail wings with /f35/stores/wings-deg -->
+  <path>GBU-12.ac</path>
+  <animation>
+    <type>rotate</type>
+    <object-name>GBU-12-wing1</object-name>
+    <property>/f35/stores/wings-deg</property>
+    <axis><x1-m>1.0650</x1-m><y1-m>0.1414</y1-m><z1-m>0.0000</z1-m><x2-m>1.0650</x2-m><y2-m>-0.0000</y2-m><z2-m>0.1414</z2-m></axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>GBU-12-wing2</object-name>
+    <property>/f35/stores/wings-deg</property>
+    <axis><x1-m>1.0650</x1-m><y1-m>0.0000</y1-m><z1-m>-0.1414</z1-m><x2-m>1.0650</x2-m><y2-m>0.1414</y2-m><z2-m>0.0000</z2-m></axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>GBU-12-wing3</object-name>
+    <property>/f35/stores/wings-deg</property>
+    <axis><x1-m>1.0650</x1-m><y1-m>-0.1414</y1-m><z1-m>-0.0000</z1-m><x2-m>1.0650</x2-m><y2-m>0.0000</y2-m><z2-m>-0.1414</z2-m></axis>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>GBU-12-wing4</object-name>
+    <property>/f35/stores/wings-deg</property>
+    <axis><x1-m>1.0650</x1-m><y1-m>-0.0000</y1-m><z1-m>0.1414</z1-m><x2-m>1.0650</x2-m><y2-m>-0.1414</y2-m><z2-m>-0.0000</z2-m></axis>
+  </animation>
+</PropertyList>

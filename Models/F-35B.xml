@@ -767,7 +767,7 @@
 			</entry>
 			<entry>
 				<ind>1.0</ind>
-				<dep>110</dep>
+				<dep>90</dep>
 			</entry>
 		</interpolation>
 		<axis>   
@@ -815,7 +815,7 @@
 			</entry>
 			<entry>
 				<ind>1.0</ind>
-				<dep>-110</dep>
+				<dep>-90</dep>
 			</entry>
 		</interpolation>
 		<axis>   

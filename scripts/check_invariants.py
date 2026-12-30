@@ -572,7 +572,7 @@ def check_nasal_contracts() -> None:
         check(f'"{label}"' in pcd, f"pcd.nas: softkey '{label}' missing")
     sms = nasal("Nasal/systems/weapons.nas")
     subs = {m.findtext("name"): m for m in xml("Submodels.xml").iter("submodel")}
-    for wpn, sub in (("AIM-120C", "AIM-120C_Launch"), ("AIM-9X", "AIM-9X_Launch"), ("AGM-65", "AGM-65_Launch"), ("GBU-32", "GBU-32_Drop"), ("B61-12 NUKE", "B61-12_Drop")):
+    for wpn, sub in (("AIM-120C", "AIM-120C_Launch"), ("AIM-9X", "AIM-9X_Launch"), ("GBU-32", "GBU-32_Drop"), ("GBU-12", "GBU-12_Drop")):
         row = re.search(rf'"{re.escape(wpn)}":\s*\{{[^}}]*speed: ([\d.]+)', sms)
         check(row and float(row.group(1)) == float(subs[sub].findtext("speed")), f"weapons.nas: ENVELOPE speed of {wpn} must match {sub} in Submodels.xml")
     check("ENVELOPE[wpn]" in hmds and "ENVELOPE[wpn]" in pcd, "HUD SHOOT cue and PCD range text must use the same ENVELOPE table")
@@ -660,10 +660,33 @@ def check_autopilot_and_tanks() -> None:
     check("<max>0.84</max>" in law, "the autothrottle must stay below the afterburner")
     check("/systems/refuel/serviceable" not in fdm, "the FBW must read fcs/fly-by-wire/aar-door, not the tanker system switch")
     check("simulation/sim-time-sec lt 0.05" in fdm, "the pitch integrator must be held until the simulation runs")
-    check(fdm.count('<tank type="FUEL">') == 4 and fdm.count("<priority>1</priority>") == 2, "two internal tanks and two drop tanks that are used first")
+    check(fdm.count('<tank type="FUEL">') == 2, "two internal tanks, the F-35B has no drop tanks")
     entries = xml("F-35B-Pro-set.xml").findall("consumables/fuel/tank")
-    check(len(entries) == 4, "all four fuel tanks need an entry in F-35B-Pro-set.xml")
-    check("me._sync_tanks();" in nasal("Nasal/systems/weapons.nas"), "_sync_stores() must keep the drop tanks in step")
+    check(set(re.findall(r"<feed>\s*(\d+)\s*</feed>", fdm)) == {"0", "1"}, "the engine must feed from the two existing tanks, others crash JSBSim")
+    check(len(entries) == 2, "both fuel tanks need an entry in F-35B-Pro-set.xml")
+
+
+def check_stores() -> None:
+    """Station names, weights, models and loadouts have to agree; /sim/weight[n] is station n+1."""
+    sms, payload, fdm = nasal("Nasal/systems/weapons.nas"), read("Models/Payload.xml"), read("F-35B-jsbsim.xml")
+    lbs = {k: float(v) for k, v in re.findall(r'"([\w-]+)":\s*\{ lbs: (\d+)', sms)}
+    weights = xml("F-35B-Pro-set.xml").findall("sim/weight")
+    check(len(weights) == 11 and all(f'<pointmass name="Station{n}">' in fdm for n in range(1, 12)), "eleven stations in F-35B-Pro-set.xml and in the FDM")
+    fits = []
+    for n, w in enumerate(weights):
+        opts = {o.findtext("name"): float(o.findtext("lbs")) for o in w.findall("opt")}
+        fits.append(set(opts))
+        for name, v in opts.items():
+            if name == "none":
+                continue
+            check(lbs.get(name) == v, f"station {n + 1}: weight of {name} differs from STORES")
+            check(f"<name>st{n + 1}-{name}</name>" in payload, f"Payload.xml: no model of {name} on station {n + 1}")
+            check((ROOT / "Models/Payload/stores" / (name + ".ac")).exists(), f"model {name}.ac missing")
+    presets = re.findall(r"\bst: \[([^\]]+)\]", sms)
+    check(len(presets) >= 5, "loadouts missing")
+    for p in presets:
+        st = re.findall(r'"([^"]+)"', p)
+        check(len(st) == 11 and all(a in fits[i] for i, a in enumerate(st)), f"loadout does not fit the stations: {p}")
 
 
 def check_power() -> None:
@@ -683,7 +706,7 @@ def check_power() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

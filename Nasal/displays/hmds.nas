@@ -524,7 +524,7 @@ var HMDS = {
         if (armed) {
             var is_aim = (wpn == "AIM-120C");
             var is_gun = (wpn == "GAU-22 25mm");
-            var is_gbu = (wpn == "GBU-32");
+            var is_gbu = SMS.is_bomb(wpn);
 
             me.elems.ase_ring.setVisible(is_aim);
             me.elems.gun_ret.setVisible(is_gun);
@@ -538,9 +538,7 @@ var HMDS = {
                     .moveTo(fx, dy - 20).lineTo(fx + 18, dy).lineTo(fx, dy + 20).lineTo(fx - 18, dy).close();
             }
 
-            if (is_aim) me.elems.wpn_l.setText(sprintf("AIM-120C [%d]", getprop("/controls/armament/aim120-count") or 0));
-            elsif (is_gbu) me.elems.wpn_l.setText(sprintf("GBU-32 [%d]", getprop("/controls/armament/gbu32-count") or 0));
-            else me.elems.wpn_l.setText(sprintf("GAU-22 [%d]", getprop("/controls/armament/gun-rounds") or 0));
+            me.elems.wpn_l.setText(sprintf("%s [%d]", is_gun ? "GAU-22" : wpn, getprop(SMS._prop_for(wpn)) or 0));
 
             var shoot_now = 0;
             if (t_valid) {

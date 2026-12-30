@@ -39,7 +39,7 @@ var APG81 = {
 
     _wants_airports: func() {
         var w = getprop("/controls/armament/selected-weapon") or "";
-        return (getprop("/controls/armament/master-arm") or 0) and (w == "AGM-65" or w == "GBU-32" or w == "B61-12 NUKE");
+        return (getprop("/controls/armament/master-arm") or 0) and SMS.is_bomb(w);
     },
 
     # Nearest airports, looked up every 2 s

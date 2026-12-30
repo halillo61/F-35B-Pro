@@ -1,110 +1,40 @@
-# F-35B-Pro Stores Management System (SMS), 12 Mission Loadout Presets,
-# weapon bay, two-stage launch and impact effects
+# F-35B-Pro Stores Management System (SMS): loadouts, weapon bay, release and impact effects
 
+# Stations 1..11 of each loadout, left wing tip to right wing tip: 4 and 8 roof of the bay, 5 and 7 inner bay door, 6 centreline
 var LOADOUT_PRESETS = [
-    {
-        name: "Stealth Precision Strike (Default)",
-        desc: "Internal 2x AIM-120C + 2x GBU-32 + GAU-22",
-        pylons: 0,
-        st: ["none", "none", "none", "AIM-120 + GBU-12", "AIM-120 + GBU-12", "none", "none", "none"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
-    },
-    {
-        name: "Stealth CAP (Air-to-Air)",
-        desc: "Internal 4x AIM-120C AMRAAM + GAU-22",
-        pylons: 0,
-        st: ["none", "none", "none", "AIM-120", "AIM-120", "none", "none", "none"],
-        ammo: { "AIM-120C": 4, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    },
-    {
-        name: "Stealth Nuclear Deterrence (B61-12)",
-        desc: "Internal 2x B61-12 Tactical Nuclear + 2x AIM-120C",
-        pylons: 0,
-        st: ["none", "none", "none", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "none", "none", "none"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 2, "GAU-22 25mm": 180 }
-    },
-    {
-        name: "Ferry / Long Range (Drop Tanks)",
-        desc: "2x 370-Gal External Tanks + 2x AIM-120C Self-Defense + 100% Fuel",
-        pylons: 1,
-        st: ["none", "none", "370_Gal_Tank", "AIM-120", "AIM-120", "370_Gal_Tank", "none", "none"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
-    },
-    {
-        name: "Clean / Airshow Demo",
-        desc: "No Weapons, Clean Wings, Lightest STOVL Performance",
-        pylons: 0,
-        st: ["none", "none", "none", "none", "none", "none", "none", "none"],
-        ammo: { "AIM-120C": 0, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 0 }
-    },
-    {
-        name: "Stealth Deep Strike (Heavy GBU-16)",
-        desc: "Internal 2x AIM-120C + 2x GBU-16 1000lb Laser Bombs",
-        pylons: 0,
-        st: ["none", "none", "none", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "none", "none", "none"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
-    },
-    {
-        name: "Beast Mode: Air Superiority",
-        desc: "2x AIM-9X Wingtip + 6x AIM-120C + GAU-22",
-        pylons: 1,
-        st: ["AIM-9", "none", "none", "AIM-120", "AIM-120", "none", "none", "AIM-9"],
-        ammo: { "AIM-120C": 6, "AIM-9X": 2, "AGM-65": 0, "GBU-32": 0, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    },
-    {
-        name: "Beast Mode: SEAD / DEAD",
-        desc: "2x AIM-9X + 4x AGM-65 + 2x AGM-154 JSOW + 2x AIM-120C",
-        pylons: 1,
-        st: ["AIM-9", "2xAGM-65", "AGM-154", "AIM-120", "AIM-120", "AGM-154", "2xAGM-65", "AIM-9"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    },
-    {
-        name: "Beast Mode: Heavy CAS (Tank Buster)",
-        desc: "2x AIM-9X + 4x AGM-65 Maverick + 2x GBU-10 + 2x GBU-12 + 300 rds",
-        pylons: 1,
-        st: ["AIM-9", "2xAGM-65", "GBU-10", "AIM-120 + GBU-12", "AIM-120 + GBU-12", "GBU-10", "2xAGM-65", "AIM-9"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 4, "B61-12 NUKE": 0, "GAU-22 25mm": 300 }
-    },
-    {
-        name: "Beast Mode: Bunker Buster (GBU-24)",
-        desc: "2x AIM-9X + 2x GBU-24 2000lb + 2x GBU-16 + 4x AGM-65 + 2x AIM-120C",
-        pylons: 1,
-        st: ["AIM-9", "2xAGM-65", "GBU-24", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "GBU-24", "2xAGM-65", "AIM-9"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 4, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    },
-    {
-        name: "Long-Range Strike (Tanks + JDAM)",
-        desc: "2x 370-Gal Tanks + 2x AIM-9X + 4x AGM-65 + Internal JDAM",
-        pylons: 1,
-        st: ["AIM-9", "2xAGM-65", "370_Gal_Tank", "AIM-120 + GBU-12", "AIM-120 + GBU-12", "370_Gal_Tank", "2xAGM-65", "AIM-9"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    },
-    {
-        name: "Maritime / Anti-Ship Strike",
-        desc: "2x AIM-9X + 2x AGM-154 JSOW + 4x AGM-65 + 2x AIM-120C",
-        pylons: 1,
-        st: ["AIM-9", "2xAGM-65", "AGM-154", "AIM-120", "AIM-120", "AGM-154", "2xAGM-65", "AIM-9"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    }
+    { name: "Stealth Strike (Default)", desc: "Internal 2x AIM-120C + 2x GBU-32",
+      st: ["none", "none", "none", "GBU-32", "AIM-120C", "none", "AIM-120C", "GBU-32", "none", "none", "none"] },
+    { name: "Stealth Strike, Light", desc: "Internal 2x AIM-120C + 2x GBU-12",
+      st: ["none", "none", "none", "GBU-12", "AIM-120C", "none", "AIM-120C", "GBU-12", "none", "none", "none"] },
+    { name: "Stealth Air-to-Air", desc: "Internal 4x AIM-120C",
+      st: ["none", "none", "none", "AIM-120C", "AIM-120C", "none", "AIM-120C", "AIM-120C", "none", "none", "none"] },
+    { name: "Air Defence", desc: "4x AIM-120C + 2x AIM-9X",
+      st: ["AIM-9X", "none", "none", "AIM-120C", "AIM-120C", "none", "AIM-120C", "AIM-120C", "none", "none", "AIM-9X"] },
+    { name: "Close Air Support", desc: "Internal 2x AIM-120C + 2x GBU-12, gun pod",
+      st: ["none", "none", "none", "GBU-12", "AIM-120C", "GunPod", "AIM-120C", "GBU-12", "none", "none", "none"] },
+    { name: "Beast Mode", desc: "2x AIM-9X + 2x AIM-120C + 2x GBU-32 + 4x GBU-12",
+      st: ["AIM-9X", "GBU-12", "GBU-12", "GBU-32", "AIM-120C", "none", "AIM-120C", "GBU-32", "GBU-12", "GBU-12", "AIM-9X"] },
+    { name: "Beast Mode with Gun", desc: "2x AIM-9X + 2x AIM-120C + 6x GBU-12, gun pod",
+      st: ["AIM-9X", "GBU-12", "GBU-12", "GBU-12", "AIM-120C", "GunPod", "AIM-120C", "GBU-12", "GBU-12", "GBU-12", "AIM-9X"] },
+    { name: "Gun Training", desc: "Gun pod only",
+      st: ["none", "none", "none", "none", "none", "GunPod", "none", "none", "none", "none", "none"] },
+    { name: "Clean / Airshow", desc: "No stores, lightest STOVL performance",
+      st: ["none", "none", "none", "none", "none", "none", "none", "none", "none", "none", "none"] },
 ];
 
-# Store data per /sim/weight[n]/selected: [ammo group, lbs] parts + external drag area (CdA, sq ft; estimates).
-# Internal bay stations never add drag.
-var DROP_TANK_LBS = 2500;
-
+# Weight (lb) and drag area (sq ft, estimate; 0 inside the bay) of each store, and the weapon it belongs to
 var STORES = {
-    "AIM-9":            { parts: [["aim9", 188]],                    cda: 0.25 },
-    "2xAGM-65":         { parts: [["agm65", 1000]],                  cda: 1.6 },
-    "370_Gal_Tank":     { parts: [["fixed", 400]],                   cda: 1.5 },    # empty; the fuel is in tank 2 and 3
-    "AGM-154":          { parts: [["bomb", 1095]],                   cda: 0.9 },
-    "GBU-10":           { parts: [["bomb", 2000]],                   cda: 1.2 },
-    "GBU-24":           { parts: [["bomb", 2000]],                   cda: 1.4 },
-    "AIM-120":          { parts: [["aim120", 335]],                  cda: 0 },
-    "AIM-120 + GBU-12": { parts: [["aim120", 335], ["bomb", 500]],   cda: 0 },
-    "AIM-120 + GBU-16": { parts: [["aim120", 335], ["bomb", 1000]],  cda: 0 },
+    "AIM-120C": { lbs: 356,  cda: 0.4,  wpn: "AIM-120C" },
+    "AIM-9X":   { lbs: 188,  cda: 0.25, wpn: "AIM-9X" },
+    "GBU-12":   { lbs: 510,  cda: 0.7,  wpn: "GBU-12" },
+    "GBU-32":   { lbs: 1013, cda: 0.9,  wpn: "GBU-32" },
+    "GunPod":   { lbs: 735,  cda: 0.9,  wpn: "GAU-22 25mm" },
 };
-# /sim/weight[n] -> pointmass-dragarea index (pylon numbering in F-35B-jsbsim.xml, 5 = centreline); nil = internal bay
-var STATION_DRAG_IDX = [1, 2, 3, nil, nil, 7, 8, 9];
+var GUN_ROUNDS = 220;
+var ROUND_LBS = 1.1;
+# Pylons (estimates): they stay on the wing after the release. Index = /sim/weight[n]
+var PYLON = { 0: [100, 0.10], 1: [250, 0.25], 2: [250, 0.25], 8: [250, 0.25], 9: [250, 0.25], 10: [100, 0.10] };
+var BAY_STATIONS = [3, 4, 6, 7];
 
 # Launch envelope per weapon: nearest and farthest target (NM), largest angle off the nose (deg).
 # The SHOOT cue on the HUD and the range display on the PCD both use it.
@@ -112,80 +42,75 @@ var STATION_DRAG_IDX = [1, 2, 3, nil, nil, 7, 8, 9];
 var ENVELOPE = {
     "AIM-120C":     { near: 1.5, far: 24.0, off: 24.0, speed: 920.0 },
     "AIM-9X":       { near: 0.3, far: 8.0,  off: 40.0, speed: 850.0 },
-    "AGM-65":       { near: 0.5, far: 10.0, off: 20.0, speed: 720.0 },
     "GBU-32":       { near: 0.0, far: 12.0, off: 20.0, speed: 0 },
-    "B61-12 NUKE":  { near: 0.0, far: 12.0, off: 20.0, speed: 0 },
+    "GBU-12":       { near: 0.0, far: 8.0,  off: 20.0, speed: 0 },
     "GAU-22 25mm":  { near: 0.0, far: 1.2,  off: 8.0,  speed: 0 },
 };
 var _BAY_DELAY_SEC = 0.95;   # from the trigger to the release: the bay doors have to open first
 
-# Pylons and bay stations of each ammo group in the order in which they are emptied
-var STATION_ORDER = [0, 7, 1, 6, 2, 5, 3, 4];
+# Order in which the stations are emptied (index of /sim/weight), outside first
+var STATION_ORDER = [0, 10, 1, 9, 2, 8, 3, 7, 4, 6, 5];
 
 var SMS = {
-    weapons: ["AIM-120C", "AIM-9X", "AGM-65", "GBU-32", "B61-12 NUKE", "GAU-22 25mm"],
+    weapons: ["AIM-120C", "AIM-9X", "GBU-32", "GBU-12", "GAU-22 25mm"],
     wpn_idx: 0,
     firing_busy: 0,
     preset_idx: 0,
-    _load_ammo: { "aim120": 0, "aim9": 0, "agm65": 0, "bomb": 0 },
+    spent: [nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil],   # what each empty station carried before its release
 
-    _ammo_now: func() {
-        var c = func(p) { return getprop("/controls/armament/" ~ p ~ "-count") or 0; };
-        return { "aim120": c("aim120"), "aim9": c("aim9"), "agm65": c("agm65"), "bomb": c("gbu32") + c("b61") };
+    station: func(i) {
+        var s = getprop("/sim/weight[" ~ i ~ "]/selected") or "none";
+        return contains(STORES, s) ? s : nil;
     },
 
-    # Push store mass and drag to JSBSim, scaled by the fraction of each ammo group still on board
-    # Drop tanks: fuel tank 2 hangs on station 3 (weight 2), tank 3 on station 6 (weight 5). Full when fitted, gone when removed.
-    _tank_on: [nil, nil],
-    _sync_tanks: func() {
-        for (var k = 0; k < 2; k += 1) {
-            var on = (getprop("/sim/weight[" ~ (k ? 5 : 2) ~ "]/selected") or "") == "370_Gal_Tank";
-            if (me._tank_on[k] == on) continue;
-            me._tank_on[k] = on;
-            var t = "/consumables/fuel/tank[" ~ (2 + k) ~ "]/";
-            setprop(t ~ "capacity-gal_us", on ? 370 : 0);
-            setprop(t ~ "level-lbs", on ? DROP_TANK_LBS : 0);
-        }
-    },
-
+    # Counts, pylons, weight and drag of every station from /sim/weight[n]/selected
+    _loading: 0,
     _sync_stores: func() {
-        me._sync_tanks();
-        var now = me._ammo_now();
-        for (var i = 0; i < 8; i += 1) {
-            var sel = getprop("/sim/weight[" ~ i ~ "]/selected") or "none";
-            var lbs = 0.0;
-            var full = 0.0;
-            var cda = 0.0;
-            if (contains(STORES, sel)) {
-                foreach (var part; STORES[sel].parts) {
-                    var init = contains(now, part[0]) ? me._load_ammo[part[0]] : 0;
-                    var frac = init > 0 ? math.clamp(now[part[0]] / init, 0.0, 1.0) : 1.0;
-                    full += part[1];
-                    lbs += part[1] * frac;
-                }
-                cda = STORES[sel].cda * lbs / full;
+        if (me._loading) return;
+        var n = {};
+        foreach (var w; me.weapons) n[w] = 0;
+        for (var i = 0; i < 11; i += 1) {
+            var s = me.station(i);
+            if (s != nil) {
+                n[STORES[s].wpn] += 1;
+                me.spent[i] = nil;
             }
+            var pyl = contains(PYLON, i) and (s != nil or me.spent[i] != nil);
+            setprop("/f35/stores/pylon[" ~ i ~ "]", pyl ? 1 : 0);
+            var lbs = pyl ? PYLON[i][0] : 0;
+            var cda = pyl ? PYLON[i][1] : 0;
+            if (s != nil) {
+                lbs += STORES[s].lbs;
+                if (!(vecindex(BAY_STATIONS, i) != nil)) cda += STORES[s].cda;
+            }
+            if (s == "GunPod") lbs -= (GUN_ROUNDS - (getprop("/controls/armament/gun-rounds") or 0)) * ROUND_LBS;
             setprop("/sim/weight[" ~ i ~ "]/weight-lb", lbs);
             setprop("/fdm/jsbsim/inertia/pointmass-weight-lbs[" ~ (i + 1) ~ "]", lbs);
-            if (STATION_DRAG_IDX[i] != nil)
-                setprop("/fdm/jsbsim/inertia/pointmass-dragarea-sqft[" ~ STATION_DRAG_IDX[i] ~ "]", cda);
+            setprop("/fdm/jsbsim/inertia/pointmass-dragarea-sqft[" ~ (i + 1) ~ "]", cda);
         }
+        foreach (var w; me.weapons) if (w != "GAU-22 25mm") setprop(me._prop_for(w), n[w]);
+        me._gun(n["GAU-22 25mm"]);
     },
 
-    # Rounds of an ammo group on each station: [[loaded now, loaded at the start], ...], nil = not carried there
-    station_load: func(group) {
-        var out = [nil, nil, nil, nil, nil, nil, nil, nil];
-        var used = [];
+    # A pod that has just been fitted is full, without a pod there are no rounds
+    _pod: 0,
+    _gun: func(pod) {
+        if (pod == me._pod) return;
+        me._pod = pod;
+        setprop("/controls/armament/gun-rounds", pod ? GUN_ROUNDS : 0);
+        me._sync_stores();
+    },
+
+    # Takes the next store of this weapon off its station
+    _take: func(w) {
         foreach (var i; STATION_ORDER) {
-            var sel = getprop("/sim/weight[" ~ i ~ "]/selected") or "none";
-            if (!contains(STORES, sel)) continue;
-            foreach (var part; STORES[sel].parts) if (part[0] == group) append(used, i);
+            var s = me.station(i);
+            if (s == nil or STORES[s].wpn != w) continue;
+            me.spent[i] = s;
+            setprop("/sim/weight[" ~ i ~ "]/selected", "none");
+            return i;
         }
-        if (!size(used) or !contains(me._load_ammo, group) or me._load_ammo[group] <= 0) return out;
-        var cap = me._load_ammo[group] / size(used);
-        var gone = me._load_ammo[group] - me._ammo_now()[group];
-        forindex (var k; used) out[used[k]] = [cap - math.clamp(gone - k * cap, 0, cap), cap];
-        return out;
+        return nil;
     },
 
     # Fall of a bomb from here to elev_ft: [seconds, ground distance in NM]
@@ -209,44 +134,41 @@ var SMS = {
     },
 
     _prop_for: func(w) {
-        if (w == "AIM-120C")    return "/controls/armament/aim120-count";
-        if (w == "AIM-9X")      return "/controls/armament/aim9-count";
-        if (w == "AGM-65")      return "/controls/armament/agm65-count";
-        if (w == "GBU-32")      return "/controls/armament/gbu32-count";
-        if (w == "B61-12 NUKE") return "/controls/armament/b61-count";
+        if (w == "AIM-120C") return "/controls/armament/aim120-count";
+        if (w == "AIM-9X")   return "/controls/armament/aim9-count";
+        if (w == "GBU-32")   return "/controls/armament/gbu32-count";
+        if (w == "GBU-12")   return "/controls/armament/gbu12-count";
         return "/controls/armament/gun-rounds";
     },
 
+    is_bomb: func(w) { return w == "GBU-32" or w == "GBU-12"; },
+
+    # The bay opens when the next store of this weapon hangs inside
     _needs_bay: func(w) {
-        return (w == "AIM-120C" or w == "GBU-32" or w == "B61-12 NUKE");
+        foreach (var i; STATION_ORDER) {
+            var s = me.station(i);
+            if (s != nil and STORES[s].wpn == w) return (vecindex(BAY_STATIONS, i) != nil);
+        }
+        return 0;
     },
 
     apply_preset: func(idx) {
         if (idx < 0 or idx >= size(LOADOUT_PRESETS)) return;
         me.preset_idx = idx;
         var p = LOADOUT_PRESETS[idx];
-        setprop("/sim/model/pylons", p.pylons);
-        for (var i = 0; i < 8; i += 1) {
+        me._loading = 1;
+        me._pod = 0;
+        for (var i = 0; i < 11; i += 1) {
+            me.spent[i] = nil;
             setprop("/sim/weight[" ~ i ~ "]/selected", p.st[i]);
-            setprop("/controls/armament/station[" ~ i ~ "]/release", 0);
         }
-        setprop("/controls/armament/aim120-count", p.ammo["AIM-120C"]);
-        setprop("/controls/armament/aim9-count",   p.ammo["AIM-9X"]);
-        setprop("/controls/armament/agm65-count",  p.ammo["AGM-65"]);
-        setprop("/controls/armament/gbu32-count",  p.ammo["GBU-32"]);
-        setprop("/controls/armament/b61-count",    p.ammo["B61-12 NUKE"]);
-        setprop("/controls/armament/gun-rounds",   p.ammo["GAU-22 25mm"]);
+        me._loading = 0;
+        setprop("/controls/armament/gun-rounds", 0);
         setprop("/controls/armament/loadout-name", p.name);
-        me._load_ammo = me._ammo_now();
         me.impact_at = nil;
         me._sync_stores();
         me._set_bay(0);
         me.firing_busy = 0;
-        # Refill internal fuel to 100% on Ferry/Long-Range preset
-        if (find("Ferry", p.name) >= 0 or find("Long-Range", p.name) >= 0) {
-            setprop("/consumables/fuel/tank[0]/level-lbs", 6550.0);
-            setprop("/consumables/fuel/tank[1]/level-lbs", 6550.0);
-        }
         # Select first available weapon with ammo > 0
         me.wpn_idx = 0;
         for (var k = 0; k < size(me.weapons); k += 1) {
@@ -265,9 +187,8 @@ var SMS = {
         setprop("/controls/armament/drop-aim120", 0);
         setprop("/controls/armament/fire-aim120", 0);
         setprop("/controls/armament/fire-aim9", 0);
-        setprop("/controls/armament/fire-agm65", 0);
         setprop("/controls/armament/fire-gbu32", 0);
-        setprop("/controls/armament/fire-b61", 0);
+        setprop("/controls/armament/fire-gbu12", 0);
         setprop("/controls/armament/last-event", "SAFE");
         me.apply_preset(0);
     },
@@ -330,15 +251,13 @@ var SMS = {
             me.firing_busy = 0;
             return;
         }
-        rem -= 1;
-        setprop(prop, rem);
-        me._sync_stores();
+        var from_bay = me._needs_bay(w);
+        me._take(w);
+        rem = getprop(prop) or 0;
         me._start_countdown(w);
 
         var msg = "";
         if (w == "AIM-120C") {
-            if (rem <= 1) setprop("/controls/armament/station[3]/release", 1);
-            if (rem <= 0) setprop("/controls/armament/station[4]/release", 1);
             # Two-stage launch: unlit drop (0.32s) -> rocket ignition below the belly
             setprop("/controls/armament/drop-aim120", 1);
             settimer(func() { setprop("/controls/armament/drop-aim120", 0); }, 0.15);
@@ -350,25 +269,19 @@ var SMS = {
                 ? sprintf("FOX-3! AIM-120C -> %s (%.1f NM) [REM %d]", tgt, dst, rem)
                 : sprintf("FOX-3! AIM-120C LAUNCH [REM %d]", rem);
         } elsif (w == "AIM-9X") {
-            if (rem == 1) setprop("/controls/armament/station[0]/release", 1);
-            if (rem == 0) setprop("/controls/armament/station[7]/release", 1);
             setprop("/controls/armament/fire-aim9", 1);
             settimer(func() { setprop("/controls/armament/fire-aim9", 0); }, 0.18);
             msg = sprintf("FOX-2! AIM-9X SIDEWINDER [REM %d]", rem);
-        } elsif (w == "AGM-65") {
-            if (rem <= 2) setprop("/controls/armament/station[1]/release", 1);
-            if (rem <= 0) setprop("/controls/armament/station[6]/release", 1);
-            setprop("/controls/armament/fire-agm65", 1);
-            settimer(func() { setprop("/controls/armament/fire-agm65", 0); }, 0.18);
-            msg = sprintf("RIFLE! AGM-65 MAVERICK [REM %d]", rem);
         } elsif (w == "GBU-32") {
             setprop("/controls/armament/fire-gbu32", 1);
             settimer(func() { setprop("/controls/armament/fire-gbu32", 0); }, 0.18);
-            msg = sprintf("PICKLE! PRECISION BOMB RELEASED [REM %d]", rem);
-        } elsif (w == "B61-12 NUKE") {
-            setprop("/controls/armament/fire-b61", 1);
-            settimer(func() { setprop("/controls/armament/fire-b61", 0); }, 0.18);
-            msg = sprintf("SPECIAL WEAPON RELEASED! B61-12 [REM %d]", rem);
+            msg = sprintf("GBU-32 RELEASED [REM %d]", rem);
+        } elsif (w == "GBU-12") {
+            setprop("/f35/stores/wings-deg", 0);
+            interpolate("/f35/stores/wings-deg", 0, 0.3, 40, 0.35);
+            setprop("/controls/armament/fire-gbu12", 1);
+            settimer(func() { setprop("/controls/armament/fire-gbu12", 0); }, 0.18);
+            msg = sprintf("GBU-12 RELEASED [REM %d]", rem);
         }
 
         setprop("/controls/armament/last-event", msg);
@@ -376,7 +289,7 @@ var SMS = {
         screen.log.write("F-35B SMS: " ~ msg, 1.0, 0.55, 0.15);
         gui.popupTip(msg, 3.0);
 
-        if (me._needs_bay(w)) {
+        if (from_bay) {
             settimer(func() {
                 SMS._set_bay(0);
                 SMS.firing_busy = 0;
@@ -404,6 +317,7 @@ var SMS = {
         if (w == "GAU-22 25mm") {
             var burst = math.min(15, rem);
             setprop("/controls/armament/gun-rounds", rem - burst);
+            me._sync_stores();
             setprop("/controls/armament/trigger", 1);
             var msg = sprintf("GAU-22 25mm BURST [REM %d]", rem - burst);
             setprop("/controls/armament/last-event", msg);
@@ -422,7 +336,7 @@ var SMS = {
     }
 };
 
-# Interactive Canvas Mission Loadouts Dialog (12 F-35B presets)
+# Interactive Canvas Mission Loadouts Dialog 
 var _loadout_dlg = nil;
 var open_loadout_dialog = func() {
     if (_loadout_dlg != nil) {
@@ -482,7 +396,7 @@ var fire_weapon         = func() { SMS.fire(); };
 
 setlistener("/sim/signals/fdm-initialized", func() {
     SMS.init();
-    for (var i = 0; i < 8; i += 1) {
+    for (var i = 0; i < 11; i += 1) {
         setlistener("/sim/weight[" ~ i ~ "]/selected", func() { SMS._sync_stores(); }, 0, 0);
     }
     setlistener("/sim/ai/aircraft/impact/aim120", func(n) {
@@ -491,14 +405,11 @@ setlistener("/sim/signals/fdm-initialized", func() {
     setlistener("/sim/ai/aircraft/impact/aim9", func(n) {
         _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "AIM-9X", 7.0, 1);
     }, 0, 0);
-    setlistener("/sim/ai/aircraft/impact/agm65", func(n) {
-        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "AGM-65", 9.0, 1);
-    }, 0, 0);
     setlistener("/sim/ai/aircraft/impact/gbu32", func(n) {
         _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "GBU", 10.0, 1);
     }, 0, 0);
-    setlistener("/sim/ai/aircraft/impact/b61", func(n) {
-        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/nuke-explosion.xml", "B61-12 NUCLEAR", 18.0, 1);
+    setlistener("/sim/ai/aircraft/impact/gbu12", func(n) {
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "GBU-12", 10.0, 1);
     }, 0, 0);
     setlistener("/sim/ai/aircraft/impact/bullet", func(n) {
         var now = getprop("/sim/time/elapsed-sec") or 0.0;

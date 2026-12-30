@@ -10,9 +10,9 @@
     <repeat>true</repeat>
     <delay>0.025</delay>
     <count>-1</count>
-    <x-offset> 21.0 </x-offset>
-    <y-offset> 1.50 </y-offset>
-    <z-offset> 0.53 </z-offset>
+    <x-offset>4.4</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>-3.35</z-offset>
     <pitch-offset> 0.5 </pitch-offset>
     <life>10.0</life>
     <wind>false</wind>
@@ -29,9 +29,9 @@
     <repeat>true</repeat>
     <delay>0.025</delay>
     <count>-1</count>
-    <x-offset> 21.0</x-offset>
-    <y-offset> 1.50 </y-offset>
-    <z-offset> 0.53 </z-offset>
+    <x-offset>4.4</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>-3.35</z-offset>
     <pitch-offset> 0.5 </pitch-offset>
     <life>10.0</life>
     <wind>false</wind>
@@ -53,9 +53,9 @@
     <repeat>true</repeat>
     <delay>0.04</delay>
     <count>-1</count>
-    <x-offset>-2.50 </x-offset>
-    <y-offset> 1.50 </y-offset>
-    <z-offset> 0.53</z-offset>
+    <x-offset>4.6</x-offset>
+    <y-offset>0.0</y-offset>
+    <z-offset>-3.35</z-offset>
     <pitch-offset> 0 </pitch-offset>
     <yaw-offset> 0.0 </yaw-offset>
     <pitch-offset> 0 </pitch-offset>
@@ -69,7 +69,7 @@
   <!-- Stage 1: AIM-120C Pneumatic Ejection Drop clear of Internal Weapons Bay (unlit) -->
   <submodel>
     <name>AIM-120C_Drop</name>
-    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120.xml</model>
+    <model>Aircraft/F-35B-Pro/Models/Payload/stores/AIM-120C.xml</model>
     <trigger>controls/armament/drop-aim120</trigger>
     <speed>0.0</speed>
     <repeat>false</repeat>
@@ -91,7 +91,7 @@
   <!-- Stage 2: Live 3D AIM-120C AMRAAM Rocket Ignition cleanly BELOW fuselage belly -->
   <submodel>
     <name>AIM-120C_Launch</name>
-    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120-live.xml</model>
+    <model>Aircraft/F-35B-Pro/Models/Payload/stores/AIM-120C-live.xml</model>
     <trigger>controls/armament/fire-aim120</trigger>
     <speed>920.0</speed>
     <repeat>false</repeat>
@@ -116,7 +116,7 @@
   <!-- Live 3D AIM-9X Sidewinder Launch (Wingtip Rail) -->
   <submodel>
     <name>AIM-9X_Launch</name>
-    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120-live.xml</model>
+    <model>Aircraft/F-35B-Pro/Models/Payload/stores/AIM-9X-live.xml</model>
     <trigger>controls/armament/fire-aim9</trigger>
     <speed>850.0</speed>
     <repeat>false</repeat>
@@ -138,35 +138,10 @@
     <submodel-path>Aircraft/F-35B-Pro/Models/Effects/impact-boom-submodel.xml</submodel-path>
   </submodel>
 
-  <!-- Live 3D AGM-65 Maverick Air-to-Ground Missile -->
-  <submodel>
-    <name>AGM-65_Launch</name>
-    <model>Aircraft/F-35B-Pro/Models/Payload/aim120/AIM-120-live.xml</model>
-    <trigger>controls/armament/fire-agm65</trigger>
-    <speed>720.0</speed>
-    <repeat>false</repeat>
-    <delay>0.05</delay>
-    <count>-1</count>
-    <x-offset>-1.0</x-offset>
-    <y-offset>9.5</y-offset>
-    <z-offset>-2.6</z-offset>
-    <pitch-offset>-3.5</pitch-offset>
-    <life>28.0</life>
-    <wind>false</wind>
-    <weight>460.0</weight>
-    <cd>0.14</cd>
-    <eda>0.40</eda>
-    <buoyancy>18.0</buoyancy>
-    <aero-stabilised>true</aero-stabilised>
-    <impact>true</impact>
-    <impact-report>sim/ai/aircraft/impact/agm65</impact-report>
-    <submodel-path>Aircraft/F-35B-Pro/Models/Effects/impact-boom-submodel.xml</submodel-path>
-  </submodel>
-
-  <!-- Bombs dropped from the weapon bay: GBU-32/12/24 -->
+  <!-- Bombs dropped from the weapon bay: GBU-32 and GBU-12 -->
   <submodel>
     <name>GBU-32_Drop</name>
-    <model>Aircraft/F-35B-Pro/Models/Payload/gbu12/gbu12.xml</model>
+    <model>Aircraft/F-35B-Pro/Models/Payload/stores/GBU-32.xml</model>
     <trigger>controls/armament/fire-gbu32</trigger>
     <speed>0.0</speed>
     <repeat>false</repeat>
@@ -188,11 +163,10 @@
     <submodel-path>Aircraft/F-35B-Pro/Models/Effects/impact-boom-submodel.xml</submodel-path>
   </submodel>
 
-  <!-- Live 3D B61-12 Tactical Nuclear Bomb Drop from Internal Weapons Bay -->
   <submodel>
-    <name>B61-12_Drop</name>
-    <model>Aircraft/F-35B-Pro/Models/Payload/gbu16/GBU-16.xml</model>
-    <trigger>controls/armament/fire-b61</trigger>
+    <name>GBU-12_Drop</name>
+    <model>Aircraft/F-35B-Pro/Models/Payload/stores/GBU-12-free.xml</model>
+    <trigger>controls/armament/fire-gbu12</trigger>
     <speed>0.0</speed>
     <repeat>false</repeat>
     <delay>0.05</delay>
@@ -201,16 +175,16 @@
     <y-offset>1.7</y-offset>
     <z-offset>-2.8</z-offset>
     <pitch-offset>-2.0</pitch-offset>
-    <life>45.0</life>
+    <life>40.0</life>
     <wind>true</wind>
-    <weight>825.0</weight>
-    <cd>0.16</cd>
-    <eda>0.45</eda>
+    <weight>510.0</weight>
+    <cd>0.18</cd>
+    <eda>0.50</eda>
     <buoyancy>0.0</buoyancy>
     <aero-stabilised>true</aero-stabilised>
     <impact>true</impact>
-    <impact-report>sim/ai/aircraft/impact/b61</impact-report>
-    <submodel-path>Aircraft/F-35B-Pro/Models/Effects/impact-nuke-submodel.xml</submodel-path>
+    <impact-report>sim/ai/aircraft/impact/gbu12</impact-report>
+    <submodel-path>Aircraft/F-35B-Pro/Models/Effects/impact-boom-submodel.xml</submodel-path>
   </submodel>
 
 </PropertyList>

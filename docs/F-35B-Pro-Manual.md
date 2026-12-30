@@ -42,7 +42,7 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 | `<` / `>` | Map and radar range down / up (5 to 160 NM) |
 | `m` | Master arm |
 | `q` | Next weapon |
-| `Shift+Q` | Next target (needs master arm). With an air-to-air missile only aircraft are listed, with the AGM-65 and the bombs ships, vehicles and airports. Master arm off clears the target. The gun has no target list: the HUD and helmet point to the contact closest to your nose within 5 NM |
+| `Shift+Q` | Next target (needs master arm). With an air-to-air missile only aircraft are listed, with the bombs ships, vehicles and airports. Master arm off clears the target. The gun has no target list: the HUD and helmet point to the contact closest to your nose within 5 NM |
 | `e` | Fire (needs master arm) |
 | `Ctrl+O` | Weapon bay doors |
 
@@ -86,7 +86,7 @@ To practise, open the menu `F-35B Pro` > `Failures`. One failure can also come a
 2. Check the weight. The limit is **39,500 lb times the air density ratio**, so 39,500 lb at sea level on a standard day.
    - If you are too heavy, `f` dumps fuel at about 400 lb/s until you are 300 lb below the limit and then enters the hover. The PCD and the HUD show `AUTO-DUMP -> STOVL`. Pressing `f` again, going faster than 250 kt or losing the engine cancels it.
    - At least 1,500 lb of fuel always stays on board. If that is not enough, nothing is dumped and you see `NO HOVER AT THIS ALT/LOAD`. Descend or carry less.
-   - At sea level and 15 °C you can hover with about **48% fuel** and two AIM-120, or about **42%** with the default load (two AIM-120, two bombs). On a hot day with a 38,400 lb limit it is about 41% and 34%.
+   - At sea level and 15 °C you can hover with about **43% fuel** and four AIM-120, or about **33%** with the default load (two AIM-120, two GBU-32). On a hot day with a 38,400 lb limit it is about 36% and 26%.
 3. Press `f`. The nozzle turns down and the lift fan takes up load. The throttle now sets the **vertical speed**: centre holds altitude, forward climbs (up to 12 ft/s), back descends (up to 10 ft/s, less near the ground). If you see `ALT HOLD - CENTER THROTTLE`, move your joystick throttle to the centre. The aircraft holds altitude until you do.
 4. The stick sets the speed over the ground, the pedals turn the nose.
 5. To take off vertically, press `f` on the ground (the throttle goes to idle), then move the throttle a little above half.
@@ -110,7 +110,7 @@ Hold the stick fully back below about 250 kt with the gear up: the nose goes on 
 ### Fuel and range
 Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 and 30,000 to 35,000 ft without external stores, with 1,000 lb left at the end. Higher up it is less. The cruise burns about 4,900 lb/h when heavy and 3,400 lb/h when light, the hover about 380 lb per minute.
 
-The loadouts "Ferry / Long Range" and "Long-Range Strike" carry two drop tanks with 2,500 lb each. They are used first.
+The F-35B carries no drop tanks. For long flights use aerial refuelling.
 
 ### Autopilot
 The FlightGear autopilot dialog (F11) and its keys work: `Ctrl+A` altitude, `Ctrl+H` heading, `Ctrl+S` speed, `Ctrl+P` pitch, `Ctrl+W` wings level. Without a chosen target the keys hold the present altitude, heading and speed. Turns use up to 30° of bank, and the autothrottle stays below the afterburner. Move the stick firmly to take over. It is off on the ground, in STOVL and during an Auto GCAS recovery.

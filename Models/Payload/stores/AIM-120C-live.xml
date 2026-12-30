@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <PropertyList>
-  <path>AIM-120.ac</path>
+  <path>AIM-120C.ac</path>
 
   <!-- AIM-120C Solid Rocket Motor Exhaust Smoke Trail -->
   <particlesystem>
     <name>AIM120Smoke</name>
-    <texture>../../Effects/smoke.png</texture>
+    <texture>Aircraft/F-35B-Pro/Models/Effects/smoke.png</texture>
     <emissive>false</emissive>
     <lighting>true</lighting>
     <offsets><x-m>1.85</x-m><y-m>0.0</y-m><z-m>0.0</z-m></offsets>
@@ -37,7 +37,7 @@
   <!-- Rocket Motor Flame Core -->
   <particlesystem>
     <name>AIM120Flame</name>
-    <texture>../../Effects/Engine/Fire.png</texture>
+    <texture>Aircraft/F-35B-Pro/Models/Effects/Engine/Fire.png</texture>
     <emissive>true</emissive>
     <lighting>false</lighting>
     <offsets><x-m>1.75</x-m><y-m>0.0</y-m><z-m>0.0</z-m></offsets>

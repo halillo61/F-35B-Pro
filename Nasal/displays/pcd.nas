@@ -407,9 +407,9 @@ var PCD = {
         me._plan_part(g, "fin", 0, k).setStrokeLineWidth(0.8).setColor(line);
     },
 
-    # STORES (768..1024, 106..256): aircraft with its eight stations on the left, weapon and rounds on the right
-    STATIONS: [[-49.5, 98], [-41, 94], [-31, 86], [-9, 78], [9, 78], [31, 86], [41, 94], [49.5, 98]],
-    ROUNDS: [["AIM-120", "aim120-count"], ["AIM-9X", "aim9-count"], ["AGM-65", "agm65-count"], ["BOMB", nil], ["GUN", "gun-rounds"]],
+    # STORES (768..1024, 106..256): aircraft with its eleven stations on the left, weapon and rounds on the right
+    STATIONS: [[-49.5, 98], [-41, 94], [-31, 86], nil, nil, [0, 78], nil, nil, [31, 86], [41, 94], [49.5, 98]],
+    ROUNDS: [["AIM-120", "aim120-count"], ["AIM-9X", "aim9-count"], ["GBU-32", "gbu32-count"], ["GBU-12", "gbu12-count"], ["GUN", "gun-rounds"]],
     _build_stores: func(root, ui) {
         var g = root.createChild("group").setTranslation(836, 110);
         me._plan_part(g, "stab", 0).setColorFill(0.03, 0.10, 0.07, 1.0);
@@ -422,19 +422,17 @@ var PCD = {
         ui.bay_path = g.createChild("path").rect(-15.5 * k, 58 * k, 14 * k, 40 * k).rect(1.5 * k, 58 * k, 14 * k, 40 * k)
             .setStrokeLineWidth(1.1);
         ui.stn = [];
-        for (var i = 0; i < 8; i += 1) {
-            var bay = (i == 3 or i == 4);
-            var side = i < 4 ? -1 : 1;
-            var x = me.STATIONS[i][0] * k;
-            var y = me.STATIONS[i][1] * k;
+        for (var i = 0; i < 11; i += 1) {
+            var bay = { 3: -11, 4: -4.6, 6: 4.6, 7: 11 };    # px from the middle
+            var x = contains(bay, i) ? bay[i] : me.STATIONS[i][0] * k;
+            var y = (contains(bay, i) ? 78 : me.STATIONS[i][1]) * k;
             var missile = g.createChild("path").moveTo(0, -15).lineTo(1.6, -11).lineTo(1.6, 9).lineTo(3.6, 14).lineTo(-3.6, 14)
-                .lineTo(-1.6, 9).lineTo(-1.6, -11).close().setTranslation(bay ? side * 4.6 : x, y).setStrokeLineWidth(1.0);
+                .lineTo(-1.6, 9).lineTo(-1.6, -11).close().setTranslation(x, y).setStrokeLineWidth(1.0);
             var bomb = g.createChild("path").moveTo(0, -13).lineTo(2.6, -7).lineTo(2.6, 7).lineTo(1.4, 10).lineTo(3.0, 13).lineTo(-3.0, 13)
-                .lineTo(-1.4, 10).lineTo(-2.6, 7).lineTo(-2.6, -7).close().setTranslation(bay ? side * 11 : x, y).setStrokeLineWidth(1.0);
-            var tank = g.createChild("path").moveTo(0, -23).lineTo(3.2, -13).lineTo(3.2, 13).lineTo(0, 23).lineTo(-3.2, 13)
-                .lineTo(-3.2, -13).close().setTranslation(x, y).setStrokeLineWidth(1.0)
-                .setColor(0.6, 0.75, 0.8, 1.0).setColorFill(0.25, 0.35, 0.40, 1.0);
-            append(ui.stn, { missile: missile, bomb: bomb, tank: tank });
+                .lineTo(-1.4, 10).lineTo(-2.6, 7).lineTo(-2.6, -7).close().setTranslation(x, y).setStrokeLineWidth(1.0);
+            var pod = g.createChild("path").moveTo(0, -14).lineTo(1.8, -8).lineTo(1.8, 7).lineTo(0, 14).lineTo(-1.8, 7)
+                .lineTo(-1.8, -8).close().setTranslation(x, y).setStrokeLineWidth(1.0);
+            append(ui.stn, { missile: missile, bomb: bomb, pod: pod });
         }
         me._label(root, 778, 119, 13, "left-center", me.CYAN, "STORES");
         ui.arm_txt = me._label(root, 1014, 119, 13, "right-center");
@@ -452,36 +450,27 @@ var PCD = {
         var c = func(n) { return getprop("/controls/armament/" ~ n) or 0; };
         var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
         var bay = c("bay-doors");
-        var key = wpn ~ "|" ~ bay ~ "|" ~ d.master_arm ~ "|" ~ c("aim120-count") ~ "|" ~ c("aim9-count") ~ "|" ~ c("agm65-count")
-            ~ "|" ~ c("gbu32-count") ~ "|" ~ c("b61-count") ~ "|" ~ c("gun-rounds");
-        for (var i = 0; i < 8; i += 1) key ~= "|" ~ (getprop("/sim/weight[" ~ i ~ "]/selected") or "none");
+        var key = wpn ~ "|" ~ bay ~ "|" ~ d.master_arm ~ "|" ~ c("aim120-count") ~ "|" ~ c("aim9-count") ~ "|" ~ c("gbu32-count")
+            ~ "|" ~ c("gbu12-count") ~ "|" ~ c("gun-rounds");
+        for (var i = 0; i < 11; i += 1) key ~= "|" ~ (getprop("/sim/weight[" ~ i ~ "]/selected") or "none");
         if (key == me._stores_key) return;
         me._stores_key = key;
 
         ui.arm_txt.setText(d.master_arm ? "ARMED" : "SAFE").setColor(d.master_arm ? me.RED : me.GREEN);
         ui.bay_path.setColor(bay ? me.AMBER : [0.25, 0.8, 0.4, 0.75]);
-        var active = { "AIM-120C": "aim120", "AIM-9X": "aim9", "AGM-65": "agm65", "GBU-32": "bomb", "B61-12 NUKE": "bomb" };
-        var sel = contains(active, wpn) ? active[wpn] : "";
-        for (var i = 0; i < 8; i += 1) {
-            foreach (var k; ["missile", "bomb"]) ui.stn[i][k].setVisible(0);
-            ui.stn[i].tank.setVisible((getprop("/sim/weight[" ~ i ~ "]/selected") or "") == "370_Gal_Tank");
-        }
-        foreach (var group; ["aim120", "aim9", "agm65", "bomb"]) {
-            var load = SMS.station_load(group);
-            var col = group == sel ? (d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]) : me.GREEN;
-            for (var i = 0; i < 8; i += 1) {
-                if (load[i] == nil) continue;
-                var full = load[i][0] > 0;
-                ui.stn[i][group == "bomb" ? "bomb" : "missile"].setVisible(1)
-                    .setColor(full ? col : me.DIM)
-                    .setColorFill(col[0], col[1], col[2], full ? 0.75 : 0.0);
-            }
+        for (var i = 0; i < 11; i += 1) {
+            var on = SMS.station(i);
+            var what = on != nil ? on : SMS.spent[i];      # a released store leaves its outline
+            var shape = what == nil ? "" : what == "GunPod" ? "pod" : SMS.is_bomb(what) ? "bomb" : "missile";
+            var col = (what != nil and STORES[what].wpn == wpn) ? (d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]) : me.GREEN;
+            foreach (var k; ["missile", "bomb", "pod"]) ui.stn[i][k].setVisible(k == shape);
+            if (shape != "")
+                ui.stn[i][shape].setColor(on != nil ? col : me.DIM).setColorFill(col[0], col[1], col[2], on != nil ? 0.75 : 0.0);
         }
         ui.wpn_txt.setText(wpn).setColor(d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]);
-        var row = { "aim120": 0, "aim9": 1, "agm65": 2, "bomb": 3, "": 4 }[sel];
         forindex (var i; me.ROUNDS) {
-            var n = me.ROUNDS[i][1] == nil ? c("gbu32-count") + c("b61-count") : c(me.ROUNDS[i][1]);
-            var rc = i == row ? (d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]) : (n > 0 ? me.GREEN : me.DIM);
+            var n = c(me.ROUNDS[i][1]);
+            var rc = SMS._prop_for(wpn) == "/controls/armament/" ~ me.ROUNDS[i][1] ? (d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]) : (n > 0 ? me.GREEN : me.DIM);
             ui.rounds[i][0].setColor(rc);
             ui.rounds[i][1].setText(sprintf("%d", n)).setColor(rc);
         }
@@ -607,7 +596,7 @@ var PCD = {
         if (t == nil or !contains(ENVELOPE, wpn)) { z.setText(""); return; }
         if ((getprop(SMS._prop_for(wpn)) or 0) <= 0) { z.setText("NO ROUNDS").setColor(me.AMBER); return; }
         var e = ENVELOPE[wpn];
-        var bomb = (wpn == "GBU-32" or wpn == "B61-12 NUKE");
+        var bomb = SMS.is_bomb(wpn);
         if (t.d_nm > e.far) z.setText("OUT OF RANGE").setColor(me.AMBER);
         elsif (t.d_nm < e.near) z.setText("TOO CLOSE").setColor(me.AMBER);
         elsif ((bomb ? math.abs(t.az) : math.sqrt(t.az * t.az + t.el * t.el)) > e.off) z.setText("OFF BORESIGHT").setColor(me.AMBER);

@@ -228,165 +228,87 @@
 
 		<!-- Payloads -->
 
+		<!-- Stores: weight n is station n+1. The models, SMS and the PCD all read <selected>. Positions: tools/stores/build_stores.py -->
 		<weight n="0">
-			<name>Station1</name>
+			<name>1 left wing tip</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>AIM-9</name>
-				<lbs>188</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>AIM-9X</name><lbs>188</lbs></opt>
 		</weight>
-
 		<weight n="1">
-			<name>Station2 </name>
+			<name>2 left outboard</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>2xAGM-65</name>
-				<lbs>1000</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>GBU-12</name><lbs>510</lbs></opt>
 		</weight>
-
 		<weight n="2">
-			<name>Station3 </name>
+			<name>3 left inboard</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>370_Gal_Tank</name>
-				<lbs>400</lbs>
-			</opt>
-			<opt>
-				<name>AGM-154</name>
-				<lbs>1095</lbs>
-			</opt>
-			<opt>
-				<name>GBU-10</name>
-				<lbs>2000</lbs>
-			</opt>
-			<opt>
-				<name>GBU-24</name>
-				<lbs>2000</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>GBU-12</name><lbs>510</lbs></opt>
 		</weight>
-
 		<weight n="3">
-			<name>LeftInternalBay</name>
+			<name>4 left bay, roof</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>AIM-120</name>
-				<lbs>335</lbs>
-			</opt>
-			<opt>
-				<name>AIM-9</name>
-				<lbs>188</lbs>
-			</opt>
-			<opt>
-				<name>AIM-120 + GBU-12</name>
-				<lbs>835</lbs>
-			</opt>
-			<opt>
-				<name>AIM-120 + GBU-16</name>
-				<lbs>1335</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>GBU-32</name><lbs>1013</lbs></opt>
+			<opt><name>GBU-12</name><lbs>510</lbs></opt>
+			<opt><name>AIM-120C</name><lbs>356</lbs></opt>
 		</weight>
-
 		<weight n="4">
-			<name>RightInternalBay</name>
+			<name>5 left bay, door</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>AIM-120</name>
-				<lbs>335</lbs>
-			</opt>
-			<opt>
-				<name>AIM-9</name>
-				<lbs>188</lbs>
-			</opt>
-			<opt>
-				<name>AIM-120 + GBU-12</name>
-				<lbs>835</lbs>
-			</opt>
-			<opt>
-				<name>AIM-120 + GBU-16</name>
-				<lbs>1335</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>AIM-120C</name><lbs>356</lbs></opt>
 		</weight>
-
 		<weight n="5">
-			<name>Station6 </name>
+			<name>6 centreline</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>370_Gal_Tank</name>
-				<lbs>400</lbs>
-			</opt>
-			<opt>
-				<name>AGM-154</name>
-				<lbs>1095</lbs>
-			</opt>
-			<opt>
-				<name>GBU-10</name>
-				<lbs>2000</lbs>
-			</opt>
-			<opt>
-				<name>GBU-24</name>
-				<lbs>2000</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>GunPod</name><lbs>735</lbs></opt>
 		</weight>
-
-
 		<weight n="6">
-			<name>Station7 </name>
+			<name>7 right bay, door</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>2xAGM-65</name>
-				<lbs>1000</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>AIM-120C</name><lbs>356</lbs></opt>
 		</weight>
-
 		<weight n="7">
-			<name>Station8 </name>
+			<name>8 right bay, roof</name>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
-			<opt>
-				<name>none</name>
-				<lbs>0</lbs>
-			</opt>
-			<opt>
-				<name>AIM-9</name>
-				<lbs>188</lbs>
-			</opt>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>GBU-32</name><lbs>1013</lbs></opt>
+			<opt><name>GBU-12</name><lbs>510</lbs></opt>
+			<opt><name>AIM-120C</name><lbs>356</lbs></opt>
+		</weight>
+		<weight n="8">
+			<name>9 right inboard</name>
+			<weight-lb type="float">0</weight-lb>
+			<selected>none</selected>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>GBU-12</name><lbs>510</lbs></opt>
+		</weight>
+		<weight n="9">
+			<name>10 right outboard</name>
+			<weight-lb type="float">0</weight-lb>
+			<selected>none</selected>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>GBU-12</name><lbs>510</lbs></opt>
+		</weight>
+		<weight n="10">
+			<name>11 right wing tip</name>
+			<weight-lb type="float">0</weight-lb>
+			<selected>none</selected>
+			<opt><name>none</name><lbs>0</lbs></opt>
+			<opt><name>AIM-9X</name><lbs>188</lbs></opt>
 		</weight>
 
 		<help>
@@ -411,7 +333,7 @@
 			<key><name>Ctrl-Y</name><desc>Toggle 2D PCD Popup Window</desc></key>
 			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
 			<key><name>m</name><desc>Toggle Master Arm</desc></key>
-			<key><name>q</name><desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc></key>
+			<key><name>q</name><desc>Cycle Weapon (AIM-120C / AIM-9X / GBU-32 / GBU-12 / GAU-22 25mm)</desc></key>
 			<key><name>Q</name><desc>Next Target for the Selected Weapon (Master Arm on)</desc></key>
 			<key><name>e</name><desc>Fire Weapon (Stealth Bay Auto-Open + Launch)</desc></key>
 			<key><name>Ctrl-F</name><desc>Fuel Dump to Hover Weight (stops automatically)</desc></key>
@@ -730,33 +652,6 @@
 			<brake-parking>1</brake-parking>
 		</gear>
 		<flight><fan type="double">0</fan></flight>
-		<armament>
-			<station n="0">
-				<release type="bool">false</release>
-			</station>
-			<station n="1">
-				<release type="bool">false</release>
-			</station>
-			<station n="2">
-				<release type="bool">false</release>
-			</station>
-			<station n="3">
-				<release type="bool">false</release>
-			</station>
-			<station n="4">
-				<release type="bool">false</release>
-			</station>
-			<station n="5">
-				<release type="bool">false</release>
-			</station>
-			<station n="6">
-				<release type="bool">false</release>
-			</station>
-			<station n="7">
-				<release type="bool">false</release>
-			</station>
-
-		</armament>
 	</controls>
 
 	<canopy>
@@ -927,7 +822,7 @@
 			</key>
 			<key n="113">
 				<name>q</name>
-				<desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc>
+				<desc>Cycle Weapon (AIM-120C / AIM-9X / GBU-32 / GBU-12 / GAU-22 25mm)</desc>
 				<binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
 			</key>
 			<key n="81">
@@ -1058,8 +953,6 @@
 		<fuel>
 			<tank n="0"><name>Internal left</name></tank>
 			<tank n="1"><name>Internal right</name></tank>
-			<tank n="2"><name>Drop tank left</name></tank>
-			<tank n="3"><name>Drop tank right</name></tank>
 		</fuel>
 	</consumables>
 
