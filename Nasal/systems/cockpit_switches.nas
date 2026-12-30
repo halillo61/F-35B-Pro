@@ -34,7 +34,7 @@ var CKPT = {
 
     # Displays and switch positions that follow the state of the aircraft, whoever changed it (key, PCD, menu)
     update: func(d) {
-        var on  = (getprop("/controls/electric/battery-switch") or 0) ? 1.0 : 0.0;
+        var on  = d.bus_volts >= 18.0 ? 1.0 : 0.0;
         var k   = getprop("/f35/cockpit/mfd-knob");
         var lvl = 1.0;
         if (k == 0) lvl = 0.0;

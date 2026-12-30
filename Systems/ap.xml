@@ -40,6 +40,7 @@
       fcs/stovl-tail-w LT 0.05
       fcs/high-aoa/w LT 0.05
       fcs/gcas/cmd LT 0.5
+      elec/powered EQ 1
     </test>
   </switch>
 

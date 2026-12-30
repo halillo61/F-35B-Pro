@@ -139,6 +139,10 @@ var enter_hover = func() {
         stovl_inhibit("STOVL INHIBIT: ENGINE OFF");
         return 0;
     }
+    if (FAIL.is("liftfan")) {
+        stovl_inhibit("STOVL INHIBIT: LIFT FAN");
+        return 0;
+    }
     if (gross_lbs() > hover_max_lbs()) {
         if (hover_out_of_reach()) report_no_hover();
         else start_fuel_dump(1);
@@ -255,6 +259,10 @@ var arm_sto = func() {
     if (_airborne()) return 0;
     if (!(getprop("/engines/engine[0]/running") or 0)) {
         stovl_inhibit("STO INHIBIT: ENGINE OFF");
+        return 0;
+    }
+    if (FAIL.is("liftfan")) {
+        stovl_inhibit("STO INHIBIT: LIFT FAN");
         return 0;
     }
     if (gross_lbs() > STO_MAX_LBS) {

@@ -22,6 +22,7 @@ var AGCAS = {
     init: func() {
         me.reset();
         if (me._timer == nil) me._timer = maketimer(0.2, func() { AGCAS.update(); });
+        me._timer.simulatedTime = 1;
         me._timer.start();
     },
 

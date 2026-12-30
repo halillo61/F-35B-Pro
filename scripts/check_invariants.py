@@ -666,10 +666,24 @@ def check_autopilot_and_tanks() -> None:
     check("me._sync_tanks();" in nasal("Nasal/systems/weapons.nas"), "_sync_stores() must keep the drop tanks in step")
 
 
+def check_power() -> None:
+    fdm, power, elec = read("F-35B-jsbsim.xml"), read("Systems/power.xml"), nasal("Nasal/systems/electrical_fuel.nas")
+    check('<system file="power"/>' in fdm, "Systems/power.xml is not loaded")
+    check("sysa-psi" not in fdm and "elec/bus/flcc" not in fdm, "the control surfaces must depend on systems/eha and elec/powered")
+    check(fdm.count("systems/eha/a-on EQ 1") == fdm.count("systems/eha/b-on EQ 1") >= 10, "every surface needs both actuator channels")
+    check("Systems/electrical.xml" in read("F-35B-Pro-set.xml") and "generic-electrical" not in read("F-35B-Pro-set.xml"), "the stock electrical system must stay off")
+    check("elec/bus-volts" in elec and "bus_v.setValue(27.8)" not in elec, "the bus voltage must come from Systems/power.xml")
+    check("_sys_timer.simulatedTime = 1" in elec, "the systems timer must stop with the pause")
+    ids = re.search(r"FAIL_IDS = \[([^\]]*)\]", nasal("Nasal/systems/failures.nas"))
+    for name in re.findall(r'"([^"]+)"', ids.group(1) if ids else ""):
+        check(xml("F-35B-Pro-set.xml").find(f"f35/fail/{name}") is not None, f"/f35/fail/{name} must exist before the FDM loads")
+        check(f"/f35/fail/{name}<" in read("gui/dialogs/f35-failures.xml"), f"{name} is missing in the failures dialog")
+
+
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

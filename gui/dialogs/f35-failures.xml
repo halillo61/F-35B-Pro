@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <name>f35-failures</name>
+  <layout>vbox</layout>
+  <text><label>F-35B Pro: failures</label></text>
+  <hrule/>
+  <group>
+    <layout>table</layout>
+    <checkbox>
+      <row>0</row><col>0</col><halign>left</halign>
+      <label>Engine</label>
+      <property>/f35/fail/engine</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>1</row><col>0</col><halign>left</halign>
+      <label>Engine fire</label>
+      <property>/f35/fail/engine-fire</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>2</row><col>0</col><halign>left</halign>
+      <label>Generator</label>
+      <property>/f35/fail/generator</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>3</row><col>0</col><halign>left</halign>
+      <label>IPP</label>
+      <property>/f35/fail/ipp</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>4</row><col>0</col><halign>left</halign>
+      <label>Control actuators, channel A</label>
+      <property>/f35/fail/eha-a</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>5</row><col>0</col><halign>left</halign>
+      <label>Control actuators, channel B</label>
+      <property>/f35/fail/eha-b</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>6</row><col>0</col><halign>left</halign>
+      <label>Hydraulic system A</label>
+      <property>/f35/fail/hyd-a</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>7</row><col>0</col><halign>left</halign>
+      <label>Hydraulic system B</label>
+      <property>/f35/fail/hyd-b</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>8</row><col>0</col><halign>left</halign>
+      <label>Lift fan</label>
+      <property>/f35/fail/liftfan</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+    <checkbox>
+      <row>9</row><col>0</col><halign>left</halign>
+      <label>One at a random moment of the flight</label>
+      <property>/f35/fail/random</property>
+      <live>true</live>
+      <binding><command>dialog-apply</command></binding>
+    </checkbox>
+  </group>
+  <hrule/>
+  <group>
+    <layout>hbox</layout>
+    <button>
+      <legend>Repair all</legend>
+      <binding><command>nasal</command><script>f35.FAIL.clear();</script></binding>
+      <binding><command>dialog-update</command></binding>
+    </button>
+    <button>
+      <legend>Close</legend>
+      <key>Esc</key>
+      <default>true</default>
+      <binding><command>dialog-close</command></binding>
+    </button>
+  </group>
+</PropertyList>

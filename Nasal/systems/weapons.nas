@@ -282,6 +282,11 @@ var SMS = {
     },
 
     _set_bay: func(open_flag) {
+        # The doors are hydraulic; on the ground the crew opens them
+        if (!(getprop("/fdm/jsbsim/systems/hydraulics/ok") or 0) and airborne()) {
+            notice("BAY DOORS: NO HYDRAULICS", 1.0, 0.45, 0.2);
+            return;
+        }
         var v = open_flag ? 1 : 0;
         setprop("/controls/armament/bay-doors", v);
         setprop("/controls/f35/bay-doors", v);

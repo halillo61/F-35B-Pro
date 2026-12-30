@@ -1459,6 +1459,7 @@
         <product>
           <property>fcs/stovl-blend</property>
           <property>fcs/stovl-power-norm</property>
+          <difference><value>1</value><property>/f35/fail/liftfan</property></difference>
           <sum>
             <product>
               <property>fcs/stovl-gross-lbs</property>

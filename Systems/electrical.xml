@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!--
+  Empty on purpose. Without a file FlightGear loads its generic light aircraft system, which would feed the instruments
+  whatever the real bus does. The power supply is Systems/power.xml, the instruments are fed by electrical_fuel.nas.
+-->
+<PropertyList>
+</PropertyList>

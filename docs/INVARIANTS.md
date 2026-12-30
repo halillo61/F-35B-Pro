@@ -12,6 +12,11 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Engine start takes about 20 s [C].** Starter with the fuel cut off, fuel at `LIGHT_OFF_N2` (20 %), idle at 68 % N2 / 42 % N1. JSBSim cranks an engine only while `cutoff` is set, so starter and fuel must never open together. The rates are in `Engines/F135-PW-600.xml`. `/f35/engine/egt-degf` adds the temperature peak for the display.
 - **Start states [C]:** the `<state>` entries in `F-35B-Pro-set.xml` set `/f35/start-state`; `apply_start_state()` carries it out. FlightGear shows its own text for some names (`parked` reads "Parked, cold & dark"), so do not use those for anything else.
 - **Only `engine[0]` is used.** `quickstart()` keeps its name because the Autoflight add-on calls it; it runs `exit_to_ctol()` and `instant_start()`.
+- **Power [C]:** `Systems/power.xml` holds the physics (generator, IPP, battery, hydraulics), `electrical_fuel.nas` only the switches and alerts. Never write `main-bus-v` or the voltage from elsewhere. Below 20 V the control surfaces have no power. In flight the battery alone lasts about 100 s.
+- **Actuators:** the surfaces are electro-hydrostatic and read `systems/eha/a-on` and `b-on`, one is enough. The hydraulics (`systems/hydraulics/ok`) only move the gear up, the bay doors and the nose wheel. The gear always extends.
+- **`Systems/electrical.xml` is empty on purpose [C].** Without it FlightGear loads its generic system, which feeds the instruments whatever the bus does. `_feed_instruments()` feeds them.
+- **Failures:** `/f35/fail/*`, menu Failures, `failures.nas`. In flight the startup stage stays at 5 when the engine stops, `s` restarts it there.
+- **Timers:** `_sys_timer` and the Auto GCAS timer run on simulation time, so that they stop with the pause. `DAMAGE.update()` measures its own time step.
 - **Fuel dump [C]:**
   - Highest hover weight: `39500 lb * fcs/stovl-density-ratio` (`hover_max_lbs()`).
   - The target is 300 lb below that, the rate 400 lb/s, and 1500 lb always stay on board. The flow is shared between the four tanks in proportion to their contents.

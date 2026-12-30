@@ -1,4 +1,4 @@
-# F-35B-Pro Cold & Dark, Electrical (28V + IPP), Guided Startup Sequencer & Fuel Dump
+# F-35B-Pro Cold & Dark, Electrical (switches; the physics is in Systems/power.xml), Guided Startup Sequencer & Fuel Dump
 # Startup Stages (/systems/f35/startup-stage):
 #   0 = COLD_DARK (everything off)
 #   1 = ELEC_BOOT (after } pressed: 1.6s electrical/avionics BIT check)
@@ -11,6 +11,7 @@ var batt_sw   = props.globals.getNode("/controls/electric/battery-switch", 1);
 var apu_sw    = props.globals.getNode("/controls/electric/apu-generator", 1);
 var gen_sw    = props.globals.getNode("/controls/electric/engine[0]/generator", 1);
 var ipp_sw    = props.globals.getNode("/systems/f35/ipp-running", 1);
+var bat_used  = props.globals.getNode("/fdm/jsbsim/elec/battery-used", 1);
 var bus_v     = props.globals.getNode("/systems/electrical/outputs/main-bus-v", 1);
 var dump_sw   = props.globals.getNode("/controls/fuel/dump-valve", 1);
 var stage_p   = props.globals.getNode("/systems/f35/startup-stage", 1);
@@ -257,7 +258,6 @@ var power_up_electrical = func() {
     apu_sw.setBoolValue(1);
     ipp_sw.setBoolValue(1);
     gen_sw.setBoolValue(1);
-    bus_v.setValue(27.8);
     _boot_elapsed = 0.0;
     boot_pct.setValue(0.0);
     stage_p.setValue(1);
@@ -265,9 +265,42 @@ var power_up_electrical = func() {
     notice("F-35B: Battery + IPP (APU) ONLINE - Running BIT...", 0.25, 0.92, 1.0);
 };
 
+var airborne = func() !(getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow"));
+
+# In flight the displays stay as they are: the IPP or enough speed turns the engine, the fuel follows
+var _restart_t = nil;
+var _air_restart = func() {
+    if (FAIL.is("engine") or FAIL.is("engine-fire")) {
+        notice("NO RESTART: ENGINE " ~ (FAIL.is("engine") ? "FAILED" : "FIRE"), 1.0, 0.35, 0.2);
+        return;
+    }
+    if ((getprop("/fdm/jsbsim/elec/bus-volts") or 0) < 20.0) {
+        notice("NO RESTART: NO ELECTRICAL POWER", 1.0, 0.35, 0.2);
+        return;
+    }
+    _restart_t = getprop("/sim/time/elapsed-sec") or 0.0;
+    setprop("/controls/engines/engine[0]/cutoff", 1);
+    setprop("/controls/engines/engine[0]/starter", 1);
+    notice("ENGINE RESTART", 1.0, 0.78, 0.2);
+};
+
+var _update_air_restart = func(n2, run) {
+    if (_restart_t == nil) return;
+    if (n2 >= LIGHT_OFF_N2) setprop("/controls/engines/engine[0]/cutoff", 0);
+    var late = (getprop("/sim/time/elapsed-sec") or 0.0) - _restart_t > START_LIMIT;
+    if (!run and !late and !FAIL.is("engine")) return;
+    setprop("/controls/engines/engine[0]/starter", 0);
+    _restart_t = nil;
+    notice(run ? "ENGINE RUNNING" : "RESTART FAILED", run ? 0.3 : 1.0, run ? 1.0 : 0.35, run ? 0.45 : 0.2);
+};
+
 # Step 2 (key s): engine start
 var start_engine = func() {
     var st = stage_p.getValue() or 0;
+    if (airborne() and !(getprop("/engines/engine[0]/running") or 0)) {
+        _air_restart();
+        return;
+    }
     var v  = bus_v.getValue() or 0.0;
     if (v < 20.0 or st < 1) {
         notice("CAUTION: Power ON battery & electrical first using } key!", 1.0, 0.45, 0.2);
@@ -279,6 +312,11 @@ var start_engine = func() {
     }
     if (st >= 3) {
         if (st >= 4) notice("F135-PW-600 engine is already running!", 0.3, 1.0, 0.4);
+        return;
+    }
+
+    foreach (var f; [["engine", "ENGINE FAILED"], ["ipp", "IPP FAILED"], ["engine-fire", "ENGINE FIRE"]]) if (FAIL.is(f[0])) {
+        notice("NO ENGINE START: " ~ f[1], 1.0, 0.45, 0.2);
         return;
     }
 
@@ -315,6 +353,7 @@ var shutdown = func() {
     stage_p.setValue(0);
     boot_pct.setValue(0.0);
     status_p.setValue("COLD & DARK");
+    _restart_t = nil;
     notice("F-35B Pro: Cold & Dark Shutdown (All Systems OFF)", 1, 0.5, 0.3);
 };
 
@@ -327,6 +366,11 @@ var engine_cutoff = func() {
         setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/starter", 0);
     }
     stop_fuel_dump();
+    _restart_t = nil;
+    if (airborne()) {      # keep the flight displays
+        notice("F-35B: ENGINE OFF - press [s] to restart", 1.0, 0.45, 0.2);
+        return;
+    }
     stage_p.setValue(2);
     status_p.setValue("ELECTRICAL READY - PRESS [s] TO START ENGINE");
     notice("F-35B: ENGINE OFF", 1.0, 0.78, 0.2);
@@ -344,7 +388,6 @@ var autostart = func() {
 var instant_start = func() {
     if (getprop("/engines/engine[0]/running") or 0) return;
     foreach (var p; [batt_sw, apu_sw, ipp_sw, gen_sw]) p.setBoolValue(1);
-    bus_v.setValue(27.8);
     boot_pct.setValue(1.0);
     setprop("/controls/engines/engine[0]/starter", 0);
     setprop("/controls/engines/engine[0]/cutoff", 0);
@@ -402,26 +445,44 @@ var apply_start_state = func() {
     }, 1.5);
 };
 
+# FlightGear instruments ask for their supply here (the stock electrical system is not loaded)
+var _FED = ["nav[0]", "nav[1]", "comm[0]", "comm[1]", "dme", "adf", "tacan", "transponder", "gps", "hsi", "mk-viii", "autopilot",
+            "turn-coordinator", "instrument-lights", "beacon", "strobe-lights", "taxi-lights", "landing-light"];
+var _fed_last = nil;
+var _feed_instruments = func(volts) {
+    var v = volts >= 18.0 ? 28.0 : 0.0;
+    if (v == _fed_last) return;
+    _fed_last = v;
+    foreach (var o; _FED) setprop("/systems/electrical/outputs/" ~ o, v);
+};
+
+var _sys_last_t = 0.0;
+var _sys_dark   = 0;
 var _sys_timer = maketimer(0.20, func() {
     var n1   = getprop("/engines/engine[0]/n1") or 0.0;
     var n2   = getprop("/engines/engine[0]/n2") or 0.0;
     var run  = getprop("/engines/engine[0]/running") or 0;
-    var batt = batt_sw.getBoolValue();
+    var now  = getprop("/sim/time/elapsed-sec") or 0.0;
+    var dt   = math.clamp(now - _sys_last_t, 0.0, 1.0);
+    _sys_last_t = now;
+    var air  = airborne();
     var apu  = apu_sw.getBoolValue();
-    var gen  = gen_sw.getBoolValue();
-    var ipp  = ipp_sw.getBoolValue() or apu;
-    if (apu != ipp_sw.getBoolValue()) ipp_sw.setBoolValue(ipp);
+    if (apu != ipp_sw.getBoolValue()) ipp_sw.setBoolValue(apu);
 
-    # Electrical bus voltage model
-    var volts = 0.0;
-    if (gen and run and n2 > 45.0) {
-        volts = 28.4;
-    } elsif (ipp) {
-        volts = 27.8;
-    } elsif (batt) {
-        volts = 24.5;
-    }
+    # The sources and the battery are in Systems/power.xml
+    var volts = getprop("/fdm/jsbsim/elec/bus-volts") or 0.0;
     bus_v.setValue(volts);
+    _feed_instruments(volts);
+
+    # Generator lost in flight: the IPP starts by itself
+    var gen_on = getprop("/fdm/jsbsim/elec/generator-on") or 0;
+    var ipp_on = getprop("/fdm/jsbsim/elec/ipp-on") or 0;
+    if (air and !gen_on and !apu and batt_sw.getBoolValue() and !FAIL.is("ipp") and volts >= 20.0) {
+        apu_sw.setBoolValue(1);
+        ipp_sw.setBoolValue(1);
+    }
+    _update_air_restart(n2, run);
+    FAIL.update(dt, air, run);
 
     # Sync manual PCD BATT/IPP button press into startup stage
     var st = stage_p.getValue() or 0;
@@ -429,17 +490,22 @@ var _sys_timer = maketimer(0.20, func() {
         _boot_elapsed = 0.0;
         stage_p.setValue(1);
         st = 1;
-    } elsif (volts < 18.0 and st > 0) {
+    } elsif (volts < 18.0 and st > 0 and (_sys_dark += 1) > 5) {      # 1 s without power
         stage_p.setValue(0);
         st = 0;
     }
 
+    if (volts >= 18.0) _sys_dark = 0;
+
     # Startup state machine progression
     if (st == 1) {
-        _boot_elapsed += 0.20;
+        _boot_elapsed += dt;
         boot_pct.setValue(math.clamp(_boot_elapsed / 1.6, 0.0, 1.0));
         status_p.setValue("ELECTRICAL & AVIONICS BIT...");
-        if (_boot_elapsed >= 1.6) {
+        if (_boot_elapsed >= 1.6 and (run or air)) {      # power came back in flight
+            stage_p.setValue(5);
+            status_p.setValue("NORMAL FLIGHT");
+        } elsif (_boot_elapsed >= 1.6) {
             stage_p.setValue(2);
             status_p.setValue("ELECTRICAL READY - PRESS [s] TO START ENGINE");
             notice("F-35B: Electrical & IPP READY - Press [s] to start engine!", 0.25, 1.0, 0.45);
@@ -468,7 +534,7 @@ var _sys_timer = maketimer(0.20, func() {
             notice("F-35B: F135-PW-600 ONLINE! Switching to flight display...", 0.25, 1.0, 0.45);
         }
     } elsif (st == 4) {
-        _ready_elapsed += 0.20;
+        _ready_elapsed += dt;
         if (_ready_elapsed >= 1.8) {
             stage_p.setValue(5);
             status_p.setValue("NORMAL FLIGHT");
@@ -487,10 +553,17 @@ var _sys_timer = maketimer(0.20, func() {
 
     # ICAWS: electrical / engine / fuel alerts
     var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0;
-    var on_gnd = getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow") or 0;
+    var on_gnd = !air;
     # Parked cold & dark is a normal state, not a caution
     if (volts < 18.0) ICAWS.set("elec-bus", (on_gnd and st == 0) ? ICAWS.ADVISORY : ICAWS.CAUTION, "ELEC BUS OFF", 5);
     else ICAWS.clear("elec-bus");
+    var on_batt = air and volts >= 18.0 and !gen_on and !ipp_on;
+    if (on_batt) ICAWS.set("on-batt", ICAWS.WARNING, "BATTERY POWER ONLY", 7);
+    else ICAWS.clear("on-batt");
+    if (air and !gen_on and ipp_on) ICAWS.set("ipp-power", ICAWS.ADVISORY, "IPP POWER", 5);
+    else ICAWS.clear("ipp-power");
+    if (volts >= 18.0 and !gen_on and !ipp_on and (bat_used.getValue() or 0) > 0.7) ICAWS.set("batt-low", ICAWS.CAUTION, "BATTERY LOW", 6);
+    else ICAWS.clear("batt-low");
     if (!run) ICAWS.set("eng-off", on_gnd ? ICAWS.ADVISORY : ICAWS.WARNING, "ENG OFF", 4);
     else ICAWS.clear("eng-off");
     if (fuel < 2000) ICAWS.set("bingo", ICAWS.CAUTION, "BINGO FUEL", 3);
@@ -515,6 +588,10 @@ setlistener("/sim/signals/fdm-initialized", func() {
     stage_p.setValue(0);
     boot_pct.setValue(0.0);
     status_p.setValue("COLD & DARK");
+    _restart_t = nil;
+    FAIL.clear();
+    setprop("/f35/fail/random", 0);
+    _sys_timer.simulatedTime = 1;      # stops with the pause
     _sys_timer.start();
     settimer(apply_start_state, 0.5);
 });

@@ -127,7 +127,7 @@
 
 		<systems>
 			<electrical>
-				<path>Aircraft/Generic/generic-electrical.xml</path>
+				<path>Aircraft/F-35B-Pro/Systems/electrical.xml</path>
 			</electrical>
 			<autopilot>
 				<path>Aircraft/F-35B-Pro/Systems/autopilot.xml</path>
@@ -545,6 +545,10 @@
 						<binding><command>nasal</command><script>f35.ICAWS.acknowledge();</script></binding>
 					</item>
 					<item>
+						<label>Failures</label>
+						<binding><command>dialog-show</command><dialog-name>f35-failures</dialog-name></binding>
+					</item>
+					<item>
 						<label>QA Flight Test Bench (Shift+T)</label>
 						<binding><command>nasal</command><script>f35.QA_BENCH.toggle();</script></binding>
 					</item>
@@ -556,9 +560,6 @@
 
 
 	<systems>
-		<electrical>
-			<path>Aircraft/Generic/generic-electrical.xml</path>
-		</electrical>
 		<refuel>
 			<type>boom</type>
 			<serviceable type="bool">true</serviceable>
@@ -575,6 +576,7 @@
 		<electric>
 			<battery-switch type="bool">false</battery-switch>
 			<apu-generator type="bool">false</apu-generator>
+			<engine><generator type="bool">false</generator></engine>
 		</electric>
 		<engines>
 			<engine n="0"><cutoff type="bool">true</cutoff><starter type="bool">false</starter></engine>
@@ -960,6 +962,7 @@
 		<f35>
 			<file>Aircraft/F-35B-Pro/Nasal/core/emesary-init.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/electrical_fuel.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/failures.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/stovl.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/weapons.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/damage_g.nas</file>
@@ -995,6 +998,18 @@
 	</nasal>
 
 	<f35>
+		<fail>
+			<engine type="bool">false</engine>
+			<engine-fire type="bool">false</engine-fire>
+			<generator type="bool">false</generator>
+			<ipp type="bool">false</ipp>
+			<eha-a type="bool">false</eha-a>
+			<eha-b type="bool">false</eha-b>
+			<hyd-a type="bool">false</hyd-a>
+			<hyd-b type="bool">false</hyd-b>
+			<liftfan type="bool">false</liftfan>
+			<random type="bool">false</random>
+		</fail>
 		<!-- Set to 1 to restore the original canopy arch; 0 gives a clear single-piece view. -->
 		<canopy-frame-visible type="float">0.0</canopy-frame-visible>
 		<!-- 0 = clear, 1 = tinted, 2 = night vision -->

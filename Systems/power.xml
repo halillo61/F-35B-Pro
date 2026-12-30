@@ -1,0 +1,206 @@
+<?xml version="1.0"?>
+<!--
+  F-35B-Pro electrical power, battery, IPP and hydraulics.
+  As on the real aircraft the control surfaces have electro-hydrostatic actuators: they need electrical power, not a central
+  hydraulic system. The hydraulics move the landing gear, the weapon bay doors and the nose wheel steering.
+  Sources, best first: engine generator, IPP (burns fuel while the engine does not turn the generator), battery.
+  Switches come from /controls/electric, failures from /f35/fail; Nasal/systems/electrical_fuel.nas and failures.nas set them.
+-->
+<system name="power">
+
+<property value="0">elec/battery-used</property>
+<property value="0">elec/bus-volts</property>
+<property value="0">elec/ipp-norm</property>
+<property value="0">elec/ipp-on</property>
+<property value="0">elec/ipp-may-run</property>
+<property value="0">elec/source-on</property>
+<property value="0">elec/battery-rate</property>
+<property value="0">systems/hydraulics/a-psi</property>
+<property value="0">systems/hydraulics/b-psi</property>
+
+<channel name="Electrical power">
+
+  <switch name="elec/generator-on">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      /controls/electric/engine[0]/generator EQ 1
+      /f35/fail/generator EQ 0
+      propulsion/engine[0]/n2 GE 45
+    </test>
+  </switch>
+
+  <!-- The IPP needs power to start and fuel to run -->
+  <switch name="elec/ipp-cmd">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      /controls/electric/apu-generator EQ 1
+      /f35/fail/ipp EQ 0
+      propulsion/total-fuel-lbs GT 5
+      elec/ipp-may-run EQ 1
+    </test>
+  </switch>
+  <kinematic name="elec/ipp-norm">
+    <input>elec/ipp-cmd</input>
+    <traverse>
+      <setting><position>0</position><time>0</time></setting>
+      <setting><position>1</position><time>4</time></setting>
+    </traverse>
+  </kinematic>
+  <switch name="elec/ipp-on">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      elec/ipp-cmd EQ 1
+      elec/ipp-norm GE 0.95
+    </test>
+  </switch>
+
+  <!-- Battery: part of the charge that is used up. About 15 min with the displays alone, 100 s with the control surfaces in flight,
+       10 min to charge again. Parked with everything off it is charged from the ground power cart. -->
+  <switch name="elec/battery-rate">
+    <default value="0"/>
+    <test logic="AND" value="-0.0016667">
+      elec/battery-used GT 0
+      elec/source-on EQ 1
+      /controls/electric/battery-switch EQ 1
+    </test>
+    <test logic="AND" value="0">
+      elec/battery-used GE 1
+      /controls/electric/battery-switch EQ 1
+    </test>
+    <test logic="AND" value="0.0011111">
+      elec/source-on EQ 0
+      /controls/electric/battery-switch EQ 1
+      fcs/gear-wow EQ 1
+    </test>
+    <test logic="AND" value="0.01">
+      elec/source-on EQ 0
+      /controls/electric/battery-switch EQ 1
+    </test>
+    <test logic="AND" value="-0.0166667">
+      elec/battery-used GT 0
+      fcs/gear-wow EQ 1
+      velocities/vg-fps LT 3
+    </test>
+  </switch>
+  <integrator name="elec/battery-used">
+    <input>elec/battery-rate</input>
+    <c1>1.0</c1>
+    <clipto><min>0</min><max>1</max></clipto>
+  </integrator>
+  <fcs_function name="elec/battery-volts">
+    <function>
+      <table>
+        <independentVar lookup="row">elec/battery-used</independentVar>
+        <tableData>
+          0.00  24.8
+          0.20  24.2
+          0.80  23.0
+          0.95  21.0
+          0.99  18.0
+          1.00   0.0
+        </tableData>
+      </table>
+    </function>
+  </fcs_function>
+
+  <switch name="elec/source-on">
+    <default value="0"/>
+    <test logic="OR" value="1">
+      elec/generator-on EQ 1
+      elec/ipp-on EQ 1
+    </test>
+  </switch>
+  <switch name="elec/bus-volts">
+    <default value="0"/>
+    <test value="28.4">elec/generator-on EQ 1</test>
+    <test value="27.8">elec/ipp-on EQ 1</test>
+    <test logic="AND" value="elec/battery-volts">
+      /controls/electric/battery-switch EQ 1
+      elec/battery-volts GE 20
+    </test>
+  </switch>
+  <switch name="elec/ipp-may-run">
+    <default value="0"/>
+    <test logic="OR" value="1">
+      elec/bus-volts GE 20
+      elec/ipp-norm GE 0.95
+    </test>
+  </switch>
+
+  <!-- Two power channels for the actuators. The first seconds belong to the initialisation, before the switches are set. -->
+  <switch name="elec/powered">
+    <default value="0"/>
+    <test logic="OR" value="1">
+      elec/bus-volts GE 20
+      simulation/sim-time-sec LT 3
+    </test>
+  </switch>
+  <switch name="systems/eha/a-on">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      elec/powered EQ 1
+      /f35/fail/eha-a EQ 0
+    </test>
+  </switch>
+  <switch name="systems/eha/b-on">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      elec/powered EQ 1
+      /f35/fail/eha-b EQ 0
+    </test>
+  </switch>
+
+  <!-- About 180 lb/h, shared by the two internal tanks -->
+  <switch name="elec/ipp-fuel-pps">
+    <default value="0"/>
+    <test logic="AND" value="-0.025">
+      elec/ipp-on EQ 1
+      elec/generator-on EQ 0
+    </test>
+    <output>propulsion/tank[0]/external-flow-rate-pps</output>
+    <output>propulsion/tank[1]/external-flow-rate-pps</output>
+  </switch>
+
+</channel>
+
+<channel name="Hydraulics">
+
+  <!-- Two pumps on the engine -->
+  <fcs_function name="systems/hydraulics/pump-psi">
+    <function>
+      <table>
+        <independentVar lookup="row">propulsion/engine[0]/n2</independentVar>
+        <tableData>
+          15     0
+          45  3800
+          68  4000
+        </tableData>
+      </table>
+    </function>
+  </fcs_function>
+  <switch name="systems/hydraulics/a-target">
+    <default value="0"/>
+    <test value="systems/hydraulics/pump-psi">/f35/fail/hyd-a EQ 0</test>
+  </switch>
+  <switch name="systems/hydraulics/b-target">
+    <default value="0"/>
+    <test value="systems/hydraulics/pump-psi">/f35/fail/hyd-b EQ 0</test>
+  </switch>
+  <lag_filter name="systems/hydraulics/a-psi">
+    <input>systems/hydraulics/a-target</input>
+    <c1>0.7</c1>
+  </lag_filter>
+  <lag_filter name="systems/hydraulics/b-psi">
+    <input>systems/hydraulics/b-target</input>
+    <c1>0.7</c1>
+  </lag_filter>
+  <switch name="systems/hydraulics/ok">
+    <default value="0"/>
+    <test logic="OR" value="1">
+      systems/hydraulics/a-psi GE 1500
+      systems/hydraulics/b-psi GE 1500
+    </test>
+  </switch>
+
+</channel>
+</system>

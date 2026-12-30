@@ -68,6 +68,19 @@ Pick a **State** in the FlightGear launcher, on the Summary page below the aircr
 
 If you start in the air, the engine is already running.
 
+## Power and failures
+Power comes from the engine generator, then from the IPP, then from the battery. The control surfaces have electric actuators, so without power there is no control.
+
+- **Generator lost in flight:** the IPP starts by itself (battery on) and everything keeps working. It burns about 180 lb/h.
+- **Battery only:** `BATTERY POWER ONLY`. About 100 seconds in flight, 15 minutes on the ground with the displays on.
+- **Battery flat on the ground:** switch battery and IPP off. The ground power cart charges it in about a minute.
+- **Engine stopped in flight:** `s` restarts it.
+- **Engine fire:** switch the engine off within 60 seconds. Without fuel the fire goes out after about 8 seconds, and the engine can be started again.
+- **No hydraulics:** the gear goes down but not up, the weapon bay doors and the nose wheel steering do not work.
+- **Lift fan failed:** no hover and no short take-off, land on a runway.
+
+To practise, open the menu `F-35B Pro` > `Failures`. One failure can also come at a random moment of the flight.
+
 ## Vertical take-off and landing
 1. Slow down below **250 kt** and stay below **10,000 ft**. Above 255 kt the aircraft returns to conventional flight by itself.
 2. Check the weight. The limit is **39,500 lb times the air density ratio**, so 39,500 lb at sea level on a standard day.

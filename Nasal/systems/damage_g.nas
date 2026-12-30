@@ -65,6 +65,7 @@ var DAMAGE = {
         f35_bus.register(func(d) { me.update(d); });
     },
 
+    _last_t: 0.0,
     _apply_cam_delta: func(dx, dy, dz) {
         var vn = getprop("/sim/current-view/view-number") or 0;
         if (vn != 0) {
@@ -173,7 +174,9 @@ var DAMAGE = {
 
     update: func(d) {
         if (getprop("/sim/replay/replay-state")) return;
-        var dt = 0.05;
+        var now = getprop("/sim/time/elapsed-sec") or 0.0;
+        var dt = math.clamp(now - me._last_t, 0.0, 0.5);
+        me._last_t = now;
 
         var wow0 = getprop("/gear/gear[0]/wow") or 0;
         var wow1 = getprop("/gear/gear[1]/wow") or 0;
@@ -241,8 +244,9 @@ var DAMAGE = {
 
         # 3. Structural Over-G Protection & Airframe Failure (limit 7.0 / -3 G, structural failure at 1.5x: 10.5 / -4.5 G)
         if (d.g_load > 8.0 or d.g_load < -3.3) {
+            var before = me.over_g_sec;
             me.over_g_sec += dt;
-            if (me.over_g_sec > 0.35 and me.over_g_sec < 0.42) {
+            if (me.over_g_sec > 0.35 and before <= 0.35) {
                 ICAWS.set("over-g", ICAWS.CAUTION, sprintf("OVER-G WARN (%.1fG)", d.g_load), 4, 8.0);
                 screen.log.write(sprintf("F-35B OVER-G WARNING: %.1f G!", d.g_load), 1.0, 0.65, 0.1);
             }
@@ -269,10 +273,7 @@ var DAMAGE = {
 
         if (d.ias > 820.0 or d.mach > 1.62) {
             me.vne_sec += dt;
-            if (me.vne_sec > 1.0 and math.mod(int(me.vne_sec * 20), 40) == 0) {
-                ICAWS.set("vne", ICAWS.CAUTION, "OVERSPEED VNE", 4, 4.0);
-                screen.log.write(sprintf("F-35B OVERSPEED: %.0f KIAS / M %.2f!", d.ias, d.mach), 1.0, 0.35, 0.1);
-            }
+            if (me.vne_sec > 1.0) ICAWS.set("vne", ICAWS.CAUTION, "OVERSPEED VNE", 4, 4.0);
         } else {
             me.vne_sec = 0.0;
         }
