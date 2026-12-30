@@ -13,11 +13,6 @@
     <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurner.xml</path>
     <offsets><x-m>6.15</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
   </model>
-  <model>
-    <name>plumeCore</name>
-    <path>Aircraft/F-35B-Pro/Models/Effects/Afterburner/AfterBurnerCore.xml</path>
-    <offsets><x-m>4.92</x-m><y-m>0</y-m><z-m>0.219475</z-m></offsets>
-  </model>
   <effect>
     <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_nozzle</inherits-from>
     <parameters>

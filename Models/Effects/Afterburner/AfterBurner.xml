@@ -1,47 +1,79 @@
 <?xml version="1.0"?>
 <PropertyList>
   <nopreview/>
-  <path>ab_box.ac</path>
+  <!-- Written by tools/effects/build_flame.py. Furnace: fire inside the duct. Plume: flame behind the nozzle -->
+  <path>flame.ac</path>
 
   <effect>
-    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/Afterburner/f35_afterburner</inherits-from>
-    <object-name>Bounding_box</object-name>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/Afterburner/furnace</inherits-from>
+    <object-name>Furnace</object-name>
+  </effect>
+
+  <effect>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/Afterburner/plume</inherits-from>
+    <object-name>Plume</object-name>
   </effect>
 
   <animation>
     <type>noshadow</type>
-    <object-name>Bounding_box</object-name>
+    <object-name>Furnace</object-name>
+    <object-name>Plume</object-name>
   </animation>
 
-  <!-- Only show external volumetric afterburner plume when AB is actually lit (>85% throttle) -->
+  <!-- The shader reads the state of this engine from the emission -->
+  <animation>
+    <type>material</type>
+    <object-name>Furnace</object-name>
+    <emission>
+      <red>1</red>
+      <green>0</green>
+      <blue>0</blue>
+      <factor-prop>f35/engine/reheat-glow</factor-prop>
+    </emission>
+  </animation>
+
+  <animation>
+    <type>material</type>
+    <object-name>Plume</object-name>
+    <emission>
+      <red>1</red>
+      <green>0</green>
+      <blue>0</blue>
+      <factor-prop>f35/engine/reheat-glow</factor-prop>
+    </emission>
+  </animation>
+
   <animation>
     <type>select</type>
-    <object-name>Bounding_box</object-name>
-    <object-name>CompositorABLight</object-name>
-    <nopreview/>
+    <object-name>Furnace</object-name>
     <condition>
       <greater-than>
-        <property>f35/engine/ab-active</property>
-        <value>0.5</value>
+        <property>f35/engine/reheat-glow</property>
+        <value>0.02</value>
       </greater-than>
     </condition>
   </animation>
 
-  <!-- Tapered supersonic jet with Mach shock diamonds -->
   <animation>
-    <type>scale</type>
-    <object-name>Bounding_box</object-name>
-    <nopreview/>
-    <property>f35/engine/ab-scale</property>
-    <x-min>0.55</x-min>
-    <x-max>1.85</x-max>
-    <x-factor>1.0</x-factor>
-    <y-min>0.44</y-min>
-    <y-max>0.46</y-max>
-    <y-factor>1.0</y-factor>
-    <z-min>0.44</z-min>
-    <z-max>0.46</z-max>
-    <z-factor>1.0</z-factor>
+    <type>select</type>
+    <object-name>Plume</object-name>
+    <condition>
+      <greater-than>
+        <property>f35/engine/reheat-glow</property>
+        <value>0.33</value>
+      </greater-than>
+    </condition>
+  </animation>
+
+  <animation>
+    <type>select</type>
+    <object-name>CompositorABLight</object-name>
+    <condition>
+      <greater-than>
+        <property>f35/engine/ab-scale</property>
+        <value>0.70</value>
+      </greater-than>
+    </condition>
   </animation>
 
   <!-- Directional aft exhaust light (night glow, subtle in daylight) -->

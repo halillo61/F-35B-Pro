@@ -316,7 +316,7 @@ def xml():
         "F35-Swivel-B.xml": head % "F35-Swivel-B.ac" + child("SwivelC", "Engine/F35-Swivel-C.xml")
             + "\n  <!-- Bearing 3, against bearing 2 -->\n" + turn(["SwivelC"], 1, -1, X3, N3) + eff(["DuctB"], .70, .30, 1) + glow("ReheatLB"),
         "F35-Swivel-C.xml": head % "F35-Swivel-C.ac" + child("NozzleAssembly", "Engine/F35-Nozzle.xml", 5.65)
-            + child("plume", "Effects/Afterburner/AfterBurner.xml", 6.15) + child("plumeCore", "Effects/Afterburner/AfterBurnerCore.xml", 4.92)
+            + child("plume", "Effects/Afterburner/AfterBurner.xml", 6.15)
             + eff(["DuctC", "SwivelStruts", "SwivelLines"], .65, .30, 1) + glow("ReheatLC"),
     }
     for n, s in files.items():

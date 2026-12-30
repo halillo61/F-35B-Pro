@@ -24,6 +24,8 @@ var glow_prop         = props.globals.getNode("/f35/engine/reheat-glow", 1);
 var ab_act_prop       = props.globals.getNode("/f35/engine/ab-active", 1);
 var ab_scl_prop       = props.globals.getNode("/f35/engine/ab-scale", 1);
 var _flicker          = 0.0;
+var _glow             = 0.0;
+var _flame            = 0.0;
 var neutral_prop      = props.globals.getNode("/fdm/jsbsim/fcs/hover-thr-neutral", 1);
 var STOVL_MAX_KIAS    = 250.0;   # entry limit; STOVL drops out 5 kt above it (stovl.xml fcs/stovl-allowed uses the same 255)
 var LAND_MAX_KIAS     = 180.0;   # descent and GPS approach start only after the hover has slowed the jet down
@@ -820,27 +822,19 @@ var _stovl_loop = maketimer(0.05, func() {
     }
     noz_pos_prop.setValue(math.clamp(noz, 0.0, 1.0));
 
-    # Progressive internal combustion glow (0 at idle/off, soft red at MilPower, bright orange at AB)
+    # Glow in the duct: nothing at idle, dull red at full dry thrust, from there without a jump up to the full fire.
+    # Glow and flame need about a second to follow the engine.
     var glow = 0.0;
-    if (ab_on) glow = 0.55 + stage * 0.45;
-    elsif (run) glow = (power - 0.685) / 0.315 * 0.32;
-    glow_prop.setValue(math.clamp(glow, 0.0, 1.0));
+    if (ab_on) glow = 0.32 + 0.68 * math.pow(stage, 0.7);
+    elsif (run) glow = math.clamp((power - 0.685) / 0.315, 0.0, 1.0) * 0.32;
+    _glow += (glow - _glow) * 0.07;
+    _flame += (stage - _flame) * 0.07;
+    glow_prop.setValue(_glow < 0.004 ? 0.0 : _glow);
 
-    # Afterburner with Mach shock diamonds
+    # Size of the flame: 0.6 just lit (not visible yet), 1.8 full; shape and colours are in
+    # Models/Effects/Afterburner/flame.frag, which reads reheat-glow. This value drives the sound.
     _flicker += 3.4;
-    var flk = math.sin(_flicker) * 0.035;
-    if (ab_on) {
-        var red = getprop("/rendering/scene/diffuse/red") or 0.5;
-        ab_scl_prop.setValue(0.60 + stage * 1.20 + flk);
-        var base_dens = math.clamp(0.95 - red * 0.65, 0.24, 0.92);
-        setprop("/f35/engine/ab-density", base_dens * (0.50 + stage * 0.50));
-        setprop("/f35/engine/ab-r", 0.96);
-        setprop("/f35/engine/ab-g", 0.42 + stage * 0.16);
-        setprop("/f35/engine/ab-b", 0.14 + (1.0 - stage) * 0.22);
-    } else {
-        ab_scl_prop.setValue(0.0);
-        setprop("/f35/engine/ab-density", 0.0);
-    }
+    ab_scl_prop.setValue(ab_on or _flame > 0.01 ? 0.60 + _flame * (1.20 + math.sin(_flicker) * 0.035) : 0.0);
 });
 
 setlistener("/sim/signals/fdm-initialized", func() {

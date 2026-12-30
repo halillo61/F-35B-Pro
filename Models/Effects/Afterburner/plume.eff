@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PropertyList>
+  <name>Aircraft/F-35B-Pro/Models/Effects/Afterburner/plume</name>
+
+  <parameters>
+    <texture n="0">
+      <type>2d</type>
+      <image>Aircraft/F-35B-Pro/Models/Effects/vapor/vapor-cloud.png</image>
+      <filter>linear</filter>
+      <mag-filter>linear</mag-filter>
+      <wrap-s>clamp-to-edge</wrap-s>
+      <wrap-t>clamp-to-edge</wrap-t>
+      <internal-format>normalized</internal-format>
+    </texture>
+  </parameters>
+
+  <technique n="4">
+    <predicate>
+      <or>
+        <less-equal>
+          <value type="float">2.0</value>
+          <glversion/>
+        </less-equal>
+        <and>
+          <extension-supported>GL_ARB_shader_objects</extension-supported>
+          <extension-supported>GL_ARB_shading_language_100</extension-supported>
+          <extension-supported>GL_ARB_vertex_shader</extension-supported>
+          <extension-supported>GL_ARB_fragment_shader</extension-supported>
+        </and>
+      </or>
+    </predicate>
+    <pass>
+      <lighting>true</lighting>
+      <rendering-hint>transparent</rendering-hint>
+      <render-bin>
+        <bin-number>112</bin-number>
+        <bin-name>DepthSortedBin</bin-name>
+      </render-bin>
+      <depth>
+        <write-mask>false</write-mask>
+      </depth>
+      <cull-face>back</cull-face>
+      <blend>
+        <active>true</active>
+        <source>one</source>
+        <destination>one-minus-src-alpha</destination>
+      </blend>
+      <texture-unit>
+        <unit>0</unit>
+        <active>true</active>
+        <type><use>texture[0]/type</use></type>
+        <image><use>texture[0]/image</use></image>
+        <filter><use>texture[0]/filter</use></filter>
+        <mag-filter><use>texture[0]/mag-filter</use></mag-filter>
+        <wrap-s><use>texture[0]/wrap-s</use></wrap-s>
+        <wrap-t><use>texture[0]/wrap-t</use></wrap-t>
+        <internal-format><use>texture[0]/internal-format</use></internal-format>
+      </texture-unit>
+      <program>
+        <vertex-shader>Aircraft/F-35B-Pro/Models/Effects/Afterburner/flame.vert</vertex-shader>
+        <fragment-shader>Aircraft/F-35B-Pro/Models/Effects/Afterburner/flame.frag</fragment-shader>
+      </program>
+      <uniform>
+        <name>noiseTex</name>
+        <type>sampler-2d</type>
+        <value type="int">0</value>
+      </uniform>
+      <uniform>
+        <name>inside</name>
+        <type>float</type>
+        <value type="float">0.0</value>
+      </uniform>
+    </pass>
+  </technique>
+</PropertyList>
