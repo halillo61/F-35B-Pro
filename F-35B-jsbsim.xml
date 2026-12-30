@@ -200,6 +200,8 @@
     </orient>
     <feed>0</feed>
     <feed>1</feed>
+    <feed>2</feed>
+    <feed>3</feed>
     <thruster file="direct">
      <location unit="IN">
        <x> 528.00 </x>
@@ -304,6 +306,7 @@
             </location>
             <capacity unit="LBS"> 6550 </capacity>
             <contents unit="LBS"> 6550 </contents>
+            <priority>2</priority>
         </tank>
         <tank type="FUEL">    <!-- Internal Right Tank (100% full at startup) -->
             <location unit="IN">
@@ -313,6 +316,28 @@
             </location>
             <capacity unit="LBS"> 6550 </capacity>
             <contents unit="LBS"> 6550 </contents>
+            <priority>2</priority>
+        </tank>
+        <!-- 370 gal drop tanks on stations 3 and 6, used first. Empty unless the loadout carries them: SMS._sync_tanks() in weapons.nas -->
+        <tank type="FUEL">
+            <location unit="IN">
+     <x> 384 </x>
+     <y> -128 </y>
+     <z> 8 </z>
+            </location>
+            <capacity unit="LBS"> 2516 </capacity>
+            <contents unit="LBS"> 0 </contents>
+            <priority>1</priority>
+        </tank>
+        <tank type="FUEL">
+            <location unit="IN">
+     <x> 384 </x>
+     <y> 128 </y>
+     <z> 8 </z>
+            </location>
+            <capacity unit="LBS"> 2516 </capacity>
+            <contents unit="LBS"> 0 </contents>
+            <priority>1</priority>
         </tank>
     </propulsion>
 
@@ -381,13 +406,14 @@
     <property value="0">fcs/fly-by-wire/enable-cat-III</property>
     <property value="0">fcs/fly-by-wire/enable-standby-gains</property>
     <property value="1">fcs/fly-by-wire/integrator-selftest-value</property>
-    <property value="0">fcs/fly-by-wire/pitch/integrator-trigger</property>
     <property value="0">fcs/gcas/stick-pitch</property>
     <property value="0">fcs/gcas/stick-roll</property>
+    <property value="0">fcs/ap/pitch-g</property>
+    <property value="0">fcs/ap/roll-deg_s</property>
     <property value="0">fcs/stovl-tail-w</property>
     <property value="0">fcs/stovl-tail-deg</property>
     <property value="0">fcs/fbw-override</property>
-    <property value="0">/systems/refuel/serviceable</property>
+    <property value="0">fcs/fly-by-wire/aar-door</property>
     <property value="0">/canopy/not-serviceable</property>
     <property value="0">/controls/flight/alt-flaps</property>
     <property value="0">/controls/flight/elevator-trim</property>
@@ -461,7 +487,7 @@
             </test>
             <test logic="AND" value="1">
                 fcs/fly-by-wire/ada189675 == 1
-                /systems/refuel/serviceable == 1
+                fcs/fly-by-wire/aar-door == 1
                 fcs/fly-by-wire/q_c lt 600
             </test>
             <test logic="AND" value="1">
@@ -474,7 +500,7 @@
             </test>
             <test logic="AND" value="1">
                 fcs/fly-by-wire/ada189675 == 0
-                /systems/refuel/serviceable == 1
+                fcs/fly-by-wire/aar-door == 1
                 fcs/fly-by-wire/q_c lt 646
             </test>
         </switch>
@@ -503,12 +529,12 @@
             <default value="0"/>
             <test logic="AND" value="1">
                 fcs/fly-by-wire/ada189675 == 1
-                /systems/refuel/serviceable == 1
+                fcs/fly-by-wire/aar-door == 1
                 fcs/fly-by-wire/q_c lt 600
             </test>
             <test logic="AND" value="1">
                 fcs/fly-by-wire/ada189675 == 0
-                /systems/refuel/serviceable == 1
+                fcs/fly-by-wire/aar-door == 1
                 fcs/fly-by-wire/q_c lt 646
             </test>
         </switch>
@@ -982,6 +1008,7 @@
         <summer name="fcs/fly-by-wire/pitch/command-sum">
             <input>fcs/fly-by-wire/pitch/trim-scaled</input>
             <input>fcs/fly-by-wire/pitch/command-g</input>
+            <input>fcs/ap/pitch-g</input>
         </summer>
 
         <switch name="fcs/fly-by-wire/pitch/negative-g-limit-final">
@@ -1784,6 +1811,15 @@
             </test>
         </switch>
 
+        <!-- FlightGear trims an aircraft that starts in the air and leaves the integrator wound up. Hold it at zero
+             until the simulation runs, or the flight begins with a dive. -->
+        <switch name="fcs/fly-by-wire/pitch/integrator-trigger">
+            <default value="0"/>
+            <test value="-1">
+                simulation/sim-time-sec lt 0.05
+            </test>
+        </switch>
+
         <integrator name="fcs/fly-by-wire/pitch/integrator">
             <description>
                 Main component of pitch FBW system.
@@ -2370,6 +2406,7 @@
 
 		<summer name="fcs/fly-by-wire/roll/command-deg_s">
             <input>fcs/fly-by-wire/roll/command-deg_s-input</input>
+            <input>fcs/ap/roll-deg_s</input>
             <clipto>
                 <min>-fcs/fly-by-wire/roll/max-cmd-roll-rate</min>
                 <max>fcs/fly-by-wire/roll/max-cmd-roll-rate</max>
@@ -4014,6 +4051,7 @@
     <system file="stovl"/>
     <system file="high-aoa"/>
     <system file="gcas"/>
+    <system file="ap"/>
 
 <aerodynamics>
 

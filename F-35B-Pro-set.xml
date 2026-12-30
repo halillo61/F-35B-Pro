@@ -258,7 +258,6 @@
 
 		<weight n="2">
 			<name>Station3 </name>
-			<tank>9</tank>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
 			<opt>
@@ -267,8 +266,7 @@
 			</opt>
 			<opt>
 				<name>370_Gal_Tank</name>
-				<lbs>2516</lbs>
-				<gals>379</gals>
+				<lbs>400</lbs>
 			</opt>
 			<opt>
 				<name>AGM-154</name>
@@ -338,7 +336,6 @@
 
 		<weight n="5">
 			<name>Station6 </name>
-			<tank>10</tank>
 			<weight-lb type="float">0</weight-lb>
 			<selected>none</selected>
 			<opt>
@@ -347,8 +344,7 @@
 			</opt>
 			<opt>
 				<name>370_Gal_Tank</name>
-				<lbs>2516</lbs>
-				<gals>379</gals>
+				<lbs>400</lbs>
 			</opt>
 			<opt>
 				<name>AGM-154</name>
@@ -1041,5 +1037,15 @@
 			<vapor-b type="float">1.00</vapor-b>
 		</effects>
 	</f35>
+
+	<!-- Without these entries FlightGear ignores the levels of the drop tanks -->
+	<consumables>
+		<fuel>
+			<tank n="0"><name>Internal left</name></tank>
+			<tank n="1"><name>Internal right</name></tank>
+			<tank n="2"><name>Drop tank left</name></tank>
+			<tank n="3"><name>Drop tank right</name></tank>
+		</fuel>
+	</consumables>
 
 </PropertyList>

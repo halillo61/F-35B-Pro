@@ -97,6 +97,11 @@ Hold the stick fully back below about 250 kt with the gear up: the nose goes on 
 ### Fuel and range
 Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 and 30,000 to 35,000 ft without external stores, with 1,000 lb left at the end. Higher up it is less. The cruise burns about 4,900 lb/h when heavy and 3,400 lb/h when light, the hover about 380 lb per minute.
 
+The loadouts "Ferry / Long Range" and "Long-Range Strike" carry two drop tanks with 2,500 lb each. They are used first.
+
+### Autopilot
+The FlightGear autopilot dialog (F11) and its keys work: `Ctrl+A` altitude, `Ctrl+H` heading, `Ctrl+S` speed, `Ctrl+P` pitch, `Ctrl+W` wings level. Without a chosen target the keys hold the present altitude, heading and speed. Turns use up to 30° of bank, and the autothrottle stays below the afterburner. Move the stick firmly to take over. It is off on the ground, in STOVL and during an Auto GCAS recovery.
+
 ### Short take-off
 For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 

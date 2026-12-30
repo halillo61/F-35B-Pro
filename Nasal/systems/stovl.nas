@@ -98,6 +98,30 @@ var release_autopilot = func() {
     }
 };
 
+# A firm stick movement takes over from the autopilot. In passive mode something else flies through the stick.
+var _stick_takes_over = func(n) {
+    if (math.abs(n.getValue() or 0.0) < 0.3 or getprop("/autopilot/locks/passive-mode")) return;
+    if ((getprop("/autopilot/locks/altitude") or "") == "" and (getprop("/autopilot/locks/heading") or "") == "") return;
+    release_autopilot();
+    notice("AUTOPILOT OFF - STICK", 1.0, 0.8, 0.2);
+};
+foreach (var a; ["elevator", "aileron"]) setlistener("/controls/flight/" ~ a, _stick_takes_over, 0, 0);
+
+# The FlightGear keys only set the lock. Until a target was chosen, hold what the aircraft is doing now and not 0 ft or 0 kt.
+var _ap_chosen = {};
+var _ap_hold_current = func(lock, mode, setting, current) {
+    var p = "/autopilot/settings/" ~ setting;
+    setlistener(p, func() { _ap_chosen[setting] = 1; }, 0, 0);
+    setlistener("/autopilot/locks/" ~ lock, func(n) {
+        if ((n.getValue() or "") != mode or contains(_ap_chosen, setting)) return;
+        setprop(p, current());
+        delete(_ap_chosen, setting);
+    }, 0, 0);
+};
+_ap_hold_current("altitude", "altitude-hold", "target-altitude-ft", func() math.round(getprop("/position/altitude-ft") or 0.0, 100));
+_ap_hold_current("speed", "speed-with-throttle", "target-speed-kt", func() math.round(getprop("/velocities/airspeed-kt") or 0.0, 5));
+_ap_hold_current("heading", "dg-heading-hold", "heading-bug-deg", func() math.round(getprop("/orientation/heading-magnetic-deg") or 0.0));
+
 # STOVL + balance throttle + Auto-Hover in one step. Returns 1 when engaged.
 # Too heavy: dumps fuel to hover weight first, then _stovl_loop calls this again.
 var enter_hover = func() {

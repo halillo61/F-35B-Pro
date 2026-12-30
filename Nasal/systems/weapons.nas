@@ -89,11 +89,13 @@ var LOADOUT_PRESETS = [
 ];
 
 # Store data per /sim/weight[n]/selected: [ammo group, lbs] parts + external drag area (CdA, sq ft; estimates).
-# Internal bay stations never add drag. The tank is dead weight: JSBSim has no matching fuel tank.
+# Internal bay stations never add drag.
+var DROP_TANK_LBS = 2500;
+
 var STORES = {
     "AIM-9":            { parts: [["aim9", 188]],                    cda: 0.25 },
     "2xAGM-65":         { parts: [["agm65", 1000]],                  cda: 1.6 },
-    "370_Gal_Tank":     { parts: [["fixed", 2516]],                  cda: 1.5 },
+    "370_Gal_Tank":     { parts: [["fixed", 400]],                   cda: 1.5 },    # empty; the fuel is in tank 2 and 3
     "AGM-154":          { parts: [["bomb", 1095]],                   cda: 0.9 },
     "GBU-10":           { parts: [["bomb", 2000]],                   cda: 1.2 },
     "GBU-24":           { parts: [["bomb", 2000]],                   cda: 1.4 },
@@ -133,7 +135,21 @@ var SMS = {
     },
 
     # Push store mass and drag to JSBSim, scaled by the fraction of each ammo group still on board
+    # Drop tanks: fuel tank 2 hangs on station 3 (weight 2), tank 3 on station 6 (weight 5). Full when fitted, gone when removed.
+    _tank_on: [nil, nil],
+    _sync_tanks: func() {
+        for (var k = 0; k < 2; k += 1) {
+            var on = (getprop("/sim/weight[" ~ (k ? 5 : 2) ~ "]/selected") or "") == "370_Gal_Tank";
+            if (me._tank_on[k] == on) continue;
+            me._tank_on[k] = on;
+            var t = "/consumables/fuel/tank[" ~ (2 + k) ~ "]/";
+            setprop(t ~ "capacity-gal_us", on ? 370 : 0);
+            setprop(t ~ "level-lbs", on ? DROP_TANK_LBS : 0);
+        }
+    },
+
     _sync_stores: func() {
+        me._sync_tanks();
         var now = me._ammo_now();
         for (var i = 0; i < 8; i += 1) {
             var sel = getprop("/sim/weight[" ~ i ~ "]/selected") or "none";

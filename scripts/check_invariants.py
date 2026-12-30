@@ -652,10 +652,24 @@ def check_bindings() -> None:
         check(f"lbl_{lbl}" in labels, f"pcd_3d.xml: stencil label lbl_{lbl} missing")
 
 
+def check_autopilot_and_tanks() -> None:
+    fdm, law, rules = read("F-35B-jsbsim.xml"), read("Systems/ap.xml"), read("Systems/autopilot.xml")
+    check('<system file="ap"/>' in fdm, "Systems/ap.xml is not loaded")
+    check("<input>fcs/ap/pitch-g</input>" in fdm and "<input>fcs/ap/roll-deg_s</input>" in fdm, "the normal law must read the autopilot output")
+    check("<output>/controls/flight" not in law + rules, "the autopilot must not write to the stick")
+    check("<max>0.84</max>" in law, "the autothrottle must stay below the afterburner")
+    check("/systems/refuel/serviceable" not in fdm, "the FBW must read fcs/fly-by-wire/aar-door, not the tanker system switch")
+    check("simulation/sim-time-sec lt 0.05" in fdm, "the pitch integrator must be held until the simulation runs")
+    check(fdm.count('<tank type="FUEL">') == 4 and fdm.count("<priority>1</priority>") == 2, "two internal tanks and two drop tanks that are used first")
+    entries = xml("F-35B-Pro-set.xml").findall("consumables/fuel/tank")
+    check(len(entries) == 4, "all four fuel tanks need an entry in F-35B-Pro-set.xml")
+    check("me._sync_tanks();" in nasal("Nasal/systems/weapons.nas"), "_sync_stores() must keep the drop tanks in step")
+
+
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

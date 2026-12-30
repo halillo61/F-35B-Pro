@@ -1,0 +1,244 @@
+<?xml version="1.0"?>
+<!--
+  F-35B-Pro autopilot: the flight laws.
+  Systems/autopilot.xml translates the FlightGear autopilot locks and settings into the numbers read here. The output goes
+  to the normal law as a load factor and a roll rate (fcs/ap/pitch-g, fcs/ap/roll-deg_s), so /controls/flight stays with the
+  pilot. Only the throttle lever moves, because the autothrottle sets fcs/ap/throttle.
+
+  fcs/ap/alt-mode: 1 altitude, 2 height above ground, 3 vertical speed, 4 pitch, 5 glideslope, 6 flight path, 7 speed by pitch
+  fcs/ap/roll-mode: 1 bank angle, 2 heading
+-->
+<system name="ap">
+
+<property value="0">fcs/ap/alt-mode</property>
+<property value="0">fcs/ap/roll-mode</property>
+<property value="0">fcs/ap/speed-mode</property>
+<property value="0">fcs/ap/target-alt-ft</property>
+<property value="0">fcs/ap/target-agl-ft</property>
+<property value="0">fcs/ap/target-vs-fps</property>
+<property value="0">fcs/ap/target-pitch-deg</property>
+<property value="0">fcs/ap/target-fpa-deg</property>
+<property value="0">fcs/ap/target-gs-fps</property>
+<property value="0">fcs/ap/target-roll-deg</property>
+<property value="0">fcs/ap/target-kt</property>
+<property value="0">fcs/ap/hdg-err-deg</property>
+<property value="0">fcs/ap/lever</property>
+<property value="0">fcs/ap/accel-kt_s</property>
+<property value="0">fcs/ap/g-int-reset</property>
+<property value="0">fcs/ap/g-int</property>
+<property value="0">fcs/ap/throttle</property>
+
+<channel name="Autopilot">
+
+  <!-- Off on the ground, in STOVL and during a GCAS recovery -->
+  <switch name="fcs/ap/allowed">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      gear/unit[1]/WOW EQ 0
+      gear/unit[2]/WOW EQ 0
+      fcs/stovl-cmd LT 0.5
+      fcs/stovl-tail-w LT 0.05
+      fcs/high-aoa/w LT 0.05
+      fcs/gcas/cmd LT 0.5
+    </test>
+  </switch>
+
+  <switch name="fcs/ap/pitch-on">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      fcs/ap/allowed EQ 1
+      fcs/ap/alt-mode GT 0.5
+    </test>
+  </switch>
+  <lag_filter name="fcs/ap/pitch-w">
+    <input>fcs/ap/pitch-on</input>
+    <c1>3.0</c1>
+  </lag_filter>
+
+  <switch name="fcs/ap/roll-on">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      fcs/ap/allowed EQ 1
+      fcs/ap/roll-mode GT 0.5
+    </test>
+  </switch>
+  <lag_filter name="fcs/ap/roll-w">
+    <input>fcs/ap/roll-on</input>
+    <c1>3.0</c1>
+  </lag_filter>
+
+  <!-- Wanted climb rate in ft/s. The limit grows with the speed: about 3,600 ft/min at 600 ft/s -->
+  <fcs_function name="fcs/ap/vs-alt">
+    <function><product><value>0.12</value>
+      <difference><property>fcs/ap/target-alt-ft</property><property>position/h-sl-ft</property></difference></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/ap/vs-agl">
+    <function><product><value>0.2</value>
+      <difference><property>fcs/ap/target-agl-ft</property><property>position/h-agl-ft</property></difference></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/ap/vs-speed">
+    <function><difference>
+      <product><value>5.0</value><difference><property>velocities/vc-kts</property><property>fcs/ap/target-kt</property></difference></product>
+      <product><value>-15.0</value><property>fcs/ap/accel-kt_s</property></product>
+    </difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/ap/vs-fpa">
+    <function><product><property>velocities/vt-fps</property>
+      <sin><product><value>0.0174533</value><property>fcs/ap/target-fpa-deg</property></product></sin></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/ap/vs-limit">
+    <function><min><value>100</value><max><value>20</value>
+      <product><value>0.1</value><property>velocities/vt-fps</property></product></max></min></function>
+  </fcs_function>
+  <switch name="fcs/ap/vs-hold">
+    <default value="fcs/ap/vs-alt"/>
+    <test value="fcs/ap/vs-agl">fcs/ap/alt-mode EQ 2</test>
+    <test value="fcs/ap/vs-speed">fcs/ap/alt-mode EQ 7</test>
+    <clipto><min>-fcs/ap/vs-limit</min><max>fcs/ap/vs-limit</max></clipto>
+  </switch>
+  <switch name="fcs/ap/vs-cmd">
+    <default value="fcs/ap/vs-hold"/>
+    <test value="fcs/ap/target-vs-fps">fcs/ap/alt-mode EQ 3</test>
+    <test value="fcs/ap/target-gs-fps">fcs/ap/alt-mode EQ 5</test>
+    <test value="fcs/ap/vs-fpa">fcs/ap/alt-mode EQ 6</test>
+  </switch>
+
+  <!-- Error of the flight path, or of the pitch attitude in pitch hold, in rad -->
+  <fcs_function name="fcs/ap/gamma-cmd-rad">
+    <function><asin><max><value>-0.35</value><min><value>0.35</value>
+      <quotient><property>fcs/ap/vs-cmd</property><max><value>150</value><property>velocities/vt-fps</property></max></quotient>
+    </min></max></asin></function>
+  </fcs_function>
+  <lag_filter name="fcs/ap/gamma-cmd-smooth">
+    <input>fcs/ap/gamma-cmd-rad</input>
+    <c1>0.8</c1>
+  </lag_filter>
+  <fcs_function name="fcs/ap/gamma-err-rad">
+    <function><difference><property>fcs/ap/gamma-cmd-smooth</property><property>flight-path/gamma-rad</property></difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/ap/theta-err-rad">
+    <function><difference>
+      <product><value>0.0174533</value><property>fcs/ap/target-pitch-deg</property></product>
+      <property>attitude/theta-rad</property></difference></function>
+  </fcs_function>
+  <switch name="fcs/ap/path-err-rad">
+    <default value="fcs/ap/gamma-err-rad"/>
+    <test value="fcs/ap/theta-err-rad">fcs/ap/alt-mode EQ 4</test>
+    <clipto><min>-0.07</min><max>0.07</max></clipto>
+  </switch>
+
+  <!-- Load factor above 1 g: what turning the path takes, plus what the bank angle takes, plus a slow correction -->
+  <fcs_function name="fcs/ap/g-path">
+    <function><product><value>0.0186</value><property>velocities/vt-fps</property><property>fcs/ap/path-err-rad</property></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/ap/g-bank">
+    <function><difference>
+      <quotient><cos><property>flight-path/gamma-rad</property></cos><max><value>0.5</value><cos><property>attitude/phi-rad</property></cos></max></quotient>
+      <value>1</value></difference></function>
+  </fcs_function>
+  <switch name="fcs/ap/g-int-in">
+    <default value="fcs/ap/g-int-reset"/>
+    <!-- JSBSim integrators keep counting behind their limit, so the input stops there -->
+    <test logic="AND" value="0">
+      fcs/ap/pitch-on EQ 1
+      fcs/ap/g-int GE 0.599
+      fcs/ap/g-path GT 0
+    </test>
+    <test logic="AND" value="0">
+      fcs/ap/pitch-on EQ 1
+      fcs/ap/g-int LE -0.599
+      fcs/ap/g-path LT 0
+    </test>
+    <test value="fcs/ap/g-path">fcs/ap/pitch-on EQ 1</test>
+  </switch>
+  <integrator name="fcs/ap/g-int">
+    <input>fcs/ap/g-int-in</input>
+    <c1>0.08</c1>
+    <clipto><min>-0.6</min><max>0.6</max></clipto>
+  </integrator>
+  <pure_gain name="fcs/ap/g-int-reset">
+    <input>fcs/ap/g-int</input>
+    <gain>-20</gain>
+  </pure_gain>
+  <summer name="fcs/ap/g-sum">
+    <input>fcs/ap/g-path</input>
+    <input>fcs/ap/g-bank</input>
+    <input>fcs/ap/g-int</input>
+    <clipto><min>-0.8</min><max>1.5</max></clipto>
+  </summer>
+  <fcs_function name="fcs/ap/pitch-g">
+    <function><product><property>fcs/ap/pitch-w</property><property>fcs/ap/g-sum</property></product></function>
+  </fcs_function>
+
+  <!-- Bank angle: 30 deg at most for a heading -->
+  <fcs_function name="fcs/ap/phi-hdg-deg">
+    <function><product><value>0.0035</value><max><value>300</value><property>velocities/vt-fps</property></max><property>fcs/ap/hdg-err-deg</property></product></function>
+    <clipto><min>-30</min><max>30</max></clipto>
+  </fcs_function>
+  <switch name="fcs/ap/phi-target-deg">
+    <default value="fcs/ap/target-roll-deg"/>
+    <test value="fcs/ap/phi-hdg-deg">fcs/ap/roll-mode EQ 2</test>
+    <clipto><min>-60</min><max>60</max></clipto>
+  </switch>
+  <fcs_function name="fcs/ap/roll-rate-raw">
+    <function><product><value>1.0</value>
+      <difference><property>fcs/ap/phi-target-deg</property><property>attitude/phi-deg</property></difference></product></function>
+    <clipto><min>-15</min><max>15</max></clipto>
+  </fcs_function>
+  <fcs_function name="fcs/ap/roll-deg_s">
+    <function><product><property>fcs/ap/roll-w</property><property>fcs/ap/roll-rate-raw</property></product></function>
+  </fcs_function>
+
+  <!-- Autothrottle: speed error to acceleration, acceleration error to lever travel. Dry thrust only.
+       Switched off it follows the lever, so it takes over without a jump. -->
+  <washout_filter name="fcs/ap/vc-washout">
+    <input>velocities/vc-kts</input>
+    <c1>2.0</c1>
+  </washout_filter>
+  <pure_gain name="fcs/ap/accel-kt_s">
+    <input>fcs/ap/vc-washout</input>
+    <gain>2.0</gain>
+    <clipto><min>-10</min><max>10</max></clipto>
+  </pure_gain>
+  <switch name="fcs/ap/throttle-on">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      fcs/ap/allowed EQ 1
+      fcs/ap/speed-mode EQ 1
+    </test>
+  </switch>
+  <fcs_function name="fcs/ap/accel-cmd">
+    <function><product><value>0.12</value>
+      <difference><property>fcs/ap/target-kt</property><property>velocities/vc-kts</property></difference></product></function>
+    <clipto><min>-4</min><max>4</max></clipto>
+  </fcs_function>
+  <fcs_function name="fcs/ap/throttle-rate">
+    <function><product><value>0.03</value>
+      <difference><property>fcs/ap/accel-cmd</property><property>fcs/ap/accel-kt_s</property></difference></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/ap/throttle-follow">
+    <function><product><value>10</value>
+      <difference><property>fcs/ap/lever</property><property>fcs/ap/throttle</property></difference></product></function>
+  </fcs_function>
+  <switch name="fcs/ap/throttle-in">
+    <default value="fcs/ap/throttle-follow"/>
+    <test logic="AND" value="0">
+      fcs/ap/throttle-on EQ 1
+      fcs/ap/throttle GE 0.839
+      fcs/ap/throttle-rate GT 0
+    </test>
+    <test logic="AND" value="0">
+      fcs/ap/throttle-on EQ 1
+      fcs/ap/throttle LE 0.001
+      fcs/ap/throttle-rate LT 0
+    </test>
+    <test value="fcs/ap/throttle-rate">fcs/ap/throttle-on EQ 1</test>
+  </switch>
+  <integrator name="fcs/ap/throttle">
+    <input>fcs/ap/throttle-in</input>
+    <c1>1.0</c1>
+    <clipto><min>0.0</min><max>0.84</max></clipto>
+  </integrator>
+
+</channel>
+</system>

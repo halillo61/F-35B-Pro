@@ -376,6 +376,11 @@ var apply_start_state = func() {
         if (state == "cold-and-dark") return;
         if ((getprop("/controls/engines/engine[0]/throttle") or 0) < 0.1) setprop("/controls/engines/engine[0]/throttle", 0.7);
         setprop("/controls/gear/brake-parking", 0);
+        # Gear up, unless the flight begins slowly on an approach
+        if ((getprop("/velocities/airspeed-kt") or 0) > 200) {
+            setprop("/controls/gear/gear-down", 0);
+            setprop("/fdm/jsbsim/gear/gear-pos-norm", 0);
+        }
         instant_start();
         return;
     }
