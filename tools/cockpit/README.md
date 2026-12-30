@@ -14,3 +14,5 @@
 | `orig/` | Parts of the first model that are used unchanged: display and its keys, seat, pedals |
 
 Work files go to `$CK_WORK` (default `/tmp/f35-cockpit`).
+
+After a rebuild run `tools/pngopt.py` on the new textures, it saves about 40 %.

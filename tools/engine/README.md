@@ -10,3 +10,5 @@
 | `engine-duct.png` | Texture: outer shell in the upper half, liner in the lower half |
 
 The table for bearing 1 is printed; it belongs in `Models/Engine.xml`. The nozzle petals (`F35-Nozzle*`) are separate files and are not touched.
+
+After a rebuild run `tools/pngopt.py` on the new textures, it saves about 40 %.

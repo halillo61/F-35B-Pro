@@ -16,3 +16,5 @@ Everything is laid out in metres on the aircraft: x aft, y right, z up. A seam o
 - `--relief --size 2048` writes `Models/Effects/HaveGlass/normalmap.png`, the raised coating strips and door grooves. All liveries share it.
 
 Run both again after changing the airframe mesh or its texture coordinates.
+
+After a rebuild run `tools/pngopt.py` on the new textures, it saves about 40 %.
