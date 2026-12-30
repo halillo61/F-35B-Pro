@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<!--
+  F-35B-Pro automatic ground collision avoidance: the recovery.
+  Nasal/systems/agcas.nas decides when it is needed (fcs/gcas/cmd). This file then flies it: wings level by the shortest way,
+  pull once the lift points up. fcs/gcas/stick-pitch and stick-roll replace the stick for the normal and the high angle of
+  attack law; without a recovery they are the stick itself. /controls is never written, so joystick and autopilot do not fight it.
+-->
+<system name="gcas">
+
+<property value="0">fcs/gcas/cmd</property>
+
+<channel name="Automatic ground collision avoidance">
+
+  <switch name="fcs/gcas/active">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      fcs/gcas/cmd GT 0.5
+      gear/unit[1]/WOW EQ 0
+      gear/unit[2]/WOW EQ 0
+      fcs/stovl-cmd LT 0.5
+      fcs/stovl-tail-w LT 0.05
+    </test>
+  </switch>
+
+  <lag_filter name="fcs/gcas/w">
+    <input>fcs/gcas/active</input>
+    <c1>12.0</c1>
+  </lag_filter>
+
+  <!-- Wings level, positive rolls right -->
+  <fcs_function name="fcs/gcas/roll-cmd">
+    <function>
+      <sum>
+        <product><value>-1.5</value><property>attitude/phi-rad</property></product>
+        <product><value>-0.45</value><property>velocities/p-rad_sec</property></product>
+      </sum>
+    </function>
+    <clipto><min>-1</min><max>1</max></clipto>
+  </fcs_function>
+
+  <!-- Pull, negative is stick aft: about 5 g when fast, 30 deg angle of attack at most -->
+  <fcs_function name="fcs/gcas/pitch-cmd">
+    <function>
+      <product>
+        <value>-0.52</value>
+        <table>
+          <independentVar lookup="row">attitude/phi-rad</independentVar>
+          <tableData>
+            -1.30  0.0000
+            -0.60  1.0000
+            0.60  1.0000
+            1.30  0.0000
+          </tableData>
+        </table>
+      </product>
+    </function>
+  </fcs_function>
+
+  <!-- The pilot may pull harder, but not push -->
+  <fcs_function name="fcs/gcas/stick-pitch">
+    <function>
+      <sum>
+        <product>
+          <difference><value>1</value><property>fcs/gcas/w</property></difference>
+          <property>fcs/elevator-cmd-norm</property>
+        </product>
+        <product>
+          <property>fcs/gcas/w</property>
+          <min><property>fcs/gcas/pitch-cmd</property><property>fcs/elevator-cmd-norm</property></min>
+        </product>
+      </sum>
+    </function>
+  </fcs_function>
+
+  <fcs_function name="fcs/gcas/stick-roll">
+    <function>
+      <sum>
+        <product>
+          <difference><value>1</value><property>fcs/gcas/w</property></difference>
+          <property>fcs/aileron-cmd-norm</property>
+        </product>
+        <product><property>fcs/gcas/w</property><property>fcs/gcas/roll-cmd</property></product>
+      </sum>
+    </function>
+  </fcs_function>
+
+</channel>
+</system>

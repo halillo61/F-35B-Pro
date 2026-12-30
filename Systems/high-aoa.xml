@@ -87,7 +87,7 @@
       <min>
         <property>fcs/high-aoa/alpha-max-deg</property>
         <table>
-          <independentVar lookup="row">fcs/elevator-cmd-norm</independentVar>
+          <independentVar lookup="row">fcs/gcas/stick-pitch</independentVar>
           <tableData>
             -1.0  50.0000
             -0.5  30.0000
@@ -166,7 +166,7 @@
   </fcs_function>
 
   <lag_filter name="fcs/high-aoa/stick-roll">
-    <input>fcs/aileron-cmd-norm</input>
+    <input>fcs/gcas/stick-roll</input>
     <c1>2.5</c1>
   </lag_filter>
 

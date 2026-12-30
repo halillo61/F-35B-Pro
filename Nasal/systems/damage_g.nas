@@ -226,8 +226,9 @@ var DAMAGE = {
                 gcas_warn = 1;
             }
         }
+        if (AGCAS.predicted or AGCAS.active) gcas_warn = 1;     # also knows the terrain ahead
         setprop("/f35/gcas/warning", gcas_warn);
-        if (gcas_warn) ICAWS.set("gcas", ICAWS.WARNING, "PULL UP - TERRAIN", 8);
+        if (gcas_warn) ICAWS.set("gcas", ICAWS.WARNING, AGCAS.active ? "AUTO GCAS - RECOVERY" : "PULL UP - TERRAIN", 8);
         else ICAWS.clear("gcas");
 
         # 2b. Low-speed stall warning (wing-borne flight only: hover is slow by design)

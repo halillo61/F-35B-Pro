@@ -295,6 +295,10 @@ var HMDS = {
             .setTranslation(alt_x + 24, cy + 286).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("VS +0");
+        me.elems.gs = me.elems.right_g.createChild("text")
+            .setTranslation(alt_x + 24, cy + 324).setAlignment("left-center")
+            .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
+            .setColor(c).setText("GS 0");
 
         # --- 6. STOVL / HOVER VECTOR ---
         me.elems.hover_g = me.root.createChild("group").setTranslation(cx, cy).setVisible(0);
@@ -371,6 +375,10 @@ var HMDS = {
             .setTranslation(cx, cy - 200).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(54)
             .setColor(cw).setText("PULL UP");
+        me.elems.gcas_auto = me.root.createChild("text")
+            .setTranslation(cx, cy + 210).setAlignment("center-center")
+            .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(44)
+            .setColor(cw).setText("AUTO GCAS").setVisible(0);
 
         # --- 8. BOTTOM STATUS STRIP --- (between the -10 and -15 degree rungs in level flight, well above the hood)
         me.elems.mode = me.elems.bot_g.createChild("text")
@@ -499,7 +507,8 @@ var HMDS = {
         # 5. Right ALT / AGL / VSI
         me.elems.alt.setText(sprintf("%5d", int(d.alt_ft + 0.5)));
         me.elems.alt_ticks.setTranslation(0, math.mod(d.alt_ft, 100.0) * 0.24);
-        me.elems.agl.setText(d.agl_ft < 5000 ? sprintf("R %4d", int(d.agl_ft)) : "");
+        me.elems.agl.setText(sprintf("R %4d", int(d.agl_ft)));
+        me.elems.gs.setText(sprintf("GS %3d", int(d.gs + 0.5)));
         me.elems.vsi.setText(sprintf("VS %+4d", int(d.vs_fpm)));
 
         # 6. STOVL Hover Vector
@@ -593,6 +602,7 @@ var HMDS = {
         # 7b. GCAS Break-X + PULL UP flashing alert
         var gcas_w = getprop("/f35/gcas/warning") or 0;
         me.elems.gcas_g.setVisible(gcas_w and (me._blink_t < 11));
+        me.elems.gcas_auto.setVisible(getprop("/f35/gcas/active") or 0);
 
         # 8. Bottom Status Strip (with STOVL v2 GPS LOCK, AUTO-VL & Off-Boresight HMDS Look Cue)
         var mtxt = armed ? ("ARM [" ~ wpn ~ "]") : "NAV";
@@ -626,9 +636,12 @@ var HMDS = {
         var thr_pct = int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5);
         # In the hover the lever is a climb rate command: show the share of the available lift in use instead
         if (getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0) thr_pct = int(gross_lbs() / (40500.0 * density_ratio()) * 100.0 + 0.5);
-        me.elems.status.setText(sprintf(((getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0) ? "LIFT" : "THR") ~ " %3d%% | N1 %3d%% | FUEL %2.0f%%%s%s",
+        me.elems.status.setText(sprintf(((getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0) ? "LIFT" : "THR") ~ " %3d%% | N1 %3d%% | FUEL %2.0f%%%s%s%s%s%s",
             thr_pct, int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0,
-            d.gear_down ? " | GEAR" : "", me._night_active ? " | NV" : ""));
+            d.gear_down ? " | GEAR" : "",
+            d.stovl > 0.1 ? sprintf(" | NOZ %d°", int(d.nozzle_deg + 0.5)) : "",
+            (getprop("/controls/armament/bay-doors") or 0) ? " | BAY OPEN" : "",
+            (getprop("/f35/gcas/enabled") or 0) ? "" : " | GCAS OFF", me._night_active ? " | NV" : ""));
     }
 };
 

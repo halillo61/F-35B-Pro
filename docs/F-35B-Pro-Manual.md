@@ -71,6 +71,12 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 
 In the hover the stick commands up to about 47 kt forward and 17 kt backward. The aircraft touches down at about 5 ft/s, a firm landing as on the real one.
 
+### Automatic ground collision avoidance (Auto GCAS)
+The aircraft works out all the time whether a recovery would still clear the ground, including rising terrain ahead. `PULL UP` comes first. If you do nothing, `AUTO GCAS` appears, the aircraft rolls wings level, pulls up with about 5 g and gives the controls back when the way ahead is clear. You can pull harder during the recovery, but not push.
+- **Switch:** the `AUTO GCAS` knob at the top of the right outboard panel. It is on at the start; `GCAS OFF` in the HUD reminds you when it is off. The `PULL UP` warning works in both positions.
+- **Off by itself** with the gear down, in STOVL flight, on the ground and below 150 kt.
+- The throttle stays yours. Recovery height grows with speed, so reduce power in a steep dive.
+
 ### High angle of attack
 Hold the stick fully back below about 250 kt with the gear up: the nose goes on to **50°** angle of attack, half stick gives 30°. The stick then commands the angle, roll is slow (about 20° per second) and goes around the flight path, and the rudders keep the aircraft straight. Let the stick go and it lowers the nose by itself. You sink fast up there, so keep some thousand feet below you. Under 80 kt the limit comes down, at higher speed too, to stay within 7 g. With the gear down the usual lower limit applies.
 

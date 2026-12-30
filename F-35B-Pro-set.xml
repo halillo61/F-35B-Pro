@@ -507,6 +507,10 @@
 						<binding><command>nasal</command><script>f35.APG81.next_target();</script></binding>
 					</item>
 					<item>
+						<label>Auto GCAS On / Off</label>
+						<binding><command>nasal</command><script>f35.AGCAS.toggle();</script></binding>
+					</item>
+					<item>
 						<label>Weapon Bay Doors (Ctrl+O)</label>
 						<binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
 					</item>
@@ -938,6 +942,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/systems/stovl.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/weapons.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/damage_g.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/agcas.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/qa_bench.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/radar/apg81.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/hmds.nas</file>
@@ -973,6 +978,11 @@
 		<canopy-frame-visible type="float">0.0</canopy-frame-visible>
 		<!-- 0 = clear, 1 = tinted, 2 = night vision -->
 		<canopy-tint-mode type="int">0</canopy-tint-mode>
+		<!-- Automatic ground collision avoidance (Nasal/systems/agcas.nas) -->
+		<gcas>
+			<enabled type="bool">true</enabled>
+			<active type="bool">false</active>
+		</gcas>
 		<!-- EO-DAS look-through + screen-locked HMDS (Nasal/displays/eodas.nas, hmds_visor.nas) -->
 		<!-- Cockpit night lighting (Nasal/systems/cockpit_lights.nas): mode 0 = auto, 1 = off, 2 = dim, 3 = bright -->
 		<lighting>

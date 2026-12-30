@@ -103,6 +103,7 @@ var HMDS_VISOR = {
         e.gload.setTranslation(426, 646);
         e.agl.setTranslation(1622, 578);
         e.vsi.setTranslation(1622, 612);
+        e.gs.setTranslation(1622, 646);
         e.status.setTranslation(1024, 902);
 
         # World-locked pitch ladder, one group per rung
@@ -316,7 +317,7 @@ var HMDS_VISOR = {
 
         foreach (var layer; [me, me.shadow]) {
             layer._draw(d);
-            layer.elems.status.setVisible(d.stovl > 0.1);   # throttle and fuel are needed in the hover only
+            layer.elems.status.setVisible(d.stovl > 0.1 or (getprop("/controls/armament/bay-doors") or 0));   # needed in the hover and with the bay open only
         }
         me._place();
     }
