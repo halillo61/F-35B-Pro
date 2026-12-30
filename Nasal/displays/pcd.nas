@@ -771,15 +771,17 @@ var PCD = {
         var shown = 0;
         var num = 0;
         var armed = getprop("/controls/armament/master-arm") or 0;
+        var free = size(me.ui3d.tgts) - (APG81.sel_key != "" ? 1 : 0);   # one marker is kept for the selected target
         foreach (var c; APG81.contacts) {
             num += 1;
-            if (shown >= size(me.ui3d.tgts)) break;
-            if (c.airport and c.key != APG81.sel_key) continue;   # has its own marker already
+            var sel = (c.key == APG81.sel_key);
+            if (sel) free = size(me.ui3d.tgts);
+            if (shown >= free) continue;
+            if (c.airport and !sel) continue;   # has its own marker already
             var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, c.lat, c.lon);
             if (xy == nil) continue;
             me.ui3d.tgts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
             me.ui3d.tgts[shown].t.setText(armed ? num ~ " " ~ c.cs : c.cs);
-            var sel = (c.key == APG81.sel_key);
             if (sel != me.ui3d.tgts[shown].sel) {   # the selected target is red
                 me.ui3d.tgts[shown].sel = sel;
                 if (sel) me.ui3d.tgts[shown].p.setColor(1.0, 0.25, 0.2, 1.0).setColorFill(1.0, 0.25, 0.2, 0.9);
