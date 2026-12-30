@@ -7,8 +7,6 @@
     <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_das_panel</inherits-from>
     <object-name>pcd_screen</object-name>
     <object-name>glare_top</object-name>
-    <object-name>glare_left</object-name>
-    <object-name>glare_right</object-name>
     <object-name>pcd_bezel</object-name>
     <object-name>pcd_bezel_top</object-name>
     <object-name>pcd_bezel_right</object-name>
@@ -499,11 +497,25 @@
     </hovered>
   </animation>
   <animation>
+    <type>rotate</type>
+    <object-name>sw_right_aux_374</object-name>
+    <property>f35/gcas/enabled</property>
+    <factor>90</factor>
+    <offset-deg>-45</offset-deg>
+    <center><x-m>0.08800</x-m> <y-m>0.50750</y-m> <z-m>-0.12700</z-m></center>
+    <axis><x>-1.00000</x><y>-0.00000</y><z>-0.00000</z></axis>
+  </animation>
+  <animation>
     <type>pick</type>
     <object-name>sw_right_aux_374</object-name>
     <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.AGCAS.toggle();</script></binding>
+    </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-aux-374</tooltip-id><label>Aircraft Zeroize</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-aux-374</tooltip-id><label>Auto GCAS ON/OFF: automatic recovery from a dive into the ground</label></binding>
     </hovered>
   </animation>
   <animation>

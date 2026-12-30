@@ -4,7 +4,7 @@ import numpy as np
 A=sys.argv[sys.argv.index('--')+1:]; SC=float(A[0]); only=A[1].split(',') if len(A)>1 else None
 sc=reset(); G=build(sc)
 SIZE={'tub':4096,'seat':2048,'ctl':4096,'pnl':4096}
-WT={'left_aux_face':1.7,'right_aux_face':1.7,'ufcp_strip':1.7,'pedestal_lower_plate':1.7,'pedestal_vent':1.4,'left_aux_base':.6,'right_aux_base':.6,'glare_top':.6,'glare_left':.4,'glare_right':.4,'pedestal_body':.7,
+WT={'left_aux_face':1.7,'right_aux_face':1.7,'ufcp_strip':1.7,'pedestal_lower_plate':1.7,'pedestal_vent':1.4,'left_aux_base':.6,'right_aux_base':.6,'glare_top':.7,'pcd_bezel':.9,'pcd_bezel_top':.9,'pcd_bezel_left':.9,'pcd_bezel_right':.9,'pedestal_body':.7,
  'throttle base':1.5,'stick_base':1.2,'console_panel_L':1.4,'console_panel_R':1.4,'pedal left':.55,'pedal right':.55,'armrest_R':.8,'harness':1.0,'eject_loop':1.2}
 def act(m,img):
     n=m.node_tree.nodes['BAKE']; n.image=img; m.node_tree.nodes.active=n

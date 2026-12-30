@@ -376,7 +376,7 @@ var HMDS = {
             .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(54)
             .setColor(cw).setText("PULL UP");
         me.elems.gcas_auto = me.root.createChild("text")
-            .setTranslation(cx, cy + 210).setAlignment("center-center")
+            .setTranslation(cx, cy - 254).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(44)
             .setColor(cw).setText("AUTO GCAS").setVisible(0);
 

@@ -80,11 +80,11 @@ p.text(31,68,'PARKING BRAKE',2.9); p.text(31,20,'OFF',2.7); p.rect(8,3,46,12,fil
 p=Plate('R_in',76,410,out=[(0,0),(76,0),(76,348),(38,410),(0,410)])
 for q in ((6,404),(70,340),(10,330),(5,270),(71,290),(62,206),(20,198),(5,176),(71,160),(38,120),(5,5),(71,5),(30,52)): p.screw(*q,2.4 if q[0] in (5,6,70,71) else 1.7)
 p.hazard(12,218,64,284); p.rect(28,228,48,276,fill=(20,21,22),r=1); p.save()
-# ---- right wing, outboard: zeroize selector, electrical power
+# ---- right wing, outboard: ground collision avoidance, electrical power
 p=Plate('R_out',62,246)
 for q in ((6,240),(56,240),(31,239),(5,150),(57,148),(12,20),(56,6),(6,6)): p.screw(*q,2.4 if q[1] in (240,6) else 1.7)
-p.text(31,231,'AIRCRAFT ZEROIZE',2.7); p.text(31,223,'NORM',2.4); p.text(51,215,'ZERO',2.4)
-for a in (-45,0,45): tick(p,31,198,13.5,17.5,a)
+p.text(31,228,'AUTO GCAS',3.0); p.text(13,215,'OFF',2.5); p.text(49,215,'ON',2.5)
+for a in (-45,45): tick(p,31,198,13.5,17.5,a)
 p.line([(6,160),(56,160)],.35,(74,77,79),False); p.text(31,94,'OFF',2.6); p.text(31,76,'IPP',3.0); p.text(31,28,'OFF',2.6); p.save()
 # ---- strip under the PCD: helmet display and panoramic display controls
 p=Plate('P_top',206,46)

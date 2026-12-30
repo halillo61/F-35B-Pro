@@ -42,7 +42,6 @@ def write(dst,src,new,keep):
     out=[]
     for o in obs:
         if o['name']=='pcd_screen': o['v']=[(.007,-.105,.300),(.007,-.105,-.300),(.007,.120,-.300),(.007,.120,.300)]   # 600 x 225 mm, the 8:3 shape of the picture
-        if o['name']=='pcd_bezel_top': o['v']=[(x,min(y,.1245),z) for x,y,z in o['v']]   # the brow hides the rest; a second layer would darken the EO-DAS view
         if keep(o['name']): out.append(dict(name=o['name'],crease=o['crease'],tex=o['tex'],v=o['v'],f=[(mp[m],r,fl) for m,r,fl in o['f']]))
     out+=[new[k] for k in new]; L=out[-1]; 
     aclib.save(R+'Models/'+dst,ACM+[mats[m] for m in used],out); print(dst,len(out),'objects',sum(len(o['v']) for o in out),'verts',os.path.getsize(R+'Models/'+dst)//1024,'KB'); return [o['name'] for o in out]
@@ -54,5 +53,5 @@ ACM+=['MATERIAL "ck_led_green" rgb 0.10 0.90 0.25  amb 0.08 0.50 0.15  emis 0.10
 for n in ledm: F['P'][n]['f']=[(nm+m-1000,r,fl) for m,r,fl in F['P'][n]['f']]
 nm+=2
 cn=write('Cockpit.ac','Cockpit.ac',F['C'],lambda n:n=='panel')
-pn=write('Instruments/PCD/pcd_3d.ac','Instruments/PCD/pcd_3d.ac',F['P'],lambda n:n.startswith(('pcd_','btn_')) or n=='sfd_screen')
+pn=write('Instruments/PCD/pcd_3d.ac','Instruments/PCD/pcd_3d.ac',F['P'],lambda n:n in ('pcd_screen','sfd_screen') or n.startswith('btn_'))
 pickle.dump((cn,pn),open('names.pkl','wb')); print(cn,pn)

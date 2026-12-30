@@ -293,7 +293,7 @@ def check_models() -> None:
               "pcd_3d.ac: pcd_bezel_left and pcd_bezel_right must mirror each other about Z=0")
 
         top, brow = bbox(pcd, "pcd_bezel_top"), bbox(pcd, "glare_top")
-        check(top and brow and top[1][1] <= 0.13 and brow[1][1] > 0.2, "pcd_3d.ac: glare_top must close the area above the screen as a single layer (pcd_bezel_top stays below 0.13)")
+        check(top and brow and top[1][1] <= 0.13 and brow[1][1] > 0.185, "pcd_3d.ac: glare_top must close the area above the screen as a single layer (pcd_bezel_top stays below 0.13)")
         scr = bbox(pcd, "pcd_screen")
         check(scr and near((scr[2][1] - scr[2][0]) / (scr[1][1] - scr[1][0]), 1024 / 384, 0.01), "pcd_3d.ac: pcd_screen must keep the 8:3 shape of the canvas")
 
@@ -386,6 +386,19 @@ def check_high_aoa() -> None:
             for t in fn.iter("tableData"):
                 first = [float(v) for v in t.text.split()[:2]]
                 check(first[0] >= 30 and first[1] == 0, f"{fn.get('name')}: must be 0 up to 30 deg")
+
+
+def check_gcas() -> None:
+    fdm, high, law, nas = read("F-35B-jsbsim.xml"), read("Systems/high-aoa.xml"), read("Systems/gcas.xml"), nasal("Nasal/systems/agcas.nas")
+    check('<system file="gcas"/>' in fdm, "F-35B-jsbsim.xml: system gcas is missing")
+    for name, text in (("F-35B-jsbsim.xml", fdm), ("high-aoa.xml", high)):
+        check("fcs/gcas/stick-pitch" in text and "fcs/gcas/stick-roll" in text, f"{name}: the control law must read the stick through fcs/gcas")
+        check("fcs/elevator-cmd-norm" not in text and "fcs/aileron-cmd-norm" not in text, f"{name}: the plain stick would bypass Auto GCAS")
+    for cond in ("fcs/stovl-cmd LT 0.5", "fcs/stovl-tail-w LT 0.05", "gear/unit[1]/WOW EQ 0"):
+        check(cond in law, f"gcas.xml: the recovery must be off otherwise ({cond})")
+    check("/controls/flight" not in nas, "agcas.nas: the recovery is flown in the FDM, not through /controls/flight")
+    check("/controls/gear/gear-down" in method_body(nas, "_possible"), "agcas.nas: no recovery with the gear down")
+    check(re.search(r"<gcas>\s*<enabled type=\"bool\">true", read("F-35B-Pro-set.xml")), "F-35B-Pro-set.xml: Auto GCAS is on at the start")
 
 
 def check_stovl_fdm() -> None:
@@ -619,7 +632,7 @@ def check_bindings() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

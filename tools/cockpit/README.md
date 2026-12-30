@@ -11,6 +11,6 @@
 | `fin.py` | Writes the `.ac` and `.png` files (textures at half the baked size) and the lettering that lights up at night |
 | `genxml.py` | Table of click actions and tooltips; writes them into the XML files |
 | `prev.py` | Quick preview: `blender -b -P prev.py -- front,left,ped` |
-| `orig/` | Parts of the first model that are used unchanged: PCD frame, seat, pedals |
+| `orig/` | Parts of the first model that are used unchanged: display and its keys, seat, pedals |
 
 Work files go to `$CK_WORK` (default `/tmp/f35-cockpit`).

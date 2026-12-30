@@ -22,7 +22,7 @@ P={ # object: (tooltip, action)      action = Nasal text for a left click, or {b
  'sw_auto_recovery':('Auto Recovery / Hover Level','f35.CKPT.press("sw_auto_recovery"); f35.toggle_hover();'),
  'sw_right_batt':('Battery Master ON/OFF','setprop("/controls/electric/battery-switch", !(getprop("/controls/electric/battery-switch") or 0));'),
  'sw_right_aux_334':('IPP (APU) ON/OFF','f35.toggle_ipp();'),
- 'sw_right_aux_374':('Aircraft Zeroize'+NS,None),
+ 'sw_right_aux_374':('Auto GCAS ON/OFF: automatic recovery from a dive into the ground','f35.AGCAS.toggle();'),
  'ufcp_knob_0':('HMD Brightness'+PM,stepv('f35.CKPT.hmd_brt(%s);',.1)),
  'ufcp_knob_1':('HMD: Off / Night / Auto / Day'+PM,step('f35.CKPT.hmd_knob(%s);')),
  'ufcp_knob_2':('HMD Video: EO-DAS Look-Through (Shift+L)','f35.CKPT.press("ufcp_knob_2"); f35.EODAS.toggle();'),

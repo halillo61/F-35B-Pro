@@ -57,7 +57,7 @@
   </fcs_function>
 
   <!-- The pilot may pull harder, but not push -->
-  <fcs_function name="fcs/gcas/stick-pitch">
+  <fcs_function name="fcs/gcas/stick-pitch-mix">
     <function>
       <sum>
         <product>
@@ -70,9 +70,10 @@
         </product>
       </sum>
     </function>
+    <output>fcs/gcas/stick-pitch</output>
   </fcs_function>
 
-  <fcs_function name="fcs/gcas/stick-roll">
+  <fcs_function name="fcs/gcas/stick-roll-mix">
     <function>
       <sum>
         <product>
@@ -82,6 +83,7 @@
         <product><property>fcs/gcas/w</property><property>fcs/gcas/roll-cmd</property></product>
       </sum>
     </function>
+    <output>fcs/gcas/stick-roll</output>
   </fcs_function>
 
 </channel>

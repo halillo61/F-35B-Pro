@@ -2,24 +2,60 @@ from parts import *
 X=(1,0,0); U3=(0,0,1); Y=(0,1,0)
 ANI={}                              # moving controls: animation data, read by genxml.py
 RIDE={'throttle':[],'stick':[]}     # switches that travel with a grip
-def hood(mx):
-    """one-piece brow from just above the glass up to the coaming. An open shell without a back: in the EO-DAS
-    look-through every further surface behind another one would darken the outside view."""
-    prof=[(.004,.1235),(.030,.1262),(.056,.1290),(.0615,.1312),(.0648,.1350),(.0660,.1410),(.0664,.156),(.0662,.172),(.0655,.190),(.0645,.210),(.0635,.2288)]
-    ys=[-.376,-.358,-.341]+[-.34+.68*k/20 for k in range(1,20)]+[.341,.358,.376]; bm=bmesh.new(); G=[]
-    for y in ys:
-        top=.2288-max(0,abs(y)-.341)*.90; r=[]   # follows the lower side of the coaming, which drops at both ends
-        for x,u in prof: r.append(bm.verts.new((x+.008*(1-(y/.376)**2)*min(1,max(0,(x-.004)/.05)),y,u if u<.142 else .142+(u-.142)*(top-.142)/(.2288-.142))))
-        G.append(r)
+# ---------- main instrument panel: one shell from the thin frame of the display out to the wings and up to the lip ----------
+SH_IN=(.3115,-.1275,.1292,.016)      # half width, bottom, top, corner radius: under the display frame
+SH_OUT=(.3860,-.1500,.1900,.050)     # the same for the edge that meets the wings and forms the lip
+def rrect(c,crown=0,n=9,side=9,top=17):
+    """outline of a rounded frame, open at the bottom: up the right side, over the top, down the left side. (y,u)"""
+    w,b,t,r=c; R=[(w,b+(t-r-b)*k/(side-1)) for k in range(side)]+[(w-r+r*math.cos(a),t-r+r*math.sin(a)) for a in [math.pi/2*k/n for k in range(1,n)]]
+    T=[((w-r)*(1-2*k/(top-1)),t) for k in range(top)]; P=R+T+[(-y,u) for y,u in R[::-1]]
+    return [(y,u+crown*max(0,1-(y/w)**2)*max(0,min(1,(u-.1)/.05))) for y,u in P]
+def sheet(name,rows,m,mx,to):
+    """open surface through rows of points, one material, smooth, facing the point 'to'"""
+    bm=bmesh.new(); G=[[bm.verts.new(p) for p in r] for r in rows]
     for a,b in zip(G,G[1:]):
-        for k in range(len(prof)-1): bm.faces.new((a[k],a[k+1],b[k+1],b[k]))
-    for r in (G[0],G[-1]):                        # short returns onto the side frames
-        q=[bm.verts.new((.052,v.co.y,v.co.z)) for v in r[2:]]
-        for k in range(len(q)-1): bm.faces.new((r[2+k],r[3+k],q[k+1],q[k]))
-    o=obj('hood',bm,fpair('glare'),mx); f=max(o.data.polygons,key=lambda p:p.area)
-    if f.normal.x<0: o.data.flip_normals()
+        for k in range(len(a)-1): bm.faces.new((a[k],a[k+1],b[k+1],b[k]))
+    o=obj(name,bm,fpair(m),mx); d=sum((Vector(to)-p.center).dot(p.normal)*p.area for p in o.data.polygons)
+    if d<0: o.data.flip_normals()
     for p in o.data.polygons: p.use_smooth=True
     return o
+def lip_x(u): return .0865+.0095*max(0,min(1,(u-.10)/.08))
+def hood(mx):
+    """the shell. A single open sheet: in the EO-DAS look-through every further surface behind another one would darken the outside view."""
+    I,O=rrect(SH_IN),rrect(SH_OUT,.004); R=[[] for _ in range(12)]
+    for (y0,u0),(y1,u1) in zip(I,O):
+        x1=lip_x(u1); d=Vector((y1-y0,u1-u0)); d.normalize(); up=max(0,min(1,(u1-.10)/.03))   # up: 0 beside the wings, 1 at the free lip
+        for k,(a,b) in enumerate(((0,0),(.05,0),(.10,.025),(.22,.12),(.45,.36),(.70,.65),(.90,.90),(1,1))): R[k].append((.004+(x1-.004)*b,y0+(y1-y0)*a,u0+(u1-u0)*a))
+        for k,(o,b) in enumerate(((.0030,.0012),(.0060,-.0015),(.0074,-.0070),(.0074,-.0170))): R[8+k].append((x1+b*up-.004*(1-up)*(k+1),y1+d.x*o*up,u1+d.y*o*up))
+    L=[sheet('hood',R,'hood',mx,(.9,0,.17))]
+    for e in (0,-1): L.append(sheet('ret',[[r[e] for r in R[:8]],[(r[e][0]-.014,r[e][1],r[e][2]-.003) for r in R[:8]]],'hood',mx,(.3,0,-.9)))   # turned edge at the lower ends
+    for s in (-1,1):                              # flush fasteners on the cheeks
+        for u in (.075,-.010,-.095): L.append(screw((.004+.0825*.47+.0004,s*(SH_IN[0]+.0745*.555),u-.012*(u<-.05)),(.0745,-s*.0790,0),.0034,mx))
+    return L
+def deck(mx):
+    """upper side of the panel, from the lip to the windscreen arch (cockpit frame)"""
+    ip=lambda x,xs,ys:float(__import__('numpy').interp(x,xs,ys)); A,B=[],[]
+    for y,u in rrect(SH_OUT,.004):
+        if u<.085: continue
+        q=mx@Vector((lip_x(u)-.013,y+math.copysign(.0060,y)*(1 if abs(y)>.34 else 0),u+(.0060 if abs(y)<.38 else 0))); a=abs(y)/.386; A.append(q)
+        if a<.999: yy=a*.425; B.append(Vector((ip(yy,(0,.19,.28,.36,.39,.43),(-5.918,-5.900,-5.875,-5.845,-5.825,-5.760)),math.copysign(yy,y),ip(yy,(0,.19,.28,.36,.39,.43),(.904,.878,.849,.814,.789,.775)))))
+        else: t=(.14-u)/.055; B.append(Vector((-5.765+.135*t,math.copysign(.425+.040*t,y),.777-.067*t)))
+    return sheet('deck',[A]+[[a.lerp(b,t)+Vector((0,0,.006*math.sin(math.pi*t))) for a,b in zip(A,B)] for t in (.25,.5,.75)]+[B],'glare',I4,(-5.6,0,3))
+def frame(mx):
+    """thin frame round the display, screen slightly recessed; four objects that meet in the corners"""
+    w,b,t,r=.3120,-.1290,.1298,.018; n=8; W,Bt,Tp,ri=.3003,-.1052,.1202,.006; C=[]
+    for (sy,su,a0) in ((1,-1,-90),(1,1,0),(-1,1,90),(-1,-1,180)):
+        for k in range(n+1):
+            a=math.radians(a0+90*k/n); c,s_=math.cos(a),math.sin(a)
+            C.append(((sy*(W-ri)+ri*c,(Tp-ri if su>0 else Bt+ri)+ri*s_),(sy*(w-r)+r*c,(t-r if su>0 else b+r)+r*s_)))
+    h=n//2; N=len(C); out={}
+    for nm,i,j in (('pcd_bezel_right',h,n+1+h),('pcd_bezel_top',n+1+h,2*(n+1)+h),('pcd_bezel_left',2*(n+1)+h,3*(n+1)+h),('pcd_bezel',3*(n+1)+h,N+h)):
+        R=[[] for _ in range(6)]
+        for k in range(i,j+1):
+            (y0,u0),(y1,u1)=C[k%N]; f=.0095+.0030*max(0,min(1,(u0+.100)/.03)); m=lambda q:(y0+(y1-y0)*q,u0+(u1-u0)*q)
+            for g,(x,q) in enumerate(((.0071,0),(f-.0008,.10),(f,.24),(f,.80),(f-.0018,.97),(-.008,1))): R[g].append((x,*m(q)))
+        out[nm]=sheet(nm,R,'black',mx,(.9,0,0))
+    return out
 def build(sc):
     G={}   # name -> (object, file, tex, moving)
     def put(name,objs,f,tex,mov=False,mx=None): G[name]=(join(name,objs,mx),f,tex,mov)
@@ -33,12 +69,12 @@ def build(sc):
         for q in (fpair(m) if isinstance(m,str) else m): me.materials.append(q)
         return o
     # ================= tub =================
-    t=old(ck,'cockpit',[MT('struct'),MT('struct',True),MT('glare'),MT('dark')],b=.0025)
+    t=old(ck,'cockpit',[MT('struct'),MT('struct',True),MT('glare'),MT('dark')],b=.0025,sel=lambda f:not (f.calc_center_median().z>.755 and f.calc_center_median().x<-5.45 and abs(f.calc_center_median().y)<.395))   # without the old coaming
     for p in t.data.polygons:
         c=p.center
         if c.z>.79 and c.x<-5.36: p.material_index=2
         elif abs(c.y)<.36 and c.z<.6: p.material_index=3
-    T=[t]
+    T=[t,deck(P)]
     ys=[(-5.86,.40),(-5.62,.462),(-5.5,.505),(-5.4,.532),(-5.3,.552),(-5.1,.583),(-4.9,.594),(-4.7,.603),(-4.5,.606),(-4.26,.606)]
     yt=[(-5.86,.37),(-5.62,.455),(-5.5,.50),(-5.4,.53),(-5.3,.553),(-5.1,.592),(-4.9,.622),(-4.7,.648),(-4.5,.672),(-4.26,.70)]
     up=lambda x:.020*min(1,max(0,(x+4.78)/.2))   # the fuselage structure behind rises aft
@@ -70,7 +106,7 @@ def build(sc):
         for k in range(7): T.append(box(-5.48+k*.034,-5.472+k*.034,y-.075,y+.075,.193,.1955,'rubber',.0008))
         for a in (-.078,.078):
             for x in (-5.492,-5.258): T.append(screw((x,y+a,.193),U3,.004))
-    for s in (-1,1): T+=[box(-5.89,-5.430,s*.3625,s*.3845,.362,.66,'struct',.001),box(-5.44,-5.290,s*.3625,s*.3845,.362,.4165,'struct',.001),box(-5.44,-5.374,s*.3625,s*.3845,.40,.452,'struct',.001)]
+    for s in (-1,1): T+=[prism([(-5.89,.362),(-5.43,.362),(-5.43,.592),(-5.465,.655),(-5.89,.655)],s*.3625,s*.3845,'struct',.001,axis='y'),box(-5.44,-5.290,s*.3625,s*.3845,.362,.4165,'struct',.001),box(-5.44,-5.374,s*.3625,s*.3845,.40,.452,'struct',.001)]
     put('cockpit',T,'C','tub')
     # corrugated footwell walls (as in the reference photograph)
     F=[]
@@ -252,9 +288,10 @@ def build(sc):
     # ================= instrument panel wings and pedestal (PCD frame) =================
     XF=.085
     for s,nm in ((-1,'left_aux_base'),(1,'right_aux_base')):
-        poly=[(.385,-.338),(.385,.125),(.452,.125),(.556,-.035),(.546,-.338)]; poly=[(s*a,b) for a,b in poly]
-        W_=[prism(poly,.0,XF,'struct',.004,P)]
-        W_.append(prism([(s*.384,.128),(s*.455,.128),(s*.560,-.033),(s*.556,-.040),(s*.452,.121),(s*.384,.121)],-.01,XF+.006,'rubber',.0015,P))
+        # hollow curve from the shell into the shoulder
+        poly=[(.385,-.338),(.385,.158),(.3885,.140),(.396,.126),(.408,.116),(.424,.110),(.455,.105),(.556,-.035),(.546,-.338)]; poly=[(s*a,b) for a,b in poly]
+        W_=[prism(poly,.0,XF,'struct',.0012,P)]
+        W_.append(prism([(s*a,b) for a,b in ((.3870,.160),(.3915,.142),(.3985,.1290),(.4100,.1192),(.4250,.1134),(.4570,.1084),(.560,-.033),(.556,-.040),(.4535,.1015),(.4235,.1066),(.4060,.1128),(.3935,.1230),(.3855,.1380),(.3835,.158))],-.01,XF+.006,'rubber',.0010,P))
         put(nm,W_,'P','pnl',mx=P)
     pl=lambda n,y,u,x=XF+.003:(plate(n,(x,y,u),Y,U3,X,P,t=.004))
     put('left_aux_face',[pl('L_in',-.4665,-.325),pl('L_out',-.5385,-.325)],'P','pnl',mx=P); put('right_aux_face',[pl('R_in',.3905,-.325),pl('R_out',.4765,-.325)],'P','pnl',mx=P)
@@ -283,7 +320,7 @@ def build(sc):
     c=at(RI,38,252); a,b=toggle(c,X,U3,P,tilt=-20,L=.016); D+=[a,b]
     key('sw_auto_recovery',[guard((xf+.001,c[1],c[2]+.004),X,U3,Y,P,w=.019,l=.046,h=.026)],X,'P',.003)
     # zeroize selector, battery and IPP switches
-    put('sw_right_aux_374',knob(at(RO,31,198),X,.0105,.017,P,'clear',ptr=(0,0,1)),'P','pnl',mx=P)
+    rot('sw_right_aux_374',knob(at(RO,31,198),X,.0105,.017,P,'clear',ptr=(0,0,1)),at(RO,31,198),X,'P','f35/gcas/enabled',90,-45)
     sw('sw_right_batt',at(RO,31,118),X,U3,'P','controls/electric/battery-switch',L=.021,big=True,store=D,mx=P); sw('sw_right_aux_334',at(RO,31,52),X,U3,'P','controls/electric/apu-generator',L=.021,store=D,mx=P)
     put('aux_details',D,'P','pnl',mx=P)
     # centre pedestal
@@ -318,9 +355,9 @@ def build(sc):
     c=(xs+.0045,y1+.0075,u0-.0045); rot('sfd_knob_3',knob(c,X,.0068,.014,P,'black',ptr=(0,0,1),flutes=9),c,X,'P','instrumentation/altimeter/setting-inhg',360,0)
     put('sfd_screen',[old(pc,'sfd_screen','glass',P)],'P','KEEP',mx=P)
     # glareshield
-    for n in ('glare_left','glare_right'): put(n,[old(pc,n,'glare',P,b=.002)],'P','pnl',mx=P)
-    put('glare_top',[hood(P)],'P','pnl',mx=P)
+    put('glare_top',hood(P),'P','pnl',mx=P)
+    for n,o in frame(P).items(): put(n,[o],'P','pnl',mx=P)
     for n,o in pc.items():
-        if n.startswith(('pcd_','btn_')): 
+        if n=='pcd_screen' or n.startswith('btn_'):
             x,_=mk(o,P); x.data.materials.clear(); x.data.materials.append(MT('black')); G[n]=(x,'P','KEEP',False)
     return G
