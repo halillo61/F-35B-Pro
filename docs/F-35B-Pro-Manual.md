@@ -77,7 +77,7 @@ For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 2. Push the throttle fully forward and steer with the pedals. Do not pull the stick: the aircraft rotates by itself at the right speed for its weight.
 3. After lift-off it climbs and turns the nozzle aft. Raise the gear. At 185 kt STOVL switches off as after a hover.
 
-Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,300 lb) needs about **900 ft** and 96 kt on a standard day, 580 ft into 20 kt of wind; 53,300 lb needs about 1,750 ft.
+Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,300 lb) needs about **900 ft** and 95 kt on a standard day, 570 ft into 20 kt of wind; 53,300 lb needs about 1,650 ft.
 
 The nozzle turns to 95° at most, 5° forward of vertical. Slowing from 200 kt to the hover takes about 45 to 50 seconds, with the nose a few degrees up.
 
