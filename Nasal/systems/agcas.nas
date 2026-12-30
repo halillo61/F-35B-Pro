@@ -28,13 +28,13 @@ var AGCAS = {
     reset: func() {
         me._set(0);
         me._predict(0);
+        setprop("/f35/gcas/ready", 0);
     },
 
     toggle: func() {
         var on = (getprop("/f35/gcas/enabled") or 0) ? 0 : 1;
         setprop("/f35/gcas/enabled", on);
         if (!on) me._set(0);
-        gui.popupTip(on ? "AUTO GCAS: ON" : "AUTO GCAS: OFF", 2.0);
     },
 
     _predict: func(v) {
@@ -125,7 +125,9 @@ var AGCAS = {
     },
 
     update: func() {
-        if (!me._possible()) {
+        var ready = me._possible();
+        setprop("/f35/gcas/ready", ready ? 1 : 0);     # for the PCD: on, but standing by
+        if (!ready) {
             if (me.active) me._set(0);
             if (me.predicted) me._predict(0);
             return;

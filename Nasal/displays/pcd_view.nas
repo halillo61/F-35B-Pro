@@ -1,11 +1,13 @@
-# F-35B-Pro PCD close look: the pilot leans towards the panoramic display and back (key y, click on its side frames).
-# The normal view can stay zoomed out for the surroundings; the close look shows the display large with the outside above it.
+# F-35B-Pro PCD close look: the pilot leans towards the panoramic display and back (key y, click on its frame or the panel round it).
+# The close look fills the width of the window with the display, whatever the zoom was before.
+# Zoomed in on the display by hand there is nothing left to gain: then the first call goes back to the wide view of the cockpit.
 #   /f35/pcd-view/active    1 while leaning in
-#   /f35/pcd-view/fov       field of view of the close look, 40..100 (default 70; smaller = larger display)
+#   /f35/pcd-view/fov       field of view of the close look, 40..100 (default 62; smaller = larger display)
 
-var PCD_VIEW_LEAN = [0.0, -0.05, -0.24];   # eye movement: right, up, aft (m)
+var PCD_VIEW_LEAN = [-0.009, -0.05, -0.24];   # eye movement: right, up, aft (m)
 var PCD_VIEW_LOW  = -45.5;                 # lower edge of the picture: just below the softkey buttons (deg)
 var PCD_VIEW_SEC  = 0.45;
+var PCD_VIEW_WIDE = [0.0, -14.0, 80.0];    # heading, pitch, field of view: the cockpit view in F-35B-Pro-set.xml
 
 var PCD_VIEW = {
     _k0: 0.0,
@@ -19,7 +21,7 @@ var PCD_VIEW = {
     _timer: nil,
 
     init: func() {
-        if (getprop("/f35/pcd-view/fov") == nil) setprop("/f35/pcd-view/fov", 70);
+        if (getprop("/f35/pcd-view/fov") == nil) setprop("/f35/pcd-view/fov", 62);
         setprop("/f35/pcd-view/active", 0);
         me._timer = maketimer(0.0, func() { me._step(); });
         # Each view keeps its own offsets: coming back to the cockpit after leaving it leant in restores the normal view
@@ -40,18 +42,28 @@ var PCD_VIEW = {
                    getprop("/sim/current-view/field-of-view") or 55.0],
 
     _target: func() {
-        var fov = math.clamp(getprop("/f35/pcd-view/fov") or 70.0, 40.0, 100.0);
+        var fov = math.clamp(getprop("/f35/pcd-view/fov") or 62.0, 40.0, 100.0);
         var w = getprop("/sim/startup/xsize") or 1920;
         var h = getprop("/sim/startup/ysize") or 1080;
         var half = math.atan2(math.tan(fov * 0.5 * D2R) * h / math.max(w, 1), 1.0) * R2D;
         return [0.0, math.clamp(PCD_VIEW_LOW + half, -35.0, -8.0), fov];
     },
 
+    # 1 = the display already fills most of the window although the pilot does not lean in
+    _by_hand: func(v) v[2] < (getprop("/f35/pcd-view/fov") or 62.0) + 2.0 and math.abs(v[0]) < 20.0 and v[1] < -14.5,
+
     toggle: func() {
         if ((getprop("/sim/current-view/view-number") or 0) != 0) return;
         me._from = me._look();
         # Shortest way round when looking aft
         if (me._from[0] > 180.0) me._from[0] -= 360.0;
+        if (!me._on and me._saved == nil and me._by_hand(me._from)) {
+            me._to = PCD_VIEW_WIDE;
+            me._k0 = me._k;
+            me._t = 0.0;
+            me._timer.start();
+            return;
+        }
         if (!me._on) {
             if (me._saved == nil) me._saved = me._from;
             me._to = me._target();

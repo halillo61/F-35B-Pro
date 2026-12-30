@@ -1,5 +1,5 @@
 import pickle,glob,sys,os,numpy as np,aclib
-from ckpath import WORK,REPO as R,ORIG as O
+from ckpath import WORK,REPO as R,ORIG as O,SCR,KEYS
 os.chdir(WORK)
 from PIL import Image,ImageFilter
 from scipy import ndimage as nd
@@ -41,7 +41,8 @@ def write(dst,src,new,keep):
     mats,obs=aclib.load(O+src); used=sorted({m for o in obs if keep(o['name']) for m,_,_ in o['f']}); mp={m:nm+i for i,m in enumerate(used)}
     out=[]
     for o in obs:
-        if o['name']=='pcd_screen': o['v']=[(.007,-.105,.300),(.007,-.105,-.300),(.007,.120,-.300),(.007,.120,.300)]   # 600 x 225 mm, the 8:3 shape of the picture
+        if o['name']=='pcd_screen': o['v']=[(.007,SCR[1],SCR[0]),(.007,SCR[1],-SCR[0]),(.007,SCR[2],-SCR[0]),(.007,SCR[2],SCR[0])]
+        elif o['name'].startswith('btn_'): o['v']=[(a,b,c*KEYS) for a,b,c in o['v']]
         if keep(o['name']): out.append(dict(name=o['name'],crease=o['crease'],tex=o['tex'],v=o['v'],f=[(mp[m],r,fl) for m,r,fl in o['f']]))
     out+=[new[k] for k in new]; L=out[-1]; 
     aclib.save(R+'Models/'+dst,ACM+[mats[m] for m in used],out); print(dst,len(out),'objects',sum(len(o['v']) for o in out),'verts',os.path.getsize(R+'Models/'+dst)//1024,'KB'); return [o['name'] for o in out]

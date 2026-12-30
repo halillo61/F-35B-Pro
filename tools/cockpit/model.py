@@ -1,10 +1,11 @@
 from parts import *
+from ckpath import SCR,KEYS
 X=(1,0,0); U3=(0,0,1); Y=(0,1,0)
 ANI={}                              # moving controls: animation data, read by genxml.py
 RIDE={'throttle':[],'stick':[]}     # switches that travel with a grip
 # ---------- main instrument panel: one shell from the thin frame of the display out to the wings and up to the lip ----------
-SH_IN=(.3115,-.1275,.1292,.016)      # half width, bottom, top, corner radius: under the display frame
-SH_OUT=(.3860,-.1500,.1900,.050)     # the same for the edge that meets the wings and forms the lip
+SH_IN=(SCR[0]+.0115,-.1275,SCR[2]+.0092,.016)      # half width, bottom, top, corner radius: under the display frame
+SH_OUT=(.3860,-.1500,.1950,.050)     # the same for the edge that meets the wings and forms the lip
 def rrect(c,crown=0,n=9,side=9,top=17):
     """outline of a rounded frame, open at the bottom: up the right side, over the top, down the left side. (y,u)"""
     w,b,t,r=c; R=[(w,b+(t-r-b)*k/(side-1)) for k in range(side)]+[(w-r+r*math.cos(a),t-r+r*math.sin(a)) for a in [math.pi/2*k/n for k in range(1,n)]]
@@ -30,7 +31,7 @@ def hood(mx):
     L=[sheet('hood',R,'hood',mx,(.9,0,.17))]
     for e in (0,-1): L.append(sheet('ret',[[r[e] for r in R[:8]],[(r[e][0]-.014,r[e][1],r[e][2]-.003) for r in R[:8]]],'hood',mx,(.3,0,-.9)))   # turned edge at the lower ends
     for s in (-1,1):                              # flush fasteners on the cheeks
-        for u in (.075,-.010,-.095): L.append(screw((.004+.0825*.47+.0004,s*(SH_IN[0]+.0745*.555),u-.012*(u<-.05)),(.0745,-s*.0790,0),.0034,mx))
+        for u in (.075,-.010,-.095): L.append(screw((.004+.0825*.47+.0004,s*(SH_IN[0]+(SH_OUT[0]-SH_IN[0])*.555),u-.012*(u<-.05)),(SH_OUT[0]-SH_IN[0],-s*.0790,0),.0034,mx))
     return L
 def deck(mx):
     """upper side of the panel, from the lip to the windscreen arch (cockpit frame)"""
@@ -43,7 +44,7 @@ def deck(mx):
     return sheet('deck',[A]+[[a.lerp(b,t)+Vector((0,0,.006*math.sin(math.pi*t))) for a,b in zip(A,B)] for t in (.25,.5,.75)]+[B],'glare',I4,(-5.6,0,3))
 def frame(mx):
     """thin frame round the display, screen slightly recessed; four objects that meet in the corners"""
-    w,b,t,r=.3120,-.1290,.1298,.018; n=8; W,Bt,Tp,ri=.3003,-.1052,.1202,.006; C=[]
+    w,b,t,r=SCR[0]+.012,-.1290,SCR[2]+.0098,.018; n=8; W,Bt,Tp,ri=SCR[0]+.0003,SCR[1]-.0002,SCR[2]+.0002,.006; C=[]
     for (sy,su,a0) in ((1,-1,-90),(1,1,0),(-1,1,90),(-1,-1,180)):
         for k in range(n+1):
             a=math.radians(a0+90*k/n); c,s_=math.cos(a),math.sin(a)
@@ -106,7 +107,8 @@ def build(sc):
         for k in range(7): T.append(box(-5.48+k*.034,-5.472+k*.034,y-.075,y+.075,.193,.1955,'rubber',.0008))
         for a in (-.078,.078):
             for x in (-5.492,-5.258): T.append(screw((x,y+a,.193),U3,.004))
-    for s in (-1,1): T+=[prism([(-5.89,.362),(-5.43,.362),(-5.43,.592),(-5.465,.655),(-5.89,.655)],s*.3625,s*.3845,'struct',.001,axis='y'),box(-5.44,-5.290,s*.3625,s*.3845,.362,.4165,'struct',.001),box(-5.44,-5.374,s*.3625,s*.3845,.40,.452,'struct',.001)]
+    lw=lambda s:sorted((s*.3625-.0087,s*.3845-(.0087 if s<0 else 0)))   # lower side walls: centred on the display, which sits 8.7 mm off the middle; they end below its frame
+    for s in (-1,1): T+=[prism([(-5.89,.362),(-5.43,.362),(-5.43,.592),(-5.487,.5855),(-5.89,.4620)],*lw(s),'struct',.001,axis='y'),box(-5.44,-5.290,*lw(s),.362,.4165,'struct',.001),box(-5.44,-5.374,*lw(s),.40,.452,'struct',.001)]
     put('cockpit',T,'C','tub')
     # corrugated footwell walls (as in the reference photograph)
     F=[]
@@ -359,5 +361,6 @@ def build(sc):
     for n,o in frame(P).items(): put(n,[o],'P','pnl',mx=P)
     for n,o in pc.items():
         if n=='pcd_screen' or n.startswith('btn_'):
+            if n!='pcd_screen': o['v']=[(a,b,c*KEYS) for a,b,c in o['v']]
             x,_=mk(o,P); x.data.materials.clear(); x.data.materials.append(MT('black')); G[n]=(x,'P','KEEP',False)
     return G

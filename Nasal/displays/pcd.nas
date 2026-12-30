@@ -257,6 +257,11 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
             .setColor(0.25, 1.0, 0.45, 1.0).setText("");
 
+        ui.gcas_txt = root.createChild("text")
+            .setTranslation(780, 168).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+            .setColor(0.25, 1.0, 0.45, 1.0).setText("");
+
         # Selected target: takes the place of the attitude indicator (512..768, 30..256) with master arm on
         ui.tgt_g = root.createChild("group").setVisible(0);
         ui.tgt_frame = ui.tgt_g.createChild("path")
@@ -888,6 +893,16 @@ var PCD = {
             getprop("/controls/armament/gbu32-count") or 0,
             getprop("/controls/armament/gun-rounds") or 0
         ));
+
+        # Auto GCAS: OFF amber, recovery red, STBY = on, but not needed (gear down, STOVL, slow)
+        var gcas_on = getprop("/f35/gcas/enabled") or 0;
+        if (getprop("/f35/gcas/active") or 0) {
+            me.ui3d.gcas_txt.setText("A-GCAS  : FLY UP").setColor(1.0, 0.25, 0.2, 1.0);
+        } elsif (gcas_on) {
+            me.ui3d.gcas_txt.setText((getprop("/f35/gcas/ready") or 0) ? "A-GCAS  : ON" : "A-GCAS  : ON | STBY").setColor(0.25, 1.0, 0.45, 1.0);
+        } else {
+            me.ui3d.gcas_txt.setText("A-GCAS  : OFF").setColor(1.0, 0.65, 0.1, 1.0);
+        }
 
         me._update_target_box(d.master_arm ? 1 : 0);
         me._update_target_list(d.master_arm ? 1 : 0);

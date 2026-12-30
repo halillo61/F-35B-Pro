@@ -56,8 +56,8 @@ P={ # object: (tooltip, action)      action = Nasal text for a left click, or {b
  'stk_pickle':('Weapon Release (e)','f35.fire_weapon();'),'stk_trigger':('Trigger: Fire Selected Weapon (e)','f35.fire_weapon();'),
  'stk_wpn':('Select Weapon (q)','f35.cycle_weapon();'),'stk_das':('Weapon Bay Doors (Ctrl+O)','f35.toggle_bay_doors();'),
 }
- # the side frames of the panoramic display
-P['pcd_bezel_left']=P['pcd_bezel_right']=('Close Look at the Display / Back (y)','f35.PCD_VIEW.toggle();')
+ # the frame of the panoramic display and the shell round it; not the lower frame, a missed key would move the view
+P['pcd_bezel_left']=P['pcd_bezel_right']=P['pcd_bezel_top']=P['glare_top']=('Close Look at the Display / Back (y)','f35.PCD_VIEW.toggle();')
 IN_C={'defog_lever','deco_incep_thr','deco_incep_stk','deco_bos','deco_edtc','seat_safe_lever','kn_int_lights'}
 def file_of(n): return ANI[n]['file'] if n in ANI else 'C' if n in IN_C or n.startswith(('thr_','stk_')) else 'P'
 def n3(v): return ' '.join('<%s-m>%.5f</%s-m>'%(a,x,a) for a,x in zip('xyz',v))

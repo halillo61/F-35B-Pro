@@ -73,7 +73,7 @@ In the hover the stick commands up to about 47 kt forward and 17 kt backward. Th
 
 ### Automatic ground collision avoidance (Auto GCAS)
 The aircraft works out all the time whether a recovery would still clear the ground, including rising terrain ahead. `PULL UP` comes first. If you do nothing, `AUTO GCAS` appears, the aircraft rolls wings level, pulls up with about 5 g and gives the controls back when the way ahead is clear. You can pull harder during the recovery, but not push.
-- **Switch:** the `AUTO GCAS` knob at the top of the right outboard panel. It is on at the start; `GCAS OFF` in the HUD reminds you when it is off. The `PULL UP` warning works in both positions.
+- **Switch:** the `AUTO GCAS` knob at the top of the right outboard panel. The PCD shows the state under `ENG / STOVL / SMS`: `ON`, `ON | STBY` (gear down, STOVL or too slow), `OFF` or `FLY UP` during a recovery. It is on at the start; `GCAS OFF` in the HUD reminds you when it is off. The `PULL UP` warning works in both positions.
 - **Off by itself** with the gear down, in STOVL flight, on the ground and below 150 kt.
 - The throttle stays yours. Recovery height grows with speed, so reduce power in a steep dive.
 
@@ -162,4 +162,4 @@ The standby display shows attitude, bank, speed, altitude, heading, Mach, altime
 - The `ICAWS` line at the top left shows the most urgent message: warnings red, cautions yellow. `+N` is the number of further messages, `[MC]` is the master caution. Touch the line to acknowledge.
 - Contacts come from the radar: within 60° of the nose and inside the selected range. There are none in `STBY`.
 - **Bottom keys in flight:** `DUMP`, `LAND HERE`, `START`, `STOVL/HVR`, `VL SITES`, `ARM`, `BAY`, `HMDS`. `HMDS` steps through canopy HUD, helmet display and off. With the engine stopped the first two are `BATT` and `IPP`. The `VL SITES` page has its own set.
-- `y` brings your head closer to the display; view, angle and zoom return to where they were. A smaller `/f35/pcd-view/fov` (default 70) makes it larger. While you lean in, the canopy HUD is not exactly aligned with the outside world.
+- `y`, or a click on the display frame or the panel round it, brings your head closer to the display; view, angle and zoom return to where they were. If you have already zoomed in on the display by hand, the first press goes to the wide cockpit view and the next one leans in. A smaller `/f35/pcd-view/fov` (default 62) makes it larger. While you lean in, the canopy HUD is not exactly aligned with the outside world.

@@ -977,6 +977,32 @@
       <binding><command>set-tooltip</command><tooltip-id>ck-pcd-bezel-right</tooltip-id><label>Close Look at the Display / Back (y)</label></binding>
     </hovered>
   </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>pcd_bezel_top</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-pcd-bezel-top</tooltip-id><label>Close Look at the Display / Back (y)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>glare_top</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-glare-top</tooltip-id><label>Close Look at the Display / Back (y)</label></binding>
+    </hovered>
+  </animation>
   <!-- END generated controls -->
 
   <!-- Backlit panel legends: drawn only while the cockpit lights are on (Nasal/systems/cockpit_lights.nas) -->

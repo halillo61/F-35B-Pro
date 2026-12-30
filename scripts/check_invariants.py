@@ -293,7 +293,7 @@ def check_models() -> None:
               "pcd_3d.ac: pcd_bezel_left and pcd_bezel_right must mirror each other about Z=0")
 
         top, brow = bbox(pcd, "pcd_bezel_top"), bbox(pcd, "glare_top")
-        check(top and brow and top[1][1] <= 0.13 and brow[1][1] > 0.185, "pcd_3d.ac: glare_top must close the area above the screen as a single layer (pcd_bezel_top stays below 0.13)")
+        check(top and brow and top[1][1] <= 0.176 and brow[1][1] > 0.185, "pcd_3d.ac: glare_top must close the area above the screen as a single layer (pcd_bezel_top stays below 0.176)")
         scr = bbox(pcd, "pcd_screen")
         check(scr and near((scr[2][1] - scr[2][0]) / (scr[1][1] - scr[1][0]), 1024 / 384, 0.01), "pcd_3d.ac: pcd_screen must keep the 8:3 shape of the canvas")
 
