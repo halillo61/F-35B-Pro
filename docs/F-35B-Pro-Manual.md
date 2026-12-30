@@ -70,6 +70,9 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 
 In the hover the stick commands up to about 47 kt forward and 17 kt backward. The aircraft touches down at about 5 ft/s, a firm landing as on the real one.
 
+### Fuel and range
+Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 and 30,000 to 35,000 ft without external stores, with 1,000 lb left at the end. Higher up it is less. The cruise burns about 4,900 lb/h when heavy and 3,400 lb/h when light, the hover about 380 lb per minute.
+
 ### Short take-off
 For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 

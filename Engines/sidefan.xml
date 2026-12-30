@@ -13,7 +13,8 @@
 
 <!-- Dummy engine: thrust is always 0. The STOVL forces come from Systems/stovl.xml -->
 <turbine_engine name="enginerotated">
-  <milthrust> 14000.0 </milthrust>
+  <!-- JSBSim derives the idle fuel flow from this figure: near zero, or the dummy burns up to 780 lb/h all the time -->
+  <milthrust> 0.0000000001 </milthrust>
   <bypassratio>     0.5 </bypassratio>
   <tsfc>            0.8 </tsfc>
   <bleed>           0.03</bleed>

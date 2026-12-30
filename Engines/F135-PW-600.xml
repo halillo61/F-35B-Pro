@@ -15,7 +15,8 @@
   <milthrust> 26000.0 </milthrust>
   <maxthrust> 38000.0 </maxthrust>
   <bypassratio>     0.38 </bypassratio>
-  <tsfc>            0.886 </tsfc>
+  <!-- Set for 1,250 nm on internal fuel at 30,000-35,000 ft; about 380 lb/min in the hover -->
+  <tsfc>            1.03 </tsfc>
   <atsfc>           1.7 </atsfc>
   <bleed>           0.03</bleed>
   <n1spinup>        1.4 </n1spinup>
