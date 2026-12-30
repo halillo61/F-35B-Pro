@@ -198,9 +198,10 @@ var PCD = {
             .setColor(0.25, 1.0, 0.45, 1.0).setText("FUEL ---%");
 
         # --- RIGHT UPPER-LEFT (512..768, 30..256): EFI (Green Tactical Artificial Horizon) ---
+        ui.efi_g = root.createChild("group");
         var ecx = 640;
         var ecy = 144;
-        var efi_clip = root.createChild("group");
+        var efi_clip = ui.efi_g.createChild("group");
         efi_clip.set("clip", "rect(34, 764, 252, 516)");
         ui.efi_adi = efi_clip.createChild("group").setTranslation(ecx, ecy);
         var elad = ui.efi_adi.createChild("path")
@@ -210,24 +211,24 @@ var PCD = {
             var yy = -p * 2.6;
             elad.moveTo(-28, yy).lineTo(-10, yy).moveTo(10, yy).lineTo(28, yy);
         }
-        root.createChild("path")
+        ui.efi_g.createChild("path")
             .moveTo(ecx + 78, ecy).arcSmallCW(78, 78, 0, -156, 0).arcSmallCW(78, 78, 0, 156, 0)
             .setStrokeLineWidth(1.4).setColor(0.25, 0.95, 0.45, 0.75);
-        root.createChild("path")
+        ui.efi_g.createChild("path")
             .moveTo(ecx - 18, ecy).lineTo(ecx - 6, ecy).lineTo(ecx - 6, ecy + 5)
             .moveTo(ecx + 18, ecy).lineTo(ecx + 6, ecy).lineTo(ecx + 6, ecy + 5)
             .moveTo(ecx - 2, ecy).lineTo(ecx + 2, ecy)
             .setStrokeLineWidth(2.2).setColor(0.4, 1.0, 0.55, 1.0);
 
-        ui.efi_spd = root.createChild("text")
+        ui.efi_spd = ui.efi_g.createChild("text")
             .setTranslation(522, 144).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
             .setColor(0.3, 1.0, 0.5, 1.0).setText("000");
-        ui.efi_alt = root.createChild("text")
+        ui.efi_alt = ui.efi_g.createChild("text")
             .setTranslation(758, 144).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
             .setColor(0.3, 1.0, 0.5, 1.0).setText("00000");
-        ui.efi_sub = root.createChild("text")
+        ui.efi_sub = ui.efi_g.createChild("text")
             .setTranslation(640, 244).setAlignment("center-bottom")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
             .setColor(0.3, 1.0, 0.5, 1.0).setText("M 0.00 | G 1.0 | AOA 0.0");
@@ -242,18 +243,18 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
             .setColor(0.25, 1.0, 0.45, 1.0).setText("");
 
-        # Selected target (780..1016, 172..252), master arm only
+        # Selected target: takes the place of the attitude indicator (512..768, 30..256) with master arm on
         ui.tgt_g = root.createChild("group").setVisible(0);
         ui.tgt_frame = ui.tgt_g.createChild("path")
-            .rect(776, 170, 242, 82)
+            .rect(518, 36, 244, 214)
             .setColorFill(0.10, 0.03, 0.03, 0.9).setStrokeLineWidth(1.4).setColor(1.0, 0.25, 0.2, 1.0);
         ui.tgt_title = ui.tgt_g.createChild("text")
-            .setTranslation(783, 174).setAlignment("left-top")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
+            .setTranslation(528, 46).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(17)
             .setColor(1.0, 0.40, 0.30, 1.0).setText("");
         ui.tgt_txt = ui.tgt_g.createChild("text")
-            .setTranslation(783, 193).setAlignment("left-top")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+            .setTranslation(528, 76).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(17)
             .setColor(1.0, 0.95, 0.80, 1.0).setText("");
 
         # --- RIGHT LOWER STRIP (512..1024, 256..340): Vertical N1/Fuel Bars + Status ---
@@ -697,12 +698,13 @@ var PCD = {
         me._apt_name = id ~ " " ~ info.name;
         var best = nil;
         foreach (var r; keys(info.runways)) if (best == nil or info.runways[r].length > best.length) best = info.runways[r];
-        if (best != nil) me._apt_line = sprintf("RWY %s  %d FT", best.id, int(best.length * M2FT));
+        if (best != nil) me._apt_line = sprintf("RWY   %s  %d FT", best.id, int(best.length * M2FT));
     },
 
     _update_target_box: func(armed) {
         var ui = me.ui3d;
         ui.tgt_g.setVisible(armed);
+        ui.efi_g.setVisible(!armed);
         if (!armed) return;
         var t = APG81.target;
         if (t == nil) {
@@ -711,14 +713,14 @@ var PCD = {
             return;
         }
         ui.tgt_title.setText(t.index ? sprintf("TARGET %d/%d  %s", t.index, size(APG81.contacts), t.kind) : "GUN CUE  " ~ t.kind);
-        var pos = sprintf("DST %.1f NM  BRG %03d", t.d_nm, math.mod(int(t.brg + 0.5), 360));
+        var pos = sprintf("DIST  %.1f NM\nBRG   %03d", t.d_nm, math.mod(int(t.brg + 0.5), 360));
         if (t.airport) {
             me._airport_text(t.cs);
-            ui.tgt_txt.setText(sprintf("%s\n%s\n%s\nELEV %d FT", substr(me._apt_name, 0, 27), pos, me._apt_line, int(t.alt_ft)));
+            ui.tgt_txt.setText(sprintf("%s\n%s\n%s\nELEV  %d FT", substr(me._apt_name, 0, 22), pos, me._apt_line, int(t.alt_ft)));
             return;
         }
-        ui.tgt_txt.setText(sprintf("%s\n%s\nSPD %d KT  HDG %03d\n%s", substr(t.cs, 0, 27), pos, int(t.spd + 0.5), math.mod(int(t.hdg + 0.5), 360),
-            t.kind == "AIRCRAFT" ? sprintf("ALT %d FT  VC %+d", int(t.alt_ft), int(t.closure)) : sprintf("VC %+d KT", int(t.closure))));
+        ui.tgt_txt.setText(sprintf("%s\n%s\nSPEED %d KT\nHDG   %03d\n%s", substr(t.cs, 0, 22), pos, int(t.spd + 0.5), math.mod(int(t.hdg + 0.5), 360),
+            t.kind == "AIRCRAFT" ? sprintf("ALT   %d FT\nVC    %+d KT", int(t.alt_ft), int(t.closure)) : sprintf("VC    %+d KT", int(t.closure))));
     },
 
     _update_targets: func(lat, lon, hdg_deg, rng_nm) {

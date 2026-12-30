@@ -150,7 +150,7 @@ The standby display shows attitude, bank, speed, altitude, heading, Mach, altime
 ## Panoramic cockpit display (PCD)
 - **Left half:** contour map with airports and radar contacts, heading up. The ticks ahead of the aircraft mark half and full range. Coastlines are cyan; the other lines are at 180, 500, 1,000 and 1,800 m. Up to 20 NM the map uses the loaded scenery, further out a coarser world elevation table, so small islands and narrow valleys are missing at long range.
 - **Right half:** flight data, engine or STOVL status, stores.
-- With master arm on a box at the right shows the selected target: type, name, distance, bearing, speed, heading, altitude and closure (`VC`); for an airport the longest runway and the elevation.
+- With master arm on the selected target takes the place of the attitude indicator: type, name, distance, bearing, speed, heading, altitude and closure (`VC`); for an airport the longest runway and the elevation.
 - In STOVL flight the landing map opens by itself.
 - The `ICAWS` line at the top left shows the most urgent message: warnings red, cautions yellow. `+N` is the number of further messages, `[MC]` is the master caution. Touch the line to acknowledge.
 - Contacts come from the radar: within 60° of the nose and inside the selected range. There are none in `STBY`.
