@@ -5,7 +5,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def read(path, texture="Default.png"):
+def read(path, texture="USMC_VMFA-121.png"):
     """List of (object, points n×3 (x aft, y right, z up), uv n×3×2) triangles that carry the paint texture."""
     out, name, tex, loc, verts = [], "", "", np.zeros(3), None
     lines = open(path, errors="replace").read().split("\n")

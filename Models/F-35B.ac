@@ -8,7 +8,7 @@ kids 41
 OBJECT poly
 name "antennas"
 loc -3.40092 0.885566 -0.797152
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 415
 -5.85622 -0.488111 0.797268
@@ -3335,7 +3335,7 @@ kids 0
 OBJECT poly
 name "fuselage"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 4114
 6.21182 -0.853333 0.637944
@@ -35012,7 +35012,7 @@ kids 0
 OBJECT poly
 name "arch"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 270
 -5.11209 -0.168271 -0.431264
@@ -37294,7 +37294,7 @@ kids 0
 OBJECT poly
 name "box"
 loc -0.101541 0.373789 0.000115395
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 873
 -3.71734 -0.235444 5.41448e-07
@@ -43173,7 +43173,7 @@ kids 0
 OBJECT poly
 name "case"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 145
 -5.16584 -0.765112 3.09657e-07
@@ -44224,7 +44224,7 @@ kids 0
 OBJECT poly
 name "doorFL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 138
 -3.04734 -1.39422 -0.000920487
@@ -45332,7 +45332,7 @@ kids 0
 OBJECT poly
 name "doorFR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 138
 -3.04734 -1.39422 0.000920852
@@ -46440,7 +46440,7 @@ kids 0
 OBJECT poly
 name "door fan"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 276
 -1.86266 0.226017 -0.760595
@@ -48662,7 +48662,7 @@ kids 0
 OBJECT poly
 name "door fanL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 100
 -0.940573 -1.63935 0.151348
@@ -49471,7 +49471,7 @@ kids 0
 OBJECT poly
 name "door fanR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 100
 -0.940573 -1.63935 -0.151348
@@ -50280,7 +50280,7 @@ kids 0
 OBJECT poly
 name "intake"
 loc -2.19491 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 52
 0 -0.414378 1.25669
@@ -50628,7 +50628,7 @@ kids 0
 OBJECT poly
 name "tail"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 504
 5.74742 1.7554 -2.06238
@@ -54466,7 +54466,7 @@ kids 0
 OBJECT poly
 name "door bayLO"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 160
 -1.27964 -1.42398 1.43643
@@ -55750,7 +55750,7 @@ kids 0
 OBJECT poly
 name "door bayRO"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 160
 -1.27964 -1.42398 -1.43643
@@ -57034,7 +57034,7 @@ kids 0
 OBJECT poly
 name "door bayLI"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 118
 0.334858 -1.73403 0.782815
@@ -57992,7 +57992,7 @@ kids 0
 OBJECT poly
 name "door bayRI"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 118
 0.334858 -1.73403 -0.782815
@@ -58950,7 +58950,7 @@ kids 0
 OBJECT poly
 name "door topL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 68
 -0.50114 0.367224 -0.000901147
@@ -59508,7 +59508,7 @@ kids 0
 OBJECT poly
 name "door topR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 68
 -0.50114 0.367224 0.000901209
@@ -60066,7 +60066,7 @@ kids 0
 OBJECT poly
 name "doorB1L"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 86
 1.02625 -0.504959 2.28677
@@ -60748,7 +60748,7 @@ kids 0
 OBJECT poly
 name "doorB1R"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 86
 1.02625 -0.504959 -2.28677
@@ -61430,7 +61430,7 @@ kids 0
 OBJECT poly
 name "doorB2R"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 64
 1.8426 -0.512392 -2.26823
@@ -61941,7 +61941,7 @@ kids 0
 OBJECT poly
 name "doorB2L"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 64
 1.8426 -0.512392 2.26823
@@ -62452,7 +62452,7 @@ kids 0
 OBJECT poly
 name "spoilerL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 149
 0.994517 -0.476416 2.4661
@@ -63673,7 +63673,7 @@ kids 0
 OBJECT poly
 name "spoilerR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 149
 0.994517 -0.476416 -2.4661
@@ -64894,7 +64894,7 @@ kids 0
 OBJECT poly
 name "thrusterL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 20
 3.00979 -0.472518 2.44962
@@ -65058,7 +65058,7 @@ kids 0
 OBJECT poly
 name "thrusterR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 20
 3.00978 -0.472518 -2.44962
@@ -65222,7 +65222,7 @@ kids 0
 OBJECT poly
 name "flaperonL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 143
 4.57655 -0.529348 4.85539
@@ -66395,7 +66395,7 @@ kids 0
 OBJECT poly
 name "flaperonR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 143
 4.57655 -0.529348 -4.85539
@@ -67568,7 +67568,7 @@ kids 0
 OBJECT poly
 name "door engineL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 198
 4.34315 -1.61248 -0.00157445
@@ -69146,7 +69146,7 @@ kids 0
 OBJECT poly
 name "door engineR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 198
 4.34315 -1.61248 0.00157394
@@ -70724,7 +70724,7 @@ kids 0
 OBJECT poly
 name "elevators"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 994
 6.62813 -0.643281 -1.29967
@@ -78756,7 +78756,7 @@ kids 0
 OBJECT poly
 name "rudderL"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 155
 6.46503 -0.333154 1.3348
@@ -80015,7 +80015,7 @@ kids 0
 OBJECT poly
 name "rudderR"
 loc -0.660309 0.946424 0.000115746
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 155
 6.46503 -0.333154 -1.3348
@@ -81274,7 +81274,7 @@ kids 0
 OBJECT poly
 name "fuel top"
 loc -4.89667 0.628401 -0.714708
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 48
 -0.263543 0.044423 0.0474933
@@ -81540,7 +81540,7 @@ kids 0
 OBJECT poly
 name "fuel box"
 loc 0 0 5.96046e-08
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 32
 -5.52876 0.567535 -0.593921
@@ -81741,7 +81741,7 @@ kids 0
 OBJECT poly
 name "fuel intake"
 loc 0 -0.0142994 -0.013582
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 158
 -5.35666 0.555227 -0.552802
@@ -83059,7 +83059,7 @@ kids 0
 OBJECT poly
 name "fuel lever"
 loc 0 -0.0142994 -0.0135819
-texture "Liveries/Default.png"
+texture "Liveries/USMC_VMFA-121.png"
 crease 45.000000
 numvert 122
 -4.22598 0.666421 -0.720661

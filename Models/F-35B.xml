@@ -157,7 +157,7 @@
 		<object-name>doorB1R</object-name>
 		<object-name>doorB2R</object-name>
 		<texture-prop>texture</texture-prop>
-		<texture>Liveries/Default.png</texture>
+		<texture>Liveries/USMC_VMFA-121.png</texture>
 	</animation>
 	
 	<!-- ALS Shaders: Have Glass satin RAM skin. Wings and fuselage get the same skin through f35_wingflex below. -->

@@ -427,7 +427,8 @@ def main():
         if a.only and a.only not in name:
             continue
         c = white_doors(s, paint(s))
-        c[s.inside] = np.array([120, 122, 120]) * (1 + .03 * noise(s.p[s.inside], .3, 2))[:, None]
+        # Parts that no livery changes: they always show the texture of the first one
+        c[s.inside] = np.array([57, 58, 61]) * (1 + .03 * noise(s.p[s.inside], .3, 2))[:, None]
         im = np.zeros((a.size, a.size, 3), np.uint8)
         im[s.mask] = np.clip(c, 0, 255)
         im = im[near[0], near[1]]
