@@ -641,7 +641,8 @@ def check_bindings() -> None:
                 continue
             names = [o.text for o in a.findall("object-name")]
             check(set(names) <= have, f"{rel}: clickable {names} missing in the model")
-            check(a.findtext("hovered/binding/label"), f"{rel}: {names[0]} has no tooltip")
+            check(a.findtext("hovered/binding/label"), f"{rel}: {names[0]} has no label")
+            check(a.find("action") is not None, f"{rel}: {names[0]} has a label but does nothing")
             for fn in re.findall(r"f35\.CKPT\.(\w+)\(", " ".join(x.text or "" for x in a.iter("script"))):
                 check(fn in methods, f"{rel}: {names[0]} calls CKPT.{fn}(), which does not exist")
     for obj, prop in (("pcd_screen", "/f35/lighting/pcd-norm"), ("sfd_screen", "/f35/lighting/sfd-norm")):
@@ -733,10 +734,28 @@ def check_power() -> None:
         check(f"/f35/fail/{name}<" in read("gui/dialogs/f35-failures.xml"), f"{name} is missing in the failures dialog")
 
 
+def check_labels_and_vapour() -> None:
+    check("Nasal/systems/tooltips.nas" in read("F-35B-Pro-set.xml"), "tooltips.nas is not loaded")
+    pcd = nasal("Nasal/displays/pcd.nas")
+    keys = xml("Models/Instruments/PCD/pcd_3d.xml")
+    check(all(f"PCD.key_name({i})" in "".join(x.text or "" for x in keys.iter("script")) for i in range(8)), "every PCD key needs its live label")
+    check("key_name: func" in pcd, "PCD.key_name is missing")
+    # the box and the fins in the shader come from the airframe: the same numbers as in the generator
+    frag = read("Models/Effects/vapor/vapor.frag")
+    lo, hi = (tuple(float(v) for v in re.search(rf"{n} = vec3\(([^)]*)\)", frag).group(1).split(",")) for n in ("BOX0", "BOX1"))
+    pts = [v for o in parse_ac("Models/Effects/vapor/vapor.ac")["objects"] for v in o["verts"]]
+    check(len(pts) == 8 and max(abs(min(p[i] for p in pts) - (lo[0], lo[2], lo[1])[i]) for i in range(3)) < 0.01
+          and max(abs(max(p[i] for p in pts) - (hi[0], hi[2], hi[1])[i]) for i in range(3)) < 0.01, "vapor.ac and the box in vapor.frag differ")
+    check("texture2D(" not in frag.split("#endif", 1)[1], "vapor.frag must read its pictures with PICTURE(): filtering makes stripes")
+    for name in ("vapor-map.png", "vapor-flow.png", "vapor-cloud.png"):
+        head = (ROOT / "Models/Effects/vapor" / name).read_bytes()[:26]
+        check(head[25] == 4, f"{name} must be grey with alpha: FlightGear compresses coloured pictures and breaks the heights")
+
+
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

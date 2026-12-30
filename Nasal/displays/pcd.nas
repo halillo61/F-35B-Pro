@@ -2045,6 +2045,20 @@ var PCD = {
         }
     },
 
+    # What a key does on the open page, for its label. Same order as press_key()
+    key_name: func(idx) {
+        if (me.vl_menu_open) {
+            var act = ((getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5) or (getprop("/f35/stovl/gps-transit") or 0);
+            return ["Back to Main Page", "STOVL + Auto-Hover ON/OFF (f)", "Land Here (d)", "Refresh Nearest Sites", "Previous Site",
+                "Next Site", "Fly to Site and Land", act ? "Abort Landing" : "Land at Route Waypoint"][idx];
+        }
+        var flt = me._flight_keys();
+        var run = (getprop("/engines/engine[0]/running") or 0) or (getprop("/systems/f35/startup-stage") or 0) >= 3;
+        return [flt ? "Fuel Dump ON/OFF (Ctrl+F)" : "Battery ON/OFF", flt ? "Land Here ON/OFF (d)" : "IPP ON/OFF",
+            run ? "Engine Shutdown" : "Automatic Start", "STOVL + Auto-Hover ON/OFF (f)", "Landing Sites (Shift+D)", "Master Arm (m)",
+            "Weapon Bay Doors (Ctrl+O)", "HUD: Canopy / Visor / Off"][idx];
+    },
+
     press_key: func(idx) {
         if (!me.vl_menu_open) {
             # MAIN PCD PAGE SOFTKEYS

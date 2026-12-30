@@ -881,6 +881,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/displays/hmds_visor.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/cockpit_lights.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/cockpit_switches.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/tooltips.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_view.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/f35.nas</file>
@@ -948,11 +949,6 @@
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>
 			<lex-vapor-scale type="float">0.0</lex-vapor-scale>
 			<tip-vortex-scale type="float">0.0</tip-vortex-scale>
-			<wing-vapor-density type="float">0.0</wing-vapor-density>
-			<lex-vapor-density type="float">0.0</lex-vapor-density>
-			<vapor-r type="float">0.94</vapor-r>
-			<vapor-g type="float">0.96</vapor-g>
-			<vapor-b type="float">1.00</vapor-b>
 		</effects>
 	</f35>
 

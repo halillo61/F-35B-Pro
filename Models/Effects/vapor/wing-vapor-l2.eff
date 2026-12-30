@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<PropertyList>
-  <name>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor-l2</name>
-  <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor</inherits-from>
-  <parameters>
-    <layer type="float">1.0</layer>
-  </parameters>
-</PropertyList>

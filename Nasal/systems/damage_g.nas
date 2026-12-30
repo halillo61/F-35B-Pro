@@ -56,14 +56,9 @@ var DAMAGE = {
         setprop("/f35/gcas/warning", 0);
         setprop("/f35/damage/gear-collapsed", 0);
         setprop("/f35/crash/explosion-burst", 0);
-        setprop("/f35/effects/lex-vapor-density", 0.0);
         setprop("/f35/effects/lex-vapor-scale", 0.0);
-        setprop("/f35/effects/wing-vapor-density", 0.0);
         setprop("/f35/effects/wing-vapor-scale", 0.0);
         setprop("/f35/effects/tip-vortex-scale", 0.0);
-        setprop("/f35/effects/vapor-r", 0.94);
-        setprop("/f35/effects/vapor-g", 0.96);
-        setprop("/f35/effects/vapor-b", 1.00);
 
         me.crashed = 0;
         me.gear_damaged = 0;
@@ -136,14 +131,9 @@ var DAMAGE = {
         setprop("/f35/gcas/warning", 0);
         setprop("/f35/damage/gear-collapsed", 0);
         setprop("/f35/crash/explosion-burst", 0);
-        setprop("/f35/effects/lex-vapor-density", 0.0);
         setprop("/f35/effects/lex-vapor-scale", 0.0);
-        setprop("/f35/effects/wing-vapor-density", 0.0);
         setprop("/f35/effects/wing-vapor-scale", 0.0);
         setprop("/f35/effects/tip-vortex-scale", 0.0);
-        setprop("/f35/effects/vapor-r", 0.94);
-        setprop("/f35/effects/vapor-g", 0.96);
-        setprop("/f35/effects/vapor-b", 1.00);
         foreach (var id; ["crash", "gcas", "stall", "over-g", "vne", "hard-landing", "gear-overspeed", "gear-speed", "canopy"]) ICAWS.clear(id);
     },
 
@@ -294,16 +284,14 @@ var DAMAGE = {
         var tip_target = 0.0;
         if (!on_ground and d.agl_ft > 15.0 and d.ias > 140.0) {
             var spd_k = math.clamp((d.ias - 140.0) / 85.0, 0.0, 1.0);
-            var lex_a = math.clamp((d.alpha_deg - 10.0) / 10.0, 0.0, 1.0);
-            var lex_g = math.clamp((d.g_load - 3.6) / 3.2, 0.0, 1.0);
-            lex_target = math.max(lex_a, lex_g) * spd_k * dens_k * humidity_k;
-            if (d.ias > 150.0) {
-                var w_spd = math.clamp((d.ias - 150.0) / 90.0, 0.0, 1.0);
-                var w_a = math.clamp((d.alpha_deg - 14.5) / 7.5, 0.0, 1.0);
-                var w_g = math.clamp((d.g_load - 5.6) / 2.4, 0.0, 1.0);
-                var w_stress = math.max(w_a, w_g);
-                wing_target = w_stress * w_stress * w_spd * dens_k * humidity_k;
-            }
+            # The pressure over the wing drops with the lift, so the load decides. A high angle of attack
+            # brings the vapour a little earlier but makes none by itself.
+            # Full strength at the 7 g limit.
+            var load = d.g_load + math.clamp((d.alpha_deg - 12.0) / 10.0, 0.0, 1.0);
+            var lex_g = math.clamp((load - 5.0) / 1.9, 0.0, 1.0);
+            var w_g = math.clamp((load - 5.7) / 1.6, 0.0, 1.0);
+            lex_target = lex_g * spd_k * dens_k * humidity_k;
+            wing_target = w_g * spd_k * dens_k * humidity_k;
             # Tip vortices are shed whenever the wing produces lift. Their
             # circulation scales roughly with lift / airspeed, unlike the
             # over-wing sheet which is driven by high AoA and maneuver loading.
@@ -317,18 +305,7 @@ var DAMAGE = {
         me.lex_vap += (lex_target - me.lex_vap) * 0.22;
         me.wing_vap += (wing_target - me.wing_vap) * 0.20;
         me.tip_vap += (tip_target - me.tip_vap) * 0.18;
-        var sun_d = getprop("/rendering/scene/diffuse/red") or 0.0;
-        if (sun_d < 0.05) {
-            var sun_ang = getprop("/sim/time/sun-angle-rad") or 0.7;
-            sun_d = (sun_ang < 1.55) ? 0.96 : 0.45;
-        }
-        var lit = math.clamp(sun_d * 1.15, 0.42, 1.0);
-        setprop("/f35/effects/vapor-r", lit * 0.95);
-        setprop("/f35/effects/vapor-g", lit * 0.97);
-        setprop("/f35/effects/vapor-b", math.min(1.0, lit * 1.02));
-        setprop("/f35/effects/lex-vapor-density", me.lex_vap * 0.78);
         setprop("/f35/effects/lex-vapor-scale", me.lex_vap);
-        setprop("/f35/effects/wing-vapor-density", me.wing_vap * 0.68);
         setprop("/f35/effects/wing-vapor-scale", me.wing_vap);
         setprop("/f35/effects/tip-vortex-scale", me.tip_vap);
 

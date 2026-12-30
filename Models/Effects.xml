@@ -107,15 +107,10 @@
 		</offsets>
 	</model>
 	
-	<!-- Condensation over the wing and LEX vortices: three curved shells fixed to the airframe -->
+	<!-- Vapour over the wing, the shoulders and the fins -->
 	<model>
-		<name>f35-wing-vapor-glsl</name>
+		<name>f35-vapor</name>
 		<path>Aircraft/F-35B-Pro/Models/Effects/vapor/vapor.xml</path>
-		<offsets>
-			<x-m>0.0</x-m>
-			<y-m>0.0</y-m>
-			<z-m>-0.10</z-m>
-		</offsets>
 	</model>
 
 	<model>

@@ -303,7 +303,7 @@
 	    <binding><command>nasal</command><script>f35.CKPT.rudder_trim(1);</script></binding>
 	  </action>
 	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-rud-trim</tooltip-id><label>Rudder Trim: click = Left, middle click = Right, wheel</label></binding>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-rud-trim</tooltip-id><label>Rudder Trim (wheel, or click Left / middle click Right)</label></binding>
 	  </hovered>
 	</animation>
 	<animation>
@@ -325,7 +325,7 @@
 	    <binding><command>nasal</command><script>f35.CKPT.fcs_reset();</script></binding>
 	  </action>
 	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-fcs-reset</tooltip-id><label>FCS / Engine Reset: trims, FBW, Master Caution</label></binding>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-fcs-reset</tooltip-id><label>Flight Control Reset: Trims, Master Caution</label></binding>
 	  </hovered>
 	</animation>
 	<animation>
@@ -412,7 +412,7 @@
 	    <binding><command>nasal</command><script>f35.CKPT.press("sw_vs_bit");</script></binding>
 	  </action>
 	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-vs-bit</tooltip-id><label>Vehicle Systems BIT</label></binding>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-sw-vs-bit</tooltip-id><label>Vehicle Systems Self-Test</label></binding>
 	  </hovered>
 	</animation>
 	<animation>
@@ -432,39 +432,7 @@
 	    <binding><command>nasal</command><script>f35.CKPT.defog();</script></binding>
 	  </action>
 	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-defog-lever</tooltip-id><label>Canopy Defog</label></binding>
-	  </hovered>
-	</animation>
-	<animation>
-	  <type>pick</type>
-	  <object-name>deco_incep_thr</object-name>
-	  <visible>true</visible>
-	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-incep-thr</tooltip-id><label>Throttle Active / Passive</label></binding>
-	  </hovered>
-	</animation>
-	<animation>
-	  <type>pick</type>
-	  <object-name>deco_incep_stk</object-name>
-	  <visible>true</visible>
-	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-incep-stk</tooltip-id><label>Side Stick Active / Passive</label></binding>
-	  </hovered>
-	</animation>
-	<animation>
-	  <type>pick</type>
-	  <object-name>deco_bos</object-name>
-	  <visible>true</visible>
-	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-bos</tooltip-id><label>Back-up Oxygen / Survival Kit</label></binding>
-	  </hovered>
-	</animation>
-	<animation>
-	  <type>pick</type>
-	  <object-name>deco_edtc</object-name>
-	  <visible>true</visible>
-	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-deco-edtc</tooltip-id><label>Data Transfer Cartridge</label></binding>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-defog-lever</tooltip-id><label>Canopy Defog ON/OFF</label></binding>
 	  </hovered>
 	</animation>
 	<animation>
@@ -522,7 +490,7 @@
 	    <binding><command>nasal</command><script>f35.CKPT.cockpit_lights(-1);</script></binding>
 	  </action>
 	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-kn-int-lights</tooltip-id><label>Cockpit Lights: Auto / Off / Dim / Bright (Shift+K) (click / wheel: +, middle click: -)</label></binding>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-kn-int-lights</tooltip-id><label>Cockpit Lights: Auto / Off / Dim / Bright (Shift+K) (wheel, or click + / middle click -)</label></binding>
 	  </hovered>
 	</animation>
 	<animation>
@@ -573,7 +541,7 @@
 	    <binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
 	  </action>
 	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-thr-range</tooltip-id><label>Radar and Map Range (&lt; &gt;) (click / wheel: +, middle click: -)</label></binding>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-thr-range</tooltip-id><label>Radar and Map Range (&lt; &gt;) (wheel, or click + / middle click -)</label></binding>
 	  </hovered>
 	</animation>
 	<animation>
@@ -625,7 +593,7 @@
 	    <binding><command>nasal</command><script>f35.fire_weapon();</script></binding>
 	  </action>
 	  <hovered>
-	    <binding><command>set-tooltip</command><tooltip-id>ck-stk-trigger</tooltip-id><label>Trigger: Fire Selected Weapon (e)</label></binding>
+	    <binding><command>set-tooltip</command><tooltip-id>ck-stk-trigger</tooltip-id><label>Trigger (e)</label></binding>
 	  </hovered>
 	</animation>
 	<animation>

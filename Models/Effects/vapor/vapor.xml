@@ -1,58 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Vapour over the wing, the shoulders and the fins. vapor.ac, vapor-map.png and vapor-cloud.png come from tools/effects/build_vapor.py -->
 <PropertyList>
   <path>vapor.ac</path>
   <nopreview/>
 
   <effect>
-    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor</inherits-from>
-    <object-name>WingVapor.L0</object-name>
-  </effect>
-  <effect>
-    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor-l1</inherits-from>
-    <object-name>WingVapor.L1</object-name>
-  </effect>
-  <effect>
-    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/wing-vapor-l2</inherits-from>
-    <object-name>WingVapor.L2</object-name>
-  </effect>
-  <effect>
-    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/lex-vortex</inherits-from>
-    <object-name>LexVortex.L</object-name>
-    <object-name>LexVortex.R</object-name>
+    <inherits-from>Aircraft/F-35B-Pro/Models/Effects/vapor/vapor</inherits-from>
+    <object-name>Vapor</object-name>
   </effect>
 
   <animation>
     <type>select</type>
-    <object-name>WingVapor.L0</object-name>
-    <object-name>WingVapor.L1</object-name>
-    <object-name>WingVapor.L2</object-name>
+    <object-name>Vapor</object-name>
     <condition>
-      <greater-than>
-        <property>f35/effects/wing-vapor-scale</property>
-        <value>0.005</value>
-      </greater-than>
-    </condition>
-  </animation>
-
-  <animation>
-    <type>select</type>
-    <object-name>LexVortex.L</object-name>
-    <object-name>LexVortex.R</object-name>
-    <condition>
-      <greater-than>
-        <property>f35/effects/lex-vapor-scale</property>
-        <value>0.005</value>
-      </greater-than>
+      <or>
+        <greater-than>
+          <property>f35/effects/wing-vapor-scale</property>
+          <value>0.01</value>
+        </greater-than>
+        <greater-than>
+          <property>f35/effects/lex-vapor-scale</property>
+          <value>0.01</value>
+        </greater-than>
+      </or>
     </condition>
   </animation>
 
   <animation>
     <type>range</type>
-    <object-name>WingVapor.L0</object-name>
-    <object-name>WingVapor.L1</object-name>
-    <object-name>WingVapor.L2</object-name>
-    <object-name>LexVortex.L</object-name>
-    <object-name>LexVortex.R</object-name>
+    <object-name>Vapor</object-name>
     <min-m>0</min-m>
     <max-m>2500</max-m>
   </animation>

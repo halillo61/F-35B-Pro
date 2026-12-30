@@ -218,7 +218,7 @@ var QA_BENCH = {
         var g    = getprop("/accelerations/pilot-gdamped") or 1.0;
         var aoa  = getprop("/orientation/alpha-deg") or 0;
         var gp   = (getprop("/gear/gear[1]/position-norm") or 0) * 100.0;
-        var lv   = (getprop("/f35/effects/lex-vapor-density") or 0) * 100.0;
+        var lv   = (getprop("/f35/effects/lex-vapor-scale") or 0) * 100.0;
         var thr  = (getprop("/controls/engines/engine[0]/throttle") or 0) * 100.0;
         me.lbl_tel.setText(sprintf("IAS:%3.0fkt  G:%+.1f  AoA:%4.1f°  THR:%3.0f%%  GEAR:%3.0f%%  VAP:%2.0f%%",
             ias, g, aoa, thr, gp, lv));

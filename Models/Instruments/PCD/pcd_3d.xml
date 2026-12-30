@@ -100,7 +100,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn0</tooltip-id>
-        <label>PCD Key 1: DUMP (Ctrl+F) / BATT / BACK</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(0);</script>
       </binding>
     </hovered>
   </animation>
@@ -122,7 +125,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn1</tooltip-id>
-        <label>PCD Key 2: LAND HERE (d) / IPP / STOVL-HVR</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(1);</script>
       </binding>
     </hovered>
   </animation>
@@ -144,7 +150,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn2</tooltip-id>
-        <label>PCD Key 3: START / LAND HERE</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(2);</script>
       </binding>
     </hovered>
   </animation>
@@ -166,7 +175,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn3</tooltip-id>
-        <label>PCD Key 4: STOVL + HOVER (f) / NEAR 5NM</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(3);</script>
       </binding>
     </hovered>
   </animation>
@@ -188,7 +200,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn4</tooltip-id>
-        <label>PCD Key 5: VL SITES (Shift+D) / PREV</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(4);</script>
       </binding>
     </hovered>
   </animation>
@@ -210,7 +225,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn5</tooltip-id>
-        <label>PCD Key 6: MASTER ARM / NEXT</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(5);</script>
       </binding>
     </hovered>
   </animation>
@@ -232,7 +250,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn6</tooltip-id>
-        <label>PCD Key 7: WEAPON BAY / GO LAND</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(6);</script>
       </binding>
     </hovered>
   </animation>
@@ -254,7 +275,10 @@
       <binding>
         <command>set-tooltip</command>
         <tooltip-id>pcd-btn7</tooltip-id>
-        <label>PCD Key 8: HUD Canopy / Visor / Off / ROUTE WP / ABORT</label>
+        <label>%s</label>
+        <property>/systems/f35/startup-stage</property>
+        <mapping>nasal</mapping>
+        <script>return globals.f35.PCD.key_name(7);</script>
       </binding>
     </hovered>
   </animation>
@@ -321,7 +345,7 @@
       <binding><command>nasal</command><script>f35.CKPT.press("sw_left_stovl"); f35.toggle_stovl();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-left-stovl</tooltip-id><label>STOVL + Auto-Hover / CTOL (f)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-left-stovl</tooltip-id><label>STOVL + Auto-Hover ON/OFF (f)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -341,7 +365,7 @@
       <binding><command>nasal</command><script>f35.CKPT.press("sw_left_hover"); f35.toggle_land_here();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-left-hover</tooltip-id><label>Land Here / Back to Hover (d)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-left-hover</tooltip-id><label>Land Here ON/OFF (d)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -361,7 +385,7 @@
       <binding><command>nasal</command><script>f35.CKPT.press("sw_jettison"); f35.toggle_fuel_dump();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-jettison</tooltip-id><label>Jettison: Fuel Dump to Hover Weight (Ctrl+F)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-jettison</tooltip-id><label>Fuel Dump to Hover Weight (Ctrl+F)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -447,7 +471,7 @@
       <binding><command>nasal</command><script>f35.CKPT.press("sw_auto_recovery"); f35.toggle_hover();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-auto-recovery</tooltip-id><label>Auto Recovery / Hover Level</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-auto-recovery</tooltip-id><label>Auto-Hover ON/OFF</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -470,7 +494,7 @@
       <binding><command>nasal</command><script>setprop("/controls/electric/battery-switch", !(getprop("/controls/electric/battery-switch") or 0));</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-batt</tooltip-id><label>Battery Master ON/OFF</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-batt</tooltip-id><label>Battery ON/OFF</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -515,7 +539,7 @@
       <binding><command>nasal</command><script>f35.AGCAS.toggle();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-aux-374</tooltip-id><label>Auto GCAS ON/OFF: automatic recovery from a dive into the ground</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-right-aux-374</tooltip-id><label>Auto GCAS ON/OFF: Ground Collision Avoidance</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -550,7 +574,7 @@
       <binding><command>nasal</command><script>f35.CKPT.hmd_brt(-0.1);</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-0</tooltip-id><label>HMD Brightness (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-0</tooltip-id><label>HMD Brightness (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -587,7 +611,7 @@
       <binding><command>nasal</command><script>f35.CKPT.hmd_knob(-1);</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-1</tooltip-id><label>HMD: Off / Night / Auto / Day (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-1</tooltip-id><label>HMD: Off / Night / Auto / Day (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -607,7 +631,7 @@
       <binding><command>nasal</command><script>f35.CKPT.press("ufcp_knob_2"); f35.EODAS.toggle();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-2</tooltip-id><label>HMD Video: EO-DAS Look-Through</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-2</tooltip-id><label>HMD: See-Through Cameras (EO-DAS) ON/OFF</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -627,7 +651,7 @@
       <binding><command>nasal</command><script>f35.CKPT.press("ufcp_knob_3"); f35.HMDS.toggle_canopy_mode();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-3</tooltip-id><label>HMD Video: Canopy Clear / Tint / Night Vision (Shift+C)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-3</tooltip-id><label>Canopy View: Clear / Tint / Night Vision (Shift+C)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -664,7 +688,7 @@
       <binding><command>nasal</command><script>f35.CKPT.mfd_knob(-1);</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-4</tooltip-id><label>PCD: Off / Night / Auto / Day (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-4</tooltip-id><label>PCD: Off / Night / Auto / Day (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -699,7 +723,7 @@
       <binding><command>nasal</command><script>f35.CKPT.mfd_brt(-0.1);</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-5</tooltip-id><label>PCD Brightness (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-5</tooltip-id><label>PCD Brightness (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -759,7 +783,7 @@
       <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm/volume", -0.05, "RADIO A");</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-a</tooltip-id><label>Radio A (COM1) Volume (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-a</tooltip-id><label>Radio A (COM1) Volume (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -796,7 +820,7 @@
       <binding><command>nasal</command><script>f35.CKPT.volume("/instrumentation/comm[1]/volume", -0.05, "RADIO B");</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-b</tooltip-id><label>Radio B (COM2) Volume (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-b</tooltip-id><label>Radio B (COM2) Volume (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -833,7 +857,7 @@
       <binding><command>nasal</command><script>f35.CKPT.volume("/sim/sound/volume", -0.05, "SOUND");</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-c</tooltip-id><label>Overall Sound Volume (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-kn-vol-c</tooltip-id><label>Overall Sound Volume (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -868,7 +892,7 @@
       <binding><command>nasal</command><script>f35.CKPT.pedal_adj(-0.25);</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sw-pedal-adj</tooltip-id><label>Pedal Adjust (click / wheel: +, middle click: -)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-pedal-adj</tooltip-id><label>Pedal Adjust (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -889,14 +913,6 @@
     </action>
     <hovered>
       <binding><command>set-tooltip</command><tooltip-id>ck-sfd-knob-1</tooltip-id><label>Standby Display Brightness</label></binding>
-    </hovered>
-  </animation>
-  <animation>
-    <type>pick</type>
-    <object-name>sfd_knob_2</object-name>
-    <visible>true</visible>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sfd-knob-2</tooltip-id><label>Standby Display Align</label></binding>
     </hovered>
   </animation>
   <animation>
@@ -932,23 +948,7 @@
       <binding><command>nasal</command><script>f35.CKPT.baro(-0.01);</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-sfd-knob-3</tooltip-id><label>Altimeter Setting (click / wheel: +, middle click: -)</label></binding>
-    </hovered>
-  </animation>
-  <animation>
-    <type>pick</type>
-    <object-name>pedestal_vent</object-name>
-    <visible>true</visible>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-pedestal-vent</tooltip-id><label>Air Outlet</label></binding>
-    </hovered>
-  </animation>
-  <animation>
-    <type>pick</type>
-    <object-name>pedestal_keys</object-name>
-    <visible>true</visible>
-    <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-pedestal-keys</tooltip-id><label>Maintenance Connector</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sfd-knob-3</tooltip-id><label>Altimeter Setting (wheel, or click + / middle click -)</label></binding>
     </hovered>
   </animation>
   <animation>
