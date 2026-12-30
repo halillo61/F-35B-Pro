@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <sim>
+    <model>
+      <livery>
+        <name type="string">USMC VMFAT-501 Warlords (weathered)</name>
+        <texture type="string">Liveries/USMC_VMFAT-501.png</texture>
+        <reflection-correction type="float">-0.16</reflection-correction>
+        <reflection-fresnel type="float">0.04</reflection-fresnel>
+        <reflection-fresnel-factor type="float">0.03</reflection-fresnel-factor>
+        <reflection-noise type="float">0.30</reflection-noise>
+      </livery>
+      <pylons type="bool">false</pylons>
+    </model>
+  </sim>
+</PropertyList>

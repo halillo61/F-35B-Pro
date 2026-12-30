@@ -120,6 +120,9 @@
                 <position-norm>0</position-norm>
                 <ki type="double">10</ki>
             </pushback>
+			<livery>
+				<name type="string">USMC VMFA-121 Green Knights</name>
+			</livery>
 		</model>
 
 		<submodels>

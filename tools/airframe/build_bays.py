@@ -19,7 +19,7 @@ MODELS = os.path.join(HERE, "..", "..", "Models")
 OUT = os.path.join(MODELS, "Airframe")
 TEX = "bay-lining.png"
 MATS = [
-    ("white", (0.80, 0.80, 0.78), 0.55, 0.0, 0.15, 20),
+    ("white", (0.86, 0.86, 0.84), 0.95, 0.0, 0.15, 20),
     ("grey", (0.47, 0.49, 0.51), 0.50, 0.0, 0.15, 20),
     ("steel", (0.60, 0.60, 0.61), 0.55, 0.0, 0.50, 48),
     ("blade", (0.36, 0.37, 0.39), 0.50, 0.0, 0.60, 64),
@@ -295,8 +295,8 @@ VX = [FX + d for d in (-.40, -.20, 0.0, .20, .40)]
 
 # ---------------------------------------------------------------- doors and bays of the airframe
 DOORS = {  # name: (colour, point inside the bay)
-    "door fan": ("grey", (-2.97, 0, .6)), "door fanL": ("grey", (-2.6, 0, .2)), "door fanR": ("grey", (-2.6, 0, .2)),
-    "door topL": ("grey", (-.55, 0, .6)), "door topR": ("grey", (-.55, 0, .6)),
+    "door fan": ("white", (-2.97, 0, .6)), "door fanL": ("grey", (-2.6, 0, .2)), "door fanR": ("grey", (-2.6, 0, .2)),
+    "door topL": ("white", (-.55, 0, .6)), "door topR": ("white", (-.55, 0, .6)),
     "door engineL": ("grey", (4.6, 0, .3)), "door engineR": ("grey", (4.6, 0, .3)),
     "doorFL": ("white", (-4.7, 0, .2)), "doorFR": ("white", (-4.7, 0, .2)),
     "doorB1L": ("white", (.7, -1.5, .4)), "doorB1R": ("white", (.7, 1.5, .4)),
@@ -360,7 +360,7 @@ def airframe():
         lo, hi = used.min(0), used.max(0)
         if hi[2] - lo[2] < .2 or hi[2] - lo[2] > 1.4 or lo[0] < -3.8 and lo[2] > 1:   # roll post slots, tube and well of the lift fan
             continue
-        mat = "grey" if (abs(lo[0] + 3.57) < .3 or abs(lo[0] + 1.25) < .1 or lo[0] > 3.5) else "white"
+        mat = "grey" if lo[0] > 3.5 else "white"
         # The swivel duct fills the engine bay up to a radius of 0.632: lining close to the wall and no frames there
         bay((v, t), skins[mat][0], skins[mat][1], pipes, cables, 35 + k, *((9.0, .003) if lo[0] > 3.5 else ()))
     parts.append(seals(M))

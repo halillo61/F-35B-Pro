@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<PropertyList>
+  <sim>
+    <model>
+      <livery>
+        <name type="string">Factory primer</name>
+        <texture type="string">Liveries/Factory_Primer.png</texture>
+        <reflection-correction type="float">-0.18</reflection-correction>
+        <reflection-fresnel type="float">0.02</reflection-fresnel>
+        <reflection-fresnel-factor type="float">0.02</reflection-fresnel-factor>
+        <reflection-noise type="float">0.30</reflection-noise>
+      </livery>
+      <pylons type="bool">false</pylons>
+    </model>
+  </sim>
+</PropertyList>
