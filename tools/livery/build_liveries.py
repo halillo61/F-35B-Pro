@@ -369,7 +369,7 @@ def primer(s):
     return c
 
 
-LIVERIES = {                                # file: painter, title, reflection-correction, fresnel, factor, noise
+LIVERIES = {                                # in the order of the menu; file: painter, title, reflection-correction, fresnel, factor, noise
     "USMC_VMFA-121": (vmfa121, "USMC VMFA-121 Green Knights", -.12, .07, .05, .25),
     "USMC_VMFAT-501": (vmfat501, "USMC VMFAT-501 Warlords (weathered)", -.16, .04, .03, .30),
     "RAF_617_Squadron": (raf617, "RAF 617 Squadron", -.12, .07, .05, .25),
@@ -381,6 +381,7 @@ XML = """<?xml version="1.0"?>
     <model>
       <livery>
         <name type="string">%s</name>
+        <index type="int">%d</index>
         <texture type="string">Liveries/%s.png</texture>
         <reflection-correction type="float">%.2f</reflection-correction>
         <reflection-fresnel type="float">%.2f</reflection-fresnel>
@@ -423,7 +424,7 @@ def main():
         return relief(s, GLASS if a.out == LIV else a.out)
     # Bleed the colours over the island borders, so that distant views do not pick up the background
     near = distance_transform_edt(~s.mask, return_distances=False, return_indices=True)
-    for name, (paint, title, *refl) in LIVERIES.items():
+    for index, (name, (paint, title, *refl)) in enumerate(LIVERIES.items(), 1):
         if a.only and a.only not in name:
             continue
         c = white_doors(s, paint(s))
@@ -433,7 +434,7 @@ def main():
         im[s.mask] = np.clip(c, 0, 255)
         im = im[near[0], near[1]]
         Image.fromarray(im).save(os.path.join(a.out, name + ".png"), optimize=True)
-        open(os.path.join(a.out, name + ".xml"), "w").write(XML % (title, name, *refl))
+        open(os.path.join(a.out, name + ".xml"), "w").write(XML % (title, index, name, *refl))
         print(name, os.path.getsize(os.path.join(a.out, name + ".png")) // 1024, "kB", flush=True)
     return s
 

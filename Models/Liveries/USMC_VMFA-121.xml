@@ -4,6 +4,7 @@
     <model>
       <livery>
         <name type="string">USMC VMFA-121 Green Knights</name>
+        <index type="int">1</index>
         <texture type="string">Liveries/USMC_VMFA-121.png</texture>
         <reflection-correction type="float">-0.12</reflection-correction>
         <reflection-fresnel type="float">0.07</reflection-fresnel>

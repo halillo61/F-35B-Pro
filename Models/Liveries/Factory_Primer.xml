@@ -4,6 +4,7 @@
     <model>
       <livery>
         <name type="string">Factory primer</name>
+        <index type="int">4</index>
         <texture type="string">Liveries/Factory_Primer.png</texture>
         <reflection-correction type="float">-0.18</reflection-correction>
         <reflection-fresnel type="float">0.02</reflection-fresnel>
