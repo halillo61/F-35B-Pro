@@ -34,7 +34,7 @@ def ring(x, r, n=X, count=N, shift=0.0):
 class Part:
     def __init__(self, name, mat, tex=None, crease=35):
         self.name, self.mat, self.tex, self.crease = name, mat, tex, crease
-        self.v, self.s = [], []
+        self.v, self.s, self.single = [], [], False
 
     def add(self, pts):
         k = len(self.v)
@@ -112,7 +112,7 @@ def save(fname, parts):
         L += ["%.5f %.5f %.5f" % (q[0], q[2], -q[1]) for q in p.v]
         L.append("numsurf %d" % len(p.s))
         for f, uv in p.s:
-            L += ["SURF 0x30", "mat %d" % names.index(p.mat), "refs %d" % len(f)]
+            L += ["SURF 0x%d0" % (1 if p.single else 3), "mat %d" % names.index(p.mat), "refs %d" % len(f)]
             L += ["%d %.4f %.4f" % (i, *t) for i, t in zip(f, uv)]
         L.append("kids 0")
     with open(os.path.join(OUT, fname), "w") as fh:

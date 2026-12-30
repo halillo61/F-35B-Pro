@@ -324,6 +324,21 @@ def seals(M):
     return p
 
 
+def hull(M):
+    """Inner side of the skin around the engine bay: the airframe has no back faces, so an open door showed the sky.
+    Every panel is turned over in place. It ends at the wing roots, further out the wings bend."""
+    p = Part("BayHull", "dark", crease=1)
+    p.single = True                               # drawn from the inside only, the skin itself covers the outside
+    for n, v, t in M:
+        if n not in ("fuselage", "box"):
+            continue
+        for q in v[t]:
+            if q[:, 0].max() > -3.0 and abs(q[:, 1]).max() < 2.8:
+                k = p.add(q[::-1])
+                p.face([k, k + 1, k + 2])
+    return p
+
+
 def key(name):
     return "In" + name.replace("door", "Door").replace(" ", "")
 
@@ -364,6 +379,7 @@ def airframe():
         # The swivel duct fills the engine bay up to a radius of 0.632: lining close to the wall and no frames there
         bay((v, t), skins[mat][0], skins[mat][1], pipes, cables, 35 + k, *((9.0, .003) if lo[0] > 3.5 else ()))
     parts.append(seals(M))
+    parts.append(hull(M))
     # Louvres in the auxiliary inlet
     lv = Part("InletLouvres", "steel", crease=30)
     for x in np.linspace(-1.02, -.05, 8):
