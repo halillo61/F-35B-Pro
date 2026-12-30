@@ -99,7 +99,7 @@ var PCD = {
         ui.tgts = [];
         for (var ti = 0; ti < 8; ti += 1) {
             var tg = tsd_clip.createChild("group").setVisible(0);
-            tg.createChild("path")
+            var tp = tg.createChild("path")
                 .moveTo(0, -6).lineTo(5, 5).lineTo(-5, 5).close()
                 .setStrokeLineWidth(1.6).setColor(1.0, 0.85, 0.15, 0.98)
                 .setColorFill(0.45, 0.32, 0.02, 0.8);
@@ -107,7 +107,7 @@ var PCD = {
                 .setTranslation(7, 0).setAlignment("left-center")
                 .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
                 .setColor(1.0, 0.90, 0.25, 0.98).setText("");
-            append(ui.tgts, { g: tg, t: tt });
+            append(ui.tgts, { g: tg, t: tt, p: tp, sel: 0 });
         }
 
         # Range marks ahead of the aircraft: half and full range
@@ -676,6 +676,12 @@ var PCD = {
             if (xy == nil) continue;
             me.ui3d.tgts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
             me.ui3d.tgts[shown].t.setText(c.cs);
+            var sel = (c.key == APG81.sel_key);
+            if (sel != me.ui3d.tgts[shown].sel) {   # the selected target is red
+                me.ui3d.tgts[shown].sel = sel;
+                if (sel) me.ui3d.tgts[shown].p.setColor(1.0, 0.25, 0.2, 1.0).setColorFill(1.0, 0.25, 0.2, 0.9);
+                else me.ui3d.tgts[shown].p.setColor(1.0, 0.85, 0.15, 0.98).setColorFill(0.45, 0.32, 0.02, 0.8);
+            }
             shown += 1;
         }
         for (var j = shown; j < size(me.ui3d.tgts); j += 1) {

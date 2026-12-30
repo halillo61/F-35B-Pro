@@ -563,7 +563,7 @@ def check_bindings() -> None:
     root = xml("F-35B-Pro-set.xml")
     keys = {k.get("n"): " ".join(s.text or "" for s in k.iter("script")) for k in root.iter("key") if k.get("n")}
     for n, label, fn in (("125", "}", "power_up_electrical"), ("115", "s", "start_engine"), ("123", "{", "_request_shutdown"),
-                         ("102", "f", "toggle_stovl"), ("100", "d", "toggle_land_here"),
+                         ("81", "Shift+Q", "APG81.next_target"), ("102", "f", "toggle_stovl"), ("100", "d", "toggle_land_here"),
                          ("68", "Shift+D", "toggle_vl_sites"), ("6", "Ctrl+F", "toggle_fuel_dump"),
                          ("75", "Shift+K", "COCKPIT_LIGHTS.cycle"), ("121", "y", "PCD_VIEW.toggle"), ("76", "Shift+L", "EODAS.toggle"), ("82", "Shift+R", "EODAS.toggle_ir")):
         check(fn + "()" in keys.get(n, ""), f"F-35B-Pro-set.xml: key {label} must call {fn}()")

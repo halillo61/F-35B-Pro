@@ -402,6 +402,7 @@
 			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
 			<key><name>m</name><desc>Toggle Master Arm</desc></key>
 			<key><name>q</name><desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc></key>
+			<key><name>Q</name><desc>Next Target for the Selected Weapon (Master Arm on)</desc></key>
 			<key><name>e</name><desc>Fire Weapon (Stealth Bay Auto-Open + Launch)</desc></key>
 			<key><name>Ctrl-F</name><desc>Fuel Dump to Hover Weight (stops automatically)</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
@@ -516,6 +517,10 @@
 					<item>
 						<label>Next Weapon (q)</label>
 						<binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
+					</item>
+					<item>
+						<label>Next Target (Shift+Q)</label>
+						<binding><command>nasal</command><script>f35.APG81.next_target();</script></binding>
 					</item>
 					<item>
 						<label>Weapon Bay Doors (Ctrl+O)</label>
@@ -913,6 +918,11 @@
 				<name>q</name>
 				<desc>Cycle Weapon (AIM-120C / GBU-32 / GAU-22 25mm)</desc>
 				<binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
+			</key>
+			<key n="81">
+				<name>Q</name>
+				<desc>Next target for the selected weapon</desc>
+				<binding><command>nasal</command><script>f35.APG81.next_target();</script></binding>
 			</key>
 			<key n="84">
 				<name>T</name>

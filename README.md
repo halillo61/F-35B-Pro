@@ -42,7 +42,7 @@ The cockpit layout follows photographs where they were available. The pages on t
 | `h` / `Shift+H` | HUD on or off / day or night mode |
 | `Shift+L` | Helmet display and EO-DAS |
 | `Shift+C` | Canopy: clear, tinted, night vision |
-| `m` / `q` / `e` | Master arm / next weapon / fire |
+| `m` / `q` / `Shift+Q` / `e` | Master arm / next weapon / next target / fire |
 | `r`, `<`, `>` | Radar mode, map range down, map range up |
 | `y` | Lean towards the panoramic display and back |
 | `Ctrl+B`, `k`, `j` | Speed brake: toggle, extend, retract |

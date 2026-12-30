@@ -1,6 +1,11 @@
 # F-35B-Pro APG-81 AESA Radar (lightweight AI/MP scanner)
 # APG81.contacts is the only track list: PCD, HMDS and SMS must not read /ai/models themselves.
 # A contact is listed when it is inside the nose cone and the selected range; STBY gives no tracks.
+# Master arm off: air contacts only, no target. Master arm on: contacts that suit the selected weapon,
+# and the pilot picks the target with next_target(). Nothing is selected automatically.
+
+var AIR_GROUPS    = ["aircraft", "multiplayer"];
+var GROUND_GROUPS = ["ship", "carrier", "groundvehicle"];
 
 var APG81 = {
     modes: ["TWS", "STT", "ACM", "A/G", "STBY"],
@@ -9,10 +14,44 @@ var APG81 = {
     range_idx: 3,
     AZ_LIMIT_DEG: 60.0,   # antenna limits left/right and up/down of the nose
     EL_LIMIT_DEG: 60.0,
-    contacts: [],         # nearest first: { cs, lat, lon, alt_ft, d_m, d_nm, brg, elev, az, el, spd, hdg }
+    contacts: [],         # nearest first: { key, cs, lat, lon, alt_ft, d_m, d_nm, brg, elev, az, el, spd, hdg }
     _prev_dist_nm: nil,
     _prev_time: nil,
-    _prev_cs: "",
+    _prev_key: "",
+    sel_key: "",          # node path of the selected contact, "" = none
+
+    _groups: func() {
+        if (!(getprop("/controls/armament/master-arm") or 0)) return AIR_GROUPS;
+        var w = getprop("/controls/armament/selected-weapon") or "";
+        if (w == "AIM-120C" or w == "AIM-9X") return AIR_GROUPS;
+        if (w == "GAU-22 25mm") return AIR_GROUPS ~ GROUND_GROUPS;
+        return GROUND_GROUPS;
+    },
+
+    # Next contact outwards from the selected one, then back to the nearest
+    next_target: func() {
+        if (!(getprop("/controls/armament/master-arm") or 0)) {
+            gui.popupTip("MASTER ARM SAFE! Press 'm' first.");
+            return;
+        }
+        me.scan();
+        var n = size(me.contacts);
+        if (!n) {
+            gui.popupTip("NO CONTACT FOR THIS WEAPON");
+            return;
+        }
+        var idx = -1;
+        forindex (var i; me.contacts) if (me.contacts[i].key == me.sel_key) idx = i;
+        var c = me.contacts[math.mod(idx + 1, n)];
+        me.sel_key = c.key;
+        me.scan();
+        gui.popupTip(sprintf("TARGET: %s  %.1f NM", c.cs, c.d_nm));
+    },
+
+    drop_target: func() {
+        me.sel_key = "";
+        me.scan();
+    },
 
     cycle_mode: func() {
         me.mode_idx = math.mod(me.mode_idx + 1, size(me.modes));
@@ -52,8 +91,6 @@ var APG81 = {
     },
 
     _clear_target: func(label) {
-        me.contacts = [];
-        setprop("/instrumentation/f35-radar/contact-count", 0);
         setprop("/instrumentation/f35-radar/target-callsign", label);
         setprop("/instrumentation/f35-radar/target-dist-nm", 0.0);
         setprop("/instrumentation/f35-radar/target-valid", 0);
@@ -64,7 +101,7 @@ var APG81 = {
         setprop("/instrumentation/f35-radar/target-heading-deg", 0.0);
         setprop("/instrumentation/f35-radar/target-closure-kt", 0.0);
         me._prev_dist_nm = nil;
-        me._prev_cs = "";
+        me._prev_key = "";
     },
 
     scan: func() {
@@ -74,6 +111,8 @@ var APG81 = {
         setprop("/instrumentation/f35-radar/range-nm", rng);
 
         if (m == "STBY") {
+            me.contacts = [];
+            setprop("/instrumentation/f35-radar/contact-count", 0);
             me._clear_target("STBY");
             return;
         }
@@ -82,7 +121,7 @@ var APG81 = {
         var my_alt_m = (getprop("/position/altitude-ft") or 0.0) * 0.3048;
         var list = [];
 
-        foreach (var group; ["aircraft", "multiplayer"]) {
+        foreach (var group; me._groups()) {
             var nodes = props.globals.getNode("/ai/models", 1).getChildren(group);
             foreach (var n; nodes) {
                 var valid_n = n.getNode("valid");
@@ -99,6 +138,7 @@ var APG81 = {
                 var d_m = my_pos.distance_to(c);
                 var d_nm = d_m / 1852.0;
                 if (d_nm <= 0.05 or d_nm > rng) continue;
+                if ((group == "carrier" or group == "ship") and d_nm < 0.3) continue;   # the ship we are on
                 var brg = my_pos.course_to(c);
                 var elev = math.atan2((alt_ft * 0.3048) - my_alt_m, math.max(d_m, 1.0)) * R2D;
                 var body = me._to_body(brg, elev);
@@ -107,6 +147,7 @@ var APG81 = {
                 var spd_n = n.getNode("velocities/true-airspeed-kt");
                 var hdg_n = n.getNode("orientation/true-heading-deg");
                 append(list, {
+                    key: n.getPath(),
                     cs: (cs_n != nil and cs_n.getValue() != nil and cs_n.getValue() != "") ? cs_n.getValue() : "CONTACT",
                     lat: lv,
                     lon: lov,
@@ -123,7 +164,9 @@ var APG81 = {
             }
         }
         me.contacts = sort(list, func(a, b) { return a.d_nm < b.d_nm ? -1 : (a.d_nm > b.d_nm ? 1 : 0); });
-        var best = size(me.contacts) ? me.contacts[0] : nil;
+        setprop("/instrumentation/f35-radar/contact-count", size(me.contacts));
+        var best = nil;
+        if (me.sel_key != "") foreach (var c; me.contacts) if (c.key == me.sel_key) best = c;
 
         if (best == nil) {
             me._clear_target("NONE");
@@ -132,7 +175,7 @@ var APG81 = {
 
         var now = getprop("/sim/time/elapsed-sec") or 0.0;
         var vc = 0.0;
-        if (me._prev_dist_nm != nil and me._prev_time != nil and me._prev_cs == best.cs) {
+        if (me._prev_dist_nm != nil and me._prev_time != nil and me._prev_key == best.key) {
             var dt = now - me._prev_time;
             if (dt > 0.05) {
                 vc = ((me._prev_dist_nm - best.d_nm) / dt) * 3600.0;
@@ -141,9 +184,8 @@ var APG81 = {
         }
         me._prev_dist_nm = best.d_nm;
         me._prev_time = now;
-        me._prev_cs = best.cs;
+        me._prev_key = best.key;
 
-        setprop("/instrumentation/f35-radar/contact-count", size(me.contacts));
         setprop("/instrumentation/f35-radar/target-callsign", best.cs);
         setprop("/instrumentation/f35-radar/target-dist-nm", best.d_nm);
         setprop("/instrumentation/f35-radar/target-lat-deg", best.lat);
@@ -161,4 +203,6 @@ var APG81 = {
 var _apg81_timer = maketimer(0.15, func() { APG81.scan(); });
 setlistener("/sim/signals/fdm-initialized", func() {
     _apg81_timer.start();
+    setlistener("/controls/armament/master-arm", func() { APG81.drop_target(); }, 0, 0);
+    setlistener("/controls/armament/selected-weapon", func() { APG81.scan(); }, 0, 0);
 });

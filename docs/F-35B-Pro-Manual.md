@@ -43,6 +43,7 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 | `<` / `>` | Map and radar range down / up (5 to 160 NM) |
 | `m` | Master arm |
 | `q` | Next weapon |
+| `Shift+Q` | Next target (needs master arm). With an air-to-air missile only aircraft are listed, with air-to-ground weapons only ships and vehicles, with the gun both. Master arm off clears the target |
 | `e` | Fire (needs master arm) |
 | `Ctrl+O` | Weapon bay doors |
 
