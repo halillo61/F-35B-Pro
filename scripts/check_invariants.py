@@ -7,6 +7,7 @@ Exit code 0 = all passed, 1 = at least one failure.
 """
 from __future__ import annotations
 
+import math
 import re
 import subprocess
 import sys
@@ -237,7 +238,7 @@ AC_NAMES = {
         + [f"btn_{i}" for i in range(8)] + [f"ufcp_knob_{i}" for i in range(5)],
     "Models/Gear.ac": [
         "wheel.F", "wheel.L", "wheel.R", "wheel.F.tread", "wheel.L.tread", "wheel.R.tread"]
-        + [f"gear{i}.{s}" for i in (1, 2, 3) for s in "FLR"] + ["gear4.L", "gear4.R"],
+        + [f"gear{i}.{s}" for i in (1, 3, 4, 5, 7) for s in "FLR"] + [f"gear{i}.{s}" for i in (2, 6) for s in ("F1", "F2", "L", "R")],
 }
 
 
@@ -367,6 +368,96 @@ def check_rudder_and_rows() -> None:
     gear = (ROOT / "Models/Gear.xml").read_text()
     check("fdm/jsbsim/fcs/nose-wheel-deg" in gear and 'name="fcs/nose-wheel-deg"' in fdm, "Gear.xml: the nose wheel follows the steering angle")
     check(len(rows) == 4 and all(int(y) + 18 <= lim for y, lim in zip(sorted(map(int, rows)), (780, 780, 860, 860))), "hmds.nas: bottom rows must stay above the hood")
+
+
+def _ac_mesh(rel: str, names: set) -> dict:
+    """{object: (vertices in model axes, triangles)} of an AC3D file."""
+    lines, out, i, name, loc = read(rel).split("\n"), {}, 0, "", (0.0, 0.0, 0.0)
+    while i < len(lines):
+        w = lines[i].split()
+        if w[:1] == ["OBJECT"]:
+            name, loc = "", (0.0, 0.0, 0.0)
+        elif w[:1] == ["name"]:
+            name = lines[i][6:-1]
+        elif w[:1] == ["loc"]:
+            loc = tuple(map(float, w[1:4]))
+        elif w[:1] == ["numvert"]:
+            n = int(w[1])
+            if name in names:
+                v = [tuple(map(float, q.split()[:3])) for q in lines[i + 1:i + 1 + n]]
+                out[name] = ([(a + loc[0], -c - loc[2], b + loc[1]) for a, b, c in v], [])
+            i += n
+        elif w[:1] == ["refs"]:
+            n = int(w[1])
+            if name in names:
+                f = [int(q.split()[0]) for q in lines[i + 1:i + 1 + n]]
+                out[name][1].extend((f[0], f[k], f[k + 1]) for k in range(1, n - 1))
+            i += n
+        i += 1
+    return out
+
+
+def check_gear_stowed() -> None:
+    """Plays the animations of Gear.xml on Gear.ac: with the legs up, every part lies inside the shut doors."""
+    root = xml("Models/Gear.xml")
+    val = lambda e, k: float(e.findtext(k))
+    moves = []
+    for a in root.findall("animation"):
+        kind, prop = a.findtext("type"), a.findtext("property") or ""
+        if kind not in ("rotate", "translate") or not prop.endswith("position-norm"):
+            continue
+        t = [(val(e, "ind"), val(e, "dep")) for e in a.findall("interpolation/entry")]
+        ax = [val(a.find("axis"), k) for k in "xyz"]
+        n = math.sqrt(sum(q * q for q in ax))
+        c = a.find("center")
+        moves.append((kind, {o.text for o in a.findall("object-name")}, t, [q / n for q in ax],
+                      [val(c, k + "-m") for k in "xyz"] if c is not None else None))
+
+    def place(p, obj, x):
+        for kind, objs, t, u, c in reversed(moves):       # the last animation of the file is the innermost
+            if obj not in objs:
+                continue
+            y = t[0][1] if x <= t[0][0] else t[-1][1]
+            for (x0, y0), (x1, y1) in zip(t, t[1:]):
+                if x0 <= x <= x1:
+                    y = y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+            if kind == "translate":
+                p = [a + b * y for a, b in zip(p, u)]
+            else:
+                s, k = math.sin(math.radians(y)), 1 - math.cos(math.radians(y))
+                d = [a - b for a, b in zip(p, c)]
+                dot = sum(a * b for a, b in zip(d, u))
+                cr = (u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0])
+                p = [c[i] + d[i] * (1 - k) + cr[i] * s + u[i] * dot * k for i in range(3)]
+        return p
+
+    skin = _ac_mesh("Models/F-35B.ac", {"doorFL", "doorFR", "doorB1L", "doorB1R", "doorB2L", "doorB2R"})
+    tris = {"F": [], "L": [], "R": []}
+    for n, (v, f) in skin.items():
+        tris["F" if n.startswith("doorF") else n[-1]] += [tuple(v[k] for k in q) for q in f]
+    names = {o.text for a in root.findall("animation") for o in a.findall("object-name")}
+    mesh = _ac_mesh("Models/Gear.ac", names)
+    deepest, moved = 9.0, set()
+    for n, (v, _) in mesh.items():
+        side = n.replace(".tread", "").split(".")[1][0]
+        base = n.replace(".tread", "")
+        for q in v[::11]:
+            x, y, z = place(q, base, 0.28)
+            if abs(x - q[0]) + abs(z - q[2]) > 0.02:
+                moved.add(base)
+            for a, b, c in tris[side]:
+                if min(a[0], b[0], c[0]) > x or max(a[0], b[0], c[0]) < x or min(a[1], b[1], c[1]) > y or max(a[1], b[1], c[1]) < y:
+                    continue
+                det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+                if abs(det) < 1e-9:
+                    continue
+                r = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / det
+                s = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / det
+                if r >= 0 and s >= 0 and r + s <= 1:
+                    deepest = min(deepest, z - r * a[2] - s * b[2] - (1 - r - s) * c[2])
+    still = sorted({n for n in names if not n.endswith(".tread")} - moved)
+    check(not still, f"Gear.xml: {still} do not move with the leg")
+    check(deepest > 0.0, f"Gear.xml: the folded gear reaches {-deepest * 100:.1f} cm through the shut doors")
 
 
 def check_contour_map() -> None:
@@ -764,7 +855,7 @@ def check_labels_and_vapour() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:
