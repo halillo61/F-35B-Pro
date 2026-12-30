@@ -7,13 +7,13 @@
     <lighting>true</lighting>
     <condition>
       <and>
-        <property>/engines/engine/running</property>
+        <property>engines/engine/running</property>
         <greater-than>
-          <property>/fdm/jsbsim/fcs/stovl-blend</property>
+          <property>fdm/jsbsim/fcs/stovl-blend</property>
           <value>0.35</value>
         </greater-than>
         <less-than>
-          <property>/position/altitude-agl-ft</property>
+          <property>position/altitude-agl-ft</property>
           <value>45.0</value>
         </less-than>
       </and>

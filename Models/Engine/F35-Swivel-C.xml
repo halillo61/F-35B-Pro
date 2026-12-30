@@ -34,7 +34,7 @@
     <object-name>ReheatLC</object-name>
     <condition>
       <greater-than>
-        <property>/f35/engine/reheat-glow</property>
+        <property>f35/engine/reheat-glow</property>
         <value>0.05</value>
       </greater-than>
     </condition>
@@ -42,7 +42,7 @@
       <red>0.60</red>
       <green>0.27</green>
       <blue>0.07</blue>
-      <factor-prop>/f35/engine/reheat-glow</factor-prop>
+      <factor-prop>f35/engine/reheat-glow</factor-prop>
     </emission>
   </animation>
 </PropertyList>

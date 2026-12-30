@@ -9,7 +9,7 @@
     <lighting type="bool">false</lighting>
     <condition>
       <greater-than>
-        <property>/f35/crash/explosion-burst</property>
+        <property>f35/crash/explosion-burst</property>
         <value>0.5</value>
       </greater-than>
     </condition>
@@ -58,7 +58,7 @@
     <lighting type="bool">false</lighting>
     <condition>
       <greater-than>
-        <property>/f35/crash/explosion-burst</property>
+        <property>f35/crash/explosion-burst</property>
         <value>0.5</value>
       </greater-than>
     </condition>

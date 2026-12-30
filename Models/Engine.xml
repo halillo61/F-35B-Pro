@@ -13,7 +13,7 @@
   <animation>
     <type>rotate</type>
     <object-name>SwivelA</object-name>
-    <property>/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad</property>
+    <property>fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad</property>
     <interpolation>
       <entry><ind>0.0000</ind><dep>90.00</dep></entry>
       <entry><ind>0.0524</ind><dep>88.30</dep></entry>
@@ -49,7 +49,7 @@
   <animation>
     <type>rotate</type>
     <object-name>SwivelA</object-name>
-    <property>/surface-positions/nozzle-yaw</property>
+    <property>surface-positions/nozzle-yaw</property>
     <factor>-13</factor>
     <center><x-m>4.230</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
     <axis><x>1</x><y>0</y><z>0</z></axis>
@@ -59,7 +59,7 @@
   <animation>
     <type>spin</type>
     <object-name>exhaustFan</object-name>
-    <property>/engines/engine[0]/n1</property>
+    <property>engines/engine[0]/n1</property>
     <factor>1001</factor>
     <center><x-m>3.45</x-m><y-m>0</y-m><z-m>0.219475</z-m></center>
     <axis><x>1</x><y>0</y><z>0</z></axis>
@@ -85,7 +85,7 @@
     <object-name>exhaustFan</object-name>
     <condition>
       <greater-than>
-        <property>/f35/engine/reheat-glow</property>
+        <property>f35/engine/reheat-glow</property>
         <value>0.05</value>
       </greater-than>
     </condition>
@@ -93,7 +93,7 @@
       <red>0.35</red>
       <green>0.14</green>
       <blue>0.03</blue>
-      <factor-prop>/f35/engine/reheat-glow</factor-prop>
+      <factor-prop>f35/engine/reheat-glow</factor-prop>
     </emission>
   </animation>
 
@@ -112,7 +112,7 @@
     <object-name>exhaustGrid</object-name>
     <condition>
       <greater-than>
-        <property>/f35/engine/reheat-glow</property>
+        <property>f35/engine/reheat-glow</property>
         <value>0.05</value>
       </greater-than>
     </condition>
@@ -120,7 +120,7 @@
       <red>1.0</red>
       <green>0.50</green>
       <blue>0.12</blue>
-      <factor-prop>/f35/engine/reheat-glow</factor-prop>
+      <factor-prop>f35/engine/reheat-glow</factor-prop>
     </emission>
   </animation>
 
@@ -130,7 +130,7 @@
     <object-name>ReheatL</object-name>
     <condition>
       <greater-than>
-        <property>/f35/engine/reheat-glow</property>
+        <property>f35/engine/reheat-glow</property>
         <value>0.05</value>
       </greater-than>
     </condition>
@@ -138,7 +138,7 @@
       <red>0.60</red>
       <green>0.27</green>
       <blue>0.07</blue>
-      <factor-prop>/f35/engine/reheat-glow</factor-prop>
+      <factor-prop>f35/engine/reheat-glow</factor-prop>
     </emission>
   </animation>
 </PropertyList>

@@ -482,54 +482,6 @@
 
 <!-- switches -->
 		<click>
-			<name>hook click down</name>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
-			<condition>
-				   <property>/controls/gear/tailhook</property>
-			</condition>
-			<volume>
-				<factor>1.0</factor>
-				<max>1.0</max>
-			</volume>
-		</click>
-		<click>
-			<name>hook click up</name>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
-			<condition>
-				<not>
-				      <property>/controls/gear/tailhook</property>
-				</not>
-			</condition>
-			<volume>
-				<factor>1.0</factor>
-				<max>1.0</max>
-			</volume>
-		</click>
-		<click>
-			<name>tailwheel-lock click down</name>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
-			<condition>
-				<property>/controls/gear/tailwheel-lock</property>
-			</condition>
-			<volume>
-				<factor>1.0</factor>
-				<max>1.0</max>
-			</volume>
-		</click>
-		<click>
-			<name>tailwheel-lock click up</name>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
-			<condition>
-				<not>
-				   <property>controls/gear/tailwheel-lock</property>
-				</not>
-			</condition>
-			<volume>
-				<factor>1.0</factor>
-				<max>1.0</max>
-			</volume>
-		</click>
-		<click>
 			<name>canopy click up</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>

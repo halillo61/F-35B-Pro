@@ -20,7 +20,7 @@
     <nopreview/>
     <condition>
       <greater-than>
-        <property>/f35/engine/ab-active</property>
+        <property>f35/engine/ab-active</property>
         <value>0.5</value>
       </greater-than>
     </condition>

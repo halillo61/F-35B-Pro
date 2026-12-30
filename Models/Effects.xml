@@ -107,55 +107,6 @@
 		</offsets>
 	</model>
 	
-	<!-- Aircraft wash modeled in the lines below -->
- 
-	<model>
-		<name>aircraft_wash_l</name>
-		<path>Aircraft/F-35B-Pro/Models/Effects/Wash/aircraft_wash.xml</path>
-		<condition>
-			<equals>
-				<property>controls/state/low_level</property>
-				<value>1</value>
-			</equals>
-		</condition>
-		<offsets>
-			<x-m>25.000</x-m>
-			<y-m>0</y-m>
-			<z-m>0.0</z-m>
-			<pitch-deg>0</pitch-deg>
-		</offsets>
-	</model>
- 
-	<animation>
-		<type>translate</type>
-		<object-name>aircraft_wash_l</object-name>
-	 
-		<property>position/altitude-agl-ft</property>
-		<condition>
-			<equals>
-				<property>controls/state/low_level</property>
-				<value>1</value>
-			</equals>
-		</condition>
-		<interpolation>
-			<entry>
-				<ind>0.0</ind>
-				<dep>0.0</dep>
-			</entry>
-			<entry>
-				<ind>300.0</ind>
-				<dep>-90</dep>
-			</entry>
-		</interpolation>
-	 
-		<axis>
-			<x>-1</x>
-			<y>0</y>
-			<z>1.0</z>
-		</axis>
-	 
-	</animation>
- 
 	<!-- Condensation over the wing and LEX vortices: three curved shells fixed to the airframe -->
 	<model>
 		<name>f35-wing-vapor-glsl</name>

@@ -27,12 +27,3 @@ var baydoors_switch = func(v) {
 
 	}
 }
-
-# fixes cockpit when use of ac_state.nas #####
-var cockpit_state = func {
-	var switch = getprop("sim/model/F-35B/controls/baydoors/baydoors-switch");
-	if ( switch == 1 ) {
-		setprop("baydoors/position-norm", 0);
-	}
-}
-

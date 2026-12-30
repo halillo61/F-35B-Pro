@@ -21,7 +21,7 @@
     <nopreview/>
     <condition>
       <greater-than>
-        <property>/f35/engine/ab-active</property>
+        <property>f35/engine/ab-active</property>
         <value>0.5</value>
       </greater-than>
     </condition>
@@ -32,7 +32,7 @@
     <type>scale</type>
     <object-name>Bounding_box</object-name>
     <nopreview/>
-    <property>/f35/engine/ab-scale</property>
+    <property>f35/engine/ab-scale</property>
     <x-min>0.55</x-min>
     <x-max>1.85</x-max>
     <x-factor>1.0</x-factor>

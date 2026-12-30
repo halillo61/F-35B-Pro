@@ -29,7 +29,7 @@
 					<property>gear/gear[0]/position-norm</property>
 					<value>0.01</value>
 				</greater-than>
-				<not><property>/f35/damage/gear-collapsed</property></not>
+				<not><property>f35/damage/gear-collapsed</property></not>
 			</and>
 		</condition>
 	</animation>
@@ -47,7 +47,7 @@
 					<property>gear/gear[1]/position-norm</property>
 					<value>0.01</value>
 				</greater-than>
-				<not><property>/f35/damage/gear-collapsed</property></not>
+				<not><property>f35/damage/gear-collapsed</property></not>
 			</and>
 		</condition>
 	</animation>
@@ -65,7 +65,7 @@
 					<property>gear/gear[2]/position-norm</property>
 					<value>0.01</value>
 				</greater-than>
-				<not><property>/f35/damage/gear-collapsed</property></not>
+				<not><property>f35/damage/gear-collapsed</property></not>
 			</and>
 		</condition>
 	</animation>

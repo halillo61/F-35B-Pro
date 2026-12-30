@@ -382,14 +382,6 @@
     <property value="1">systems/eha/b-on</property>
     <property value="1">systems/hydraulics/ok</property>
     <property value="1">fcs/gear-kinematic-norm</property>
-    <property value="2">fcs/fly-by-wire/K_A</property>
-    <property value="1">fcs/fly-by-wire/ada189675</property>
-    <property value="0">fcs/fly-by-wire/prototype</property>
-    <property value="0">fcs/fly-by-wire/digital-backup</property>
-    <property value="1">fcs/fly-by-wire/enable-ari</property>
-    <property value="0">fcs/fly-by-wire/enable-cat-III</property>
-    <property value="0">fcs/fly-by-wire/enable-standby-gains</property>
-    <property value="1">fcs/fly-by-wire/integrator-selftest-value</property>
     <property value="0">fcs/gcas/stick-pitch</property>
     <property value="0">fcs/gcas/stick-roll</property>
     <property value="0">fcs/ap/pitch-g</property>
@@ -397,24 +389,11 @@
     <property value="0">fcs/stovl-tail-w</property>
     <property value="0">fcs/stovl-tail-deg</property>
     <property value="0">fcs/fbw-override</property>
-    <property value="0">fcs/fly-by-wire/aar-door</property>
-    <property value="0">/canopy/not-serviceable</property>
     <property value="0">/canopy/position-norm</property>
     <property value="0">/baydoors/position-norm</property>
-    <property value="0">/controls/flight/alt-flaps</property>
     <property value="0">/controls/flight/elevator-trim</property>
     <property value="1">/controls/gear/nose-wheel-steering</property>
     <property value="80">/engines/engine/n2</property>
-    <property value="0">autoflight/pitch/g-demand-switched</property>
-    <property value="0">autoflight/roll/roll-rate-demand</property>
-    <property value="0">fcs/fly-by-wire/control-c-selector</property>
-    <property value="1">fcs/fly-by-wire/enable-control-c</property>
-    <property value="1">/f35/fcs/le-flaps-switch</property>
-    <property value="0">/f35/engine/cutoff-release-lever</property>
-    <property value="0">fcs/canopy-engage</property>
-    <property value="0">fcs/throttle1</property>
-    <property value="0">fcs/throttle2</property>
-    <property value="0">fcs/throttle3</property>
     <property value="0">inertia/pointmass-dragarea-sqft[1]</property>
     <property value="0">inertia/pointmass-dragarea-sqft[2]</property>
     <property value="0">inertia/pointmass-dragarea-sqft[3]</property>
@@ -424,10 +403,6 @@
     <property value="0">inertia/pointmass-dragarea-sqft[7]</property>
     <property value="0">inertia/pointmass-dragarea-sqft[8]</property>
     <property value="0">inertia/pointmass-dragarea-sqft[9]</property>
-    <property value="0">inertia/pointmass-dragarea-sqft[10]</property>
-    <property value="0">inertia/pointmass-dragarea-sqft[11]</property>
-    <property value="0">inertia/pointmass-dragarea-sqft[12]</property>
-    <property value="0">inertia/pointmass-dragarea-sqft[13]</property>
 
     <channel execrate="1" name="FLCS alpha scaling">
         <pure_gain name="fcs/fly-by-wire/alpha-flcs">
@@ -457,7 +432,6 @@
             <default value="0"/>
             <test logic="OR" value="1">
                 gear/gear-cmd-norm == 1
-                /controls/flight/alt-flaps gt 0
             </test>
         </switch>
 
@@ -467,61 +441,8 @@
             </description>
             <default value="0"/>
             <test logic="AND" value="1">
-                fcs/fly-by-wire/ada189675 == 1
                 fcs/fly-by-wire/Note-5 == 1
                 fcs/fly-by-wire/q_c lt 600
-            </test>
-            <test logic="AND" value="1">
-                fcs/fly-by-wire/ada189675 == 1
-                fcs/fly-by-wire/aar-door == 1
-                fcs/fly-by-wire/q_c lt 600
-            </test>
-            <test logic="AND" value="1">
-                fcs/fly-by-wire/ada189675 == 0
-                /controls/flight/alt-flaps gt 0
-            </test>
-            <test logic="AND" value="1">
-                fcs/fly-by-wire/ada189675 == 0
-                gear/gear-cmd-norm == 1
-            </test>
-            <test logic="AND" value="1">
-                fcs/fly-by-wire/ada189675 == 0
-                fcs/fly-by-wire/aar-door == 1
-                fcs/fly-by-wire/q_c lt 646
-            </test>
-        </switch>
-
-        <switch name="fcs/fly-by-wire/condition-b">
-            <description>
-                Since this was removed on later blocks,
-                not sure when, it is used just for
-                prototype for now.
-            </description>
-            <default value="0"/>
-            <test logic="AND" value="1">
-                fcs/fly-by-wire/MLG-GND == 1
-                gear/unit[0]/WOW == 1
-                fcs/speedbrake-pos-deg == 60
-                fcs/throttle-cmd-deg lt 17
-                fcs/throttle-cmd-deg ge 16
-                fcs/fly-by-wire/prototype == 1
-            </test>
-        </switch>
-
-        <switch name="fcs/fly-by-wire/condition-aar">
-            <description>
-                LJQC: According to 189675, condition on q_c is 600.
-            </description>
-            <default value="0"/>
-            <test logic="AND" value="1">
-                fcs/fly-by-wire/ada189675 == 1
-                fcs/fly-by-wire/aar-door == 1
-                fcs/fly-by-wire/q_c lt 600
-            </test>
-            <test logic="AND" value="1">
-                fcs/fly-by-wire/ada189675 == 0
-                fcs/fly-by-wire/aar-door == 1
-                fcs/fly-by-wire/q_c lt 646
             </test>
         </switch>
 
@@ -549,26 +470,12 @@
             </function>
         </fcs_function>
 
-        <switch name="fcs/fly-by-wire/q_c_standby">
-            <description>
-                pound per square feet
-            </description>
-            <default value="1400"/>
-            <test logic="AND" value="200">
-                fcs/fly-by-wire/condition-a == 1
-            </test>
-        </switch>
-
         <fcs_function name="fcs/fly-by-wire/q_c">
             <description>
                 Dynamic pressure. Pound per square feet
             </description>
             <function>
-                <ifthen>
-                    <p>fcs/fly-by-wire/enable-standby-gains</p>
-                    <p>fcs/fly-by-wire/q_c_standby</p>
-                    <p>aero/qbar-psf</p>
-                </ifthen>
+                <p>aero/qbar-psf</p>
             </function>
         </fcs_function>
 
@@ -589,11 +496,7 @@
                 Static pressure. Pound per square feet
             </description>
             <function>
-                <ifthen>
-                    <p>fcs/fly-by-wire/enable-standby-gains</p>
-                    <v>2116</v>
-                    <p>atmosphere/P-psf</p>
-                </ifthen>
+                <p>atmosphere/P-psf</p>
             </function>
         </fcs_function>
 
@@ -650,20 +553,6 @@
             </function>
         </fcs_function>
 		
-		<fcs_function name="fcs/fly-by-wire/pitch/N3">
-            <description>LJQC: 189675 pitch loop gain N3 schedule.</description>
-            <function>
-                <table>
-                    <independentVar lookup="row">fcs/fly-by-wire/q_c</independentVar>
-                    <tableData>
-                        0.0 1
-                        250 1
-                        850 0.555
-                        2970 0.086
-                    </tableData>
-                </table>
-            </function>
-        </fcs_function>
 		
 		<fcs_function name="fcs/fly-by-wire/pitch/N4">
             <description>LJQC: 189675 low alpha pitch rate gain N4 schedule.</description>
@@ -688,42 +577,6 @@
                 <max>0.7</max>
             </clipto>
         </summer>
-
-        <fcs_function name="fcs/fly-by-wire/pitch/F3-loop-alt">
-            <description>
-                TP-1538: pitch loop gain schedule.
-
-                Not used
-            </description>
-            <function>
-                <table>
-                    <independentVar lookup="row">fcs/fly-by-wire/q_c_Nsqm</independentVar>
-                    <tableData>
-                        0.0   1.0
-                        13000 1.0
-                        43000 0.4
-                    </tableData>
-                </table>
-            </function>
-        </fcs_function>
-
-        <fcs_function name="fcs/fly-by-wire/pitch/F3-rate-alt">
-            <description>
-                TP-1538: Pitch rate gain schedule.
-
-                Not used
-            </description>
-            <function>
-                <table>
-                    <independentVar lookup="row">fcs/fly-by-wire/q_c_Nsqm</independentVar>
-                    <tableData>
-                        0.0   1.0
-                        5500  1.0
-                        15500 0.3
-                    </tableData>
-                </table>
-            </function>
-        </fcs_function>
 
         <fcs_function name="fcs/fly-by-wire/ari/F7">
             <description>Turn coordination
@@ -911,7 +764,6 @@
                 fcs/fly-by-wire/MLG-GND == 1
                 gear/unit[1]/wheel-speed-fps gt 100
                 gear/unit[2]/wheel-speed-fps gt 100
-                fcs/fly-by-wire/digital-backup == 0
             </test>
             <output>/controls/flight/elevator-trim</output>
         </switch>
@@ -921,25 +773,14 @@
                 LJQC: Stick cmd gradient according to 189675. Stand true for both Analog and Digital FLCS.
             </description>
             <function>
-                <ifthen>
-                    <p>fcs/fly-by-wire/ada189675</p>
-                    <table>
-                        <independentVar lookup="row">fcs/gcas/stick-pitch</independentVar>
-                        <tableData>
-                           -1   32
-                            0    0
-                            1  -32
-                        </tableData>
-                    </table>
-                    <table>
-                        <independentVar lookup="row">fcs/gcas/stick-pitch</independentVar>
-                        <tableData>
-                           -1   40
-                            0    0
-                            1  -17.65
-                        </tableData>
-                    </table>
-                </ifthen>
+                <table>
+                    <independentVar lookup="row">fcs/gcas/stick-pitch</independentVar>
+                    <tableData>
+                       -1   32
+                        0    0
+                        1  -32
+                    </tableData>
+                </table>
             </function>
         </fcs_function>
 
@@ -948,33 +789,19 @@
                 <description>
                     LJQC: Stick cmd gradient according to 189675. Stand true for both Analog and Digital FLCS.
                 </description>
-                <ifthen>
-                    <p>fcs/fly-by-wire/ada189675</p>
-                    <table>
-                        <independentVar lookup="row">fcs/fly-by-wire/pitch/stick-force-lbf</independentVar>
-                        <tableData>
-                            -32.0   -10.86
-                            -16.0    -4.60
-                             -6.0    -1.10
-                             -1.0     0.0
-                              1.0     0.0
-                              6.0     1.10
-                             16.0     4.60
-                             32.0    10.86
-                        </tableData>
-                    </table>
-                    <table>
-                        <independentVar lookup="row">fcs/fly-by-wire/pitch/stick-force-lbf</independentVar>
-                        <tableData>
-                           -17.65  -4.0
-                            -7.25  -0.44
-                            -1.75   0.0
-                             1.75   0.0
-                             7.25   0.44
-                            40.00  10.86
-                        </tableData>
-                    </table>
-                </ifthen>
+                <table>
+                    <independentVar lookup="row">fcs/fly-by-wire/pitch/stick-force-lbf</independentVar>
+                    <tableData>
+                        -32.0   -10.86
+                        -16.0    -4.60
+                         -6.0    -1.10
+                         -1.0     0.0
+                          1.0     0.0
+                          6.0     1.10
+                         16.0     4.60
+                         32.0    10.86
+                    </tableData>
+                </table>
             </function>
         </fcs_function>
 
@@ -1009,22 +836,11 @@
             </test>
         </switch>
 
-        <switch name="fcs/fly-by-wire/pitch/g-limit-clip">
-            <description>
-                F-35B 7.0 G limit. The loop settles about 0.4 G below command + 1 G,
-                so 6.35 gives 6.8-7.0 G at full aft stick.
-            </description>
-            <default value="6.35"/>
-            <test logic="OR" value="6.35">
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
         <summer name="fcs/fly-by-wire/pitch/g-limit">
             <input>fcs/fly-by-wire/pitch/command-sum</input>
             <clipto>
                 <min>fcs/fly-by-wire/pitch/negative-g-limit-final</min>
-                <max>fcs/fly-by-wire/pitch/g-limit-clip</max>
+                <max>6.35</max>
             </clipto>
         </summer>
 
@@ -1050,42 +866,11 @@
             <c1> 10.5 </c1>
         </lag_filter>
 
-        <switch name="fcs/fly-by-wire/pitch/alpha-indicated">
-            <description>
-                Flight manual (CREDITS.md) page 1-137
-                When NLG WOW occurs, all AOA indications are based on
-                zero degrees.
-                Flight manual (CREDITS.md) page 1-120
-                DBU - AOA indications do not set to zero and random AOA
-                indications are possible in gusty wind conditions
-                with NLG WOW.
-            </description>
-            <default value="fcs/fly-by-wire/alpha-flcs"/>
-            <test logic="AND" value="0">
-                gear/unit[0]/WOW eq 1
-                fcs/fly-by-wire/digital-backup == 0
-            </test>
-        </switch>
-
-        <switch name="fcs/fly-by-wire/pitch/alpha-indicated-clamp-clip-min">
-            <default value="-5.0"/>
-            <test logic="OR" value="-5.5">
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
-        <switch name="fcs/fly-by-wire/pitch/alpha-indicated-clamp-clip-max">
-            <default value="30"/>
-            <test logic="OR" value="32.5">
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
         <summer name="fcs/fly-by-wire/pitch/alpha-indicated-clamp">
             <input>fcs/fly-by-wire/alpha-flcs</input><!-- should really be indicated -->
             <clipto>
-                <min>fcs/fly-by-wire/pitch/alpha-indicated-clamp-clip-min</min>
-                <max>fcs/fly-by-wire/pitch/alpha-indicated-clamp-clip-max</max>
+                <min>-5.5</min>
+                <max>32.5</max>
             </clipto>
         </summer>
 
@@ -1122,13 +907,6 @@
             <c1> 0.67 </c1>
         </lag_filter>
 
-        <switch name="fcs/fly-by-wire/pitch/catiii-roll-rate-af-limit">
-            <default value="5.4"/>
-            <test logic="OR" value="2.7">
-                fcs/fly-by-wire/pitch/enable-cat-III == 1
-            </test>
-        </switch>
-
         <fcs_function name="fcs/fly-by-wire/pitch/control-c/roll-rate-schedule">
             <description>
                 LJQC: Under CAT III it is limited to an output of 2.7, ref 189675.
@@ -1151,20 +929,9 @@
             <input>fcs/fly-by-wire/pitch/control-c/roll-rate-schedule</input>
             <clipto>
                 <min>0</min>
-                <max>fcs/fly-by-wire/pitch/catiii-roll-rate-af-limit</max>
+                <max>5.4</max>
             </clipto>
         </summer>
-
-        <switch name="fcs/fly-by-wire/control-c-actual">
-            <description>
-                Flight manual (CREDITS.md) page 120
-                DBU - There is no roll rate input to the AOA limiter.
-            </description>
-            <default value="fcs/fly-by-wire/enable-control-c"/>
-            <test value="0">
-                fcs/fly-by-wire/digital-backup == 1
-            </test>
-        </switch>
 
         <pure_gain name="fcs/fly-by-wire/pitch/control-c/da_p">
             <description>
@@ -1177,7 +944,7 @@
                       its not used in yaw, ari or roll.
             </description>
             <input> fcs/fly-by-wire/pitch/control-c/roll-rate-schedule-limited </input>
-            <gain> fcs/fly-by-wire/control-c-actual </gain>
+            <gain>1</gain>
         </pure_gain>
 
         <lag_filter name="fcs/fly-by-wire/pitch/a_f">
@@ -1211,28 +978,9 @@
             </test>
         </switch>
 
-        <switch name="fcs/fly-by-wire/pitch/enable-cat-III">
-            <description>
-                Flight manual (CREDITS.md) page 120
-                DBU - Stick commands are essentially CAT III limited.
-            </description>
-            <default value="fcs/fly-by-wire/enable-cat-III"/>
-            <test value="1">
-                fcs/fly-by-wire/digital-backup == 1
-            </test>
-        </switch>
-
         <fcs_function name="fcs/fly-by-wire/pitch/alpha-reduction">
             <function>
-                <table>
-                    <independentVar lookup="row">fcs/fly-by-wire/pitch/enable-cat-III</independentVar>
-                    <independentVar lookup="column">inertia/weight-lbs</independentVar>
-                    <tableData>
-                                25000 30000 35000
-                          0     -20.4 -20.4 -20.4
-                          1     -11.6 -12.4 -13.4
-                    </tableData>
-                </table>
+                <v>-20.4</v>
             </function>
         </fcs_function>
 
@@ -1259,7 +1007,6 @@
         <summer name="fcs/fly-by-wire/pitch/command-neutralized-by-high-alpha">
             <input> -fcs/fly-by-wire/pitch/command-final </input>
             <input> fcs/fly-by-wire/pitch/high-alpha-cmd-neutralizer </input>
-            <input> -autoflight/pitch/g-demand-switched </input><!-- autopilot input -->
         </summer>
 
         <pure_gain name="velocities/q-deg_sec">
@@ -1267,25 +1014,10 @@
             <gain> 57.2957795 </gain>
         </pure_gain>
 
-        <lag_filter name="fcs/fly-by-wire/pitch/q-lagged">
-            <description>
-                Niko: JSBSim cannot really handle lag filters that is so close to 60 when fdm running at 120Hz.
-                        Therefore this component is bypassed in fcs/fly-by-wire/pitch/q-lagged-gained
-            </description>
-            <input> velocities/q-deg_sec </input>
-            <c1> 50 </c1>
-        </lag_filter>
-
         <washout_filter name="fcs/fly-by-wire/pitch/q-washout">
           <input> velocities/q-deg_sec </input>
           <c1> 1 </c1>
         </washout_filter>
-
-        <pure_gain name="fcs/fly-by-wire/pitch/q-gain-1">
-			<description>LJQC: 055417 gain, not used in 189675.</description>
-            <input>fcs/fly-by-wire/pitch/q-washout</input>
-            <gain> 0.7 </gain>
-        </pure_gain>
 
         <pure_gain name="fcs/fly-by-wire/pitch/pitch-rate-gain-low-alpha">
             <input>fcs/fly-by-wire/pitch/q-washout</input>
@@ -1297,160 +1029,14 @@
             <gain> fcs/fly-by-wire/pitch/N7</gain>
         </pure_gain>
 
-        <switch name="fcs/fly-by-wire/pitch/bias-top">
-            <description>
-                6 will be the AoA it tries to keep on approach with no stick input.
-            </description>
-            <default value="6"/>
-            <test logic="AND" value="0">
-                fcs/fly-by-wire/MLG-GND == 1
-            </test>
-        </switch>
-
-        <fcs_function name="fcs/fly-by-wire/pitch/bias-number">
-            <description>
-                This gets added to bias-top so its 15 in flight CAT I and
-                7 in flight CAT III at 100 KCAS.
-            </description>
-            <function>
-                <table>
-                    <independentVar lookup="row">fcs/fly-by-wire/pitch/enable-cat-III</independentVar>
-                    <independentVar lookup="column">velocities/vc-kts</independentVar>
-                    <tableData>
-                           100 420
-                        0    9   9
-                        1    1   9
-                    </tableData>
-                </table>
-            </function>
-        </fcs_function>
-
-        <switch name="fcs/fly-by-wire/pitch/bias-bottom">
-            <description>
-                Diagram say condition A, changed so this don't kick in
-                when doing AAR.
-            </description>
-            <default value="0"/>
-            <test logic="OR" value="fcs/fly-by-wire/pitch/bias-number">
-                <!-- fcs/fly-by-wire/condition-a == 1 -->
-                gear/gear-cmd-norm == 1
-            </test>
-        </switch>
-
-        <lag_filter name="fcs/fly-by-wire/pitch/bias-top-lag">
-            <description>
-                DNU
-            </description>
-            <input> fcs/fly-by-wire/pitch/bias-top </input>
-            <c1> 10 </c1>
-        </lag_filter>
-
-        <!--actuator name="fcs/fly-by-wire/pitch/bias-top-lag">
-            <description>
-                In diagram this is 10 lag filter.
-
-                In order not to try and keep 6 deg AoA right
-                after takeoff I have increased the time
-                it takes to grow to 6 after takeoff. ~Nikolai
-
-                DNU
-            </description>
-            <input> fcs/fly-by-wire/pitch/bias-top </input>
-            <rate_limit sense="incr"> 0.01 </rate_limit>
-            <rate_limit sense="decr"> 6 </rate_limit>
-            <bias> 0 </bias>
-            <deadband_width> 0 </deadband_width>
-            <hysteresis_width> 0 </hysteresis_width>
-        </actuator-->
-
-        <lag_filter name="fcs/fly-by-wire/pitch/bias-bottom-lag">
-            <description>
-                Diagram say 0.125, but that takes 30 seconds to change.
-                So 1.25 now, thats about 5 seconds.
-                DNU
-            </description>
-            <input> fcs/fly-by-wire/pitch/bias-bottom </input>
-            <c1> 0.125 </c1>
-        </lag_filter>
-
-        <!--pure_gain name="fcs/fly-by-wire/pitch/actuator-incr">
-            <input>fcs/fly-by-wire/pitch/bias-number</input>
-            <gain> 0.04 </gain>
-        </pure_gain>
-
-        <pure_gain name="fcs/fly-by-wire/pitch/actuator-decr">
-            <input>fcs/fly-by-wire/pitch/bias-number</input>
-            <gain> 0.5 </gain>
-        </pure_gain>
-
-        <actuator name="fcs/fly-by-wire/pitch/bias-bottom-lag">
-            <description>
-                2 secs to decrease to zero, when retracting gears.
-                25 secs to increase to 0.1, which is time enough to get gear up
-                from take-off.
-
-                In diagram this is 0.125 lag filter. ~Nikolai
-
-                DNU
-            </description>
-          <input> fcs/fly-by-wire/pitch/bias-bottom </input>
-          <rate_limit sense="incr"> fcs/fly-by-wire/pitch/actuator-incr </rate_limit>
-          <rate_limit sense="decr"> fcs/fly-by-wire/pitch/actuator-decr </rate_limit>
-          <bias> 0 </bias>
-          <deadband_width> 0 </deadband_width>
-          <hysteresis_width> 0 </hysteresis_width>
-        </actuator-->
-
-        <summer name="fcs/fly-by-wire/pitch/bias1">
-            <input> -fcs/fly-by-wire/pitch/bias-bottom-lag </input><!-- bottom bias -->
-            <input> fcs/fly-by-wire/pitch/bias-number </input><!-- middle bias -->
-        </summer>
-
-        <summer name="fcs/fly-by-wire/pitch/bias-final-1975">
-            <description>
-                              docs  niko
-                In air:         15    15
-                On approach:     6    11
-                On ground:       0     0
-
-                In air it only react with pitch down when AoA is above 15.
-                With gears down it resist with counter pitch whenever the AoA is
-                above or below 11, to keep it at 11.
-                On ground the bias dont matter. Although if AoA is above
-                20.4 another system will react with neutralizing the commanded pitch up.
-            </description>
-            <input> fcs/fly-by-wire/pitch/bias-top-lag </input><!-- top bias -->
-            <input> fcs/fly-by-wire/pitch/bias1 </input>
-        </summer>
-
-        <switch name="fcs/fly-by-wire/pitch/bias-final">
-            <description>
-                LJQC: Fixed 15.8 in 189675, unrelated to CAT I/III or landing gains. Cross checked the value with BMS developer mav-jp.
-            </description>
-            <default value="fcs/fly-by-wire/pitch/bias-final-1975"/>
-            <test logic="AND" value="15.8">
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
-        <switch name="fcs/fly-by-wire/pitch/pitch-rate-alpha-input">
-            <description>
-                LJQC: 189675 uses a_f instead of alpha-sum in this path. alpha-sum only used in the 20.4 path.
-            </description>
-            <default value="fcs/fly-by-wire/pitch/alpha-sum"/>
-            <test logic="AND" value="fcs/fly-by-wire/pitch/a_f">
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
         <summer name="fcs/fly-by-wire/pitch/pitch-rate-gain-sum">
             <description>
                          Since this is part of pitch limiter scheme it
                          uses alpha-sum instead of a_f.
             </description>
-            <input>fcs/fly-by-wire/pitch/pitch-rate-alpha-input</input>
+            <input>fcs/fly-by-wire/pitch/a_f</input>
             <input> fcs/fly-by-wire/pitch/pitch-rate-gain-low-alpha</input>
-            <input> -fcs/fly-by-wire/pitch/bias-final </input>
+            <bias>-15.8</bias>
         </summer>
 
         <pure_gain name="fcs/fly-by-wire/pitch/pitch-rate-gain-sum-gain">
@@ -1476,59 +1062,9 @@
             </clipto>
         </pure_gain>
 
-        <switch name="fcs/fly-by-wire/pitch/pitch-rate-lower-switch">
-            <description>
-                DNU
-
-                It makes negative pitch rate (washed out) plus alpha (minus a bias)
-                give zero input on FBW when gear is up. And full influence with gear down.
-
-                In diagram relies only on Condition A, but its not helpful during AAR,
-                nor right after take-off, it should really only get into effect when on
-                approach, hence that test.
-
-                LJQC: This part not exist in Analog or Digital FLCS.
-                Flight manual (CREDITS.md): Pitch rate command until 10 deg AOA.
-            </description>
-            <default value="0"/>
-            <test logic="AND" value="1.0">
-                <!-- fcs/fly-by-wire/condition-a == 1 -->
-                 gear/gear-cmd-norm == 1
-                 fcs/fly-by-wire/MLG-GND != 1
-                 fcs/fly-by-wire/ada189675 == 0
-            </test>
-        </switch>
-
-        <!--lag_filter name="fcs/fly-by-wire/pitch/pitch-rate-lower-lag">
-            <description>
-                Diagram say 0.125, but that does a pitch up for too long after takeoff
-                DNU
-            </description>
-            <input> fcs/fly-by-wire/pitch/pitch-rate-lower-switch </input>
-            <c1> 1.25 </c1>
-        </lag_filter-->
-
-        <actuator name="fcs/fly-by-wire/pitch/pitch-rate-lower-lag">
-            <description>
-                2 secs to decrease to zero, when retracting gears.
-                25 secs to increase to 0.1, which is time enough to get gear up
-                from take-off.
-
-                In diagram this is 0.125 lag filter. ~Nikolai
-
-                DNU
-            </description>
-          <input> fcs/fly-by-wire/pitch/pitch-rate-lower-switch </input>
-          <rate_limit sense="incr"> 0.04 </rate_limit>
-          <rate_limit sense="decr"> 0.50 </rate_limit>
-          <bias> 0 </bias>
-          <deadband_width> 0 </deadband_width>
-          <hysteresis_width> 0 </hysteresis_width>
-        </actuator>
-
         <pure_gain name="fcs/fly-by-wire/pitch/pitch-rate-lower-gain">
             <input>fcs/fly-by-wire/pitch/pitch-rate-lower</input>
-            <gain> fcs/fly-by-wire/pitch/pitch-rate-lower-lag </gain>
+            <gain>0</gain>
         </pure_gain>
 
         <fcs_function name="fcs/fly-by-wire/pitch/normal-1">
@@ -1553,14 +1089,6 @@
             <input>fcs/fly-by-wire/pitch/normal-1-special</input>
             <gain> 0.5 </gain>
         </pure_gain>
-
-        <switch name="fcs/fly-by-wire/pitch/q-product">
-            <description></description>
-            <default value="0.167"/>
-            <test logic="AND" value="0.231">
-                fcs/fly-by-wire/MLG-GND == 1
-            </test>
-        </switch>
 
         <pure_gain name="fcs/fly-by-wire/pitch/q-washout-gained-1987">
             <input>fcs/fly-by-wire/pitch/q-washout</input>
@@ -1623,30 +1151,9 @@
             <gain> fcs/fly-by-wire/condition-y </gain>
         </pure_gain>
 
-        <pure_gain name="fcs/fly-by-wire/pitch/pitch-rate-second-path">
-            <input>fcs/fly-by-wire/pitch/q-washout </input>
-            <gain> fcs/fly-by-wire/pitch/q-product </gain>
-        </pure_gain>
-
-        <switch name="fcs/fly-by-wire/pitch/normal-gain-path">
-            <description></description>
-            <default value="fcs/fly-by-wire/pitch/normal-gain"/>
-            <test logic="AND" value="fcs/fly-by-wire/pitch/normal-gain-path-final-1987">
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
-        <switch name="fcs/fly-by-wire/pitch/pitch-rate-gain-path">
-            <description></description>
-            <default value="fcs/fly-by-wire/pitch/pitch-rate-second-path"/>
-            <test logic="AND" value="fcs/fly-by-wire/pitch/pitch-rate-gain-path-final-1987">
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
         <summer name="fcs/fly-by-wire/pitch/n-and-pitch-rate-combined">
-            <input> fcs/fly-by-wire/pitch/normal-gain-path </input>
-            <input> fcs/fly-by-wire/pitch/pitch-rate-gain-path </input>
+            <input> fcs/fly-by-wire/pitch/normal-gain-path-final-1987 </input>
+            <input> fcs/fly-by-wire/pitch/pitch-rate-gain-path-final-1987 </input>
         </summer>
 
         <summer name="fcs/fly-by-wire/pitch/alpha-and-n-and-pitch-rate-combined">
@@ -1667,7 +1174,6 @@
             <default value="fcs/fly-by-wire/pitch/alpha-and-n-and-pitch-rate-combined"/>
             <test logic="AND" value="fcs/fly-by-wire/pitch/alpha-and-n-and-pitch-rate-lagged">
                 fcs/fly-by-wire/MLG-GND == 1
-                fcs/fly-by-wire/ada189675 == 1
             </test>
         </switch>
 
@@ -1725,15 +1231,6 @@
             <input>fcs/fly-by-wire/pitch/error</input>
             <gain> 3.15 </gain>
         </pure_gain>
-
-        <!--<switch name="fcs/fly-by-wire/pitch/loop-schedule">
-            <description>
-            </description>
-            <default value="fcs/fly-by-wire/pitch/F3"/>
-            <test logic="AND" value="fcs/fly-by-wire/pitch/F3-loop-alt">
-                fcs/fly-by-wire/prototype == 0
-            </test>
-        </switch>-->
 
         <pure_gain name="fcs/fly-by-wire/pitch/main-error-scheduled">
             <description>
@@ -1838,7 +1335,7 @@
 
         <pure_gain name="fcs/fly-by-wire/pitch/amplifier">
             <input>fcs/fly-by-wire/pitch/amp-deadzone</input>
-            <gain> fcs/fly-by-wire/K_A </gain>
+            <gain>2</gain>
         </pure_gain>
 
         <summer name="fcs/fly-by-wire/pitch/integrator-post">
@@ -1848,7 +1345,7 @@
 
         <pure_gain name="fcs/fly-by-wire/pitch/integrator-selftest">
             <input>fcs/fly-by-wire/pitch/integrator-post</input>
-            <gain> fcs/fly-by-wire/integrator-selftest-value </gain>
+            <gain>1</gain>
         </pure_gain>
 
         <summer name="fcs/fly-by-wire/pitch/int-balance-summer">
@@ -1861,11 +1358,6 @@
             <input>fcs/fly-by-wire/pitch/int-balance-summer</input>
             <gain> 0.5 </gain>
         </pure_gain>
-
-        <!--<summer name="fcs/fly-by-wire/pitch/pitch-loop-gain-sum-int-sum-sum">
-            <input> fcs/fly-by-wire/pitch/integrator-post </input>
-            <input> fcs/fly-by-wire/pitch/alpha-feedback </input>
-        </summer>-->
 
         <deadband name="fcs/fly-by-wire/pitch/integrator-feedback-deadzone">
             <description>
@@ -1975,7 +1467,6 @@
 
             </description>
           <input> fcs/fly-by-wire/pitch/gravity-target-right </input>
-          <!--lag> 40 </lag-->
           <rate_limit sense="incr"> fcs/fly-by-wire/pitch/gravity-speed </rate_limit>
           <rate_limit sense="decr"> 5 </rate_limit>
           <bias> 0 </bias>
@@ -2004,7 +1495,6 @@
 
             </description>
           <input> fcs/fly-by-wire/pitch/gravity-target-left </input>
-          <!--lag> 40 </lag-->
           <rate_limit sense="incr"> fcs/fly-by-wire/pitch/gravity-speed </rate_limit>
           <rate_limit sense="decr"> 5 </rate_limit>
           <bias> 0 </bias>
@@ -2029,31 +1519,6 @@
          </switch>
 
         <!-- servos -->
-
-        <!--<second_order_filter name="fcs/fly-by-wire/pitch/right-servo">
-            <description>
-                Ref.: TN D-8176
-                Servodynamics
-                Disabled due to too slow to react to changes?
-            </description>
-            <input> fcs/fly-by-wire/pitch/right-hyd </input>
-            <c1> 0 </c1>
-            <c2> 0 </c2>
-            <c3> 2704 </c3>
-            <c4> 1 </c4>
-            <c5> 72.8 </c5>
-            <c6> 2704 </c6>
-        </second_order_filter>
-
-        <second_order_filter name="fcs/fly-by-wire/pitch/left-servo">
-            <input> fcs/fly-by-wire/pitch/left-hyd </input>
-            <c1> 0 </c1>
-            <c2> 0 </c2>
-            <c3> 2704 </c3>
-            <c4> 1 </c4>
-            <c5> 72.8 </c5>
-            <c6> 2704 </c6>
-        </second_order_filter>-->
 
         <lag_filter name="fcs/fly-by-wire/pitch/right-lag">
             <description>Power actuator dynamics</description>
@@ -2119,18 +1584,6 @@
             <input>fcs/fly-by-wire/pitch/horz-tail-deflection-combined-deg</input>
             <gain> 0.5 </gain>
         </pure_gain>
-
-        <aerosurface_scale name="fcs/fly-by-wire/pitch/horz-tail-deflection-norm">
-          <input>fcs/fly-by-wire/pitch/horz-tail-deflection-deg</input>
-          <domain>
-            <min>-25</min>
-            <max>25</max>
-          </domain>
-          <range>
-            <min>-1</min>
-            <max>1</max>
-          </range>
-        </aerosurface_scale>
 
         <fcs_function name="fcs/fly-by-wire/pitch/horz-tail-area-factor">
             <description>
@@ -2201,25 +1654,14 @@
 
         <fcs_function name="fcs/fly-by-wire/roll/stick-force-lbf">
             <function>
-                <ifthen>
-                    <p>fcs/fly-by-wire/ada189675</p>
-                    <table>
-                        <independentVar lookup="row">fcs/gcas/stick-roll</independentVar>
-                        <tableData>
-                           -1 -17.57
-                            0   0
-                            1  17.57
-                        </tableData>
-                    </table>
-                    <table>
-                        <independentVar lookup="row">fcs/aileron-cmd-pow-norm</independentVar>
-                        <tableData>
-                           -1 -17
-                            0   0
-                            1  17
-                        </tableData>
-                    </table>
-                </ifthen>
+                <table>
+                    <independentVar lookup="row">fcs/gcas/stick-roll</independentVar>
+                    <tableData>
+                       -1 -17.57
+                        0   0
+                        1  17.57
+                    </tableData>
+                </table>
             </function>
         </fcs_function>
 
@@ -2267,13 +1709,7 @@
                         <sum>
                             <!--<product>-->
                                 <p>fcs/fly-by-wire/pitch/integrator-final</p>
-                                <!--<v>-1</v>
-                            </product>-->
-                            <ifthen>
-                                <p>fcs/fly-by-wire/ada189675</p>
-                                <v>-4.2</v>
-                                <v>-5.0</v>
-                            </ifthen>
+                            <v>-4.2</v>
                         </sum>
                         <v>0</v>
                     </max>
@@ -2282,32 +1718,16 @@
             </function>
         </fcs_function>
 
-        <switch name="fcs/fly-by-wire/roll/bias-catiii">
-            <description>
-                LJQC: 136 deg/s cat-III bias is actually added to the roll rate limiter, max limited by 244.
-            </description>
-            <default value="0"/>
-            <test logic="AND" value="136">
-                fcs/fly-by-wire/enable-cat-III == 1
-                fcs/fly-by-wire/ada189675 == 1
-            </test>
-        </switch>
-
         <summer name="fcs/fly-by-wire/roll/control-c/input-sum">
             <input>fcs/fly-by-wire/roll/control-c/pressure-input</input>
             <input>fcs/fly-by-wire/roll/control-c/alpha-input</input>
             <input>fcs/fly-by-wire/roll/control-c/elevator-cmd-input</input>
-            <input>fcs/fly-by-wire/roll/bias-catiii</input>
         </summer>
 
         <fcs_function name="fcs/fly-by-wire/roll/control-c/scheduled-gain-limited">
             <function>
                 <min>
-                    <ifthen>
-                        <p>fcs/fly-by-wire/ada189675</p>
-                        <v>190.3</v>
-                        <v>177.8</v>
-                    </ifthen>
+                    <v>190.3</v>
                     <product>
                         <table>
                             <independentVar lookup="row">fcs/fly-by-wire/pitch/control-c/roll-rate-abs</independentVar>
@@ -2325,11 +1745,7 @@
         <fcs_function name="fcs/fly-by-wire/roll/control-c/max-cmd-roll-rate">
             <function>
                 <difference>
-                    <ifthen>
-                        <p>fcs/fly-by-wire/ada189675</p>
-                        <v>324.0</v>
-                        <v>240.2</v>
-                    </ifthen>
+                    <v>324.0</v>
                     <p>fcs/fly-by-wire/roll/control-c/scheduled-gain-limited</p>
                 </difference>
             </function>
@@ -2341,52 +1757,28 @@
                 DBU - Maximum roll rate command is a constant 167 degrees per second.
                 LJQC: According to 189675, 167deg/s is a direct overriding limit by roll rate command limiter, instead of applying a 0.542208 gain.
             </description>
-            <default value="240.2"/>
+            <default value="fcs/fly-by-wire/roll/control-c/max-cmd-roll-rate"/>
             <test logic="OR" value="130.3">
                 fcs/fly-by-wire/condition-a == 1
-                fcs/fly-by-wire/digital-backup == 1
-            </test>
-            <test logic="OR" value="fcs/fly-by-wire/roll/control-c/max-cmd-roll-rate">
-                fcs/fly-by-wire/control-c-actual == 1
-            </test>
-            <test logic="OR" value="324.0">
-                fcs/fly-by-wire/ada189675 == 1
             </test>
         </switch>
 
         <fcs_function name="fcs/fly-by-wire/roll/command-deg_s-input">
             <function>
-				<ifthen>
-					<p>fcs/fly-by-wire/ada189675</p>
-					<table>
-						<independentVar lookup="row">fcs/fly-by-wire/roll/stick-force-lbf</independentVar>
-						<tableData>
-							-17.57  -324.0
-							-9  -105.0
-							-5  -28.0
-							-0.8  0.0
-							0  0.0
-							0.8  0.0
-							5  28.0
-							9  105.0
-							17.57  324.0
-						</tableData>
-					</table>
-					<table>
-						<independentVar lookup="row">fcs/fly-by-wire/roll/stick-force-lbf</independentVar>
-						<tableData>
-							 -17  -240.2
-							 -11  -62.4
-							  -6  -15.6
-							  -1  0.0
-							   0  0.0
-							   1  0.0
-							   6  15.6
-							  11  62.4
-							  17  240.2
-						</tableData>
-					</table>
-				</ifthen>
+				<table>
+                    <independentVar lookup="row">fcs/fly-by-wire/roll/stick-force-lbf</independentVar>
+                    <tableData>
+                        -17.57  -324.0
+                        -9  -105.0
+                        -5  -28.0
+                        -0.8  0.0
+                        0  0.0
+                        0.8  0.0
+                        5  28.0
+                        9  105.0
+                        17.57  324.0
+                    </tableData>
+                </table>
             </function>
         </fcs_function>
 
@@ -2398,17 +1790,6 @@
                 <max>fcs/fly-by-wire/roll/max-cmd-roll-rate</max>
             </clipto>
         </summer>
-
-        <switch name="fcs/fly-by-wire/roll/enable-cat-III">
-            <description>
-                Flight manual (CREDITS.md) page 120
-                DBU - Maximum roll rate command is a constant 167 degrees per second.
-            </description>
-            <default value="fcs/fly-by-wire/enable-cat-III"/>
-            <test value="0">
-                fcs/fly-by-wire/digital-backup == 1
-            </test>
-        </switch>
 
         <aerosurface_scale name="fcs/fly-by-wire/roll/trim-scaled">
             <input>fcs/roll-trim-cmd-norm</input>
@@ -2478,7 +1859,6 @@
             <input>-fcs/fly-by-wire/roll/loop-lag</input>
             <input>-fcs/fly-by-wire/roll/trim-gain</input>
             <input>fcs/fly-by-wire/roll/roll-filter</input>
-            <input>-autoflight/roll/roll-rate-demand</input>
         </summer>
 
         <pure_gain name="fcs/fly-by-wire/roll/trim-gain">
@@ -2529,7 +1909,6 @@
             <default value="fcs/fly-by-wire/roll/loop-sum-end"/>
             <test logic="AND" value="fcs/fly-by-wire/roll/yaw-rate-input">
                 fcs/fly-by-wire/pitch/a_f ge 29
-                fcs/fly-by-wire/prototype == 0
             </test>
         </switch>
 
@@ -2627,21 +2006,6 @@
             </clipto>
         </summer>
 
-        <!--<second_order_filter name="fcs/fly-by-wire/roll/servodynamics-right">
-            <description>
-                (52)^2
-                div
-                (s^2+2(.7)(52)S+(52)^2
-            </description>
-            <input> fcs/fly-by-wire/roll/top-limit </input>
-            <c1> 0 </c1>
-            <c2> 0 </c2>
-            <c3> 2704 </c3>
-            <c4> 1 </c4>
-            <c5> 72.8 </c5>
-            <c6> 2704 </c6>
-        </second_order_filter>-->
-
         <lag_filter name="fcs/fly-by-wire/roll/flaperon-right-lag">
             <description>
                 Power actuator dynamics
@@ -2687,34 +2051,6 @@
             </clipto>
         </kinematic>
 
-        <aerosurface_scale name="fcs/fly-by-wire/roll/flaperon-right-pos-norm">
-            <input>fcs/fly-by-wire/roll/flaperon-right-deflection-deg</input>
-            <zero_centered> true </zero_centered>
-            <domain>
-                <min> -23.0 </min>
-                <max>  20.0 </max>
-            </domain>
-            <range>
-                <min> -1.0 </min>
-                <max>  0.8695 </max>
-            </range>
-        </aerosurface_scale>
-
-        <!--<second_order_filter name="fcs/fly-by-wire/roll/servodynamics-left">
-            <description>
-                (52)^2
-                div
-                (s^2+2(.7)(52)S+(52)^2
-            </description>
-            <input> fcs/fly-by-wire/roll/bottom-limit </input>
-            <c1> 0 </c1>
-            <c2> 0 </c2>
-            <c3> 2704 </c3>
-            <c4> 1 </c4>
-            <c5> 72.8 </c5>
-            <c6> 2704 </c6>
-        </second_order_filter>-->
-
         <lag_filter name="fcs/fly-by-wire/roll/flaperon-left-lag">
             <description>
                 Power actuator dynamics
@@ -2759,19 +2095,6 @@
                 <max>  20.0 </max>
             </clipto>
         </kinematic>
-
-        <aerosurface_scale name="fcs/fly-by-wire/roll/flaperon-left-pos-norm">
-            <input>fcs/fly-by-wire/roll/flaperon-left-deflection-deg</input>
-            <zero_centered> true </zero_centered>
-            <domain>
-                <min> -23.0 </min>
-                <max>  20.0 </max>
-            </domain>
-            <range>
-                <min> -1.0 </min>
-                <max>  0.8695 </max>
-            </range>
-        </aerosurface_scale>
 
         <summer name="fcs/fly-by-wire/roll/inter-sum">
             <input>-fcs/fly-by-wire/roll/bottom-limit</input>
@@ -2866,7 +2189,7 @@
             </description>
             <input>fcs/fly-by-wire/ari/sum</input>
             <gain> fcs/fly-by-wire/roll/inter-gain </gain>
-            <gain> fcs/fly-by-wire/enable-ari </gain>
+            <gain>1</gain>
         </pure_gain>
 
     </channel><!-- end of ARI channel -->
@@ -2978,17 +2301,6 @@
             <input>-fcs/fly-by-wire/yaw/command-deg</input>
         </summer>
 
-        <switch name="fcs/fly-by-wire/yaw/enable-cat-III">
-            <description>
-                Flight manual (CREDITS.md) page 120
-                DBU - Rudder pedal commands are essentially CAT I limited.
-            </description>
-            <default value="fcs/fly-by-wire/enable-cat-III"/>
-            <test value="0">
-                fcs/fly-by-wire/digital-backup == 1
-            </test>
-        </switch>
-
         <pure_gain name="fcs/fly-by-wire/yaw/variable-F-gained">
             <description>
             </description>
@@ -3015,57 +2327,16 @@
             </description>
             <function>
                 <product>
-                    <ifthen>
-                        <p>fcs/fly-by-wire/ada189675</p>
-                        <table>
-                            <independentVar lookup="row">fcs/fly-by-wire/yaw/authority-limiter-input</independentVar>
-                            <independentVar lookup="column">fcs/fly-by-wire/yaw/enable-cat-III</independentVar>
-                            <tableData>
-                                       0           1
-                                 3   1.0         1.0
-                                14   1.0         0.08333
-                                15   0.91666     0.0
-                                26   0.0         0.0
-                            </tableData>
-                        </table>
-                        <table>
-                            <independentVar lookup="row">fcs/fly-by-wire/pitch/a_f</independentVar>
-                            <independentVar lookup="column">fcs/fly-by-wire/yaw/enable-cat-III</independentVar>
-                            <tableData>
-                                       0           1
-                                 3   1.0         1.0
-                                14   1.0         0.08333
-                                15   0.91666     0.0
-                                26   0.0         0.0
-                            </tableData>
-                        </table>
-                    </ifthen>
-                    <p>fcs/fly-by-wire/yaw/command-sum</p>
-                </product>
-            </function>
-        </fcs_function>
-
-        <fcs_function name="fcs/fly-by-wire/yaw/control-c/command-schedule">
-            <description>
-                LJQC: In 189675, it is the variable F (fcs/fly-by-wire/pitch/roll-rate-schedule-limited)
-                multiplied by 4.0 that is added to the rudder authority limiter.
-
-                This schedule not used in 189675.
-
-                Niko: Reverted the values and instead bypassed this component.
-            </description>
-            <function>
-                <product>
                     <table>
-                        <independentVar lookup="row">fcs/fly-by-wire/pitch/control-c/roll-rate-abs</independentVar>
-                        <independentVar lookup="column">fcs/fly-by-wire/control-c-actual</independentVar>
+                        <independentVar lookup="row">fcs/fly-by-wire/yaw/authority-limiter-input</independentVar>
                         <tableData>
-                                   0  1
-                            20   1.0 1.0
-                            40   1.0 0.0
+                                 3       1.0
+                                14       1.0
+                                15   0.91666
+                                26       0.0
                         </tableData>
                     </table>
-                    <p>fcs/fly-by-wire/yaw/command-schedule</p>
+                    <p>fcs/fly-by-wire/yaw/command-sum</p>
                 </product>
             </function>
         </fcs_function>
@@ -3074,21 +2345,12 @@
             <default value="fcs/fly-by-wire/ari/final"/>
             <test logic="AND" value="0">
                 fcs/fly-by-wire/pitch/a_f ge 29
-                fcs/fly-by-wire/prototype == 0
-            </test>
-        </switch>
-
-        <switch name="fcs/fly-by-wire/yaw/command-switch">
-            <default value="fcs/fly-by-wire/yaw/command-sum"/>
-            <test logic="OR" value="fcs/fly-by-wire/yaw/command-schedule">
-                fcs/fly-by-wire/prototype == 0
-                fcs/fly-by-wire/prototype == 1 <!-- this is to allow prototype FBW to use control-c -->
             </test>
         </switch>
 
         <summer name="fcs/fly-by-wire/yaw/command-sum-ari">
             <input>fcs/fly-by-wire/yaw/ari-input</input>
-            <input>fcs/fly-by-wire/yaw/command-switch</input>
+            <input>fcs/fly-by-wire/yaw/command-schedule</input>
         </summer>
 
         <pure_gain name="fcs/fly-by-wire/yaw/g-gain">
@@ -3157,7 +2419,6 @@
             <default value="fcs/fly-by-wire/yaw/schedule"/>
             <test logic="AND" value="fcs/fly-by-wire/yaw/alt-schedule">
                 fcs/fly-by-wire/pitch/a_f ge 29
-                fcs/fly-by-wire/prototype == 0
             </test>
         </switch>
 
@@ -3232,21 +2493,6 @@
           <c5> 0 </c5>
           <c6> 1225 </c6>
         </second_order_filter>
-
-        <!--<second_order_filter name="fcs/fly-by-wire/yaw/servodynamics">
-            <description>
-                (52)^2
-                div
-                (s^2+2(.7)(52)S+(52)^2
-            </description>
-            <input> fcs/fly-by-wire/yaw/struct-filter </input>
-            <c1> 0 </c1>
-            <c2> 0 </c2>
-            <c3> 2704 </c3>
-            <c4> 1 </c4>
-            <c5> 72.8 </c5>
-            <c6> 2704 </c6>
-        </second_order_filter>-->
 
         <lag_filter name="fcs/fly-by-wire/yaw/rudder-lag">
             <description>
@@ -3348,27 +2594,6 @@
             <gain>1.38</gain>
         </pure_gain>
 
-        <fcs_function name="fcs/fly-by-wire/lef/qcps-ratio-simplified">
-            <description>
-                Flight manual (CREDITS.md) Page 1-121
-                DBU - LEF scheduling is simplified and optimized for a
-                cruise condition at approximately 20,000 feet MSL.
-            </description>
-            <function>
-                <quotient>
-                    <p>velocities/vc-kts</p>
-                    <v>975</v>
-                </quotient>
-            </function>
-        </fcs_function>
-
-        <switch name="fcs/fly-by-wire/lef/qcps-ratio">
-            <default value="fcs/fly-by-wire/qcps-ratio"/>
-            <test value="fcs/fly-by-wire/lef/qcps-ratio-simplified">
-                fcs/fly-by-wire/digital-backup == 1
-            </test>
-        </switch>
-
         <fcs_function name="fcs/fly-by-wire/lef/cmd-pos">
             <function>
                 <min>
@@ -3379,7 +2604,7 @@
                             <p>fcs/fly-by-wire/lef/alpha-gain</p>
                             <product>
                                 <value>-9.05</value>
-                                <p>fcs/fly-by-wire/lef/qcps-ratio</p>
+                                <p>fcs/fly-by-wire/qcps-ratio</p>
                             </product>
                             <v>1.45</v>
                         </sum>
@@ -3418,17 +2643,6 @@
             <test logic="AND" value="fcs/fly-by-wire/lef/cmd-pos-elec">
                 elec/powered EQ 0
             </test>
-            <test value="fcs/fly-by-wire/lef/cmd-pos">
-                fcs/fly-by-wire/digital-backup == 1
-            </test>
-            <test logic="AND" value="0">
-                fcs/fly-by-wire/enable-standby-gains == 1
-                gear/gear-cmd-norm == 0
-                /controls/flight/alt-flaps eq 0
-            </test>
-            <test logic="AND" value="15">
-                fcs/fly-by-wire/enable-standby-gains == 1
-            </test>
             <test logic="AND" value="0">  <!-- Should be -2 deg -->
                 fcs/fly-by-wire/MLG-GND == 1
             </test>
@@ -3436,7 +2650,6 @@
                 gear/unit[1]/wheel-speed-fps gt 100
                 fcs/throttle-cmd-deg lt 18
                 fcs/throttle-cmd-deg ge 16
-                /f35/engine/cutoff-release-lever == 0 <!-- if this is 1 then throttle is not in IDLE -->
             </test>
             <test logic="AND" value="15">
                 <!-- Using wheel-speed-fps to detect start of flight, either take off or go around.
@@ -3453,9 +2666,6 @@
 
         <switch name="fcs/fly-by-wire/lef/pos-hyd">
           <default value="0"/>
-          <test  logic="OR" value="fcs/fly-by-wire/lef/lef-pos-deg">
-            /f35/fcs/le-flaps-switch == 0
-          </test>
           <test  logic="OR" value="fcs/fly-by-wire/lef/servo">
             systems/eha/a-on EQ 1
             systems/eha/b-on EQ 1
@@ -3480,11 +2690,6 @@
                 <max>25</max>
             </clipto>
         </kinematic>
-
-        <pure_gain name="fcs/fly-by-wire/lef/lef-pos-rad">
-            <input>fcs/fly-by-wire/lef/lef-pos-deg</input>
-            <gain>0.017453</gain>
-        </pure_gain>
 
         <aerosurface_scale name="fcs/fly-by-wire/lef/lef-pos-norm">
             <input>fcs/fly-by-wire/lef/lef-pos-deg</input>
@@ -3537,17 +2742,10 @@
             </test>
         </switch>
 
-        <switch name="fcs/fly-by-wire/tef/cmd-switch">
-            <default value="fcs/fly-by-wire/tef/cmd-gear"/>
-            <test logic="AND" value="1">
-                /controls/flight/alt-flaps gt 0
-            </test>
-        </switch>
-
         <fcs_function name="fcs/fly-by-wire/tef/cmd-deg">
             <function>
                 <product>
-                    <p>fcs/fly-by-wire/tef/cmd-switch</p>
+                    <p>fcs/fly-by-wire/tef/cmd-gear</p>
                     <table>
                         <independentVar lookup="row">velocities/vc-kts</independentVar>
                         <tableData>
@@ -3559,26 +2757,6 @@
             </function>
         </fcs_function>
 
-        <switch name="fcs/fly-by-wire/tef/cmd">
-            <description>
-                Flight manual (CREDITS.md) page 1-120
-                DBU - With the LG handle in DN, the TEF's are positioned to 20 degrees down.
-                With the LG handle in UP and the ALT FLAPS in EXTEND, the TEF's are
-                positioned to 20 degrees down if airspeed is less than 290 knots.
-            </description>
-            <default value="0"/>
-            <test value="fcs/fly-by-wire/tef/cmd-deg">
-                fcs/fly-by-wire/digital-backup == 0
-            </test>
-            <test logic="OR" value="20">
-                fcs/fly-by-wire/tef/cmd-gear == 1
-                <test logic="AND">
-                    /controls/flight/alt-flaps == 1
-                    velocities/vc-kts lt 290
-                </test>
-            </test>
-        </switch>
-
         <summer name="fcs/fly-by-wire/tef/F9-limit">
             <input> fcs/fly-by-wire/tef/F9 </input>
             <clipto>
@@ -3588,7 +2766,7 @@
         </summer>
 
         <summer name="fcs/fly-by-wire/tef/sum">
-            <input> fcs/fly-by-wire/tef/cmd </input>
+            <input> fcs/fly-by-wire/tef/cmd-deg </input>
             <input> -fcs/fly-by-wire/tef/int </input>
             <input> fcs/fly-by-wire/tef/F9-limit </input>
             <clipto>
@@ -3602,22 +2780,10 @@
             <c1> 8 </c1>
         </integrator>
 
-        <switch name="fcs/fly-by-wire/tef/braking-help">
-            <description>
-                The flaps will deploy up to help with braking,
-                it will produce drag, and since they are going up,
-                will also reduce lift.
-            </description>
-            <default value="fcs/fly-by-wire/tef/int"/>
-            <test logic="OR" value="-23">
-                fcs/fly-by-wire/condition-b == 1
-            </test>
-        </switch>
-
         <switch name="fcs/fly-by-wire/tef/int-elec">
             <description>
             </description>
-            <default value="fcs/fly-by-wire/tef/braking-help"/>
+            <default value="fcs/fly-by-wire/tef/int"/>
             <test logic="AND" value="fcs/fly-by-wire/tef/int-elec">
                 elec/powered EQ 0
             </test>
@@ -3831,7 +2997,9 @@
   
     <channel name="Throttle">
 
-        <!-- Throttle curve: dry thrust from 0 to 85%, afterburner from 85 to 100% -->
+        <!-- Throttle curve: dry thrust from 0 to 85%, afterburner from 85 to 100%. This table is the only place for the
+             threshold: fcs/throttle-pos-norm above 1 means afterburner, stovl.nas reads that. The lever position 0.85 is
+             AB_LEVER in stovl.nas; the autothrottle (ap.xml) stays below it. -->
         <fcs_function name="fcs/fadec-throttle">
             <function>
                 <table>
@@ -3914,17 +3082,6 @@
             <input>fcs/speedbrake-pos-norm</input>
             <gain>1.15</gain>
         </pure_gain>
-    </channel>
-
-    <channel name="Canopy">
-        <kinematic name="Canopy Control">
-            <input>fcs/canopy-engage</input>
-            <traverse>
-                <setting><position>0</position><time>0</time></setting>
-                <setting><position>1</position><time>10</time></setting>
-            </traverse>
-            <output>fcs/canopy-pos-norm</output>
-        </kinematic>
     </channel>
 
     <channel name="Landing Gear">
@@ -4081,31 +3238,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
  Dynamics of high speed
 
 -->
-
-    <!--<aero_ref_pt_shift_x>
-        <function name="metrics/aero-rp-shift-mac">
-            <description>
-                Mach-tuck: Transonic Shift of Aerodynamic Center
-
-                An estimate by Nikolai V. Chr.
-
-                Default static margin =-0.04c (5.4336 inch)
-                Default CoG           = 0.35c
-                Chord                 = 11.32 ft
-
-                0.19 makes the AeroRP move to 0.5c at 1.1 mach.
-
-            </description>
-            <table name="table/ACshift">
-                <independentVar>velocities/mach</independentVar>
-                <tableData>
-                  0.6 0
-                  0.8 0.05
-                  1.1 0.19
-                </tableData>
-            </table>
-        </function>
-    </aero_ref_pt_shift_x>-->
 
     <hysteresis_limits unit="DEG">
         <description>Stall regime</description>
@@ -4548,42 +3680,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                     </table>
         </function>
 
-        <!--<function name="aero/coefficient/dCx_sb">
-            <description>
-               Cx due speed brake coefficient.
-
-               These values are wrong. Mistake in TP 1538.
-            </description>
-            <product>
-                <property>aero/speedbrake-eff-norm</property>
-                <table name="table/dCx_sb">
-                    <independentVar lookup="row">aero/alpha-deg</independentVar>
-                    <tableData>
--20 -.0101
--15 -.0101
--10 -.0101
--05 -.0101
- 00 -.0101
- 05 -.0358
- 10 -.0790
- 15 -.1227
- 20 -.1827
- 25 -.1892
- 30 -.1988
- 35 -.2000
- 40 -.1874
- 45 -.1673
- 50 -.1476
- 55 -.1310
- 60 -.1279
- 70 -.1325
- 80 -.1250
- 90 -.1250
-                     </tableData>
-                </table>
-            </product>
-        </function>-->
-
         <function name="aero/coefficient/dCx_sb">
             <description>
                Cx due speed brake coefficient.
@@ -5012,42 +4108,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
             </table>
     </function>
 
-    <!--<function name="aero/coefficient/dCz_sb">
-        <description>
-           Cz due speed brake coefficient.
-
-           TP 1538 is unreliable in this regard, these numbers makes no sense.
-        </description>
-        <product>
-            <property>aero/speedbrake-eff-norm</property>
-            <table name="table/dCz_sb">
-                <independentVar lookup="row">aero/alpha-deg</independentVar>
-                <tableData>
--20 -.3858
--15 -.3858
--10 -.3858
--05 -.3858
- 00 -.3858
- 05 -.2685
- 10 -.3021
- 15 -.4248
- 20 -.2094
- 25 -.0969
- 30 0.0438
- 35 0.0947
- 40 0.0014
- 45 -.0097
- 50 -.0153
- 55 -.0520
- 60 -.0010
- 70 -.0202
- 80 -.0369
- 90 -.0369
-                 </tableData>
-            </table>
-        </product>
-    </function>-->
-
     <function name="aero/coefficient/dCZ_sb">
         <description>
            Cz due speed brake coefficient.
@@ -5433,19 +4493,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                         </tableData>
                     </table>
         </function>
-
-        <!--<function name="aero/coefficient/Cm_cg">
-            <description>
-               Cm due to CoG shift, page 44 of TP 1538
-            </description>
-            <product>
-                <difference>
-                    <v>0.35</v>
-                    <p>aero/CG-pos-c</p>
-                </difference>
-                <p>aero/coefficient/Cz_t</p>
-            </product>
-        </function>-->
 
         <function name="aero/coefficient/dCm_sb">
             <description>
@@ -6372,24 +5419,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                 </table>
         </function>
 
-        <!--<function name="aero/coefficient/Cn_cg">
-            <description>
-               Cn due to CoG shift, page 45 of TP 1538
-            </description>
-            <product>
-                <v>-1</v>
-                <difference>
-                    <v>0.35</v>
-                    <p>aero/CG-pos-c</p>
-                </difference>                    
-                <quotient>
-                    <property>metrics/cbarw-ft</property>
-                    <property>metrics/bw-ft</property>
-                </quotient>
-                <p>aero/coefficient/Cy_t</p>
-            </product>
-        </function>-->
-
         <function name="aero/coefficient/Cn_r">
             <description>
                Cn due to yaw rate coefficient.
@@ -6451,43 +5480,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                     </tableData>
                 </table>
         </function>
-
-        <!--<function name="aero/coefficient/dCn_da">
-            <description>
-               Cn due to aileron coefficient.
-
-               Note: This is not included in equations of motion and is quite insignificant, so ignored.
-            </description>
-            <product>
-                <v>0</v>
-                <property>fcs/aileron-pos-rad</property>
-                <table name="table/dCn_da">
-                    <independentVar lookup="row">aero/alpha-deg</independentVar>
-                    <tableData>
--20 .0
--15 .0
--10 .0
--05 .0
- 00 .0001
- 05 .00008
- 10 .00016
- 15 .00010
- 20 .0
- 25 .0
- 30 .0
- 35 .0
- 40 .0
- 45 .0
- 50 .0
- 55 .0
- 60 .0
- 70 .0
- 80 .0
- 90 .0
-                     </tableData>
-                </table>
-            </product>
-        </function>-->
 
         <function name="aero/coefficient/dCn_r-lef">
             <description>
@@ -7319,20 +6311,4 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
 
 </aerodynamics>
 
-    <!-- <system file="pushback"/> -->
-    <external_reactions>
-      <force name="pushback" frame="BODY">
-       <location unit="IN">
-        <x>  -2.98081 </x>
-        <y>    0.0 </y>
-        <z>  -1.9683 </z>
-       </location>
-       <direction>
-        <x>1</x>
-        <y>0</y>
-        <z>0</z>
-       </direction>
-      </force>
-
-    </external_reactions>
 </fdm_config>

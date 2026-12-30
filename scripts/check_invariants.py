@@ -658,7 +658,6 @@ def check_autopilot_and_tanks() -> None:
     check("<input>fcs/ap/pitch-g</input>" in fdm and "<input>fcs/ap/roll-deg_s</input>" in fdm, "the normal law must read the autopilot output")
     check("<output>/controls/flight" not in law + rules, "the autopilot must not write to the stick")
     check("<max>0.84</max>" in law, "the autothrottle must stay below the afterburner")
-    check("/systems/refuel/serviceable" not in fdm, "the FBW must read fcs/fly-by-wire/aar-door, not the tanker system switch")
     check("simulation/sim-time-sec lt 0.05" in fdm, "the pitch integrator must be held until the simulation runs")
     check(fdm.count('<tank type="FUEL">') == 2, "two internal tanks, the F-35B has no drop tanks")
     entries = xml("F-35B-Pro-set.xml").findall("consumables/fuel/tank")
@@ -678,6 +677,23 @@ def check_limits_and_messages() -> None:
     fdm = read("F-35B-jsbsim.xml")
     check(fdm.count("<property>aero/coefficient/CDopen</property>") == 2, "open doors must add drag along x and z")
     check("/controls/canopy/position-norm" not in read("Sounds/Sound.xml"), "Sound.xml: the canopy position is /canopy/position-norm")
+
+
+def check_afterburner_and_multiplayer() -> None:
+    stovl = nasal("Nasal/systems/stovl.nas")
+    fdm = read("F-35B-jsbsim.xml")
+    lever = const(stovl, "AB_LEVER")
+    table = fdm.split('name="fcs/fadec-throttle"')[1].split("</tableData>")[0]
+    check(re.search(rf"{lever:.2f}\s+1\.00\s", table), "AB_LEVER must be the lever position of full dry thrust in fcs/fadec-throttle")
+    limit = float(re.search(r'integrator name="fcs/ap/throttle".*?<max>([\d.]+)', read("Systems/ap.xml"), re.S).group(1))
+    check(limit < lever, "the autothrottle must stay below the afterburner")
+    check("fcs/throttle-pos-norm" in stovl, "stovl.nas must read the afterburner from the FDM")
+    # what other pilots see: both lists must be the same
+    sent = {(e.tag, e.get("n"), e.get("alias").lstrip("/")) for e in xml("F-35B-Pro-set.xml").find("sim/multiplay/generic")}
+    got = {(t, n, p) for t, n, p in re.findall(r'\["(\w+)\[(\d+)\]", "([^"]+)"\]', read("Models/F-35B.xml"))}
+    check(sent == got, f"multiplayer lists differ: {sorted(sent ^ got)}")
+    for rel in ("Models/Engine.xml", "Models/Gear.xml", "Models/Lights.xml", "Models/Airframe/Bays.xml", "Models/Payload.xml"):
+        check(not re.search(r"<(?:property|factor-prop)>/(?!sim/rendering|sim/current-view)", read(rel)), f"{rel}: absolute path, other F-35Bs would show the state of the own aircraft")
 
 
 def check_stores() -> None:
@@ -720,7 +736,7 @@ def check_power() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

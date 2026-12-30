@@ -25,13 +25,8 @@ All of them are GPL and part of FGAddon. Author lists are copied from the aircra
 | `Models/Effects/Afterburner/ab_box.ac` | FlightGear JA37, `thrust_flame.ac`, unchanged |
 | `Models/Effects/HaveGlass/`, `Models/Effects/EODAS/das-cockpit.vert`, `f35_nozzle.eff`, `f35_canopy_glass.eff`, vapour `.eff` files | Adapted from the FlightGear F-16 effects |
 | `f35_das_tub.eff` | Adapted from the FlightGear JA37 `ci.eff` |
-| `f35_fuselage.eff` | Adapted from the FlightGear Mirage 2000 `metal.eff` |
 | Canopy sound in `Sounds/Sound.xml` | FlightGear A-6E |
 | Stall horn entry in `Sounds/Sound.xml` | FlightGear A340 |
 | "Pull up" voice | FlightGear base package, `Sounds/mk-viii/pull-up.wav` (not copied) |
-| `Models/Effects/Vapour/f35-overwing-vapour.xml`, `f35-puff.png` | Based on the FlightGear JA37 Viggen vapour effect |
 | `Systems/f35-wingflexer*.xml` | FlightGear Wingflexer, as set up for the F-16 |
-| `Models/Effects/lightsR/`: landing, taxi, plate and interior lights | DR400-jsbSim by PAF team, April 2012, http://equipe-flightgear.forumactif.com |
-| `Models/Effects/lightsR/`: navigation, tail and panel lights | Tecnam P92 Echo: Clément de l'Hamaide, January 2012 |
 | `Data/elevation-5min.dat` | Averaged from NOAA ETOPO1 (public domain) with `tools/terrain/make_elevation.py` |
-| `Models/Lights/light-cone.xml` | FlightGear F-106 (`106-dart`), already part of the original F-35B package |

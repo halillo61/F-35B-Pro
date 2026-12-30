@@ -29,6 +29,7 @@ var STOVL_MAX_KIAS    = 250.0;   # entry limit; STOVL drops out 5 kt above it (s
 var LAND_MAX_KIAS     = 180.0;   # descent and GPS approach start only after the hover has slowed the jet down
 
 var OUT_END_KIAS      = 185.0;   # the wing carries enough from here: the accelerating transition drops STOVL
+var AB_LEVER = 0.85;      # lever position of full dry thrust, see fcs/fadec-throttle in the FDM
 var out_cmd_prop      = props.globals.getNode("/fdm/jsbsim/fcs/stovl-out-cmd", 1);
 var sto_cmd_prop      = props.globals.getNode("/fdm/jsbsim/fcs/sto-cmd", 1);
 var STOVL_MAX_ALT_FT  = 10000.0;   # no STOVL entry above this
@@ -299,7 +300,7 @@ var exit_to_ctol = func() {
     sto_cmd_prop.setValue(0);
     # Leaving in the air: the lever means thrust again, so put it where the engine is now
     if ((hover_cmd_prop.getValue() or 0) > 0.5 and _airborne())
-        throttle_prop.setValue(math.clamp(getprop("/fdm/jsbsim/fcs/hover-eq-lever") or 0.8, 0.5, 0.85));
+        throttle_prop.setValue(math.clamp(getprop("/fdm/jsbsim/fcs/hover-eq-lever") or 0.8, 0.5, AB_LEVER));
     lever_hold_prop.setValue(0);
     _lever_sent = nil;
     _gps_transit = 0;
@@ -357,7 +358,7 @@ var update_transition = func(ias, blend) {
     } elsif (ias >= OUT_END_KIAS) {
         exit_to_ctol();
         out_cmd_prop.setValue(1);
-        throttle_prop.setValue(0.85);
+        throttle_prop.setValue(AB_LEVER);
         stovl_info("CTOL - THROTTLE UP");
     }
 };
@@ -800,13 +801,15 @@ var _stovl_loop = maketimer(0.05, func() {
     # Nozzle and glow follow the engine, not the climb rate lever
     if (hover_act > 0.5) thr = getprop("/fdm/jsbsim/fcs/hover-throttle-out") or thr;
 
-    # Afterburner interlock: only when engine running, CTOL mode, and throttle > 0.85
-    var ab_on = (run and blend < 0.15 and thr > 0.85) ? 1 : 0;
+    # Afterburner: the FDM decides (fcs/throttle-pos-norm: 0..1 dry, 1..2 afterburner, never above 1 in STOVL)
+    var power = getprop("/fdm/jsbsim/fcs/throttle-pos-norm") or 0.0;
+    var stage = run ? math.clamp(power - 1.0, 0.0, 1.0) : 0.0;
+    var ab_on = stage > 0.0 ? 1 : 0;
     aug_prop.setBoolValue(ab_on);
     ab_act_prop.setValue(ab_on);
 
     # Variable-area iris nozzle schedule:
-    # Off/Idle -> open (0.70); MilPower (0.75) -> tightly converged (0.12); Afterburner (0.85..1.0) -> wide open (0.98)
+    # Off/Idle -> open (0.70); dry power (0.80) -> tightly converged (0.12); afterburner -> wide open (0.98)
     var noz = 0.70;
     if (run) {
         if (thr <= 0.80) {
@@ -819,20 +822,14 @@ var _stovl_loop = maketimer(0.05, func() {
 
     # Progressive internal combustion glow (0 at idle/off, soft red at MilPower, bright orange at AB)
     var glow = 0.0;
-    if (run and thr > 0.55) {
-        if (ab_on) {
-            glow = 0.55 + ((thr - 0.85) / 0.15) * 0.45;
-        } else {
-            glow = ((thr - 0.55) / 0.30) * 0.32;
-        }
-    }
+    if (ab_on) glow = 0.55 + stage * 0.45;
+    elsif (run) glow = (power - 0.685) / 0.315 * 0.32;
     glow_prop.setValue(math.clamp(glow, 0.0, 1.0));
 
     # Afterburner with Mach shock diamonds
     _flicker += 3.4;
     var flk = math.sin(_flicker) * 0.035;
     if (ab_on) {
-        var stage = math.clamp((thr - 0.85) / 0.15, 0.0, 1.0);
         var red = getprop("/rendering/scene/diffuse/red") or 0.5;
         ab_scl_prop.setValue(0.60 + stage * 1.20 + flk);
         var base_dens = math.clamp(0.95 - red * 0.65, 0.24, 0.92);

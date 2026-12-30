@@ -167,7 +167,6 @@ var DAMAGE = {
         # Cut engine, deploy speedbrake & lock brakes for wreck skid
         setprop("/controls/engines/engine[0]/cutoff", 1);
         setprop("/controls/engines/engine[0]/throttle", 0.0);
-        setprop("/controls/engines/engine[0]/reheat", 0);
         setprop("/controls/flight/speedbrake", 1.0);
         setprop("/controls/gear/brake-left", 1.0);
         setprop("/controls/gear/brake-right", 1.0);
