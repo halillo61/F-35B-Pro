@@ -448,6 +448,8 @@ var quickstart = func() {
     autostart();
 };
 
+var _door_open = 0.0;   # 0 = STOVL doors closed, 1 = open
+var _door_time = 0.0;
 var _stovl_loop = maketimer(0.05, func() {
     var thr   = throttle_prop.getValue() or 0.0;
     var blend = stovl_blend_prop.getValue() or 0.0;
@@ -476,7 +478,14 @@ var _stovl_loop = maketimer(0.05, func() {
     var run   = (getprop("/engines/engine[0]/running") or 0) and (n2 > 45.0);
 
     # Sync legacy mixture property (1 = CTOL, 0 = STOVL) so 3D nozzle/liftfan doors animate smoothly
-    mix_legacy_prop.setValue(1.0 - (blend * 0.95));
+    # The doors stay open until the nozzle is nearly up again, and then close at a visible speed
+    var noz  = getprop("/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad") or 0.0;
+    var open = math.max(blend, math.clamp(noz / 0.17, 0.0, 1.0));
+    var now  = getprop("/sim/time/elapsed-sec") or 0.0;
+    var step = math.clamp(now - _door_time, 0.0, 0.5);
+    _door_time = now;
+    _door_open += math.clamp(open - _door_open, -0.45 * step, 2.5 * step);
+    mix_legacy_prop.setValue(1.0 - (_door_open * 0.95));
 
     # Sync nozzle yaw for 3D model
     var yaw = getprop("/fdm/jsbsim/fcs/stovl-yaw-rad") or 0.0;

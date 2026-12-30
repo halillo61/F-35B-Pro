@@ -441,6 +441,10 @@ def check_stovl_fdm() -> None:
     check("fcs/hover-auto-thr GE" in " ".join("".join(raw.itertext()).split()), "hover tilt must be reduced at full thrust (sink protection)")
     check(num(clip("fcs/nozzle-pitch-rad")[1]) == 1.6581, "nozzle-pitch-rad must stop at 95 deg (1.6581 rad)")
 
+    act = next((c for c in root.iter("actuator") if c.get("name") == "fcs/nozzle-actuator"), None)
+    check(act is not None and num(act.findtext("rate_limit")) == 0.663 and (act.findtext("output") or "").strip() == "propulsion/engine[0]/pitch-angle-rad",
+          "fcs/nozzle-actuator must drive the nozzle at 0.663 rad/s at most")
+
     # Swivel duct: three nested parts, bearings 2 and 3 opposite, tables up to the nozzle limit
     def bearing(rel, part):
         for an in ET.parse(ROOT / rel).getroot().iter("animation"):

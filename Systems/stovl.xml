@@ -67,8 +67,19 @@
       </function>
     </fcs_function>
 
+    <!-- Leaving STOVL: the fan carries its share until the nozzle has turned up, so the pitch balance holds on the way -->
+    <fcs_function name="fcs/stovl-nozzle-hold">
+      <function>
+        <quotient>
+          <property>propulsion/engine[0]/pitch-angle-rad</property>
+          <value>0.60</value>
+        </quotient>
+      </function>
+      <clipto><min>0.0</min><max>1.0</max></clipto>
+    </fcs_function>
+
     <switch name="fcs/stovl-target-blend">
-      <default value="0.0"/>
+      <default value="fcs/stovl-nozzle-hold"/>
       <test value="1.0">
         fcs/stovl-active GT 0.5
       </test>
@@ -412,9 +423,15 @@
     </fcs_function>
 
     <switch name="fcs/nozzle-base-rad">
-      <default value="0.72"/>
+      <default value="0.0"/>
       <test value="1.5708">
         fcs/stovl-active GT 0.5
+      </test>
+      <!-- STOVL lost while slow and in the air: same conditions as the lift floor in fcs/stovl-target-blend -->
+      <test logic="AND" value="0.72">
+        fcs/stovl-power-norm GT 0.05
+        position/h-agl-ft GT 12.0
+        velocities/vc-kts LT 165.0
       </test>
     </switch>
 
@@ -436,8 +453,14 @@
         </sum>
       </function>
       <clipto><min>0.0</min><max>1.6581</max></clipto>
-      <output>propulsion/engine[0]/pitch-angle-rad</output>
     </fcs_function>
+
+    <!-- The swivel duct turns through 95 deg in 2.5 s -->
+    <actuator name="fcs/nozzle-actuator">
+      <input>fcs/nozzle-pitch-rad</input>
+      <rate_limit>0.663</rate_limit>
+      <output>propulsion/engine[0]/pitch-angle-rad</output>
+    </actuator>
 
     <!-- The engine thruster itself never yaws: the sideways swivel of the 3BSM is part of the nozzle force below -->
     <pure_gain name="fcs/nozzle-yaw-rad">
