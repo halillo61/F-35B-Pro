@@ -5,6 +5,7 @@
       <livery>
         <name type="string">RAF 617 Squadron</name>
         <index type="int">3</index>
+        <test-boom type="bool">false</test-boom>
         <texture type="string">Liveries/RAF_617_Squadron.png</texture>
         <reflection-correction type="float">-0.12</reflection-correction>
         <reflection-fresnel type="float">0.07</reflection-fresnel>

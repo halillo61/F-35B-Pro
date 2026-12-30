@@ -382,6 +382,7 @@ XML = """<?xml version="1.0"?>
       <livery>
         <name type="string">%s</name>
         <index type="int">%d</index>
+        <test-boom type="bool">%s</test-boom>
         <texture type="string">Liveries/%s.png</texture>
         <reflection-correction type="float">%.2f</reflection-correction>
         <reflection-fresnel type="float">%.2f</reflection-fresnel>
@@ -434,7 +435,7 @@ def main():
         im[s.mask] = np.clip(c, 0, 255)
         im = im[near[0], near[1]]
         Image.fromarray(im).save(os.path.join(a.out, name + ".png"), optimize=True)
-        open(os.path.join(a.out, name + ".xml"), "w").write(XML % (title, index, name, *refl))
+        open(os.path.join(a.out, name + ".xml"), "w").write(XML % (title, index, "true" if name == "Factory_Primer" else "false", name, *refl))
         print(name, os.path.getsize(os.path.join(a.out, name + ".png")) // 1024, "kB", flush=True)
     return s
 

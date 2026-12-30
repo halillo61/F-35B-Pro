@@ -5,6 +5,7 @@
       <livery>
         <name type="string">USMC VMFAT-501 Warlords (weathered)</name>
         <index type="int">2</index>
+        <test-boom type="bool">false</test-boom>
         <texture type="string">Liveries/USMC_VMFAT-501.png</texture>
         <reflection-correction type="float">-0.16</reflection-correction>
         <reflection-fresnel type="float">0.04</reflection-fresnel>
