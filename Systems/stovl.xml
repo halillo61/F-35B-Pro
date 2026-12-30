@@ -170,11 +170,11 @@
         <table>
           <independentVar lookup="row">inertia/weight-lbs</independentVar>
           <tableData>
-            34000   50
-            40000   72
-            45000   88
-            50000  103
-            60000  130
+            34000   42
+            40000   62
+            45000   78
+            50000   92
+            60000  120
           </tableData>
         </table>
       </function>
@@ -200,8 +200,9 @@
 
     <switch name="fcs/sto-theta-raw">
       <default value="0.5"/>
-      <test value="12.0">
+      <test logic="OR" value="12.0">
         fcs/sto-rotate GT 0.5
+        position/h-agl-ft GE 12.0
       </test>
     </switch>
 
@@ -373,10 +374,53 @@
     </fcs_function>
 
     <!-- Takeoff roll: nozzle at 48 deg, the angle at which the fan vanes reach their aft stop -->
+    <!-- After lift-off: a fixed schedule over the speed, scaled to 45000 lb. The nozzle only moves aft; it comes back a little
+         when the climb drops below 5 ft/s -->
+    <fcs_function name="fcs/sto-speed-kts">
+      <function>
+        <product>
+          <property>velocities/vc-kts</property>
+          <pow><quotient><value>45000</value><property>inertia/weight-lbs</property></quotient><value>0.5</value></pow>
+        </product>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/sto-sink-guard">
+      <function>
+        <product>
+          <value>0.02</value>
+          <difference><value>5.0</value><property>velocities/h-dot-fps</property></difference>
+        </product>
+      </function>
+      <clipto><min>0.0</min><max>0.30</max></clipto>
+    </fcs_function>
+
+    <fcs_function name="fcs/sto-tilt-rad">
+      <function>
+        <difference>
+          <table>
+            <independentVar lookup="row">fcs/sto-speed-kts</independentVar>
+            <tableData>
+              100.0  0.7287
+              120.0  0.92
+              140.0  1.13
+              160.0  1.34
+              185.0  1.50
+            </tableData>
+          </table>
+          <property>fcs/sto-sink-guard</property>
+        </difference>
+      </function>
+      <clipto><min>0.60</min><max>1.50</max></clipto>
+    </fcs_function>
+
     <switch name="fcs/stovl-out-tilt-sel">
       <default value="fcs/stovl-out-tilt-raw"/>
       <test value="0.7287">
         fcs/sto-roll GT 0.5
+      </test>
+      <test value="fcs/sto-tilt-rad">
+        fcs/sto-cmd GT 0.5
       </test>
     </switch>
 
@@ -793,7 +837,7 @@
     <switch name="fcs/hover-target-theta-deg">
       <default value="fcs/manual-stovl-pitch-cmd"/>
       <test value="fcs/sto-theta-deg">
-        fcs/sto-roll GT 0.5
+        fcs/sto-cmd GT 0.5
       </test>
       <test logic="AND" value="fcs/hover-lon-pitch-cmd">
         fcs/auto-hover-active GT 0.5
@@ -829,23 +873,6 @@
         <difference>
             <difference>
               <property>fcs/hover-pitch-pid</property>
-              <!-- Jets turned aft push forward below the CG and raise the nose: fan vanes at z -41 in, 3BSM at z -15.36 in -->
-              <product>
-                <property>fcs/stovl-blend</property>
-                <sum>
-                  <product>
-                    <property>fcs/stovl-fan-x</property>
-                    <sum><property>inertia/cg-z-in</property><value>41.0</value></sum>
-                    <value>0.08333</value>
-                  </product>
-                  <product>
-                    <property>fcs/stovl-nozzle-lbs</property>
-                    <cos><property>propulsion/engine[0]/pitch-angle-rad</property></cos>
-                    <sum><property>inertia/cg-z-in</property><value>15.36</value></sum>
-                    <value>0.08333</value>
-                  </product>
-                </sum>
-              </product>
               <!-- Takeoff roll: keeps the nose wheel on the ground until the rotation speed -->
               <product>
                 <value>80000</value>
@@ -1066,45 +1093,56 @@
       </clipto>
     </fcs_function>
 
-    <!-- Fan share of G that balances nozzle and roll posts about the present CG -->
+    <!-- Fan share of G that balances nozzle and roll posts about the present CG. Counts the forward push of both jets below
+         the CG. The table is the share left for the nozzle at each angle (solution of the balance with fcs/stovl-nozzle-sched) -->
     <fcs_function name="fcs/stovl-fan-sched">
       <function>
         <quotient>
           <sum>
             <product>
+              <table>
+                <independentVar lookup="row">propulsion/engine[0]/pitch-angle-rad</independentVar>
+                <tableData>
+                    0.0000  0.8677
+                    0.1745  0.8457
+                    0.3491  0.8151
+                    0.5236  0.7829
+                    0.6981  0.7531
+                    0.8378  0.7322
+                    0.9599  0.7278
+                    1.1345  0.7226
+                    1.3090  0.7177
+                    1.4835  0.7116
+                    1.5708  0.7062
+                    1.6581  0.7006
+                </tableData>
+              </table>
               <difference>
-                <value>0.8696</value>
                 <product>
-                  <value>0.1558</value>
-                  <pow>
-                    <property>fcs/stovl-nozzle-sin</property>
-                    <value>1.5</value>
-                  </pow>
+                  <property>fcs/stovl-nozzle-sin</property>
+                  <difference><value>528.0</value><property>inertia/cg-x-in</property></difference>
                 </product>
-              </difference>
-              <property>fcs/stovl-nozzle-sin</property>
-              <difference>
-                <value>528.0</value>
-                <property>inertia/cg-x-in</property>
+                <product>
+                  <cos><property>propulsion/engine[0]/pitch-angle-rad</property></cos>
+                  <sum><property>inertia/cg-z-in</property><value>15.36</value></sum>
+                </product>
               </difference>
             </product>
             <product>
               <value>0.1304</value>
-              <difference>
-                <value>408.9</value>
-                <property>inertia/cg-x-in</property>
-              </difference>
+              <difference><value>408.9</value><property>inertia/cg-x-in</property></difference>
             </product>
           </sum>
-          <product>
-            <cos>
-              <property>fcs/stovl-fan-vector-rad</property>
-            </cos>
-            <difference>
-              <property>inertia/cg-x-in</property>
-              <value>212.1</value>
-            </difference>
-          </product>
+          <sum>
+            <product>
+              <cos><property>fcs/stovl-fan-vector-rad</property></cos>
+              <difference><property>inertia/cg-x-in</property><value>212.1</value></difference>
+            </product>
+            <product>
+              <sin><property>fcs/stovl-fan-vector-rad</property></sin>
+              <sum><property>inertia/cg-z-in</property><value>41.0</value></sum>
+            </product>
+          </sum>
         </quotient>
       </function>
       <clipto>
