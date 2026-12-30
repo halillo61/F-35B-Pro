@@ -30,6 +30,9 @@ var LAND_MAX_KIAS     = 180.0;   # descent and GPS approach start only after the
 
 var OUT_END_KIAS      = 185.0;   # the wing carries enough from here: the accelerating transition drops STOVL
 var out_cmd_prop      = props.globals.getNode("/fdm/jsbsim/fcs/stovl-out-cmd", 1);
+var sto_cmd_prop      = props.globals.getNode("/fdm/jsbsim/fcs/sto-cmd", 1);
+var STOVL_MAX_ALT_FT  = 10000.0;   # no STOVL entry above this
+var STO_MAX_LBS       = 55000.0;   # short takeoff tested up to here
 
 # Status goes to the cockpit displays (PCD top bar): inhibits as CAUTION, information as ADVISORY
 var stovl_inhibit = func(msg) ICAWS.set("stovl-inhibit", ICAWS.CAUTION, msg, 6, 5);
@@ -99,6 +102,11 @@ var release_autopilot = func() {
 # Too heavy: dumps fuel to hover weight first, then _stovl_loop calls this again.
 var enter_hover = func() {
     out_cmd_prop.setValue(0);
+    sto_cmd_prop.setValue(0);
+    if ((getprop("/position/altitude-ft") or 0) > STOVL_MAX_ALT_FT) {
+        stovl_inhibit("STOVL INHIBIT: >10000 FT");
+        return 0;
+    }
     if ((getprop("/velocities/airspeed-kt") or 0) > STOVL_MAX_KIAS) {
         stovl_inhibit("STOVL INHIBIT: >250 KIAS");
         return 0;
@@ -123,8 +131,45 @@ var enter_hover = func() {
     return 1;
 };
 
+# Short takeoff: nozzle and fan vanes half aft, nose wheel held down until the rotation speed for the weight
+# (stovl.xml, fcs/sto-vr-kts). After lift-off it is the same accelerating transition as out of the hover.
+var arm_sto = func() {
+    if (_airborne()) return 0;
+    if (!(getprop("/engines/engine[0]/running") or 0)) {
+        stovl_inhibit("STO INHIBIT: ENGINE OFF");
+        return 0;
+    }
+    if (gross_lbs() > STO_MAX_LBS) {
+        stovl_inhibit("STO INHIBIT: WEIGHT");
+        return 0;
+    }
+    if ((getprop("/position/altitude-ft") or 0) > STOVL_MAX_ALT_FT) {
+        stovl_inhibit("STO INHIBIT: >10000 FT");
+        return 0;
+    }
+    _gps_lock_lat = nil;
+    _gps_lock_lon = nil;
+    auto_vl_prop.setValue(0);
+    release_autopilot();
+    set_hover_throttle();
+    sto_cmd_prop.setValue(1);
+    out_cmd_prop.setValue(1);
+    stovl_cmd_prop.setValue(1);
+    hover_cmd_prop.setValue(1);
+    stovl_info("STO ARMED - FULL THROTTLE");
+    return 1;
+};
+
+# Shift+F: arm or cancel the short takeoff
+var toggle_sto = func() {
+    if (_airborne()) stovl_inhibit("STO: ON THE GROUND ONLY");
+    elsif (sto_cmd_prop.getValue() or 0) exit_to_ctol();
+    else arm_sto();
+};
+
 var exit_to_ctol = func() {
     out_cmd_prop.setValue(0);
+    sto_cmd_prop.setValue(0);
     # Leaving in the air: the lever means thrust again, so put it where the engine is now
     if ((hover_cmd_prop.getValue() or 0) > 0.5 and _airborne())
         throttle_prop.setValue(math.clamp(getprop("/fdm/jsbsim/fcs/hover-eq-lever") or 0.8, 0.5, 0.85));
@@ -154,6 +199,14 @@ var start_transition = func() {
 };
 
 var cancel_transition = func() {
+    if (sto_cmd_prop.getValue() or 0) {
+        if (!_airborne()) return exit_to_ctol();
+        if (gross_lbs() > hover_max_lbs()) {
+            stovl_inhibit("TOO HEAVY TO HOVER");
+            return;
+        }
+    }
+    sto_cmd_prop.setValue(0);
     out_cmd_prop.setValue(0);
     set_hover_throttle();
     stovl_info("TRANSITION CANCELLED - HOVER");
@@ -172,7 +225,8 @@ var update_transition = func(ias, blend) {
         # STOVL is off, the lift fades out: the nose is held up until it is gone
         if (blend < 0.03) out_cmd_prop.setValue(0);
     } elsif (!_airborne()) {
-        cancel_transition();
+        # On the takeoff roll the wheels are still down
+        if (!(sto_cmd_prop.getValue() or 0)) cancel_transition();
     } elsif (ias >= OUT_END_KIAS) {
         exit_to_ctol();
         out_cmd_prop.setValue(1);
@@ -415,7 +469,7 @@ var _stovl_loop = maketimer(0.05, func() {
     }
     update_transition(ias, blend);
     update_lever_hold(thr);
-    if ((hover_cmd_prop.getValue() or 0) > 0.5 and gross_lbs() > hover_max_lbs())
+    if ((hover_cmd_prop.getValue() or 0) > 0.5 and !(sto_cmd_prop.getValue() or 0) and gross_lbs() > hover_max_lbs())
         ICAWS.set("hover-weight", ICAWS.CAUTION, "HOVER WEIGHT", 4);
     else ICAWS.clear("hover-weight");
     var n2    = getprop("/engines/engine[0]/n2") or 0.0;

@@ -25,6 +25,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 |---|---|---|
 | `f` | `toggle_stovl()` | STOVL, trim throttle and hover. Dumps fuel first if too heavy, then enters by itself. Pressed again: cancels the dump, leaves the hover, or returns to it during the transition |
 | `d` | `toggle_land_here()` | Lands here from the hover; pressed again, returns to the hover. Outside the hover it enters the hover first |
+| `Shift+F` | `toggle_sto()` | Short takeoff: arm or cancel, on the ground only |
 | `Shift+D` | `toggle_vl_sites()` | Landing sites within 5 NM |
 | `Ctrl+F` | `toggle_fuel_dump()` | Manual fuel dump |
 
@@ -40,18 +41,21 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Pedals [C]:** right pedal turns the nose right. FlightGear passes the pedals to JSBSim with the sign flipped, so `fcs/hover-rud-dz` negates its input.
 - **Taxiing [C]:** with the main wheels on the ground the yaw rate and side acceleration feedback to the rudders is off below 50 kt and complete from 80 kt (`fcs/fly-by-wire/yaw/damper-gain-raw`). Otherwise the rudders shake.
 - **Nose wheel [C]:** the model turns with the real steering angle (`fcs/nose-wheel-deg`), not with `caster-angle-deg`, which stays 0 here. It is centred with the wheel off the ground.
-- **Near the ground** the descent is limited by `fcs/hover-sink-limit-fps` (2 ft/s at touchdown). The hover law runs until both main wheels are down (`fcs/hover-landed`) and is not released at some height above the ground **[C]**.
+- **Near the ground** the descent is limited by `fcs/hover-sink-limit-fps` (5 ft/s at touchdown). The hover law runs until both main wheels are down (`fcs/hover-landed`) and is not released at some height above the ground **[C]**.
 - **Hardware throttle:** the lever is set to 0.5 on entry. If a joystick then reports its old position, `fcs/hover-lever-hold` holds altitude until the lever has passed the centre (`ALT HOLD - CENTER THROTTLE`).
 - **Leaving in the air [C]:** lift is not cut at once. `fcs/stovl-out-cmd` turns the nozzle back gradually, the aircraft climbs slightly and accelerates, and STOVL ends at 185 kt (`OUT_END_KIAS`). The pitch target (`fcs/stovl-out-theta-deg`) stays until the lift has faded.
 - **On the ground** the throttle goes to idle and the aircraft does not lift off by itself. It takes off above 0.58, also after an automatic landing. Touchdown does not clear the hover command; `fcs/hover-landed` removes the lift.
+- **Short takeoff [C]:** `fcs/sto-cmd` together with `stovl-cmd`, `auto-hover-cmd` and `stovl-out-cmd`. On the roll the nozzle stays at 48° and a nose-down moment holds the nose wheel down until `fcs/sto-vr-kts`. After lift-off it is the normal accelerating transition. `update_transition()` must not cancel it while the wheels are still on the ground. Back to the hover is refused while the aircraft is too heavy for it.
+- **Altitude [C]:** no STOVL entry above 10,000 ft (`STOVL_MAX_ALT_FT`).
 - The hover is cancelled by `f`, `Ctrl+F`, more than 250 kt, or an engine stop.
 
 ### Flight model (`Systems/stovl.xml`)
 - **`fcs/stovl-power-norm`** is 1.0 with the engine running and N1 at 42 or more, 0 when stopped **[C]**. No ramp above idle: the thrust already comes from the engine (`fcs/stovl-gross-lbs`).
 - **`fcs/stovl-density-ratio`** = `atmosphere/rho-slugs_ft3 / 0.0023769` and is part of `hover-trim-thr` **[C]**. JSBSim has no `atmosphere/density-ratio`.
-- **Speed targets [C]:** -30 to 55 ft/s fore and aft, ±35 ft/s sideways.
+- **Speed targets [C]:** -30 to 85 ft/s fore and aft, ±35 ft/s sideways.
 - **Nozzle:** 0 to 95° (1.6581 rad). In the hover it tilts back up to 0.35 rad (`fcs/hover-tilt-limit-rad`) and forward only 5°. The rest of the braking comes from raising the nose (`fcs/hover-brake-pitch-deg`, up to 7° above 80 ft). If the aircraft sinks at full thrust, the tilt is reduced to 0.05 rad.
 - **Swivel duct model [C]:** three parts, nested: part 1 carries part 2, part 2 carries part 3 with the nozzle and the flame. Bearings 2 and 3 turn against each other by the same angle and bearing 1 cancels the sideways swing, so the jet stays in the middle from 0 to 95°. Geometry, texture and angle tables come from `tools/engine/build_engine.py`; do not edit the `F35-Swivel-*` files by hand. The duct has to stay inside a radius of 0.64 m (fuselage bay).
+- **Lift fan and door interiors [C]:** `Models/Airframe/` is written by `tools/airframe/build_bays.py`, which measures the doors and bays of `Models/F-35B.ac` and copies the door movements. Run it after changing a door or a hinge.
 - **Thrust budget [C]:** 40,500 lb (Lockheed Martin product card), all from the one engine: lift fan 19,210, rear nozzle 18,000, roll posts 2 × 1,645. The split between fan and nozzle follows from the moment balance. The forces act where the parts sit on the 3D model (fan `x 212.1`, nozzle `x 528.0`: the axis of the jet with the nozzle down, same point for the thruster, roll posts `x 408.9, y ±107.1 in`). No lift is added that does not come from the engine.
 - **Fan power is taken from the jet** (`fcs/stovl-nozzle-sched`). Pitch control moves thrust one for one between fan and nozzle (`fcs/stovl-shift-lbs`); the total does not grow. Yaw comes from swivelling the nozzle (±12.25°), not from a separate force. The roll posts do not change the total either.
 - **Tail and jets are one control law.** While the hover law is active `fcs/stovl-tail-deg` drives the tail; the FLCS integrator follows it (`stovl-tail-track`) and takes over without a jump. Do not multiply the tail command by `stovl-blend`: the nose pitches up to 60° on the way out.

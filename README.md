@@ -34,6 +34,7 @@ The cockpit layout follows photographs where they were available. The pages on t
 | `Shift+B` | Parking brake |
 | `f` | Enter the hover (below 250 kt), press again to fly away |
 | `d` | In the hover: land here, press again to stop the landing |
+| `Shift+F` | Short take-off: arm or cancel on the ground, then full throttle |
 | `Shift+D` | List of landing sites within 5 NM |
 | `Ctrl+F` | Dump fuel to hover weight |
 | `h` / `Shift+H` | HUD on or off / day or night mode |

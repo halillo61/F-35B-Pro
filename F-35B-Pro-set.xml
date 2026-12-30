@@ -384,6 +384,7 @@
 			<key><name>Ctrl-B</name><desc>Toggle Speedbrake (Airbrake)</desc></key>
 			<key><name>k / j</name><desc>Extend / Retract Speedbrake</desc></key>
 			<key><name>f</name><desc>STOVL + Auto-Hover / back to CTOL (&lt; 250 kt)</desc></key>
+			<key><name>Shift-F</name><desc>Short Takeoff: Arm / Cancel (On The Ground, Then Full Throttle)</desc></key>
 			<key><name>d</name><desc>In hover: Land Here / abort back to hover</desc></key>
 			<key><name>Shift-D</name><desc>Landing Site Selector (5 NM)</desc></key>
 			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
@@ -809,6 +810,11 @@
 				<name>f</name>
 				<desc>STOVL + Auto-Hover / back to CTOL (below 250 kt)</desc>
 				<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
+			</key>
+			<key n="70">
+				<name>F</name>
+				<desc>Arm / cancel the short takeoff (on the ground)</desc>
+				<binding><command>nasal</command><script>f35.toggle_sto();</script></binding>
 			</key>
 			<key n="100">
 				<name>d</name>

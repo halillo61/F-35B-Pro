@@ -429,7 +429,7 @@ def check_stovl_fdm() -> None:
     check("fcs/hover-landed" in "".join(comp("fcs/auto-hover-active").itertext()) and "h-agl-ft" not in "".join(comp("fcs/auto-hover-active").itertext()),
           "auto-hover-active must end at the touchdown (hover-landed), not at a height above the ground")
 
-    for name, want in (("fcs/hover-target-u-fps", (-30.0, 55.0)), ("fcs/hover-target-v-fps", (-35.0, 35.0))):
+    for name, want in (("fcs/hover-target-u-fps", (-30.0, 85.0)), ("fcs/hover-target-v-fps", (-35.0, 35.0))):
         lo, hi = clip(name)
         check((num(lo), num(hi)) == want, f"{name} limits must be {want}")
     lim = "fcs/hover-tilt-limit-rad"
@@ -451,6 +451,20 @@ def check_stovl_fdm() -> None:
     check(all(abs(t[-1][0] - 1.6581) < 0.001 for t in (b1, b2, b3)), "swivel duct: bearing tables must end at 95 deg (1.6581 rad)")
     check(len(b2) == len(b3) and all(abs(p[1] + q[1]) < 0.02 for p, q in zip(b2, b3)), "swivel duct: bearings 2 and 3 must turn against each other by the same angle")
     check(abs(b1[-1][1]) < 1.0 and abs(b2[-1][1] - 180) < 1.0, "swivel duct: at 95 deg bearing 1 is at 0 and bearing 2 at 180 deg")
+
+    # Door interiors move exactly like the doors they are fixed to
+    def turns(rel):
+        out = {}
+        for an in ET.parse(ROOT / rel).getroot().iter("animation"):
+            if an.findtext("type") == "rotate" and an.find("interpolation") is not None:
+                data = tuple(num(e.text) for tag in ("ind", "dep") for e in an.iter(tag)) + tuple(num(e.text) for e in an.find("axis"))
+                for o in an.findall("object-name"):
+                    out[o.text] = data
+        return out
+    doors, inner = turns("Models/F-35B.xml"), turns("Models/Airframe/Bays.xml")
+    names = [d for d in doors if d.startswith("door")]
+    check(len(names) == 17 and all(inner.get("In" + d.replace("door", "Door").replace(" ", "") + "Skin") == doors[d] for d in names),
+          "door interiors out of step with Models/F-35B.xml: run tools/airframe/build_bays.py")
 
     # Lift system: one engine budget, forces at the 3D positions, no lift without an engine source
     def numbers(name): return [num(v.text) for v in comp(name).iter("value")]
@@ -492,6 +506,12 @@ def check_nasal_contracts() -> None:
     win = re.search(r"screen\.window\.new\(nil, (-?\d+)", func_body(fuel, "notice"))
     check(win and int(win.group(1)) <= -110, "notice() window must stay at least 110 px below the top (Autoflight strip y 30..62)")
 
+    sto = func_body(stovl, "arm_sto")
+    check(all(f"{k}.setValue(1)" in sto for k in ("sto_cmd_prop", "out_cmd_prop", "stovl_cmd_prop", "hover_cmd_prop")), "arm_sto() must set all four commands")
+    check("release_autopilot()" in sto and "set_hover_throttle()" in sto, "arm_sto() must release the autopilot and bring the throttle to idle")
+    check("sto_cmd_prop.setValue(0)" in func_body(stovl, "exit_to_ctol") and "sto_cmd_prop.setValue(0)" in func_body(stovl, "enter_hover"), "sto-cmd must be cleared on leaving and on entering the hover")
+    check("sto_cmd_prop" in func_body(stovl, "update_transition"), "update_transition() must not cancel a short takeoff on the roll")
+    check(const(stovl, "STOVL_MAX_ALT_FT") == 10000.0, "stovl.nas: STOVL_MAX_ALT_FT must be 10000")
     enter = func_body(stovl, "enter_hover")
     for part, why in (("hover_out_of_reach()", "check whether hover is reachable"), ("start_fuel_dump(1)", "start the automatic dump"),
                       ("release_autopilot()", "release the autopilot locks"), ("set_hover_throttle()", "set the balance throttle")):

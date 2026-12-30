@@ -17,6 +17,7 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 |---|---|
 | `f` | Enter the hover (below 250 kt), dumping fuel first if too heavy; press again to cancel or fly away |
 | `d` | In the hover: land here; press again to go back to the hover |
+| `Shift+F` | On the ground: arm the short take-off, press again to cancel |
 | `Shift+D` | Choose a landing site within 5 NM (PCD page `VL SITES`) |
 | `Ctrl+B` | Speed brake in or out |
 | `k` / `j` | Speed brake out / in, in steps |
@@ -56,7 +57,7 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 3. Press `{` to shut down. On the ground below 30 kt this works at once. Otherwise press it again within 3 s to confirm. The PCD `START` key and the menu entry ask in the same way.
 
 ## Vertical take-off and landing
-1. Slow down below **250 kt**. Above 255 kt the aircraft returns to conventional flight by itself.
+1. Slow down below **250 kt** and stay below **10,000 ft**. Above 255 kt the aircraft returns to conventional flight by itself.
 2. Check the weight. The limit is **39,500 lb times the air density ratio**, so 39,500 lb at sea level on a standard day.
    - If you are too heavy, `f` dumps fuel at about 400 lb/s until you are 300 lb below the limit and then enters the hover. The PCD and the HUD show `AUTO-DUMP -> STOVL`. Pressing `f` again, going faster than 250 kt or losing the engine cancels it.
    - At least 1,500 lb of fuel always stays on board. If that is not enough, nothing is dumped and you see `NO HOVER AT THIS ALT/LOAD`. Descend or carry less.
@@ -66,6 +67,17 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 5. To take off vertically, press `f` on the ground (the throttle goes to idle), then move the throttle a little above half.
 6. To land by hand, keep the throttle below the centre until the wheels are down. For an automatic landing press `d`, or pick a site with `Shift+D` below 180 kt.
 7. To fly away, press `f` again. The aircraft climbs slightly and accelerates for 30 to 40 seconds. At 185 kt STOVL switches off and `CTOL - THROTTLE UP` appears; keep the throttle forward. Pressing `f` on the way brings you back to the hover.
+
+In the hover the stick commands up to about 47 kt forward and 17 kt backward. The aircraft touches down at about 5 ft/s, a firm landing as on the real one.
+
+### Short take-off
+For loads that are too heavy for a vertical take-off, up to 55,000 lb.
+
+1. On the runway press `Shift+F`. The nozzle turns down to 48°, the fan vanes turn aft, and `STO ARMED - FULL THROTTLE` appears.
+2. Push the throttle fully forward and steer with the pedals. Do not pull the stick: the aircraft rotates by itself at the right speed for its weight.
+3. After lift-off it climbs and turns the nozzle aft. Raise the gear. At 185 kt STOVL switches off as after a hover.
+
+Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,300 lb) needs about **900 ft** and 96 kt on a standard day, 580 ft into 20 kt of wind; 53,300 lb needs about 1,750 ft.
 
 The nozzle turns to 95° at most, 5° forward of vertical. Slowing from 200 kt to the hover takes about 45 to 50 seconds, with the nose a few degrees up.
 
