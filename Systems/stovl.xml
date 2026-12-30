@@ -22,6 +22,10 @@
   <!-- Line of the takeoff roll, set by stovl.nas: true heading, and distance of the aircraft right of it at the start -->
   <property value="0">fcs/sto-track-psi-rad</property>
   <property value="0">fcs/sto-track-y0-ft</property>
+  <!-- Takeoff from a ship, set by stovl.nas: deck left ahead of the nose wheel at the start (0 = runway) and velocity of the deck -->
+  <property value="0">fcs/sto-deck-ft</property>
+  <property value="0">fcs/sto-deck-vn-fps</property>
+  <property value="0">fcs/sto-deck-ve-fps</property>
   <property value="0">fcs/stovl-gross-lbs</property>
 
   <channel name="STOVL Mode and Transition">
@@ -192,6 +196,37 @@
       </test>
     </switch>
 
+    <!-- Speed over the runway or deck: to the right of the line and along it -->
+    <fcs_function name="fcs/sto-track-vy-fps">
+      <function>
+        <difference>
+          <product>
+            <difference><property>velocities/v-east-fps</property><property>fcs/sto-deck-ve-fps</property></difference>
+            <cos><property>fcs/sto-track-psi-rad</property></cos>
+          </product>
+          <product>
+            <difference><property>velocities/v-north-fps</property><property>fcs/sto-deck-vn-fps</property></difference>
+            <sin><property>fcs/sto-track-psi-rad</property></sin>
+          </product>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <fcs_function name="fcs/sto-track-vx-fps">
+      <function>
+        <sum>
+          <product>
+            <difference><property>velocities/v-north-fps</property><property>fcs/sto-deck-vn-fps</property></difference>
+            <cos><property>fcs/sto-track-psi-rad</property></cos>
+          </product>
+          <product>
+            <difference><property>velocities/v-east-fps</property><property>fcs/sto-deck-ve-fps</property></difference>
+            <sin><property>fcs/sto-track-psi-rad</property></sin>
+          </product>
+        </sum>
+      </function>
+    </fcs_function>
+
     <!-- Runway tracking on the takeoff roll. stovl.nas gives the line: fcs/sto-track-psi-rad and the distance right of it at the
          start, fcs/sto-track-y0-ft. Nose wheel and nozzle turn the aircraft back to it; any pedal input takes over -->
     <switch name="fcs/sto-track-sel">
@@ -199,7 +234,7 @@
       <test logic="AND" value="1">
         fcs/sto-cmd GT 0.5
         position/h-agl-ft LT 6.0
-        velocities/vg-fps GT 8.0
+        fcs/sto-track-vx-fps GT 8.0
         fcs/rudder-cmd-norm GT -0.03
         fcs/rudder-cmd-norm LT 0.03
       </test>
@@ -210,26 +245,12 @@
       <c1>4.0</c1>
     </lag_filter>
 
-    <fcs_function name="fcs/sto-track-vy-fps">
-      <function>
-        <difference>
-          <product>
-            <property>velocities/v-east-fps</property>
-            <cos><property>fcs/sto-track-psi-rad</property></cos>
-          </product>
-          <product>
-            <property>velocities/v-north-fps</property>
-            <sin><property>fcs/sto-track-psi-rad</property></sin>
-          </product>
-        </difference>
-      </function>
-    </fcs_function>
 
     <switch name="fcs/sto-track-trigger">
       <default value="-1"/>
       <test logic="AND" value="0">
         fcs/sto-cmd GT 0.5
-        velocities/vg-fps GT 8.0
+        fcs/sto-track-vx-fps GT 8.0
       </test>
     </switch>
 
@@ -254,13 +275,13 @@
                   <value>-0.40</value>
                   <sum><property>fcs/sto-track-y0-ft</property><property>fcs/sto-track-dy-ft</property></sum>
                 </product>
-                <max><property>velocities/vg-fps</property><value>40.0</value></max>
+                <max><property>fcs/sto-track-vx-fps</property><value>40.0</value></max>
               </quotient>
             </min>
           </max>
           <quotient>
             <property>fcs/sto-track-vy-fps</property>
-            <max><property>velocities/vg-fps</property><value>40.0</value></max>
+            <max><property>fcs/sto-track-vx-fps</property><value>40.0</value></max>
           </quotient>
         </difference>
       </function>
@@ -302,10 +323,30 @@
             <value>962.0</value>
             <property>fcs/sto-track-r-rad_sec</property>
           </product>
-          <max><property>velocities/vg-fps</property><value>25.0</value></max>
+          <max><property>fcs/sto-track-vx-fps</property><value>25.0</value></max>
         </quotient>
       </function>
       <clipto><min>-6.0</min><max>6.0</max></clipto>
+    </fcs_function>
+
+    <!-- Way made since the brakes were released -->
+    <pid name="fcs/sto-track-dx-ft">
+      <input>fcs/sto-track-vx-fps</input>
+      <kp>0</kp>
+      <ki>1.0</ki>
+      <kd>0</kd>
+      <trigger>fcs/sto-track-trigger</trigger>
+    </pid>
+
+    <!-- The deck ends in less than 1.5 s: rotate now, whatever the speed -->
+    <fcs_function name="fcs/sto-deck-margin-ft">
+      <function>
+        <difference>
+          <property>fcs/sto-deck-ft</property>
+          <property>fcs/sto-track-dx-ft</property>
+          <product><value>1.5</value><property>fcs/sto-track-vx-fps</property></product>
+        </difference>
+      </function>
     </fcs_function>
 
     <switch name="fcs/sto-rotate">
@@ -314,6 +355,12 @@
         fcs/sto-roll GT 0.5
         fcs/auto-hover-active GT 0.5
         velocities/vc-kts GE fcs/sto-vr-kts
+      </test>
+      <test logic="AND" value="1">
+        fcs/sto-roll GT 0.5
+        fcs/auto-hover-active GT 0.5
+        fcs/sto-deck-ft GT 1.0
+        fcs/sto-deck-margin-ft LT 0.0
       </test>
     </switch>
 
@@ -520,7 +567,9 @@
           <table>
             <independentVar lookup="row">fcs/sto-speed-kts</independentVar>
             <tableData>
-              100.0  0.7287
+               60.0  0.46
+               80.0  0.52
+              100.0  0.68
               120.0  0.92
               140.0  1.13
               160.0  1.34
@@ -530,13 +579,14 @@
           <property>fcs/sto-sink-guard</property>
         </difference>
       </function>
-      <clipto><min>0.60</min><max>1.50</max></clipto>
+      <clipto><min>0.35</min><max>1.50</max></clipto>
     </fcs_function>
 
     <switch name="fcs/stovl-out-tilt-sel">
       <default value="fcs/stovl-out-tilt-raw"/>
-      <test value="0.7287">
+      <test logic="AND" value="0.7287">
         fcs/sto-roll GT 0.5
+        fcs/sto-rotate LT 0.5
       </test>
       <test value="fcs/sto-tilt-rad">
         fcs/sto-cmd GT 0.5

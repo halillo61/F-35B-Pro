@@ -133,7 +133,58 @@ var enter_hover = func() {
 
 # Short takeoff: nozzle and fan vanes half aft, nose wheel held down until the rotation speed for the weight
 # (stovl.xml, fcs/sto-vr-kts). After lift-off it is the same accelerating transition as out of the hover.
+var KT2FPS = 1.68781;
 var _sto_line_age = 0;   # ticks since the last measurement
+
+# The ship under the aircraft (node in /ai/models) or nil
+var _deck_ship = func() {
+    var pos = geo.aircraft_position();
+    foreach (var c; props.globals.getNode("/ai/models", 1).getChildren("carrier")) {
+        var lat = c.getValue("position/latitude-deg");
+        var lon = c.getValue("position/longitude-deg");
+        if (lat == nil or lon == nil) continue;
+        if (geo.Coord.new().set_latlon(lat, lon).distance_to(pos) < 250.0) return c;
+    }
+    return nil;
+};
+
+# Forward edge of the flight decks, measured on the ship models of FlightGear: metres right of the ship's centreline and
+# metres ahead of the model origin. geodinfo() does not see ships. A ship that is not listed gets no edge.
+var NIMITZ_DECK    = [[-40, 9], [-32, 19], [-24, 29], [-20, 31], [-16, 62], [-12, 108], [-8, 112], [8, 112], [12, 111], [16, 62], [20, -30]];
+var KUZNETSOV_DECK = [[-40, -3], [-32, 1], [-24, 4], [-20, 15], [-16, 46], [-12, 81], [-8, 103], [8, 103], [12, 81], [16, 46], [20, 16], [24, -9]];
+var DECKS = {
+    "Nimitz": NIMITZ_DECK, "Eisenhower": NIMITZ_DECK, "Truman": NIMITZ_DECK, "Vinson": NIMITZ_DECK,
+    "Kuznetsov": KUZNETSOV_DECK, "Liaoning": KUZNETSOV_DECK,
+};
+
+# Deck ahead of the aircraft in ft, 0 = not known
+var _deck_ahead_ft = func(ship, hdg) {
+    var name = ship.getValue("name");
+    if (name == nil or !contains(DECKS, name)) return 0.0;
+    var edge = DECKS[name];
+    var pos  = geo.aircraft_position();
+    var org  = geo.Coord.new().set_latlon(ship.getValue("position/latitude-deg"), ship.getValue("position/longitude-deg"));
+    var crs  = ship.getValue("orientation/true-heading-deg") or 0.0;
+    var dist = org.distance_to(pos);
+    var ang  = (org.course_to(pos) - crs) * D2R;
+    var ahead = dist * math.cos(ang);
+    var right = dist * math.sin(ang);
+    var dir   = (hdg - crs) * D2R;
+    if (math.cos(dir) < 0.5) return 0.0;   # not pointing at the bow
+    var on_deck = func(m) {
+        var a = ahead + m * math.cos(dir);
+        var y = right + m * math.sin(dir);
+        for (var k = 1; k < size(edge); k += 1) {
+            if (y < edge[k - 1][0] or y > edge[k][0]) continue;
+            var f = (y - edge[k - 1][0]) / (edge[k][0] - edge[k - 1][0]);
+            return a < edge[k - 1][1] + f * (edge[k][1] - edge[k - 1][1]);
+        }
+        return 0;
+    };
+    var m = 0.0;
+    while (m < 350.0 and on_deck(m)) m += 2.0;
+    return m * M2FT;
+};
 
 # Line for the takeoff roll: the centreline of the runway the aircraft stands on, otherwise (deck, taxiway) straight ahead.
 # Systems/stovl.xml keeps the aircraft on it while the pedals are centred.
@@ -142,7 +193,19 @@ var set_sto_track = func() {
     var psi = hdg;
     _sto_line_age = 0;
     var y0  = 0.0;
-    var apt = airportinfo();
+    var ship = _airborne() ? nil : _deck_ship();
+    var deck = 0.0;
+    var vs   = 0.0;
+    var crs  = 0.0;
+    if (ship != nil) {
+        deck = _deck_ahead_ft(ship, hdg);
+        vs   = (ship.getValue("velocities/speed-kts") or 0.0) * KT2FPS;
+        crs  = (ship.getValue("orientation/true-heading-deg") or 0.0) * D2R;
+    }
+    setprop("/fdm/jsbsim/fcs/sto-deck-ft", deck);
+    setprop("/fdm/jsbsim/fcs/sto-deck-vn-fps", vs * math.cos(crs));
+    setprop("/fdm/jsbsim/fcs/sto-deck-ve-fps", vs * math.sin(crs));
+    var apt = ship == nil ? airportinfo() : nil;
     if (apt != nil) {
         var pos = geo.aircraft_position();
         foreach (var id; keys(apt.runways)) {
@@ -502,7 +565,7 @@ var _stovl_loop = maketimer(0.05, func() {
         }
     }
     # Armed and lining up: measure the line again until the roll begins (8 ft/s in stovl.xml)
-    if ((sto_cmd_prop.getValue() or 0) and (getprop("/velocities/groundspeed-kt") or 0) < 4.5) {
+    if ((sto_cmd_prop.getValue() or 0) and (getprop("/fdm/jsbsim/fcs/sto-track-vx-fps") or 0) < 7.5) {
         _sto_line_age += 1;
         if (_sto_line_age >= 10) set_sto_track();
     }
