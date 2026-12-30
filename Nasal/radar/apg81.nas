@@ -3,7 +3,10 @@
 # A contact is listed when it is inside the nose cone and the selected range; STBY gives no tracks.
 # Master arm off: air contacts only, no target. Master arm on: contacts that suit the selected weapon,
 # and the pilot picks the target with next_target(). Nothing is selected automatically.
+# The gun is aimed by eye: no contacts on the map, the HUD points to whatever is closest to the nose.
 
+var GUN = "GAU-22 25mm";
+var GUN_CUE_NM = 5.0;
 var AIR_GROUPS    = ["aircraft", "multiplayer"];
 var GROUND_GROUPS = ["ship", "carrier", "groundvehicle"];
 
@@ -14,7 +17,7 @@ var APG81 = {
     range_idx: 3,
     AZ_LIMIT_DEG: 60.0,   # antenna limits left/right and up/down of the nose
     EL_LIMIT_DEG: 60.0,
-    contacts: [],         # nearest first: { key, cs, lat, lon, alt_ft, d_m, d_nm, brg, elev, az, el, spd, hdg }
+    contacts: [],         # nearest first: { key, airport, cs, lat, lon, alt_ft, d_m, d_nm, brg, elev, az, el, spd, hdg }
     _prev_dist_nm: nil,
     _prev_time: nil,
     _prev_key: "",
@@ -24,14 +27,60 @@ var APG81 = {
         if (!(getprop("/controls/armament/master-arm") or 0)) return AIR_GROUPS;
         var w = getprop("/controls/armament/selected-weapon") or "";
         if (w == "AIM-120C" or w == "AIM-9X") return AIR_GROUPS;
-        if (w == "GAU-22 25mm") return AIR_GROUPS ~ GROUND_GROUPS;
+        if (w == GUN) return AIR_GROUPS ~ GROUND_GROUPS;
         return GROUND_GROUPS;
+    },
+
+    _gun: func() {
+        return (getprop("/controls/armament/master-arm") or 0) and getprop("/controls/armament/selected-weapon") == GUN;
+    },
+
+    _wants_airports: func() {
+        var w = getprop("/controls/armament/selected-weapon") or "";
+        return (getprop("/controls/armament/master-arm") or 0) and (w == "AGM-65" or w == "GBU-32" or w == "B61-12 NUKE");
+    },
+
+    # Nearest airports, looked up every 2 s
+    _apt_list: [],
+    _apt_time: -10.0,
+    _apt_rng: 0,
+    _airports: func(rng) {
+        var now = getprop("/sim/time/elapsed-sec") or 0.0;
+        if (rng != me._apt_rng or now - me._apt_time > 2.0 or now < me._apt_time) {
+            me._apt_time = now;
+            me._apt_rng = rng;
+            me._apt_list = [];
+            var found = findAirportsWithinRange(math.min(rng, 160.0));
+            if (found != nil) foreach (var a; found) {
+                if (size(me._apt_list) >= 60) break;
+                append(me._apt_list, { id: a.id, lat: a.lat, lon: a.lon, elevation: a.elevation });
+            }
+        }
+        return me._apt_list;
+    },
+
+    # Adds a contact when it is in range and inside the nose cone
+    _add: func(list, my_pos, my_alt_m, rng, key, airport, cs, lat, lon, alt_ft, spd, hdg) {
+        var c = geo.Coord.new().set_latlon(lat, lon, alt_ft * 0.3048);
+        var d_m = my_pos.distance_to(c);
+        var d_nm = d_m / 1852.0;
+        if (d_nm <= 0.05 or d_nm > rng) return;
+        var brg = my_pos.course_to(c);
+        var elev = math.atan2((alt_ft * 0.3048) - my_alt_m, math.max(d_m, 1.0)) * R2D;
+        var body = me._to_body(brg, elev);
+        if (math.abs(body[0]) > me.AZ_LIMIT_DEG or math.abs(body[1]) > me.EL_LIMIT_DEG) return;
+        append(list, { key: key, airport: airport, cs: cs, lat: lat, lon: lon, alt_ft: alt_ft, d_m: d_m, d_nm: d_nm,
+                       brg: brg, elev: elev, az: body[0], el: body[1], spd: spd, hdg: hdg });
     },
 
     # Next contact outwards from the selected one, then back to the nearest
     next_target: func() {
         if (!(getprop("/controls/armament/master-arm") or 0)) {
             gui.popupTip("MASTER ARM SAFE! Press 'm' first.");
+            return;
+        }
+        if (me._gun()) {
+            gui.popupTip("GUN: AIM WITH THE HUD");
             return;
         }
         me.scan();
@@ -134,39 +183,36 @@ var APG81 = {
                 var lov = lon.getValue();
                 if (lv == nil or lov == nil) continue;
                 var alt_ft = (alt != nil and alt.getValue() != nil) ? alt.getValue() : 0.0;
-                var c = geo.Coord.new().set_latlon(lv, lov, alt_ft * 0.3048);
-                var d_m = my_pos.distance_to(c);
-                var d_nm = d_m / 1852.0;
-                if (d_nm <= 0.05 or d_nm > rng) continue;
-                if ((group == "carrier" or group == "ship") and d_nm < 0.3) continue;   # the ship we are on
-                var brg = my_pos.course_to(c);
-                var elev = math.atan2((alt_ft * 0.3048) - my_alt_m, math.max(d_m, 1.0)) * R2D;
-                var body = me._to_body(brg, elev);
-                if (math.abs(body[0]) > me.AZ_LIMIT_DEG or math.abs(body[1]) > me.EL_LIMIT_DEG) continue;
+                if ((group == "carrier" or group == "ship") and my_pos.distance_to(geo.Coord.new().set_latlon(lv, lov)) < 550.0) continue;   # the ship we are on
                 var cs_n = n.getNode("callsign");
                 var spd_n = n.getNode("velocities/true-airspeed-kt");
                 var hdg_n = n.getNode("orientation/true-heading-deg");
-                append(list, {
-                    key: n.getPath(),
-                    cs: (cs_n != nil and cs_n.getValue() != nil and cs_n.getValue() != "") ? cs_n.getValue() : "CONTACT",
-                    lat: lv,
-                    lon: lov,
-                    alt_ft: alt_ft,
-                    d_m: d_m,
-                    d_nm: d_nm,
-                    brg: brg,
-                    elev: elev,
-                    az: body[0],
-                    el: body[1],
-                    spd: (spd_n != nil and spd_n.getValue() != nil) ? spd_n.getValue() : 0.0,
-                    hdg: (hdg_n != nil and hdg_n.getValue() != nil) ? hdg_n.getValue() : 0.0,
-                });
+                me._add(list, my_pos, my_alt_m, rng, n.getPath(), 0,
+                    (cs_n != nil and cs_n.getValue() != nil and cs_n.getValue() != "") ? cs_n.getValue() : "CONTACT",
+                    lv, lov, alt_ft,
+                    (spd_n != nil and spd_n.getValue() != nil) ? spd_n.getValue() : 0.0,
+                    (hdg_n != nil and hdg_n.getValue() != nil) ? hdg_n.getValue() : 0.0);
+            }
+        }
+        if (me._wants_airports()) {
+            var on_gnd = getprop("/gear/gear[0]/wow") or 0;
+            foreach (var a; me._airports(rng)) {
+                if (on_gnd and my_pos.distance_to(geo.Coord.new().set_latlon(a.lat, a.lon)) < 5500.0) continue;   # the field we are on
+                me._add(list, my_pos, my_alt_m, rng, "airport:" ~ a.id, 1, a.id, a.lat, a.lon, a.elevation * M2FT, 0.0, 0.0);
             }
         }
         me.contacts = sort(list, func(a, b) { return a.d_nm < b.d_nm ? -1 : (a.d_nm > b.d_nm ? 1 : 0); });
-        setprop("/instrumentation/f35-radar/contact-count", size(me.contacts));
         var best = nil;
-        if (me.sel_key != "") foreach (var c; me.contacts) if (c.key == me.sel_key) best = c;
+        if (me._gun()) {
+            var off = 999.0;
+            foreach (var c; me.contacts) {
+                var o = math.sqrt(c.az * c.az + c.el * c.el);
+                if (c.d_nm <= GUN_CUE_NM and o < off) { off = o; best = c; }
+            }
+            me.contacts = [];
+        }
+        setprop("/instrumentation/f35-radar/contact-count", size(me.contacts));
+        if (!me._gun() and me.sel_key != "") foreach (var c; me.contacts) if (c.key == me.sel_key) best = c;
 
         if (best == nil) {
             me._clear_target("NONE");

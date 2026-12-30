@@ -672,6 +672,7 @@ var PCD = {
         var shown = 0;
         foreach (var c; APG81.contacts) {
             if (shown >= size(me.ui3d.tgts)) break;
+            if (c.airport and c.key != APG81.sel_key) continue;   # has its own marker already
             var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, c.lat, c.lon);
             if (xy == nil) continue;
             me.ui3d.tgts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
