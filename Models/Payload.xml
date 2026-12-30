@@ -72,34 +72,6 @@
 		</condition>
 	</animation>  
 
-	<model>
-		<name>left-mk82-pos-1</name>
-		<path>Aircraft/F-35B-Pro/Models/Payload/2xMK-82.xml</path>
-		<offsets>
-			<x-m>2.15</x-m>
-			<y-m>-4.27</y-m>
-			<z-m>-0.1</z-m>
-			<pitch-deg>0</pitch-deg>
-		</offsets>
-	</model>	
-  
-	<animation>
-		<type>select</type>
-		<object-name>left-mk82-pos-1</object-name>      
-		<condition>
-			<and>
-				<equals>
-					<property>sim/weight[1]/selected</property>
-					<value>2xMK-82</value>
-				</equals>
-				<equals>
-					<property>controls/armament/station[1]/release</property>
-					<value>false</value>
-				</equals>
-			</and>
-		</condition>
-	</animation>  
-
 	<!-- Station3 -->
 
 	<model>
@@ -273,34 +245,6 @@
 	</animation>
 
 	<model>
-		<name>left-internal3</name>
-		<path>Aircraft/F-35B-Pro/Models/Payload/aim120+mk82L.xml</path>
-		<offsets>
-			<x-m>0</x-m>
-			<y-m>0</y-m>
-			<z-m>0</z-m>
-			<pitch-deg>0</pitch-deg>
-		</offsets>
-	</model>	
-  
-	<animation>
-		<type>select</type>
-		<object-name>left-internal3</object-name>      
-		<condition>
-			<and>
-				<equals>
-					<property>sim/weight[3]/selected</property>
-					<value>AIM-120 + MK-82</value>
-				</equals>
-				<equals>
-					<property>controls/armament/station[3]/release</property>
-					<value>false</value>
-				</equals>
-			</and>
-		</condition>
-	</animation>
-
-	<model>
 		<name>left-internal4</name>
 		<path>Aircraft/F-35B-Pro/Models/Payload/aim120+gbu12L.xml</path>
 		<offsets>
@@ -405,34 +349,6 @@
 				<equals>
 					<property>sim/weight[4]/selected</property>
 					<value>AIM-9</value>
-				</equals>
-				<equals>
-					<property>controls/armament/station[4]/release</property>
-					<value>false</value>
-				</equals>
-			</and>
-		</condition>
-	</animation>
-
-	<model>
-		<name>right-internal3</name>
-		<path>Aircraft/F-35B-Pro/Models/Payload/aim120+mk82R.xml</path>
-		<offsets>
-			<x-m>0</x-m>
-			<y-m>0</y-m>
-			<z-m>0</z-m>
-			<pitch-deg>0</pitch-deg>
-		</offsets>
-	</model>	
-  
-	<animation>
-		<type>select</type>
-		<object-name>right-internal3</object-name>      
-		<condition>
-			<and>
-				<equals>
-					<property>sim/weight[4]/selected</property>
-					<value>AIM-120 + MK-82</value>
 				</equals>
 				<equals>
 					<property>controls/armament/station[4]/release</property>
@@ -633,34 +549,6 @@
 				<equals>
 					<property>sim/weight[6]/selected</property>
 					<value>2xAGM-65</value>
-				</equals>
-				<equals>
-					<property>controls/armament/station[6]/release</property>
-					<value>false</value>
-				</equals>
-			</and>
-		</condition>
-	</animation>  
-
-	<model>
-		<name>right-mk82-pos-1</name>
-		<path>Aircraft/F-35B-Pro/Models/Payload/2xMK-82.xml</path>
-		<offsets>
-			<x-m>2.15</x-m>
-			<y-m>4.27</y-m>
-			<z-m>-0.1</z-m>
-			<pitch-deg>0</pitch-deg>
-		</offsets>
-	</model>	
-  
-	<animation>
-		<type>select</type>
-		<object-name>right-mk82-pos-1</object-name>      
-		<condition>
-			<and>
-				<equals>
-					<property>sim/weight[6]/selected</property>
-					<value>2xMK-82</value>
 				</equals>
 				<equals>
 					<property>controls/armament/station[6]/release</property>

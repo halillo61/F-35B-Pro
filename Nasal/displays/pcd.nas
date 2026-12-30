@@ -34,6 +34,7 @@ var PCD = {
     topo_levels: [0.5, 180.0, 500.0, 1000.0, 1800.0],
     apt_timer: 0,
     tgt_timer: 0,
+    LIST_ROWS: 7,          # rows of the target list on the map
 
     # STOVL / Hover Downward EOTS FLIR Landing Camera state (13x13 live ground grid)
     HVR_N: 13,
@@ -109,6 +110,19 @@ var PCD = {
                 .setColor(1.0, 0.90, 0.25, 0.98).setText("");
             append(ui.tgts, { g: tg, t: tt, p: tp, sel: 0 });
         }
+
+        # Target list at the left edge of the map, master arm only; numbers match the markers
+        ui.list_g = root.createChild("group").setVisible(0);
+        ui.list_bg = ui.list_g.createChild("path").rect(6, 56, 172, 16 + 15 * me.LIST_ROWS)
+            .setColorFill(0.01, 0.04, 0.03, 0.82).setStrokeLineWidth(1.0).setColor(0.22, 0.85, 0.40, 0.6);
+        ui.list_rows = [];
+        for (var li = 0; li < me.LIST_ROWS + 1; li += 1) {
+            append(ui.list_rows, ui.list_g.createChild("text")
+                .setTranslation(11, 60 + 15 * li).setAlignment("left-top")
+                .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
+                .setColor(1.0, 0.90, 0.25, 1.0).setText(""));
+        }
+        ui.list_rows[0].setColor(0.30, 1.0, 0.50, 1.0);
 
         # Range marks ahead of the aircraft: half and full range
         var marks = root.createChild("path").setStrokeLineWidth(1.2).setColor(0.22, 0.85, 0.40, 0.75);
@@ -723,15 +737,48 @@ var PCD = {
             t.kind == "AIRCRAFT" ? sprintf("ALT   %d FT\nVC    %+d KT", int(t.alt_ft), int(t.closure)) : sprintf("VC    %+d KT", int(t.closure))));
     },
 
+    _list_h: -1,
+    _mark_key: "",
+
+    # The list scrolls so that the selected target stays in view
+    _update_target_list: func(armed) {
+        var ui = me.ui3d;
+        var show = armed and !APG81._gun();
+        ui.list_g.setVisible(show);
+        if (!show) return;
+        var list = APG81.contacts;
+        var n = size(list);
+        var h = math.min(n, me.LIST_ROWS);
+        if (h != me._list_h) {
+            me._list_h = h;
+            ui.list_bg.reset().rect(6, 56, 172, 19 + 15 * h);
+        }
+        var sel = -1;
+        forindex (var i; list) if (list[i].key == APG81.sel_key) sel = i;
+        var first = math.clamp(sel - int(me.LIST_ROWS / 2), 0, math.max(0, n - me.LIST_ROWS));
+        ui.list_rows[0].setText(n ? sprintf("TARGETS %d%s", n, n > me.LIST_ROWS ? sprintf("  (%d-%d)", first + 1, first + me.LIST_ROWS) : "") : "NO CONTACTS");
+        for (var r = 0; r < me.LIST_ROWS; r += 1) {
+            var row = ui.list_rows[r + 1];
+            var k = first + r;
+            if (k >= n) { row.setText(""); continue; }
+            row.setText(sprintf("%s%2d %-8s %5.1f", k == sel ? ">" : " ", k + 1, substr(list[k].cs, 0, 8), list[k].d_nm));
+            if (k == sel) row.setColor(1.0, 0.35, 0.28, 1.0);
+            else row.setColor(1.0, 0.90, 0.25, 1.0);
+        }
+    },
+
     _update_targets: func(lat, lon, hdg_deg, rng_nm) {
         var shown = 0;
+        var num = 0;
+        var armed = getprop("/controls/armament/master-arm") or 0;
         foreach (var c; APG81.contacts) {
+            num += 1;
             if (shown >= size(me.ui3d.tgts)) break;
             if (c.airport and c.key != APG81.sel_key) continue;   # has its own marker already
             var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, c.lat, c.lon);
             if (xy == nil) continue;
             me.ui3d.tgts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
-            me.ui3d.tgts[shown].t.setText(c.cs);
+            me.ui3d.tgts[shown].t.setText(armed ? num ~ " " ~ c.cs : c.cs);
             var sel = (c.key == APG81.sel_key);
             if (sel != me.ui3d.tgts[shown].sel) {   # the selected target is red
                 me.ui3d.tgts[shown].sel = sel;
@@ -802,6 +849,8 @@ var PCD = {
             me._last_apt_cnt = me._update_airports(lat, lon, d.hdg_deg, rng);
         }
         me.tgt_timer += 1;
+        var mark_key = APG81.sel_key ~ "|" ~ size(APG81.contacts) ~ "|" ~ (getprop("/controls/armament/selected-weapon") or "") ~ d.master_arm;
+        if (mark_key != me._mark_key) { me._mark_key = mark_key; me.tgt_timer = 8; }   # new selection: redraw the markers at once
         if (me.tgt_timer >= 8) { # every ~0.4s
             me.tgt_timer = 0;
             me._last_tgt_cnt = me._update_targets(lat, lon, d.hdg_deg, rng);
@@ -839,6 +888,7 @@ var PCD = {
         ));
 
         me._update_target_box(d.master_arm ? 1 : 0);
+        me._update_target_list(d.master_arm ? 1 : 0);
 
         # Right Lower Strip: Vertical bars (scale from bottom Y=316)
         var n1_s = math.max(0.02, n1_pct);

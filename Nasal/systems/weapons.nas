@@ -1,4 +1,4 @@
-# F-35B-Pro Stores Management System (SMS), 14 Mission Loadout Presets,
+# F-35B-Pro Stores Management System (SMS), 12 Mission Loadout Presets,
 # weapon bay, two-stage launch and impact effects
 
 var LOADOUT_PRESETS = [
@@ -45,13 +45,6 @@ var LOADOUT_PRESETS = [
         ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 2, "B61-12 NUKE": 0, "GAU-22 25mm": 180 }
     },
     {
-        name: "Stealth Iron Strike (Mk-82)",
-        desc: "Internal 2x AIM-120C + 4x Mk-82 + GAU-22",
-        pylons: 0,
-        st: ["none", "none", "none", "AIM-120 + MK-82", "AIM-120 + MK-82", "none", "none", "none"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 0, "AGM-65": 0, "GBU-32": 4, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    },
-    {
         name: "Beast Mode: Air Superiority",
         desc: "2x AIM-9X Wingtip + 6x AIM-120C + GAU-22",
         pylons: 1,
@@ -74,17 +67,10 @@ var LOADOUT_PRESETS = [
     },
     {
         name: "Beast Mode: Bunker Buster (GBU-24)",
-        desc: "2x AIM-9X + 2x GBU-24 2000lb + 4x Mk-82 + 2x AIM-120C",
+        desc: "2x AIM-9X + 2x GBU-24 2000lb + 2x GBU-16 + 4x AGM-65 + 2x AIM-120C",
         pylons: 1,
-        st: ["AIM-9", "2xMK-82", "GBU-24", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "GBU-24", "2xMK-82", "AIM-9"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 0, "GBU-32": 8, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
-    },
-    {
-        name: "Beast Mode: Carpet Bombing (Mk-82)",
-        desc: "2x AIM-9X + 6x Mk-82 + 2x GBU-10 + GAU-22",
-        pylons: 1,
-        st: ["AIM-9", "2xMK-82", "GBU-10", "AIM-120 + MK-82", "AIM-120 + MK-82", "GBU-10", "2xMK-82", "AIM-9"],
-        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 0, "GBU-32": 8, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
+        st: ["AIM-9", "2xAGM-65", "GBU-24", "AIM-120 + GBU-16", "AIM-120 + GBU-16", "GBU-24", "2xAGM-65", "AIM-9"],
+        ammo: { "AIM-120C": 2, "AIM-9X": 2, "AGM-65": 4, "GBU-32": 4, "B61-12 NUKE": 0, "GAU-22 25mm": 220 }
     },
     {
         name: "Long-Range Strike (Tanks + JDAM)",
@@ -107,13 +93,11 @@ var LOADOUT_PRESETS = [
 var STORES = {
     "AIM-9":            { parts: [["aim9", 188]],                    cda: 0.25 },
     "2xAGM-65":         { parts: [["agm65", 1000]],                  cda: 1.6 },
-    "2xMK-82":          { parts: [["bomb", 1000]],                   cda: 1.2 },
     "370_Gal_Tank":     { parts: [["fixed", 2516]],                  cda: 1.5 },
     "AGM-154":          { parts: [["bomb", 1095]],                   cda: 0.9 },
     "GBU-10":           { parts: [["bomb", 2000]],                   cda: 1.2 },
     "GBU-24":           { parts: [["bomb", 2000]],                   cda: 1.4 },
     "AIM-120":          { parts: [["aim120", 335]],                  cda: 0 },
-    "AIM-120 + MK-82":  { parts: [["aim120", 335], ["bomb", 500]],   cda: 0 },
     "AIM-120 + GBU-12": { parts: [["aim120", 335], ["bomb", 500]],   cda: 0 },
     "AIM-120 + GBU-16": { parts: [["aim120", 335], ["bomb", 1000]],  cda: 0 },
 };
@@ -363,7 +347,7 @@ var SMS = {
     }
 };
 
-# Interactive Canvas Mission Loadouts Dialog (14 F-35B presets)
+# Interactive Canvas Mission Loadouts Dialog (12 F-35B presets)
 var _loadout_dlg = nil;
 var open_loadout_dialog = func() {
     if (_loadout_dlg != nil) {
@@ -377,14 +361,14 @@ var open_loadout_dialog = func() {
     dlg.setLayout(vbox);
 
     var hdr = canvas.gui.widgets.Label.new(root, canvas.style, {wordWrap: 1});
-    hdr.setText("Gorev muhimmat setini secin (3D silahlar + SMS aninda guncellenir):");
+    hdr.setText("Choose a mission loadout (3D weapons and SMS change at once):");
     vbox.addItem(hdr);
 
     for (var i = 0; i < size(LOADOUT_PRESETS); i += 1) {
         (func(idx) {
             var p = LOADOUT_PRESETS[idx];
             var btn = canvas.gui.widgets.Button.new(root, canvas.style, {});
-            var tag = (idx == SMS.preset_idx) ? " [AKTIF]" : "";
+            var tag = (idx == SMS.preset_idx) ? " [ACTIVE]" : "";
             btn.setText(sprintf("%2d. %s%s", idx + 1, p.name, tag));
             btn.listen("clicked", func() {
                 SMS.apply_preset(idx);
@@ -436,7 +420,7 @@ setlistener("/sim/signals/fdm-initialized", func() {
         _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "AGM-65", 9.0, 1);
     }, 0, 0);
     setlistener("/sim/ai/aircraft/impact/gbu32", func(n) {
-        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "GBU/MK-82", 10.0, 1);
+        _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/explosion.xml", "GBU", 10.0, 1);
     }, 0, 0);
     setlistener("/sim/ai/aircraft/impact/b61", func(n) {
         _spawn_impact_fx(n, "Aircraft/F-35B-Pro/Models/Effects/nuke-explosion.xml", "B61-12 NUCLEAR", 18.0, 1);

@@ -224,10 +224,6 @@
 				<name>2xAGM-65</name>
 				<lbs>1000</lbs>
 			</opt>
-			<opt>
-				<name>2xMK-82</name>
-				<lbs>1000</lbs>
-			</opt>
 		</weight>
 
 		<weight n="2">
@@ -275,10 +271,6 @@
 				<lbs>188</lbs>
 			</opt>
 			<opt>
-				<name>AIM-120 + MK-82</name>
-				<lbs>835</lbs>
-			</opt>
-			<opt>
 				<name>AIM-120 + GBU-12</name>
 				<lbs>835</lbs>
 			</opt>
@@ -303,10 +295,6 @@
 			<opt>
 				<name>AIM-9</name>
 				<lbs>188</lbs>
-			</opt>
-			<opt>
-				<name>AIM-120 + MK-82</name>
-				<lbs>835</lbs>
 			</opt>
 			<opt>
 				<name>AIM-120 + GBU-12</name>
@@ -357,10 +345,6 @@
 			</opt>
 			<opt>
 				<name>2xAGM-65</name>
-				<lbs>1000</lbs>
-			</opt>
-			<opt>
-				<name>2xMK-82</name>
 				<lbs>1000</lbs>
 			</opt>
 		</weight>
@@ -419,7 +403,7 @@
 					<label>F-35B Pro</label>
 					<enabled type="bool">true</enabled>
 					<item>
-						<label>Mission Loadouts (14 Presets)</label>
+						<label>Mission Loadouts (12 Presets)</label>
 						<binding><command>nasal</command><script>f35.open_loadout_dialog();</script></binding>
 					</item>
 					<item>
