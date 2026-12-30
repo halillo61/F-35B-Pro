@@ -1759,10 +1759,26 @@
             </function>
         </fcs_function>
 
+        <!-- The same while Systems/high-aoa.xml has the tail -->
+        <fcs_function name="fcs/fly-by-wire/pitch/high-aoa-tail-track">
+            <function>
+                <product>
+                    <v>2.0</v>
+                    <difference>
+                        <p>fcs/high-aoa/tail-deg</p>
+                        <p>fcs/fly-by-wire/pitch/integrator-almost-final</p>
+                    </difference>
+                </product>
+            </function>
+        </fcs_function>
+
         <switch name="fcs/fly-by-wire/pitch/integrator-in">
             <default value="fcs/fly-by-wire/pitch/integrator-pre"/>
             <test value="fcs/fly-by-wire/pitch/stovl-tail-track">
                 fcs/stovl-tail-w GT 0.05
+            </test>
+            <test value="fcs/fly-by-wire/pitch/high-aoa-tail-track">
+                fcs/high-aoa/w GT 0.05
             </test>
         </switch>
 
@@ -1874,7 +1890,16 @@
                 <sum>
                     <product>
                         <difference><v>1.0</v><p>fcs/stovl-tail-w</p></difference>
-                        <p>fcs/fly-by-wire/pitch/integrator-final-elec</p>
+                        <sum>
+                            <product>
+                                <difference><v>1.0</v><p>fcs/high-aoa/w</p></difference>
+                                <p>fcs/fly-by-wire/pitch/integrator-final-elec</p>
+                            </product>
+                            <product>
+                                <p>fcs/high-aoa/w</p>
+                                <p>fcs/high-aoa/tail-deg</p>
+                            </product>
+                        </sum>
                     </product>
                     <product>
                         <p>fcs/stovl-tail-w</p>
@@ -2502,14 +2527,29 @@
             </clipto>
         </pure_gain>
 
+        <fcs_function name="fcs/fly-by-wire/roll/final-mixed">
+            <function>
+                <sum>
+                    <product>
+                        <difference><v>1.0</v><p>fcs/high-aoa/w-lat</p></difference>
+                        <p>fcs/fly-by-wire/roll/final</p>
+                    </product>
+                    <product>
+                        <p>fcs/high-aoa/w-lat</p>
+                        <p>fcs/high-aoa/roll-deg</p>
+                    </product>
+                </sum>
+            </function>
+        </fcs_function>
+
         <summer name="fcs/fly-by-wire/roll/top-sum">
-            <input>fcs/fly-by-wire/roll/final</input>
+            <input>fcs/fly-by-wire/roll/final-mixed</input>
             <input>-fcs/fly-by-wire/roll/bottom-deadzone</input>
             <input>fcs/fly-by-wire/tef/tef-pos-deg</input>
         </summer>
 
         <summer name="fcs/fly-by-wire/roll/bottom-sum">
-            <input>-fcs/fly-by-wire/roll/final</input>
+            <input>-fcs/fly-by-wire/roll/final-mixed</input>
             <input>-fcs/fly-by-wire/roll/top-deadzone</input>
             <input>fcs/fly-by-wire/tef/tef-pos-deg</input>
         </summer>
@@ -3143,8 +3183,23 @@
             </test>
         </switch>
 
+        <fcs_function name="fcs/fly-by-wire/yaw/rudder-mixed">
+            <function>
+                <sum>
+                    <product>
+                        <difference><v>1.0</v><p>fcs/high-aoa/w-lat</p></difference>
+                        <p>fcs/fly-by-wire/yaw/rudder-sum-elec</p>
+                    </product>
+                    <product>
+                        <p>fcs/high-aoa/w-lat</p>
+                        <p>fcs/high-aoa/rudder-deg</p>
+                    </product>
+                </sum>
+            </function>
+        </fcs_function>
+
         <second_order_filter name="fcs/fly-by-wire/yaw/struct-filter">
-          <input> fcs/fly-by-wire/yaw/rudder-sum-elec </input>
+          <input> fcs/fly-by-wire/yaw/rudder-mixed </input>
           <c1> 1 </c1>
           <c2> 0 </c2>
           <c3> 1225 </c3>
@@ -3950,6 +4005,7 @@
 
 
     <system file="stovl"/>
+    <system file="high-aoa"/>
 
 <aerodynamics>
 
@@ -5565,6 +5621,30 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
 
     <axis name="PITCH">
 
+        <function name="aero/coefficient/moment/Cm_high-aoa-lbf_ft">
+            <description>
+                Above 30 deg only, an estimate and no measured data: the large tails far aft keep their hold,
+                so the nose can be lowered from 50 deg.
+            </description>
+            <product>
+                <property>aero/qbar-psf</property>
+                <property>metrics/Sw-sqft</property>
+                <property>metrics/cbarw-ft</property>
+                <table>
+                    <independentVar lookup="row">aero/alpha-deg</independentVar>
+                    <tableData>
+                        30  0
+                        40  -0.08
+                        45  -0.13
+                        50  -0.17
+                        60  -0.17
+                        70  -0.12
+                        80  0
+                    </tableData>
+                </table>
+            </product>
+        </function>
+
         <function name="aero/coefficient/moment/Cm_t-lbf_ft">
             <description>Total pitch moment</description>
             <product>
@@ -6544,6 +6624,48 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
 
     <axis name="YAW">
 
+        <function name="aero/coefficient/moment/Cn_high-aoa-lbf_ft">
+            <description>
+                Above 30 deg only, an estimate and no measured data: the two canted fins stand outside the wake
+                of the fuselage, which leaves directional stability and rudder.
+            </description>
+            <product>
+                <property>aero/qbar-psf</property>
+                <property>metrics/Sw-sqft</property>
+                <property>metrics/bw-ft</property>
+                <sum>
+                <product>
+                <property>aero/beta-deg</property>
+                <table>
+                    <independentVar lookup="row">aero/alpha-deg</independentVar>
+                    <tableData>
+                        30  0
+                        35  0.005
+                        40  0.006
+                        45  0.0105
+                        50  0.008
+                        60  0.002
+                        70  0
+                    </tableData>
+                </table>
+                </product>
+                <product>
+                <property>fcs/fly-by-wire/yaw/rudder-pos-norm</property>
+                <table>
+                    <independentVar lookup="row">aero/alpha-deg</independentVar>
+                    <tableData>
+                        35  0
+                        45  -0.014
+                        50  -0.02
+                        60  -0.018
+                        70  0
+                    </tableData>
+                </table>
+                </product>
+                </sum>
+            </product>
+        </function>
+
         <function name="aero/coefficient/moment/Cn_t-lbf_ft">
             <description>Total yaw moment</description>
             <product>
@@ -7103,6 +7225,28 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
     </function>
 
     <axis name="ROLL">
+
+        <function name="aero/coefficient/moment/Cl_high-aoa-lbf_ft">
+            <description>
+                Above 30 deg only, an estimate and no measured data: roll control from the split tails.
+            </description>
+            <product>
+                <property>aero/qbar-psf</property>
+                <property>metrics/Sw-sqft</property>
+                <property>metrics/bw-ft</property>
+                <property>fcs/fly-by-wire/roll/aileron-pos-norm</property>
+                <table>
+                    <independentVar lookup="row">aero/alpha-deg</independentVar>
+                    <tableData>
+                        35  0
+                        45  -0.012
+                        50  -0.015
+                        60  -0.012
+                        70  0
+                    </tableData>
+                </table>
+            </product>
+        </function>
 
         <function name="aero/coefficient/moment/Cl_t-lbf_ft">
             <description>Total roll moment</description>

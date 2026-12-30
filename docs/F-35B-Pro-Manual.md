@@ -70,6 +70,9 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 
 In the hover the stick commands up to about 47 kt forward and 17 kt backward. The aircraft touches down at about 5 ft/s, a firm landing as on the real one.
 
+### High angle of attack
+Hold the stick fully back below about 250 kt with the gear up: the nose goes on to **50°** angle of attack, half stick gives 30°. The stick then commands the angle, roll is slow (about 20° per second) and goes around the flight path, and the rudders keep the aircraft straight. Let the stick go and it lowers the nose by itself. You sink fast up there, so keep some thousand feet below you. Under 80 kt the limit comes down, at higher speed too, to stay within 7 g. With the gear down the usual lower limit applies.
+
 ### Fuel and range
 Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 and 30,000 to 35,000 ft without external stores, with 1,000 lb left at the end. Higher up it is less. The cruise burns about 4,900 lb/h when heavy and 3,400 lb/h when light, the hover about 380 lb per minute.
 

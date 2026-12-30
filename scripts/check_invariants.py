@@ -376,6 +376,18 @@ def check_contour_map() -> None:
     check("_coarse_elev" in pcd and "tsd_rose" not in pcd, "pcd.nas: contour map without a ring, coarse elevation outside the scenery")
 
 
+def check_high_aoa() -> None:
+    law, fdm = read("Systems/high-aoa.xml"), read("F-35B-jsbsim.xml")
+    for cond in ("gear/gear-cmd-norm LT 0.5", "fcs/stovl-cmd LT 0.5", "fcs/stovl-tail-w LT 0.05", "gear/unit[1]/WOW EQ 0"):
+        check(cond in law, f"high-aoa.xml: the law must be off otherwise ({cond})")
+    check('<system file="high-aoa"/>' in fdm and "fcs/high-aoa/w GT 0.05" in fdm, "F-35B-jsbsim.xml: high-aoa law or its integrator tracking is missing")
+    for fn in xml("F-35B-jsbsim.xml").iter("function"):
+        if "_high-aoa" in (fn.get("name") or ""):
+            for t in fn.iter("tableData"):
+                first = [float(v) for v in t.text.split()[:2]]
+                check(first[0] >= 30 and first[1] == 0, f"{fn.get('name')}: must be 0 up to 30 deg")
+
+
 def check_stovl_fdm() -> None:
     root = xml("Systems/stovl.xml")
 
@@ -607,7 +619,7 @@ def check_bindings() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

@@ -1,0 +1,235 @@
+<?xml version="1.0"?>
+<!--
+  F-35B-Pro high angle of attack control, 27 to 50 deg.
+  The normal law of the FBW (F-35B-jsbsim.xml) limits the angle of attack to 30 deg. With the stick held back at low speed this
+  law takes the tail over, blended in between 22 and 27 deg: the stick commands the angle of attack, 50 deg at the aft stop.
+  Roll is flown about the flight path and the rudders keep the sideslip out. Neutral stick asks for 15 deg, so letting go
+  recovers the aircraft. Off with the gear down, on the ground, in STOVL and above 300 kt.
+-->
+<system name="high-aoa">
+
+<property value="0">fcs/high-aoa/w</property>
+<property value="0">fcs/high-aoa/tail-deg</property>
+<property value="0">fcs/high-aoa/w-lat</property>
+<property value="0">fcs/high-aoa/roll-deg</property>
+<property value="0">fcs/high-aoa/rudder-deg</property>
+
+<channel name="High angle of attack">
+
+  <switch name="fcs/high-aoa/allowed">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      gear/gear-cmd-norm LT 0.5
+      gear/unit[1]/WOW EQ 0
+      gear/unit[2]/WOW EQ 0
+      fcs/stovl-cmd LT 0.5
+      fcs/stovl-tail-w LT 0.05
+      fcs/fbw-override LT 0.5
+      velocities/vc-kts LT 300
+    </test>
+  </switch>
+
+  <lag_filter name="fcs/high-aoa/allowed-lag">
+    <input>fcs/high-aoa/allowed</input>
+    <c1>3.0</c1>
+  </lag_filter>
+
+  <fcs_function name="fcs/high-aoa/weight">
+    <function>
+      <product>
+        <property>fcs/high-aoa/allowed-lag</property>
+        <table>
+          <independentVar lookup="row">aero/alpha-deg</independentVar>
+          <tableData>
+            22.0   0.0000
+            27.0   1.0000
+          </tableData>
+        </table>
+      </product>
+    </function>
+    <output>fcs/high-aoa/w</output>
+  </fcs_function>
+
+  <fcs_function name="fcs/high-aoa/weight-lat">
+    <function>
+      <product>
+        <property>fcs/high-aoa/allowed-lag</property>
+        <table>
+          <independentVar lookup="row">aero/alpha-deg</independentVar>
+          <tableData>
+            26.0   0.0000
+            31.0   1.0000
+          </tableData>
+        </table>
+      </product>
+    </function>
+    <output>fcs/high-aoa/w-lat</output>
+  </fcs_function>
+
+  <!-- Below 7 g when fast; below 80 kt the tail loses its hold, so the nose comes down in time -->
+  <fcs_function name="fcs/high-aoa/alpha-max-deg">
+    <function>
+      <table>
+        <independentVar lookup="row">velocities/vc-kts</independentVar>
+        <tableData>
+          55.0  20.0000
+          80.0  50.0000
+          200.0  50.0000
+          240.0  42.0000
+          280.0  30.0000
+        </tableData>
+      </table>
+    </function>
+  </fcs_function>
+
+  <fcs_function name="fcs/high-aoa/alpha-cmd-raw">
+    <function>
+      <min>
+        <property>fcs/high-aoa/alpha-max-deg</property>
+        <table>
+          <independentVar lookup="row">fcs/elevator-cmd-norm</independentVar>
+          <tableData>
+            -1.0  50.0000
+            -0.5  30.0000
+            0.0  15.0000
+            1.0   0.0000
+          </tableData>
+        </table>
+      </min>
+    </function>
+  </fcs_function>
+
+  <lag_filter name="fcs/high-aoa/alpha-cmd-deg">
+    <input>fcs/high-aoa/alpha-cmd-raw</input>
+    <c1>1.2</c1>
+  </lag_filter>
+
+  <!-- Surfaces work less at low dynamic pressure -->
+  <fcs_function name="fcs/high-aoa/gain">
+    <function>
+      <table>
+        <independentVar lookup="row">aero/qbar-psf</independentVar>
+        <tableData>
+          20.0   1.6000
+          40.0   1.0000
+          80.0   0.6000
+          160.0   0.3500
+        </tableData>
+      </table>
+    </function>
+  </fcs_function>
+
+  <fcs_function name="fcs/high-aoa/alpha-err">
+    <function>
+      <difference>
+        <property>aero/alpha-deg</property>
+        <property>fcs/high-aoa/alpha-cmd-deg</property>
+      </difference>
+    </function>
+  </fcs_function>
+
+  <switch name="fcs/high-aoa/int-trigger">
+    <default value="-1"/>
+    <test logic="AND" value="0">
+      fcs/high-aoa/w GT 0.2
+      fcs/high-aoa/tail-deg LT 24.5
+      fcs/high-aoa/tail-deg GT -24.5
+    </test>
+    <test logic="AND" value="1">
+      fcs/high-aoa/w GT 0.2
+    </test>
+  </switch>
+
+  <pid name="fcs/high-aoa/alpha-int">
+    <input>fcs/high-aoa/alpha-err</input>
+    <kp>0</kp>
+    <ki>0.6</ki>
+    <kd>0</kd>
+    <trigger>fcs/high-aoa/int-trigger</trigger>
+    <clipto><min>-12</min><max>12</max></clipto>
+  </pid>
+
+  <!-- Tail, trailing edge down positive -->
+  <fcs_function name="fcs/high-aoa/tail">
+    <function>
+      <product>
+        <property>fcs/high-aoa/gain</property>
+        <sum>
+          <product><value>1.8</value><property>fcs/high-aoa/alpha-err</property></product>
+          <product><value>140</value><property>aero/alphadot-rad_sec</property></product>
+          <property>fcs/high-aoa/alpha-int</property>
+        </sum>
+      </product>
+    </function>
+    <clipto><min>-25</min><max>25</max></clipto>
+    <output>fcs/high-aoa/tail-deg</output>
+  </fcs_function>
+
+  <lag_filter name="fcs/high-aoa/stick-roll">
+    <input>fcs/aileron-cmd-norm</input>
+    <c1>2.5</c1>
+  </lag_filter>
+
+  <!-- Roll about the flight path, rad/s -->
+  <fcs_function name="fcs/high-aoa/roll-rate-cmd">
+    <function>
+      <product>
+        <property>fcs/high-aoa/stick-roll</property>
+        <table>
+          <independentVar lookup="row">aero/alpha-deg</independentVar>
+          <tableData>
+            25.0   0.8000
+            35.0   0.4500
+            50.0   0.3500
+          </tableData>
+        </table>
+      </product>
+    </function>
+  </fcs_function>
+
+  <!-- Positive rolls left -->
+  <fcs_function name="fcs/high-aoa/roll-surface">
+    <function>
+      <product>
+        <value>60</value>
+        <property>fcs/high-aoa/gain</property>
+        <difference>
+          <property>velocities/p-rad_sec</property>
+          <product><property>fcs/high-aoa/roll-rate-cmd</property><cos><property>aero/alpha-rad</property></cos></product>
+        </difference>
+      </product>
+    </function>
+    <clipto><min>-21.5</min><max>21.5</max></clipto>
+    <output>fcs/high-aoa/roll-deg</output>
+  </fcs_function>
+
+  <!-- The pedals add yaw -->
+  <fcs_function name="fcs/high-aoa/yaw-rate-cmd">
+    <function>
+      <sum>
+        <product><property>fcs/high-aoa/roll-rate-cmd</property><sin><property>aero/alpha-rad</property></sin></product>
+        <product><value>-0.25</value><property>fcs/rudder-cmd-norm</property></product>
+      </sum>
+    </function>
+  </fcs_function>
+
+  <!-- Positive yaws left -->
+  <fcs_function name="fcs/high-aoa/rudder">
+    <function>
+      <product>
+        <property>fcs/high-aoa/gain</property>
+        <difference>
+          <product>
+            <value>90</value>
+            <difference><property>velocities/r-rad_sec</property><property>fcs/high-aoa/yaw-rate-cmd</property></difference>
+          </product>
+          <product><value>2.0</value><property>aero/beta-deg</property></product>
+        </difference>
+      </product>
+    </function>
+    <clipto><min>-30</min><max>30</max></clipto>
+    <output>fcs/high-aoa/rudder-deg</output>
+  </fcs_function>
+
+</channel>
+</system>
