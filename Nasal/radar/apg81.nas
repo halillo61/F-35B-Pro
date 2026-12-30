@@ -5,6 +5,7 @@
 # and the pilot picks the target with next_target(). Nothing is selected automatically.
 # The gun is aimed by eye: no contacts on the map, the HUD points to whatever is closest to the nose.
 
+var KIND = { aircraft: "AIRCRAFT", multiplayer: "AIRCRAFT", ship: "SHIP", carrier: "CARRIER", groundvehicle: "VEHICLE" };
 var GUN = "GAU-22 25mm";
 var GUN_CUE_NM = 5.0;
 var AIR_GROUPS    = ["aircraft", "multiplayer"];
@@ -17,7 +18,8 @@ var APG81 = {
     range_idx: 3,
     AZ_LIMIT_DEG: 60.0,   # antenna limits left/right and up/down of the nose
     EL_LIMIT_DEG: 60.0,
-    contacts: [],         # nearest first: { key, airport, cs, lat, lon, alt_ft, d_m, d_nm, brg, elev, az, el, spd, hdg }
+    contacts: [],         # nearest first: { key, kind, airport, cs, lat, lon, alt_ft, d_m, d_nm, brg, elev, az, el, spd, hdg }
+    target: nil,          # the selected contact (or the gun cue), with index and closure
     _prev_dist_nm: nil,
     _prev_time: nil,
     _prev_key: "",
@@ -60,7 +62,7 @@ var APG81 = {
     },
 
     # Adds a contact when it is in range and inside the nose cone
-    _add: func(list, my_pos, my_alt_m, rng, key, airport, cs, lat, lon, alt_ft, spd, hdg) {
+    _add: func(list, my_pos, my_alt_m, rng, key, kind, cs, lat, lon, alt_ft, spd, hdg) {
         var c = geo.Coord.new().set_latlon(lat, lon, alt_ft * 0.3048);
         var d_m = my_pos.distance_to(c);
         var d_nm = d_m / 1852.0;
@@ -69,7 +71,7 @@ var APG81 = {
         var elev = math.atan2((alt_ft * 0.3048) - my_alt_m, math.max(d_m, 1.0)) * R2D;
         var body = me._to_body(brg, elev);
         if (math.abs(body[0]) > me.AZ_LIMIT_DEG or math.abs(body[1]) > me.EL_LIMIT_DEG) return;
-        append(list, { key: key, airport: airport, cs: cs, lat: lat, lon: lon, alt_ft: alt_ft, d_m: d_m, d_nm: d_nm,
+        append(list, { key: key, kind: kind, airport: kind == "AIRPORT", cs: cs, lat: lat, lon: lon, alt_ft: alt_ft, d_m: d_m, d_nm: d_nm,
                        brg: brg, elev: elev, az: body[0], el: body[1], spd: spd, hdg: hdg });
     },
 
@@ -140,6 +142,7 @@ var APG81 = {
     },
 
     _clear_target: func(label) {
+        me.target = nil;
         setprop("/instrumentation/f35-radar/target-callsign", label);
         setprop("/instrumentation/f35-radar/target-dist-nm", 0.0);
         setprop("/instrumentation/f35-radar/target-valid", 0);
@@ -187,7 +190,7 @@ var APG81 = {
                 var cs_n = n.getNode("callsign");
                 var spd_n = n.getNode("velocities/true-airspeed-kt");
                 var hdg_n = n.getNode("orientation/true-heading-deg");
-                me._add(list, my_pos, my_alt_m, rng, n.getPath(), 0,
+                me._add(list, my_pos, my_alt_m, rng, n.getPath(), KIND[group],
                     (cs_n != nil and cs_n.getValue() != nil and cs_n.getValue() != "") ? cs_n.getValue() : "CONTACT",
                     lv, lov, alt_ft,
                     (spd_n != nil and spd_n.getValue() != nil) ? spd_n.getValue() : 0.0,
@@ -198,7 +201,7 @@ var APG81 = {
             var on_gnd = getprop("/gear/gear[0]/wow") or 0;
             foreach (var a; me._airports(rng)) {
                 if (on_gnd and my_pos.distance_to(geo.Coord.new().set_latlon(a.lat, a.lon)) < 5500.0) continue;   # the field we are on
-                me._add(list, my_pos, my_alt_m, rng, "airport:" ~ a.id, 1, a.id, a.lat, a.lon, a.elevation * M2FT, 0.0, 0.0);
+                me._add(list, my_pos, my_alt_m, rng, "airport:" ~ a.id, "AIRPORT", a.id, a.lat, a.lon, a.elevation * M2FT, 0.0, 0.0);
             }
         }
         me.contacts = sort(list, func(a, b) { return a.d_nm < b.d_nm ? -1 : (a.d_nm > b.d_nm ? 1 : 0); });
@@ -231,6 +234,10 @@ var APG81 = {
         me._prev_dist_nm = best.d_nm;
         me._prev_time = now;
         me._prev_key = best.key;
+        best.closure = vc;
+        best.index = 0;       # place in the list, 0 for the gun cue
+        forindex (var i; me.contacts) if (me.contacts[i].key == best.key) best.index = i + 1;
+        me.target = best;
 
         setprop("/instrumentation/f35-radar/target-callsign", best.cs);
         setprop("/instrumentation/f35-radar/target-dist-nm", best.d_nm);

@@ -242,6 +242,20 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
             .setColor(0.25, 1.0, 0.45, 1.0).setText("");
 
+        # Selected target (780..1016, 172..252), master arm only
+        ui.tgt_g = root.createChild("group").setVisible(0);
+        ui.tgt_frame = ui.tgt_g.createChild("path")
+            .rect(776, 170, 242, 82)
+            .setColorFill(0.10, 0.03, 0.03, 0.9).setStrokeLineWidth(1.4).setColor(1.0, 0.25, 0.2, 1.0);
+        ui.tgt_title = ui.tgt_g.createChild("text")
+            .setTranslation(783, 174).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(15)
+            .setColor(1.0, 0.40, 0.30, 1.0).setText("");
+        ui.tgt_txt = ui.tgt_g.createChild("text")
+            .setTranslation(783, 193).setAlignment("left-top")
+            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
+            .setColor(1.0, 0.95, 0.80, 1.0).setText("");
+
         # --- RIGHT LOWER STRIP (512..1024, 256..340): Vertical N1/Fuel Bars + Status ---
         root.createChild("text")
             .setTranslation(560, 328).setAlignment("center-center")
@@ -668,6 +682,45 @@ var PCD = {
         return shown;
     },
 
+    _apt_id: "",
+    _apt_line: "",
+    _apt_name: "",
+
+    # Name and longest runway of an airport, looked up once per selection
+    _airport_text: func(id) {
+        if (id == me._apt_id) return;
+        me._apt_id = id;
+        me._apt_name = id;
+        me._apt_line = "";
+        var info = airportinfo(id);
+        if (info == nil) return;
+        me._apt_name = id ~ " " ~ info.name;
+        var best = nil;
+        foreach (var r; keys(info.runways)) if (best == nil or info.runways[r].length > best.length) best = info.runways[r];
+        if (best != nil) me._apt_line = sprintf("RWY %s  %d FT", best.id, int(best.length * M2FT));
+    },
+
+    _update_target_box: func(armed) {
+        var ui = me.ui3d;
+        ui.tgt_g.setVisible(armed);
+        if (!armed) return;
+        var t = APG81.target;
+        if (t == nil) {
+            ui.tgt_title.setText("NO TARGET");
+            ui.tgt_txt.setText(APG81._gun() ? "GUN: AIM WITH THE HUD" : sprintf("%d IN LIST\nSHIFT+Q: NEXT TARGET", size(APG81.contacts)));
+            return;
+        }
+        ui.tgt_title.setText(t.index ? sprintf("TARGET %d/%d  %s", t.index, size(APG81.contacts), t.kind) : "GUN CUE  " ~ t.kind);
+        var pos = sprintf("DST %.1f NM  BRG %03d", t.d_nm, math.mod(int(t.brg + 0.5), 360));
+        if (t.airport) {
+            me._airport_text(t.cs);
+            ui.tgt_txt.setText(sprintf("%s\n%s\n%s\nELEV %d FT", substr(me._apt_name, 0, 27), pos, me._apt_line, int(t.alt_ft)));
+            return;
+        }
+        ui.tgt_txt.setText(sprintf("%s\n%s\nSPD %d KT  HDG %03d\n%s", substr(t.cs, 0, 27), pos, int(t.spd + 0.5), math.mod(int(t.hdg + 0.5), 360),
+            t.kind == "AIRCRAFT" ? sprintf("ALT %d FT  VC %+d", int(t.alt_ft), int(t.closure)) : sprintf("VC %+d KT", int(t.closure))));
+    },
+
     _update_targets: func(lat, lon, hdg_deg, rng_nm) {
         var shown = 0;
         foreach (var c; APG81.contacts) {
@@ -782,6 +835,8 @@ var PCD = {
             getprop("/controls/armament/gbu32-count") or 0,
             getprop("/controls/armament/gun-rounds") or 0
         ));
+
+        me._update_target_box(d.master_arm ? 1 : 0);
 
         # Right Lower Strip: Vertical bars (scale from bottom Y=316)
         var n1_s = math.max(0.02, n1_pct);
