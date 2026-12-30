@@ -19,6 +19,9 @@
   <property value="0">fcs/stovl-out-cmd</property>
   <!-- 1 = short takeoff: rolling start with the jets half aft, automatic rotation, then the accelerating transition -->
   <property value="0">fcs/sto-cmd</property>
+  <!-- Line of the takeoff roll, set by stovl.nas: true heading, and distance of the aircraft right of it at the start -->
+  <property value="0">fcs/sto-track-psi-rad</property>
+  <property value="0">fcs/sto-track-y0-ft</property>
   <property value="0">fcs/stovl-gross-lbs</property>
 
   <channel name="STOVL Mode and Transition">
@@ -188,6 +191,122 @@
         position/h-agl-ft LT 12.0
       </test>
     </switch>
+
+    <!-- Runway tracking on the takeoff roll. stovl.nas gives the line: fcs/sto-track-psi-rad and the distance right of it at the
+         start, fcs/sto-track-y0-ft. Nose wheel and nozzle turn the aircraft back to it; any pedal input takes over -->
+    <switch name="fcs/sto-track-sel">
+      <default value="0"/>
+      <test logic="AND" value="1">
+        fcs/sto-cmd GT 0.5
+        position/h-agl-ft LT 6.0
+        velocities/vg-fps GT 8.0
+        fcs/rudder-cmd-norm GT -0.03
+        fcs/rudder-cmd-norm LT 0.03
+      </test>
+    </switch>
+
+    <lag_filter name="fcs/sto-track-on">
+      <input>fcs/sto-track-sel</input>
+      <c1>4.0</c1>
+    </lag_filter>
+
+    <fcs_function name="fcs/sto-track-vy-fps">
+      <function>
+        <difference>
+          <product>
+            <property>velocities/v-east-fps</property>
+            <cos><property>fcs/sto-track-psi-rad</property></cos>
+          </product>
+          <product>
+            <property>velocities/v-north-fps</property>
+            <sin><property>fcs/sto-track-psi-rad</property></sin>
+          </product>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <switch name="fcs/sto-track-trigger">
+      <default value="-1"/>
+      <test logic="AND" value="0">
+        fcs/sto-cmd GT 0.5
+        velocities/vg-fps GT 8.0
+      </test>
+    </switch>
+
+    <pid name="fcs/sto-track-dy-ft">
+      <input>fcs/sto-track-vy-fps</input>
+      <kp>0</kp>
+      <ki>1.0</ki>
+      <kd>0</kd>
+      <trigger>fcs/sto-track-trigger</trigger>
+    </pid>
+
+    <!-- Error of the track angle: at most 3 deg towards the line -->
+    <fcs_function name="fcs/sto-track-err-rad">
+      <function>
+        <difference>
+          <max>
+            <value>-0.055</value>
+            <min>
+              <value>0.055</value>
+              <quotient>
+                <product>
+                  <value>-0.40</value>
+                  <sum><property>fcs/sto-track-y0-ft</property><property>fcs/sto-track-dy-ft</property></sum>
+                </product>
+                <max><property>velocities/vg-fps</property><value>40.0</value></max>
+              </quotient>
+            </min>
+          </max>
+          <quotient>
+            <property>fcs/sto-track-vy-fps</property>
+            <max><property>velocities/vg-fps</property><value>40.0</value></max>
+          </quotient>
+        </difference>
+      </function>
+    </fcs_function>
+
+    <switch name="fcs/sto-track-int-trigger">
+      <default value="-1"/>
+      <test value="0">fcs/sto-track-sel GT 0.5</test>
+    </switch>
+
+    <pid name="fcs/sto-track-int">
+      <input>fcs/sto-track-err-rad</input>
+      <kp>0</kp>
+      <ki>0.6</ki>
+      <kd>0</kd>
+      <trigger>fcs/sto-track-int-trigger</trigger>
+      <clipto><min>-0.10</min><max>0.10</max></clipto>
+    </pid>
+
+    <!-- Yaw rate that brings the track back -->
+    <fcs_function name="fcs/sto-track-r-rad_sec">
+      <function>
+        <product>
+          <property>fcs/sto-track-on</property>
+          <sum>
+            <product><value>1.6</value><property>fcs/sto-track-err-rad</property></product>
+            <property>fcs/sto-track-int</property>
+          </sum>
+        </product>
+      </function>
+      <clipto><min>-0.12</min><max>0.12</max></clipto>
+    </fcs_function>
+
+    <!-- Nose wheel, 16.8 ft ahead of the main wheels -->
+    <fcs_function name="fcs/sto-track-steer-deg">
+      <function>
+        <quotient>
+          <product>
+            <value>962.0</value>
+            <property>fcs/sto-track-r-rad_sec</property>
+          </product>
+          <max><property>velocities/vg-fps</property><value>25.0</value></max>
+        </quotient>
+      </function>
+      <clipto><min>-6.0</min><max>6.0</max></clipto>
+    </fcs_function>
 
     <switch name="fcs/sto-rotate">
       <default value="0"/>
@@ -1410,6 +1529,14 @@
               <value>14000</value>
             </product>
             <property>fcs/hover-yaw-hold</property>
+            <product>
+              <value>40000</value>
+              <property>fcs/sto-track-on</property>
+              <difference>
+                <property>velocities/r-rad_sec</property>
+                <property>fcs/sto-track-r-rad_sec</property>
+              </difference>
+            </product>
           </sum>
           <max>
             <property>fcs/stovl-nozzle-lbs</property>

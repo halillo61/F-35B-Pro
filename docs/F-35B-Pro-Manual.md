@@ -74,7 +74,7 @@ In the hover the stick commands up to about 47 kt forward and 17 kt backward. Th
 For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 
 1. On the runway press `Shift+F`. The nozzle turns down to 48°, the fan vanes turn aft, and `STO ARMED - FULL THROTTLE` appears.
-2. Push the throttle fully forward and steer with the pedals. Do not pull the stick: the aircraft rotates by itself at the right speed for its weight.
+2. Push the throttle fully forward. The aircraft keeps to the runway centreline by itself, also in a crosswind; the pedals take over as soon as you touch them. Do not pull the stick: the aircraft rotates by itself at the right speed for its weight.
 3. After lift-off it climbs and turns the nozzle aft. Raise the gear. At 185 kt STOVL switches off as after a hover.
 
 Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,300 lb) needs about **900 ft** and 95 kt on a standard day, 570 ft into 20 kt of wind; 53,300 lb needs about 1,650 ft.

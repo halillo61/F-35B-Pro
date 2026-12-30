@@ -3879,8 +3879,14 @@
                     150.0       2.0
                 </tableData>
             </table>
-            <output>fcs/steer-pos-deg</output>
         </scheduled_gain>
+
+        <!-- Pedals plus the runway tracking of the short takeoff -->
+        <summer name="fcs/steer-sum-deg">
+            <input>fcs/scheduled-steer-pos-deg</input>
+            <input>fcs/sto-track-steer-deg</input>
+            <output>fcs/steer-pos-deg</output>
+        </summer>
 
         <!-- The same angle for the 3D model: centred with the wheel off the ground, and no jumps -->
         <switch name="fcs/nose-wheel-target-deg">

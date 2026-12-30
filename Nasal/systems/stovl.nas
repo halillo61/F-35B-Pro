@@ -133,6 +133,37 @@ var enter_hover = func() {
 
 # Short takeoff: nozzle and fan vanes half aft, nose wheel held down until the rotation speed for the weight
 # (stovl.xml, fcs/sto-vr-kts). After lift-off it is the same accelerating transition as out of the hover.
+var _sto_line_age = 0;   # ticks since the last measurement
+
+# Line for the takeoff roll: the centreline of the runway the aircraft stands on, otherwise (deck, taxiway) straight ahead.
+# Systems/stovl.xml keeps the aircraft on it while the pedals are centred.
+var set_sto_track = func() {
+    var hdg = getprop("/orientation/heading-deg") or 0.0;
+    var psi = hdg;
+    _sto_line_age = 0;
+    var y0  = 0.0;
+    var apt = airportinfo();
+    if (apt != nil) {
+        var pos = geo.aircraft_position();
+        foreach (var id; keys(apt.runways)) {
+            var rwy = apt.runways[id];
+            if (abs(geo.normdeg180(rwy.heading - hdg)) > 15.0) continue;
+            var thr  = geo.Coord.new().set_latlon(rwy.lat, rwy.lon);
+            var dist = thr.distance_to(pos);
+            var ang  = (thr.course_to(pos) - rwy.heading) * D2R;
+            var side = dist * math.sin(ang);
+            var run  = dist * math.cos(ang);
+            if (abs(side) < rwy.width / 2 and run > -100.0 and run < rwy.length) {
+                psi = rwy.heading;
+                y0  = side * M2FT;
+                break;
+            }
+        }
+    }
+    setprop("/fdm/jsbsim/fcs/sto-track-psi-rad", psi * D2R);
+    setprop("/fdm/jsbsim/fcs/sto-track-y0-ft", y0);
+};
+
 var arm_sto = func() {
     if (_airborne()) return 0;
     if (!(getprop("/engines/engine[0]/running") or 0)) {
@@ -152,6 +183,7 @@ var arm_sto = func() {
     auto_vl_prop.setValue(0);
     release_autopilot();
     set_hover_throttle();
+    set_sto_track();
     sto_cmd_prop.setValue(1);
     out_cmd_prop.setValue(1);
     stovl_cmd_prop.setValue(1);
@@ -468,6 +500,11 @@ var _stovl_loop = maketimer(0.05, func() {
             if (gross_lbs() <= hover_max_lbs()) enter_hover();
             else report_no_hover();
         }
+    }
+    # Armed and lining up: measure the line again until the roll begins (8 ft/s in stovl.xml)
+    if ((sto_cmd_prop.getValue() or 0) and (getprop("/velocities/groundspeed-kt") or 0) < 4.5) {
+        _sto_line_age += 1;
+        if (_sto_line_age >= 10) set_sto_track();
     }
     update_transition(ias, blend);
     update_lever_hold(thr);
