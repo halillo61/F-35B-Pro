@@ -1,7 +1,18 @@
 # F-35B Pro: G effects on the pilot, ground collision warning and structural damage
 # - G-force head sink / seat pressure + native greyout/blackout
-# - Pull-out arc Auto-GCAS (Ground Collision Avoidance) Break-X + PULL UP alert up to 8,000 ft AGL
+# - PULL UP: from agcas.nas, with a simple rule for gear down and slow flight
 # - Runway joints and touchdown jolt
+
+# Limits of the F-35B: 630 KCAS / Mach 1.6 (300 KCAS with the gear down), 7 g
+var VNE_KT       = 630.0;
+var MACH_MAX     = 1.60;
+var GEAR_MAX_KT  = 300.0;
+var GEAR_FAIL_KT = 330.0;     # the gear doors are damaged after 2 s
+var G_MAX        = 7.0;
+var G_MIN        = -3.0;
+var G_MARGIN     = 0.3;       # the control system may overshoot this much without a caution
+var STALL_AOA    = 35.0;      # warning on above, off below STALL_AOA_OFF
+var STALL_AOA_OFF = 30.0;
 
 var DAMAGE = {
     crashed: 0,
@@ -12,7 +23,6 @@ var DAMAGE = {
     over_g_sec: 0.0,
     gear_over_sec: 0.0,
     vne_sec: 0.0,
-    _gcas_prev: 0,
     _app_x: 0.0,
     _app_y: 0.0,
     _app_z: 0.0,
@@ -60,7 +70,6 @@ var DAMAGE = {
         me.over_g_sec = 0.0;
         me.gear_over_sec = 0.0;
         me.vne_sec = 0.0;
-        me._gcas_prev = 0;
 
         f35_bus.register(func(d) { me.update(d); });
     },
@@ -116,7 +125,6 @@ var DAMAGE = {
         me.over_g_sec = 0.0;
         me.gear_over_sec = 0.0;
         me.vne_sec = 0.0;
-        me._gcas_prev = 0;
         me.vib_amp = 0.0;
         me.stall_amp = 0.0;
         me.lex_vap = 0.0;
@@ -134,7 +142,7 @@ var DAMAGE = {
         setprop("/f35/effects/vapor-r", 0.94);
         setprop("/f35/effects/vapor-g", 0.96);
         setprop("/f35/effects/vapor-b", 1.00);
-        foreach (var id; ["crash", "gcas", "stall", "over-g", "vne", "hard-landing", "gear-overspeed"]) ICAWS.clear(id);
+        foreach (var id; ["crash", "gcas", "stall", "over-g", "vne", "hard-landing", "gear-overspeed", "gear-speed", "canopy"]) ICAWS.clear(id);
     },
 
     _trigger_crash: func(reason) {
@@ -164,8 +172,7 @@ var DAMAGE = {
         ICAWS.clear("gcas");
         ICAWS.clear("stall");
         ICAWS.set("crash", ICAWS.WARNING, "CRASH: " ~ reason, 9);
-        screen.log.write("F-35B CRASH: " ~ reason, 1.0, 0.2, 0.1);
-        gui.popupTip("CRASH: " ~ reason, 6.0);
+        notice("CRASH: " ~ reason, 1.0, 0.2, 0.1);
         # End initial fireball/spark burst after 1.8s; keep wreck fire & black smoke burning
         settimer(func() {
             setprop("/f35/crash/explosion-burst", 0);
@@ -182,6 +189,7 @@ var DAMAGE = {
         var wow1 = getprop("/gear/gear[1]/wow") or 0;
         var wow2 = getprop("/gear/gear[2]/wow") or 0;
         var on_ground = (wow0 or wow1 or wow2);
+        canopy_update(d);
 
         # 1. Crash / Hard-Landing / Belly-Landing Detection
         if (!on_ground and d.agl_ft > 18.0) {
@@ -199,7 +207,6 @@ var DAMAGE = {
             } elsif (me.last_vs_fpm < -1300.0) {
                 me.gear_damaged = 1;
                 ICAWS.set("hard-landing", ICAWS.CAUTION, "HARD LANDING - GEAR INSPECT", 2);
-                screen.log.write(sprintf("F-35B HARD LANDING (%.0f fpm) - Landing gear stressed!", me.last_vs_fpm), 1.0, 0.7, 0.1);
             }
         }
         if (!me.crashed and me.was_airborne and d.agl_ft < 3.5 and !d.gear_down and d.gs > 50.0) {
@@ -219,38 +226,32 @@ var DAMAGE = {
             return;
         }
 
-        # 2. Pull-out arc Auto-GCAS warning (up to 8,000 ft AGL)
-        var gcas_warn = 0;
-        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.agl_ft < 8000.0 and d.ias > 100.0 and d.vs_fpm < -1000.0) {
+        # 2. PULL UP
+        # AGCAS knows the terrain ahead and decides. The simple rule covers only what it leaves out: gear down and slow flight.
+        var gcas_warn = (AGCAS.predicted or AGCAS.active) ? 1 : 0;
+        if (!gcas_warn and !(getprop("/f35/gcas/ready") or 0) and !on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.agl_ft < 8000.0 and d.ias > 100.0 and d.vs_fpm < -1000.0) {
             var sink_fps = -d.vs_fpm / 60.0;
             # Reaction time (3.5s) + 4G pull-out recovery arc + 200 ft terrain margin
             var h_warn = sink_fps * 3.5 + (sink_fps * sink_fps) / 160.0 + 200.0;
-            if (d.agl_ft < h_warn or (!d.gear_down and d.agl_ft < 350.0 and d.vs_fpm < -1200.0)) {
-                gcas_warn = 1;
-            }
+            if (d.agl_ft < h_warn) gcas_warn = 1;
         }
-        if (AGCAS.predicted or AGCAS.active) gcas_warn = 1;     # also knows the terrain ahead
         setprop("/f35/gcas/warning", gcas_warn);
         if (gcas_warn) ICAWS.set("gcas", ICAWS.WARNING, AGCAS.active ? "AUTO GCAS - RECOVERY" : "PULL UP - TERRAIN", 8);
         else ICAWS.clear("gcas");
 
-        # 2b. Low-speed stall warning (wing-borne flight only: hover is slow by design)
-        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.ias < 90.0) ICAWS.set("stall", ICAWS.WARNING, "STALL", 7);
+        # 2b. Stall warning by angle of attack (wing-borne flight only: in the hover the wing does not carry)
+        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.ias > 40.0
+            and d.alpha_deg > (ICAWS.is_active("stall") ? STALL_AOA_OFF : STALL_AOA)) ICAWS.set("stall", ICAWS.WARNING, "STALL", 7);
         else ICAWS.clear("stall");
-        if (gcas_warn and !me._gcas_prev) {
-            screen.log.write("GCAS WARNING: PULL UP - TERRAIN!", 1.0, 0.20, 0.15);
-        }
-        me._gcas_prev = gcas_warn;
 
-        # 3. Structural Over-G Protection & Airframe Failure (limit 7.0 / -3 G, structural failure at 1.5x: 10.5 / -4.5 G)
-        if (d.g_load > 8.0 or d.g_load < -3.3) {
+        # 3. Structural Over-G Protection & Airframe Failure (structural failure at 1.5 times the limit)
+        if (d.g_load > G_MAX + G_MARGIN or d.g_load < G_MIN - G_MARGIN) {
             var before = me.over_g_sec;
             me.over_g_sec += dt;
             if (me.over_g_sec > 0.35 and before <= 0.35) {
                 ICAWS.set("over-g", ICAWS.CAUTION, sprintf("OVER-G WARN (%.1fG)", d.g_load), 4, 8.0);
-                screen.log.write(sprintf("F-35B OVER-G WARNING: %.1f G!", d.g_load), 1.0, 0.65, 0.1);
             }
-            if ((d.g_load > 10.5 or d.g_load < -4.5) and me.over_g_sec > 0.6) {
+            if ((d.g_load > G_MAX * 1.5 or d.g_load < G_MIN * 1.5) and me.over_g_sec > 0.6) {
                 me.airframe_damaged = 1;
                 me._trigger_crash(sprintf("STRUCTURAL FAILURE (%.1f G)", d.g_load));
                 return;
@@ -259,21 +260,22 @@ var DAMAGE = {
             me.over_g_sec = math.max(0.0, me.over_g_sec - dt * 2.0);
         }
 
-        # 4. Landing Gear Overspeed (>330 kt)
-        if (!on_ground and d.gear_down and d.ias > 330.0) {
+        # 4. Landing gear overspeed
+        if (!on_ground and d.gear_down and d.ias > GEAR_MAX_KT) ICAWS.set("gear-speed", ICAWS.CAUTION, "GEAR SPEED", 4);
+        else ICAWS.clear("gear-speed");
+        if (!on_ground and d.gear_down and d.ias > GEAR_FAIL_KT) {
             me.gear_over_sec += dt;
             if (me.gear_over_sec > 2.0 and !me.gear_damaged) {
                 me.gear_damaged = 1;
                 ICAWS.set("gear-overspeed", ICAWS.CAUTION, "GEAR OVERSPEED DAMAGE", 2);
-                screen.log.write(sprintf("F-35B GEAR OVERSPEED (%.0f kt) - Gear doors damaged!", d.ias), 1.0, 0.5, 0.1);
             }
         } else {
             me.gear_over_sec = 0.0;
         }
 
-        if (d.ias > 820.0 or d.mach > 1.62) {
+        if (d.ias > VNE_KT + 5.0 or d.mach > MACH_MAX + 0.01) {
             me.vne_sec += dt;
-            if (me.vne_sec > 1.0) ICAWS.set("vne", ICAWS.CAUTION, "OVERSPEED VNE", 4, 4.0);
+            if (me.vne_sec > 1.0) ICAWS.set("vne", ICAWS.CAUTION, "OVERSPEED", 4, 4.0);
         } else {
             me.vne_sec = 0.0;
         }

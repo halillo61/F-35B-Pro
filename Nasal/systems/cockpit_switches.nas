@@ -23,7 +23,7 @@ var CKPT = {
         f35_bus.register(func(d) { me.update(d); });
     },
 
-    tip: func(msg) gui.popupTip(msg, 2.0),
+    tip: func(msg) notice(msg),
 
     # Key travel
     press: func(id) {

@@ -666,6 +666,20 @@ def check_autopilot_and_tanks() -> None:
     check(len(entries) == 2, "both fuel tanks need an entry in F-35B-Pro-set.xml")
 
 
+def check_limits_and_messages() -> None:
+    dmg = nasal("Nasal/systems/damage_g.nas")
+    for name, v in (("VNE_KT", 630), ("MACH_MAX", 1.6), ("GEAR_MAX_KT", 300), ("G_MAX", 7)):
+        m = re.search(rf"var {name}\s*=\s*([\d.]+)", dmg)
+        check(m and float(m.group(1)) == v, f"damage_g.nas: {name} must be {v}")
+    for path in sorted((ROOT / "Nasal").rglob("*.nas")):
+        if path.name != "qa_bench.nas":
+            code = nasal(str(path.relative_to(ROOT)))
+            check("popupTip" not in code and "screen.log" not in code, f"{path.name}: use ICAWS or notice() for messages")
+    fdm = read("F-35B-jsbsim.xml")
+    check(fdm.count("<property>aero/coefficient/CDopen</property>") == 2, "open doors must add drag along x and z")
+    check("/controls/canopy/position-norm" not in read("Sounds/Sound.xml"), "Sound.xml: the canopy position is /canopy/position-norm")
+
+
 def check_stores() -> None:
     """Station names, weights, models and loadouts have to agree; /sim/weight[n] is station n+1."""
     sms, payload, fdm = nasal("Nasal/systems/weapons.nas"), read("Models/Payload.xml"), read("F-35B-jsbsim.xml")
@@ -706,7 +720,7 @@ def check_power() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
+        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_stores, check_contour_map, check_rudder_and_rows, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

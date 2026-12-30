@@ -303,7 +303,7 @@
          <property>/sim/current-view/internal</property>
    </condition>
    <volume>
-   	<property>/controls/canopy/position-norm</property>
+   	<property>/canopy/position-norm</property>
    	<factor>1.0</factor>
 	<min>0.0</min>
 	<max>1.0</max>
@@ -321,10 +321,13 @@
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-exhaust.wav</path>
    <condition>
-	     <property>/sim/current-view/internal</property>
+    <and>
+     <property>/sim/current-view/internal</property>
+     <greater-than><property>/engines/engine/n2</property><value>5</value></greater-than>
+    </and>
    </condition>
    <volume>
-        <property>/controls/canopy/position-norm</property>
+        <property>/canopy/position-norm</property>
         <factor>1.0</factor>
         <min>0.0</min>
 	<max>1.0</max>
@@ -530,10 +533,7 @@
 			<name>canopy click up</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
-				<less-than>
-				   <property>/controls/canopy/position-norm</property>
-				   <value>1</value>
-				</less-than>
+				<equals><property>/sim/model/F-35/controls/canopy/canopy-switch</property><value>3</value></equals>
 			</condition>
 			<volume>
 				<factor>1.0</factor>
@@ -544,10 +544,7 @@
 			<name>canopy click down</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
-				<greater-than>
-				   <property>/controls/canopy/position-norm</property>
-				   <value>0.01</value>
-				</greater-than>
+				<equals><property>/sim/model/F-35/controls/canopy/canopy-switch</property><value>1</value></equals>
 			</condition>
 			<volume>
 				<factor>1.0</factor>
@@ -634,14 +631,25 @@
    
 <!-- Extras... -->
 
+		<doors>
+			<name>canopy motor</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
+			<property>/canopy/position-norm</property>
+			<volume><offset>0.18</offset></volume>
+		</doors>
+		<doors>
+			<name>weapon bay doors</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
+			<property>/baydoors/position-norm</property>
+			<volume><offset>0.25</offset></volume>
+		</doors>
 		<canopy>
 			<name>closed canopy</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/canopy-close2.wav</path>
 			<condition>
-				<less-than>
-				   <property>controls/canopy/position-norm</property>
-				   <value>0.03</value>
-				</less-than>
+				<and><equals><property>/sim/model/F-35/controls/canopy/canopy-switch</property><value>1</value></equals><less-than><property>/canopy/position-norm</property><value>0.03</value></less-than></and>
 			</condition>
 			<volume>
 				<factor>1</factor>

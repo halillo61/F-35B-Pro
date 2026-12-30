@@ -601,7 +601,7 @@ var _stock_gear_down = controls.gearDown;
 controls.gearDown = func(v) {
     if (v < 0 and getprop("/controls/gear/gear-down")
         and (getprop("/gear/gear[0]/wow") or getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow"))) {
-        gui.popupTip("LDG GEAR LEVER LOCKED: WEIGHT ON WHEELS", 2.5);
+        notice("LDG GEAR LEVER LOCKED: WEIGHT ON WHEELS", 1.0, 0.45, 0.2);
         return;
     }
     _stock_gear_down(v);

@@ -699,7 +699,7 @@
 					<script>
 						var sb = (getprop("/controls/flight/speedbrake") or 0) > 0.1 ? 0.0 : 1.0;
 						setprop("/controls/flight/speedbrake", sb);
-						gui.popupTip(sb > 0.5 ? "SPEEDBRAKE: EXTENDED" : "SPEEDBRAKE: RETRACTED");
+						f35.notice(sb > 0.5 ? "SPEEDBRAKE: EXTENDED" : "SPEEDBRAKE: RETRACTED");
 					</script>
 				</binding>
 			</key>
@@ -811,7 +811,7 @@
 					<command>nasal</command>
 					<script>
 						var ov = getprop("/fdm/jsbsim/fcs/fbw-override") or 0;
-						gui.popupTip(ov ? "FBW OVERRIDE: ACTIVE" : "FBW: NORMAL");
+						f35.notice(ov ? "FBW OVERRIDE: ACTIVE" : "FBW: NORMAL");
 					</script>
 				</binding>
 			</key>

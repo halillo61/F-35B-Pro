@@ -22,7 +22,7 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 | `Ctrl+B` | Speed brake in or out |
 | `k` / `j` | Speed brake out / in, in steps |
 | `Delete` | FBW override |
-| `c` | Canopy |
+| `c` | Canopy: opens on the ground below 60 kt. The airflow pushes an open canopy shut from 90 kt |
 
 ### Displays
 | Key | Action |
@@ -80,6 +80,19 @@ Power comes from the engine generator, then from the IPP, then from the battery.
 - **Lift fan failed:** no hover and no short take-off, land on a runway.
 
 To practise, open the menu `F-35B Pro` > `Failures`. One failure can also come at a random moment of the flight.
+
+## Limits and warnings
+
+| Warning | When |
+|---|---|
+| `OVERSPEED` | Above 630 kt or Mach 1.6 |
+| `GEAR SPEED` | Gear down above 300 kt. Above 330 kt the gear doors are damaged |
+| `OVER-G WARN` | Above 7 g or below -3 g. The structure fails at one and a half times that |
+| `STALL` | Angle of attack above 35° (not in STOVL) |
+| `PULL UP` | The ground is close, see the ground collision avoidance below |
+| `CANOPY OPEN` | The aircraft moves with the canopy open |
+
+Open weapon bay doors cost speed. The centre of gravity moves a little as the fuel burns and stores leave.
 
 ## Vertical take-off and landing
 1. Slow down below **250 kt** and stay below **10,000 ft**. Above 255 kt the aircraft returns to conventional flight by itself.

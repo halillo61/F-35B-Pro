@@ -17,9 +17,13 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **`Systems/electrical.xml` is empty on purpose [C].** Without it FlightGear loads its generic system, which feeds the instruments whatever the bus does. `_feed_instruments()` feeds them.
 - **Failures:** `/f35/fail/*`, menu Failures, `failures.nas`. In flight the startup stage stays at 5 when the engine stops, `s` restarts it there.
 - **Timers:** `_sys_timer` and the Auto GCAS timer run on simulation time, so that they stop with the pause. `DAMAGE.update()` measures its own time step.
+- **Limits [C]:** `VNE_KT`, `MACH_MAX`, `GEAR_MAX_KT`, `G_MAX`, `STALL_AOA` at the top of `damage_g.nas` are the only place for them.
+- **PULL UP:** `AGCAS` decides. `DAMAGE.update()` has a simple sink rule only for the time in which Auto GCAS stands by (`/f35/gcas/ready` 0).
+- **Messages [C]:** `ICAWS` shows the state of the aircraft, `notice()` answers an input of the pilot. No `gui.popupTip` and no `screen.log`, except in the QA bench.
+- **Canopy and bay doors:** the FDM reads `/canopy/position-norm` and `/baydoors/position-norm` for the drag (`aero/coefficient/CDopen`).
 - **Fuel dump [C]:**
   - Highest hover weight: `39500 lb * fcs/stovl-density-ratio` (`hover_max_lbs()`).
-  - The target is 300 lb below that, the rate 400 lb/s, and 1500 lb always stay on board. The flow is shared between the four tanks in proportion to their contents.
+  - The target is 300 lb below that, the rate 400 lb/s, and 1500 lb always stay on board. The flow is shared between the tanks in proportion to their contents.
   - It stops at the target. The last step is not shortened: JSBSim ignores very small tank changes and the valve would stay open.
 - **If the hover is out of reach** even at the reserve, nothing is dumped and `NO HOVER AT THIS ALT/LOAD` appears **[C]**.
 - **`stop_fuel_dump()` is the only way to stop.** It closes the valve and clears a pending hover entry **[C]**. Do not write to `dump-valve` from elsewhere.

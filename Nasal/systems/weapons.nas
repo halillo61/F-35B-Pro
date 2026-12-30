@@ -178,8 +178,7 @@ var SMS = {
             }
         }
         setprop("/controls/armament/selected-weapon", me.weapons[me.wpn_idx]);
-        gui.popupTip("LOADOUT: " ~ p.name, 3.0);
-        screen.log.write("F-35B SMS: Loadout -> " ~ p.name ~ " (" ~ p.desc ~ ")", 0.3, 0.95, 1.0);
+        notice("LOADOUT: " ~ p.name ~ " (" ~ p.desc ~ ")", 0.3, 0.95, 1.0);
     },
 
     init: func() {
@@ -198,8 +197,7 @@ var SMS = {
         var nxt = cur ? 0 : 1;
         setprop("/controls/armament/master-arm", nxt);
         setprop("/controls/armament/last-event", nxt ? "ARMED" : "SAFE");
-        screen.log.write(nxt ? "F-35B SMS: MASTER ARM [ARMED]" : "F-35B SMS: Master Arm [SAFE]", nxt ? 1.0 : 0.3, nxt ? 0.2 : 1.0, 0.2);
-        gui.popupTip(nxt ? "MASTER ARM: ARMED" : "MASTER ARM: SAFE");
+        notice(nxt ? "MASTER ARM: ARMED" : "MASTER ARM: SAFE", nxt ? 1.0 : 0.3, nxt ? 0.35 : 1.0, 0.2);
     },
 
     _set_bay: func(open_flag) {
@@ -223,7 +221,7 @@ var SMS = {
         var cur = getprop("/controls/armament/bay-doors") or 0;
         var nxt = cur ? 0 : 1;
         me._set_bay(nxt);
-        screen.log.write(nxt ? "F-35B SMS: Internal Weapons Bay OPEN" : "F-35B SMS: Internal Weapons Bay CLOSED", 0.3, 0.9, 1.0);
+        if ((getprop("/controls/armament/bay-doors") or 0) == nxt) notice(nxt ? "WEAPON BAY: OPEN" : "WEAPON BAY: CLOSED");
     },
 
     cycle_weapon: func() {
@@ -236,8 +234,7 @@ var SMS = {
         var w = me.weapons[me.wpn_idx];
         var rem = getprop(me._prop_for(w)) or 0;
         setprop("/controls/armament/selected-weapon", w);
-        gui.popupTip(sprintf("SELECTED: %s [%d]", w, rem));
-        screen.log.write(sprintf("F-35B SMS: Selected %s (REM %d)", w, rem), 0.3, 0.95, 1.0);
+        notice(sprintf("SELECTED: %s [%d]", w, rem), 0.3, 0.95, 1.0);
     },
 
     _release_ordnance: func(w) {
@@ -246,7 +243,7 @@ var SMS = {
         var prop = me._prop_for(w);
         var rem = getprop(prop) or 0;
         if (rem <= 0) {
-            gui.popupTip(w ~ ": EMPTY!");
+            notice(w ~ ": EMPTY", 1.0, 0.45, 0.2);
             if (me._needs_bay(w)) me._set_bay(0);
             me.firing_busy = 0;
             return;
@@ -285,9 +282,7 @@ var SMS = {
         }
 
         setprop("/controls/armament/last-event", msg);
-        ICAWS.set("sms", ICAWS.ADVISORY, msg, 0, 8.0);
-        screen.log.write("F-35B SMS: " ~ msg, 1.0, 0.55, 0.15);
-        gui.popupTip(msg, 3.0);
+        notice(msg, 1.0, 0.55, 0.15);
 
         if (from_bay) {
             settimer(func() {
@@ -302,16 +297,14 @@ var SMS = {
     fire: func() {
         var arm = getprop("/controls/armament/master-arm") or 0;
         if (!arm) {
-            gui.popupTip("MASTER ARM SAFE! Press 'm' first.");
-            screen.log.write("F-35B SMS: Fire inhibited (MASTER ARM SAFE - press m)", 1.0, 0.7, 0.2);
+            notice("MASTER ARM SAFE: press m first", 1.0, 0.7, 0.2);
             return;
         }
         var w = me.weapons[me.wpn_idx];
         var rem = getprop(me._prop_for(w)) or 0;
         # Check ammo before opening bay doors
         if (rem <= 0) {
-            gui.popupTip(w ~ ": EMPTY! Press 'q' or change Mission Loadout.");
-            screen.log.write("F-35B SMS: " ~ w ~ " EMPTY - bay doors kept closed.", 1.0, 0.45, 0.2);
+            notice(w ~ ": EMPTY - press q or change the loadout", 1.0, 0.45, 0.2);
             return;
         }
         if (w == "GAU-22 25mm") {
@@ -321,7 +314,7 @@ var SMS = {
             setprop("/controls/armament/trigger", 1);
             var msg = sprintf("GAU-22 25mm BURST [REM %d]", rem - burst);
             setprop("/controls/armament/last-event", msg);
-            gui.popupTip(msg, 1.5);
+            notice(msg, 1.0, 0.55, 0.15);
             settimer(func() { setprop("/controls/armament/trigger", 0); }, 0.38);
             return;
         }
@@ -382,7 +375,7 @@ var _spawn_impact_fx = func(node, effect_xml, label, duration, log_msg) {
     if (lat == nil or lon == nil or elev == nil) return;
     var mdl = geo.put_model(effect_xml, lat, lon, elev);
     if (log_msg) {
-        screen.log.write("F-35B SMS: " ~ label ~ " IMPACT / DETONATION!", 1.0, 0.45, 0.10);
+        notice(label ~ ": IMPACT", 1.0, 0.45, 0.10);
     }
     settimer(func() {
         if (mdl != nil) mdl.remove();

@@ -310,7 +310,7 @@
 	
         <tank type="FUEL">    <!-- Internal Left Tank (100% full at startup) -->
             <location unit="IN">
-     <x> 368.52 </x>
+     <x> 362.00 </x>   <!-- estimate: the fuel sits ahead of the empty CG, which moves aft as it burns -->
      <y>  40.00 </y>
      <z> -15.36 </z>
             </location>
@@ -320,7 +320,7 @@
         </tank>
         <tank type="FUEL">    <!-- Internal Right Tank (100% full at startup) -->
             <location unit="IN">
-     <x> 368.52 </x>
+     <x> 362.00 </x>   <!-- estimate: the fuel sits ahead of the empty CG, which moves aft as it burns -->
      <y> -40.00 </y>
      <z> -15.36 </z>
             </location>
@@ -399,6 +399,8 @@
     <property value="0">fcs/fbw-override</property>
     <property value="0">fcs/fly-by-wire/aar-door</property>
     <property value="0">/canopy/not-serviceable</property>
+    <property value="0">/canopy/position-norm</property>
+    <property value="0">/baydoors/position-norm</property>
     <property value="0">/controls/flight/alt-flaps</property>
     <property value="0">/controls/flight/elevator-trim</property>
     <property value="1">/controls/gear/nose-wheel-steering</property>
@@ -4195,6 +4197,14 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         </product>
     </function>
 
+    <function name="aero/coefficient/CDopen">
+        <description>Open weapon bays and canopy (estimates: about 4 and 5 sq ft of drag area)</description>
+        <sum>
+            <product><property>/baydoors/position-norm</property><value>0.0087</value></product>
+            <product><property>/canopy/position-norm</property><value>0.0110</value></product>
+        </sum>
+    </function>
+
     <function name="aero/coefficient/CLtef">
         <product>
             <property>fcs/fly-by-wire/tef/tef-pos-norm</property>
@@ -4749,6 +4759,7 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                 <property>metrics/Sw-sqft</property>              
                 <sum>
                     <property>aero/coefficient/CDgear</property>
+                    <property>aero/coefficient/CDopen</property>
                     <property>aero/coefficient/CDtef</property>
                     <property>aero/coefficient/CDwave</property>
                 </sum>
@@ -4793,6 +4804,7 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         <product>             
             <sum>
                 <property>aero/coefficient/CDgear</property>
+                <property>aero/coefficient/CDopen</property>
                 <property>aero/coefficient/CDtef</property>
                 <property>aero/coefficient/CDwave</property>
             </sum>

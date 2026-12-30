@@ -69,7 +69,7 @@ var AGCAS = {
         var vz = -(getprop("/velocities/speed-down-fps") or 0.0) * FT2M;
         var vh = math.sqrt(vn * vn + ve * ve);
         var ias = (getprop("/velocities/airspeed-kt") or 0.0) * KT2MPS;
-        # Lift limit: q S CL / W with CL 1.0 and 42.7 m2
+        # Lift limit: q S CL / W with CL 0.85 (it takes time to build up) and 42.7 m2
         var w_n = math.max(getprop("/fdm/jsbsim/inertia/weight-lbs") or 40000.0, 20000.0) * 4.448;
         return {
             lat: getprop("/position/latitude-deg"), lon: getprop("/position/longitude-deg"),
@@ -77,7 +77,7 @@ var AGCAS = {
             v: math.max(math.sqrt(vh * vh + vz * vz), 1.0), gam: math.atan2(vz, math.max(vh, 0.1)), trk: math.atan2(ve, vn),
             roll: math.abs(getprop("/orientation/roll-deg") or 0.0),
             n: math.clamp(getprop("/accelerations/pilot-g") or 1.0, -4.0, 7.0),
-            g: math.clamp(0.6125 * ias * ias * 42.7 * 1.0 / w_n, 0.5, AGCAS_MAX_G),
+            g: math.clamp(0.6125 * ias * ias * 42.7 * 0.85 / w_n, 0.5, AGCAS_MAX_G),
         };
     },
 

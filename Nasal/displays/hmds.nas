@@ -405,8 +405,7 @@ var HMDS = {
             [0.85, 0.78, 0.65],
             [0.35, 1.0, 0.70]
         ];
-        gui.popupTip(msgs[nxt]);
-        notice("F-35B " ~ msgs[nxt], cols[nxt][0], cols[nxt][1], cols[nxt][2]);
+        notice(msgs[nxt], cols[nxt][0], cols[nxt][1], cols[nxt][2]);
         me._update_canopy_filter(getprop("/sim/current-view/internal") or 0);
     },
 

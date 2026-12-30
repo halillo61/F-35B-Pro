@@ -78,17 +78,17 @@ var APG81 = {
     # Next contact outwards from the selected one, then back to the nearest
     next_target: func() {
         if (!(getprop("/controls/armament/master-arm") or 0)) {
-            gui.popupTip("MASTER ARM SAFE! Press 'm' first.");
+            notice("MASTER ARM SAFE! Press 'm' first.");
             return;
         }
         if (me._gun()) {
-            gui.popupTip("GUN: AIM WITH THE HUD");
+            notice("GUN: AIM WITH THE HUD");
             return;
         }
         me.scan();
         var n = size(me.contacts);
         if (!n) {
-            gui.popupTip("NO CONTACT FOR THIS WEAPON");
+            notice("NO CONTACT FOR THIS WEAPON");
             return;
         }
         var idx = -1;
@@ -96,7 +96,7 @@ var APG81 = {
         var c = me.contacts[math.mod(idx + 1, n)];
         me.sel_key = c.key;
         me.scan();
-        gui.popupTip(sprintf("TARGET: %s  %.1f NM", c.cs, c.d_nm));
+        notice(sprintf("TARGET: %s  %.1f NM", c.cs, c.d_nm));
     },
 
     drop_target: func() {
@@ -108,21 +108,21 @@ var APG81 = {
         me.mode_idx = math.mod(me.mode_idx + 1, size(me.modes));
         var m = me.modes[me.mode_idx];
         setprop("/instrumentation/f35-radar/mode", m);
-        screen.log.write("APG-81 Radar: " ~ m, 0.2, 0.9, 1);
+        notice("APG-81 Radar: " ~ m, 0.2, 0.9, 1);
     },
 
     inc_range: func() {
         if (me.range_idx < size(me.ranges) - 1) me.range_idx += 1;
         var nr = me.ranges[me.range_idx];
         setprop("/instrumentation/f35-radar/range-nm", nr);
-        gui.popupTip(sprintf("TSD / APG-81 RANGE: %d NM", nr));
+        notice(sprintf("TSD / APG-81 RANGE: %d NM", nr));
     },
 
     dec_range: func() {
         if (me.range_idx > 0) me.range_idx -= 1;
         var nr = me.ranges[me.range_idx];
         setprop("/instrumentation/f35-radar/range-nm", nr);
-        gui.popupTip(sprintf("TSD / APG-81 RANGE: %d NM", nr));
+        notice(sprintf("TSD / APG-81 RANGE: %d NM", nr));
     },
 
     # Bearing/elevation (deg, earth axes) -> azimuth/elevation from the nose (deg, body axes)
