@@ -845,10 +845,10 @@
   <channel name="STOVL Lift System">
 
     <!-- One engine drives everything. G = gross thrust of the F135 as JSBSim computes it (25220 lb static at military power).
-         Shares at military power, nozzle at 90 deg: cold LiftFan 20250 + hot 3BSM 16960 + cold roll posts 3290 = 40500 lb,
+         Shares at military power, nozzle at 90 deg: cold LiftFan 19210 + hot 3BSM 18000 + cold roll posts 3290 = 40500 lb,
          the published vertical thrust. The fan/nozzle split follows from the moment balance about the CG with the
-         forces where the 3D model has them: fan x 212.1 in, 3BSM swivel centre x 547.4 in, roll posts x 408.9 in, y +/-107.1 in.
-         Fan power comes out of the jet: 3BSM = 0.8696 G - 0.1971 G * (fan / 0.8029 G)^1.5 (power of a fan ~ thrust^1.5),
+         forces where the 3D model has them: fan x 212.1 in, 3BSM jet axis x 528.0 in (nozzle down), roll posts x 408.9 in, y +/-107.1 in.
+         Fan power comes out of the jet: 3BSM = 0.8696 G - 0.1558 G * (fan / 0.7617 G)^1.5 (power of a fan ~ thrust^1.5),
          and fan + nozzle + posts never exceed 1.6059 G. Pitch control moves thrust between fan and nozzle, 1 lb for 1 lb. -->
     <!-- Ground effect needs the jets under the aircraft: gone by 60 kt -->
     <fcs_function name="fcs/stovl-low-speed">
@@ -938,7 +938,7 @@
               <difference>
                 <value>0.8696</value>
                 <product>
-                  <value>0.1971</value>
+                  <value>0.1558</value>
                   <pow>
                     <property>fcs/stovl-nozzle-sin</property>
                     <value>1.5</value>
@@ -947,7 +947,7 @@
               </difference>
               <property>fcs/stovl-nozzle-sin</property>
               <difference>
-                <value>547.4</value>
+                <value>528.0</value>
                 <property>inertia/cg-x-in</property>
               </difference>
             </product>
@@ -982,11 +982,11 @@
           <difference>
             <value>0.8696</value>
             <product>
-              <value>0.1971</value>
+              <value>0.1558</value>
               <pow>
                 <quotient>
                   <property>fcs/stovl-fan-sched</property>
-                  <value>0.8029</value>
+                  <value>0.7617</value>
                 </quotient>
                 <value>1.5</value>
               </pow>
@@ -1000,7 +1000,7 @@
       </function>
     </fcs_function>
 
-    <!-- Thrust moved from nozzle to fan (lb): the pitch moment the tail does not deliver, over the 27.94 ft between fan and nozzle.
+    <!-- Thrust moved from nozzle to fan (lb): the pitch moment the tail does not deliver, over the 26.33 ft between fan and nozzle.
          Limited by what the nozzle and the fan (22000 lb) can give -->
     <fcs_function name="fcs/stovl-shift-raw">
       <function>
@@ -1013,7 +1013,7 @@
               <property>fcs/stovl-tail-ftlb-deg</property>
             </product>
           </sum>
-          <value>27.94</value>
+          <value>26.33</value>
         </quotient>
       </function>
       <clipto>

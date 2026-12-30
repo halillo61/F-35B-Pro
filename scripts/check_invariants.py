@@ -455,7 +455,7 @@ def check_stovl_fdm() -> None:
     # Lift system: one engine budget, forces at the 3D positions, no lift without an engine source
     def numbers(name): return [num(v.text) for v in comp(name).iter("value")]
     share = numbers("fcs/stovl-nozzle-sched")
-    check(0.8696 in share and 0.1971 in share and 1.4755 in share, "stovl-nozzle-sched: fan power must come out of the 3BSM jet, fan + 3BSM <= 1.4755 G")
+    check(0.8696 in share and 0.1558 in share and 0.7617 in share and 1.4755 in share, "stovl-nozzle-sched: fan power must come out of the 3BSM jet, fan + 3BSM <= 1.4755 G")
     check(numbers("fcs/roll-post-base-lbs") == [0.0652], "roll posts: 0.0652 G each")
     check(abs(26000 * 0.97 * (1.4755 + 2 * 0.0652) - 40500) < 15, "lift budget must be 40500 lb at military power")
     check("fcs/stovl-shift-lbs" in "".join(comp("fcs/stovl-nozzle-lbs").itertext()) and "fcs/stovl-shift-lbs" in "".join(comp("fcs/stovl-liftfan-lbs").itertext()),
@@ -465,9 +465,10 @@ def check_stovl_fdm() -> None:
     check(abs(num(clip("fcs/stovl-yaw-raw")[1]) - 0.2138) < 1e-6, "yaw: 3BSM swivel 12.25 deg")
     fdm = xml("F-35B-jsbsim.xml")
     pos = {f.get("name"): (num(f.findtext("location/x")), abs(num(f.findtext("location/y")))) for f in fdm.find("external_reactions").findall("force")}
-    want = {"stovl_liftfan": (212.1, 0.0), "stovl_nozzle_x": (547.4, 0.0), "stovl_nozzle_z": (547.4, 0.0), "stovl_yaw": (547.4, 0.0),
+    want = {"stovl_liftfan": (212.1, 0.0), "stovl_nozzle_x": (528.0, 0.0), "stovl_nozzle_z": (528.0, 0.0), "stovl_yaw": (528.0, 0.0),
             "stovl_roll_right": (408.9, 107.1), "stovl_roll_left": (408.9, 107.1)}
     check(all(pos.get(k) == v for k, v in want.items()), "external_reactions: jets must sit at the 3D model positions")
+    check(num(fdm.findtext("propulsion/engine/thruster/location/x")) == 528.0, "engine thruster must sit where stovl_nozzle_* does, or the net force leaves a moment")
 
 
 def check_nasal_contracts() -> None:

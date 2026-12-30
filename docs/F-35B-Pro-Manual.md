@@ -74,8 +74,8 @@ The total is 40,500 lb at full thrust, all from the one engine:
 
 | Source | Thrust | Job |
 |---|---|---|
-| Lift fan (cold air) | 20,250 lb | Lift. Pitch is controlled by moving thrust between the fan and the rear nozzle |
-| Rear nozzle (hot gas) | 16,960 lb | Lift, moving forward and back, yaw by swivelling ±12.25° |
+| Lift fan (cold air) | 19,210 lb | Lift. Pitch is controlled by moving thrust between the fan and the rear nozzle |
+| Rear nozzle (hot gas) | 18,000 lb | Lift, moving forward and back, yaw by swivelling ±12.25° |
 | Two roll posts (cold air) | 2 × 1,645 lb | Roll |
 
 The power that drives the fan is taken from the rear jet, so more fan means less jet. Close to the ground, the air trapped between fan and jet carries some of the weight, while hot air drawn into the engine costs a little thrust.

@@ -872,6 +872,7 @@
 	<!-- Engine Doors -->
 
 	<animation>
+		<!-- Hinge line moved outward and up: the open door clears the swivel duct at full yaw -->
 		<type>rotate</type>
 		<object-name>door engineL</object-name>
 		<property>controls/engines/engine/mixture</property>
@@ -891,15 +892,16 @@
 		</interpolation>
 		<axis>
 			<x1-m> 3.68</x1-m>
-			<y1-m>-0.64</y1-m>
-			<z1-m>-0.38</z1-m>
+			<y1-m>-0.685</y1-m>
+			<z1-m>-0.335</z1-m>
 			<x2-m> 5.47</x2-m>
-			<y2-m>-0.68</y2-m>
-			<z2-m>-0.07</z2-m>
+			<y2-m>-0.725</y2-m>
+			<z2-m>-0.025</z2-m>
 		</axis>
 	</animation>
 
 	<animation>
+		<!-- Hinge line moved outward and up: the open door clears the swivel duct at full yaw -->
 		<type>rotate</type>
 		<object-name>door engineR</object-name>
 		<property>controls/engines/engine/mixture</property>
@@ -919,11 +921,11 @@
 		</interpolation>
 		<axis>
 			<x1-m> 3.68</x1-m>
-			<y1-m> 0.64</y1-m>
-			<z1-m>-0.38</z1-m>
+			<y1-m>0.685</y1-m>
+			<z1-m>-0.335</z1-m>
 			<x2-m> 5.47</x2-m>
-			<y2-m> 0.68</y2-m>
-			<z2-m>-0.07</z2-m>
+			<y2-m>0.725</y2-m>
+			<z2-m>-0.025</z2-m>
 		</axis>
 	</animation>
 

@@ -189,7 +189,7 @@
     <propulsion>
         <engine file="F135-PW-600">
     <location unit="IN">
-      <x> 547.40 </x>
+      <x> 528.00 </x>
       <y>   0.00 </y>
       <z>   -15.36 </z>
     </location>
@@ -202,7 +202,7 @@
     <feed>1</feed>
     <thruster file="direct">
      <location unit="IN">
-       <x> 547.40 </x>
+       <x> 528.00 </x>
        <y>   0.00 </y>
        <z>   -15.36 </z>
      </location>
@@ -343,15 +343,15 @@
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_nozzle_x" frame="BODY">
-            <location unit="IN"><x> 547.4 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> -15.36 </z></location>
             <direction><x> 1 </x><y> 0 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_nozzle_z" frame="BODY">
-            <location unit="IN"><x> 547.4 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> -15.36 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_yaw" frame="BODY">
-            <location unit="IN"><x> 547.4 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> -15.36 </z></location>
             <direction><x> 0 </x><y> 1 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_ground_effect" frame="BODY">
