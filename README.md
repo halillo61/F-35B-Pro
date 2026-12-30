@@ -12,7 +12,7 @@ An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B
 | ![EO-DAS: looking through the cockpit floor](Previews/preview-eodas.jpg)<br>EO-DAS: looking through the cockpit floor | ![Night vision](Previews/preview-night-vision.jpg)<br>Night vision off and on, same view |
 
 ## What is in it
-- **Start-up from cold and dark.** Battery, IPP, built-in test, then engine start.
+- **Start-up from cold and dark.** Battery, IPP, built-in test, then a 20-second engine start. Or pick a state in the launcher: power on, engine running, or ready for a vertical take-off.
 - **STOVL and hover.** Lift fan, swivel nozzle and roll posts share the thrust of the one engine (40,500 lb in total) and act where they sit on the airframe. In the hover the throttle commands climb rate and the stick commands ground speed. Too heavy to hover? Fuel is dumped down to hover weight first.
 - **High angle of attack.** Full aft stick at low speed holds up to 50°, with roll and yaw still under control.
 - **Panoramic display.** Contour map with airports and radar contacts out to 160 NM, flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
@@ -39,8 +39,7 @@ The cockpit layout follows photographs where they were available. The pages on t
 | `Shift+F` | Short take-off: arm or cancel on the ground, then full throttle |
 | `Shift+D` | List of landing sites within 5 NM |
 | `Ctrl+F` | Dump fuel to hover weight |
-| `h` / `Shift+H` | HUD on or off / day or night mode |
-| `Shift+L` | Helmet display and EO-DAS |
+| `h` / `Shift+H` | Canopy HUD, helmet display with EO-DAS, off / day or night mode |
 | `Shift+C` | Canopy: clear, tinted, night vision |
 | `m` / `q` / `Shift+Q` / `e` | Master arm / next weapon / next target / fire |
 | `r`, `<`, `>` | Radar mode, map range down, map range up |

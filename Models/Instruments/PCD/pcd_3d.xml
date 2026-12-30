@@ -607,7 +607,7 @@
       <binding><command>nasal</command><script>f35.CKPT.press("ufcp_knob_2"); f35.EODAS.toggle();</script></binding>
     </action>
     <hovered>
-      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-2</tooltip-id><label>HMD Video: EO-DAS Look-Through (Shift+L)</label></binding>
+      <binding><command>set-tooltip</command><tooltip-id>ck-ufcp-knob-2</tooltip-id><label>HMD Video: EO-DAS Look-Through</label></binding>
     </hovered>
   </animation>
   <animation>

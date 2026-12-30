@@ -104,6 +104,22 @@ var STORES = {
 # /sim/weight[n] -> pointmass-dragarea index (pylon numbering in F-35B-jsbsim.xml, 5 = centreline); nil = internal bay
 var STATION_DRAG_IDX = [1, 2, 3, nil, nil, 7, 8, 9];
 
+# Launch envelope per weapon: nearest and farthest target (NM), largest angle off the nose (deg).
+# The SHOOT cue on the HUD and the range display on the PCD both use it.
+# speed = launch speed over the aircraft (ft/s, as in Submodels.xml), 0 = free fall
+var ENVELOPE = {
+    "AIM-120C":     { near: 1.5, far: 24.0, off: 24.0, speed: 920.0 },
+    "AIM-9X":       { near: 0.3, far: 8.0,  off: 40.0, speed: 850.0 },
+    "AGM-65":       { near: 0.5, far: 10.0, off: 20.0, speed: 720.0 },
+    "GBU-32":       { near: 0.0, far: 12.0, off: 20.0, speed: 0 },
+    "B61-12 NUKE":  { near: 0.0, far: 12.0, off: 20.0, speed: 0 },
+    "GAU-22 25mm":  { near: 0.0, far: 1.2,  off: 8.0,  speed: 0 },
+};
+var _BAY_DELAY_SEC = 0.95;   # from the trigger to the release: the bay doors have to open first
+
+# Pylons and bay stations of each ammo group in the order in which they are emptied
+var STATION_ORDER = [0, 7, 1, 6, 2, 5, 3, 4];
+
 var SMS = {
     weapons: ["AIM-120C", "AIM-9X", "AGM-65", "GBU-32", "B61-12 NUKE", "GAU-22 25mm"],
     wpn_idx: 0,
@@ -140,6 +156,42 @@ var SMS = {
         }
     },
 
+    # Rounds of an ammo group on each station: [[loaded now, loaded at the start], ...], nil = not carried there
+    station_load: func(group) {
+        var out = [nil, nil, nil, nil, nil, nil, nil, nil];
+        var used = [];
+        foreach (var i; STATION_ORDER) {
+            var sel = getprop("/sim/weight[" ~ i ~ "]/selected") or "none";
+            if (!contains(STORES, sel)) continue;
+            foreach (var part; STORES[sel].parts) if (part[0] == group) append(used, i);
+        }
+        if (!size(used) or !contains(me._load_ammo, group) or me._load_ammo[group] <= 0) return out;
+        var cap = me._load_ammo[group] / size(used);
+        var gone = me._load_ammo[group] - me._ammo_now()[group];
+        forindex (var k; used) out[used[k]] = [cap - math.clamp(gone - k * cap, 0, cap), cap];
+        return out;
+    },
+
+    # Fall of a bomb from here to elev_ft: [seconds, ground distance in NM]
+    bomb_fall: func(elev_ft) {
+        var h = math.max((getprop("/position/altitude-ft") or 0.0) - elev_ft, 0.0);
+        var up = getprop("/velocities/vertical-speed-fps") or 0.0;
+        var t = (up + math.sqrt(up * up + 64.348 * h)) / 32.174;
+        return [t, t * (getprop("/velocities/groundspeed-kt") or 0.0) / 3600.0];
+    },
+
+    # Countdown to the impact of the last weapon released at a selected target
+    impact_at: nil,
+    _start_countdown: func(w) {
+        me.impact_at = nil;
+        var t = APG81.target;
+        if (t == nil or !contains(ENVELOPE, w)) return;
+        var sec = me.bomb_fall(t.alt_ft)[0];
+        if (ENVELOPE[w].speed > 0)
+            sec = t.d_nm * 6076.12 / math.max(ENVELOPE[w].speed + t.closure * 1.68781, 300.0);
+        me.impact_at = (getprop("/sim/time/elapsed-sec") or 0.0) + sec;
+    },
+
     _prop_for: func(w) {
         if (w == "AIM-120C")    return "/controls/armament/aim120-count";
         if (w == "AIM-9X")      return "/controls/armament/aim9-count";
@@ -170,6 +222,7 @@ var SMS = {
         setprop("/controls/armament/gun-rounds",   p.ammo["GAU-22 25mm"]);
         setprop("/controls/armament/loadout-name", p.name);
         me._load_ammo = me._ammo_now();
+        me.impact_at = nil;
         me._sync_stores();
         me._set_bay(0);
         me.firing_busy = 0;
@@ -259,6 +312,7 @@ var SMS = {
         rem -= 1;
         setprop(prop, rem);
         me._sync_stores();
+        me._start_countdown(w);
 
         var msg = "";
         if (w == "AIM-120C") {
@@ -340,7 +394,7 @@ var SMS = {
         me.firing_busy = 1;
         if (me._needs_bay(w)) {
             me._set_bay(1);
-            settimer(func() { SMS._release_ordnance(w); }, 0.95);
+            settimer(func() { SMS._release_ordnance(w); }, _BAY_DELAY_SEC);
         } else {
             me._release_ordnance(w);
         }

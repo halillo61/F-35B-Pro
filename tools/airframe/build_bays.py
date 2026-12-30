@@ -311,7 +311,7 @@ def seals(M):
     p = Part("BaySeals", "dark", crease=60)
     ang = np.radians(np.arange(0, 360, 1.5))
     d = np.c_[np.zeros(240), np.sin(ang), np.cos(ang)]
-    near = [(v, t) for n, v, t in M if n in ("fuselage", "door engineL", "door engineR")]
+    near = [(v, t) for q in ("fuselage", "door engineL", "door engineR") for n, v, t in M if n == q]    # skin first
     # At the sides the skin runs on into the tail booms: the wall ends behind the rim of the opening there
     for x, rim in ((5.44, .82), (5.54, .795)):
         o = np.array([x, 0, eng.Z0])
@@ -319,8 +319,12 @@ def seals(M):
         r = np.where(np.isfinite(r), np.minimum(r - .004, rim), .64)
         r = np.minimum.reduce([np.roll(r, k) for k in (-1, 0, 1)])    # straight edges stay inside a curved skin
         p.loft([o + d * np.minimum(r, .634)[:, None], o + d * r[:, None]])
-    o = np.array([3.665, 0, eng.Z0])
-    p.loft([o + d * .50, o + d * .66])
+    # The firewall reaches the skin all round: past its edge the view went through the empty fuselage to the sky.
+    # Its outer edge is ahead of the toothed front edge of the door opening (x 3.60 to 3.68).
+    o, rim = np.array([3.665, 0, eng.Z0]), np.array([3.59, 0, eng.Z0])
+    r = np.minimum(cast(near[0], rim, d) - .004, 1.85)
+    r = np.minimum.reduce([np.roll(r, k) for k in (-1, 0, 1)])
+    p.loft([o + d * .50, o + d * .66, rim + d * r[:, None]])
     return p
 
 

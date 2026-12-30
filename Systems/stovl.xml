@@ -7,6 +7,12 @@
   <property value="0">fcs/stovl-blend</property>
   <property value="0">fcs/hover-throttle-out</property>
   <property value="0">fcs/auto-vl-cmd</property>
+  <!-- 1 = the automatic landing flies: stick and lever are ignored, the pilot takes over by moving them (stovl.nas) -->
+  <property value="0">fcs/autoland-cmd</property>
+  <!-- Climb rate on the way to the landing site -->
+  <property value="0">fcs/autoland-vs-fps</property>
+  <!-- 1 = landed automatically, and the joystick lever has not been at idle since -->
+  <property value="0">fcs/autoland-park</property>
   <property value="0">fcs/hover-pos-hold-u-fps</property>
   <property value="0">fcs/hover-pos-hold-v-fps</property>
   <!-- Center of the lever detent that means "hold altitude" in the hover. The lever commands a climb rate, not thrust:
@@ -130,6 +136,7 @@
         fcs/throttle-cmd-norm GT fcs/hover-thr-takeoff
         fcs/auto-hover-cmd GT 0.5
         fcs/auto-vl-cmd LT 0.5
+        fcs/autoland-park LT 0.5
       </test>
       <test logic="AND" value="1">
         gear/unit[1]/WOW GT 0.5
@@ -394,13 +401,27 @@
       </test>
     </switch>
 
+    <fcs_function name="fcs/hover-elev-in">
+      <function><product>
+        <property>fcs/elevator-cmd-norm</property>
+        <difference><value>1</value><property>fcs/autoland-cmd</property></difference>
+      </product></function>
+    </fcs_function>
+
+    <fcs_function name="fcs/hover-ail-in">
+      <function><product>
+        <property>fcs/aileron-cmd-norm</property>
+        <difference><value>1</value><property>fcs/autoland-cmd</property></difference>
+      </product></function>
+    </fcs_function>
+
     <deadband name="fcs/hover-elev-dz">
-      <input>fcs/elevator-cmd-norm</input>
+      <input>fcs/hover-elev-in</input>
       <width>0.06</width>
     </deadband>
 
     <deadband name="fcs/hover-ail-dz">
-      <input>fcs/aileron-cmd-norm</input>
+      <input>fcs/hover-ail-in</input>
       <width>0.06</width>
     </deadband>
 
@@ -772,6 +793,9 @@
       <test value="fcs/auto-vl-vs-target-fps">
         fcs/auto-vl-cmd GT 0.5
       </test>
+      <test value="fcs/autoland-vs-fps">
+        fcs/autoland-cmd GT 0.5
+      </test>
       <test value="0.0">
         fcs/hover-lever-hold GT 0.5
       </test>
@@ -950,6 +974,9 @@
 
     <switch name="fcs/stovl-eff-throttle">
       <default value="fcs/throttle-cmd-norm"/>
+      <test value="0.0">
+        fcs/autoland-park GT 0.5
+      </test>
       <test logic="AND" value="1.0">
         fcs/auto-hover-active GT 0.5
         fcs/sto-cmd GT 0.5
@@ -960,6 +987,10 @@
       </test>
       <test value="fcs/hover-auto-thr">
         fcs/auto-hover-active GT 0.5
+      </test>
+      <!-- wheels just down: idle, wherever a joystick lever stands -->
+      <test value="0.0">
+        fcs/autoland-cmd GT 0.5
       </test>
       <output>fcs/hover-throttle-out</output>
     </switch>

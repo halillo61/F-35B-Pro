@@ -552,10 +552,32 @@ def check_nasal_contracts() -> None:
           "toggle_stovl() must cancel, exit or enter")
     check(all(k in func_body(stovl, "toggle_land_here") for k in ("abort_gps_landing()", "fly_and_land_gps(")),
           "toggle_land_here() must land here or abort")
+    # Automatic landing: it has the controls, the pilot can take over, a lever left forward cannot lift the aircraft again
+    check("_autoland_set(1)" in func_body(stovl, "fly_and_land_gps") and "_autoland_set(0)" in func_body(stovl, "abort_gps_landing"), "the automatic landing must take and return the controls")
+    sx, fdm = read("Systems/stovl.xml"), read("F-35B-jsbsim.xml")
+    for axis in ("elev", "ail"):
+        check(re.search(rf'name="fcs/hover-{axis}-in">.*?fcs/autoland-cmd.*?</fcs_function>', sx, re.S) and f"<input>fcs/hover-{axis}-in</input>" in sx, f"stovl.xml: hover-{axis}-in must cut the stick during the automatic landing")
+    pos = re.search(r'<switch name="throttle-pos-norm">.*?</switch>', fdm, re.S)
+    check(pos and "fcs/autoland-park" in pos.group(0) and "fcs/autoland-cmd" in pos.group(0), "throttle-pos-norm must stay at idle after an automatic landing")
+    # Engine start and launcher states
+    power = read("Nasal/systems/electrical_fuel.nas")
+    check('setprop("/controls/engines/engine[0]/cutoff", 1)' in func_body(power, "start_engine"), "start_engine() must crank with the fuel cut off")
+    check("instant_start()" in func_body(stovl, "quickstart"), "quickstart() must give a running engine at once")
+    states = re.findall(r'<name type="string">([\w-]+)</name>\s*<description>[^<]+</description>\s*<overlay>\s*<f35><start-state type="string">([\w-]+)<', read("F-35B-Pro-set.xml"))
+    check([a for a, b in states] == ["cold-and-dark", "parked-power-on", "engine-running", "stovl-ready"] and all(a == b for a, b in states), "F-35B-Pro-set.xml: four start states, each setting its own name")
+    check(all(f'"{a}"' in read("Nasal/systems/electrical_fuel.nas") for a in ("cold-and-dark", "parked-power-on", "stovl-ready")), "apply_start_state() must know the start states")
     check("LAND_MAX_KIAS" in func_body(stovl, "fly_and_land_gps"), "fly_and_land_gps() must respect LAND_MAX_KIAS")
 
     for label in ("DUMP", "LAND HERE", "STOVL/HVR", "VL SITES", "BATT", "IPP"):
         check(f'"{label}"' in pcd, f"pcd.nas: softkey '{label}' missing")
+    sms = nasal("Nasal/systems/weapons.nas")
+    subs = {m.findtext("name"): m for m in xml("Submodels.xml").iter("submodel")}
+    for wpn, sub in (("AIM-120C", "AIM-120C_Launch"), ("AIM-9X", "AIM-9X_Launch"), ("AGM-65", "AGM-65_Launch"), ("GBU-32", "GBU-32_Drop"), ("B61-12 NUKE", "B61-12_Drop")):
+        row = re.search(rf'"{re.escape(wpn)}":\s*\{{[^}}]*speed: ([\d.]+)', sms)
+        check(row and float(row.group(1)) == float(subs[sub].findtext("speed")), f"weapons.nas: ENVELOPE speed of {wpn} must match {sub} in Submodels.xml")
+    check("ENVELOPE[wpn]" in hmds and "ENVELOPE[wpn]" in pcd, "HUD SHOOT cue and PCD range text must use the same ENVELOPE table")
+    for tile in ("GEAR", "LIFT FAN", "SPD BRK", "WPN BAY", "A-GCAS", "CANOPY"):
+        check(f'"{tile}"' in pcd, f"pcd.nas: status tile '{tile}' missing")
     modes = [hmds.find(t) for t in ("CANOPY [1/3]: CLEAR", "CANOPY [2/3]: SMOKED TINT", "CANOPY [3/3]: NIGHT VISION")]
     check(-1 not in modes and modes == sorted(modes), "hmds.nas: visor order must be 0=CLEAR, 1=TINT, 2=NVG")
     check("mode == 2 and is_internal" in hmds, "hmds.nas: the night filter belongs to mode 2 only")
@@ -578,8 +600,9 @@ def check_bindings() -> None:
     for n, label, fn in (("125", "}", "power_up_electrical"), ("115", "s", "start_engine"), ("123", "{", "_request_shutdown"),
                          ("81", "Shift+Q", "APG81.next_target"), ("102", "f", "toggle_stovl"), ("100", "d", "toggle_land_here"),
                          ("68", "Shift+D", "toggle_vl_sites"), ("6", "Ctrl+F", "toggle_fuel_dump"),
-                         ("75", "Shift+K", "COCKPIT_LIGHTS.cycle"), ("121", "y", "PCD_VIEW.toggle"), ("76", "Shift+L", "EODAS.toggle"), ("82", "Shift+R", "EODAS.toggle_ir")):
+                         ("75", "Shift+K", "COCKPIT_LIGHTS.cycle"), ("121", "y", "PCD_VIEW.toggle"), ("104", "h", "EODAS.cycle_hud"), ("82", "Shift+R", "EODAS.toggle_ir")):
         check(fn + "()" in keys.get(n, ""), f"F-35B-Pro-set.xml: key {label} must call {fn}()")
+    check("76" not in keys, "F-35B-Pro-set.xml: Shift+L stays free, h steps through the HUDs")
     check((root.findtext(".//f35/canopy-tint-mode") or "").strip() == "0", "F-35B-Pro-set.xml: canopy-tint-mode default must be 0 (CLEAR)")
     for name in ("das-active", "ir-mode", "look-through", "fade-belly", "fade-panel", "hide-airframe"):
         check((root.findtext(f".//f35/hmds/{name}") or "").strip() == "false", f"F-35B-Pro-set.xml: /f35/hmds/{name} default must be false")

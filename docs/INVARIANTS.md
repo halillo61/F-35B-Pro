@@ -8,8 +8,10 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 
 ## 1. Start-up, electrics and fuel (`Nasal/systems/electrical_fuel.nas`)
 - **Cold and dark:** the aircraft starts with everything off. `}` = `power_up_electrical()`, `s` = `start_engine()`, `{` = `PCD._request_shutdown()` **[C]**. `{` works at once on the ground below 30 kt, otherwise it wants a second press within 3 s.
-- **Stages (`/systems/f35/startup-stage`):** 0 off, 1 built-in test, 2 ready, 3 cranking, 4 engine ready, 5 flight.
-- **Only `engine[0]` is used.** `quickstart()` keeps its name because the Autoflight add-on calls it; it runs `exit_to_ctol()` and `autostart()`.
+- **Stages (`/systems/f35/startup-stage`):** 0 off, 1 built-in test, 2 ready, 3 engine start, 4 engine ready, 5 flight.
+- **Engine start takes about 20 s [C].** Starter with the fuel cut off, fuel at `LIGHT_OFF_N2` (20 %), idle at 68 % N2 / 42 % N1. JSBSim cranks an engine only while `cutoff` is set, so starter and fuel must never open together. The rates are in `Engines/F135-PW-600.xml`. `/f35/engine/egt-degf` adds the temperature peak for the display.
+- **Start states [C]:** the `<state>` entries in `F-35B-Pro-set.xml` set `/f35/start-state`; `apply_start_state()` carries it out. FlightGear shows its own text for some names (`parked` reads "Parked, cold & dark"), so do not use those for anything else.
+- **Only `engine[0]` is used.** `quickstart()` keeps its name because the Autoflight add-on calls it; it runs `exit_to_ctol()` and `instant_start()`.
 - **Fuel dump [C]:**
   - Highest hover weight: `39500 lb * fcs/stovl-density-ratio` (`hover_max_lbs()`).
   - The target is 300 lb below that, the rate 400 lb/s, and 1500 lb always stay on board. The flow is shared between the four tanks in proportion to their contents.
@@ -43,6 +45,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Nose wheel [C]:** the model turns with the real steering angle (`fcs/nose-wheel-deg`), not with `caster-angle-deg`, which stays 0 here. It is centred with the wheel off the ground.
 - **Near the ground** the descent is limited by `fcs/hover-sink-limit-fps` (5 ft/s at touchdown). The hover law runs until both main wheels are down (`fcs/hover-landed`) and is not released at some height above the ground **[C]**.
 - **Hardware throttle:** the lever is set to 0.5 on entry. If a joystick then reports its old position, `fcs/hover-lever-hold` holds altitude until the lever has passed the centre (`ALT HOLD - CENTER THROTTLE`).
+- **Automatic landing [C]:** while `fcs/autoland-cmd` is 1 the stick is cut off from the hover control and the lever is ignored. Stick travel of 0.25 for 0.3 s or lever travel of 0.10 gives control back to the pilot. A single lever jump above 0.12 is a joystick reporting its position and does not count. After the touchdown `fcs/autoland-park` keeps the engine at idle until the lever has been at idle; both the switch in `stovl.xml` and `throttle-pos-norm` in `F-35B-jsbsim.xml` need it.
 - **Leaving in the air [C]:** lift is not cut at once. `fcs/stovl-out-cmd` turns the nozzle back gradually, the aircraft climbs slightly and accelerates, and STOVL ends at 185 kt (`OUT_END_KIAS`). The pitch target (`fcs/stovl-out-theta-deg`) stays until the lift has faded.
 - **On the ground** the throttle goes to idle and the aircraft does not lift off by itself. It takes off above 0.58, also after an automatic landing. Touchdown does not clear the hover command; `fcs/hover-landed` removes the lift.
 - **Target selection:** `APG81.next_target()` is the only way to select a target, nothing is locked by itself. The gun is the exception: no contacts on the map, the HUD points to the one closest to the nose. `APG81._groups()` decides which contacts suit the weapon. Master arm on or off clears the selection.
@@ -61,6 +64,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Nozzle speed [C]:** `fcs/nozzle-actuator` limits it to 0.663 rad/s (95° in 2.5 s), so no mode change can make it jump. `fcs/stovl-blend` does not fade out before the nozzle is up, and `stovl.nas` closes the doors only after that.
 - **Swivel duct model [C]:** three parts, nested: part 1 carries part 2, part 2 carries part 3 with the nozzle and the flame. Bearings 2 and 3 turn against each other by the same angle and bearing 1 cancels the sideways swing, so the jet stays in the middle from 0 to 95°. Geometry, texture and angle tables come from `tools/engine/build_engine.py`; do not edit the `F35-Swivel-*` files by hand. The duct has to stay inside a radius of 0.64 m (fuselage bay).
 - **Liveries:** the four painted ones (`USMC_*`, `RAF_*`, `Factory_Primer`) and `HaveGlass/normalmap.png` are written by `tools/livery/build_liveries.py` from the mesh and texture coordinates of `Models/F-35B.ac`. Manual edits are lost with the next run; run it again after changing the airframe.
+- **Firewall of the engine bay (`seals()` in `build_bays.py`):** it reaches the skin all round. A smaller one lets the view pass under the swivel duct and through the empty fuselage to the sky. Its rim sits at x 3.59, ahead of the toothed front edge of the door opening.
 - **Lift fan and door interiors [C]:** `Models/Airframe/` is written by `tools/airframe/build_bays.py`, which measures the doors and bays of `Models/F-35B.ac` and copies the door movements. Run it after changing a door or a hinge.
 - **Thrust budget [C]:** 40,500 lb (Lockheed Martin product card), all from the one engine: lift fan 19,210, rear nozzle 18,000, roll posts 2 × 1,645. The split between fan and nozzle follows from the moment balance. The forces act where the parts sit on the 3D model (fan `x 212.1`, nozzle `x 528.0`: the axis of the jet with the nozzle down, same point for the thruster, roll posts `x 408.9, y ±107.1 in`). No lift is added that does not come from the engine.
 - **Fan power is taken from the jet** (`fcs/stovl-nozzle-sched`). Pitch control moves thrust one for one between fan and nozzle (`fcs/stovl-shift-lbs`); the total does not grow. Yaw comes from swivelling the nozzle (±12.25°), not from a separate force. The roll posts do not change the total either.
@@ -77,8 +81,11 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 | VL SITES | `BACK` | `STOVL/HVR` | `LAND HERE` | `NEAR 5NM` | `PREV` | `NEXT` | `GO LAND` | `ROUTE WP` / `ABORT` |
 
 - The same label calls the same function on every page (`STOVL/HVR` = `f`, `LAND HERE` = `d`).
-- **`HMDS` = `EODAS.cycle_hud()` [C]:** canopy HUD (green), helmet display with EO-DAS (cyan), off (dim). `h` still switches the canopy HUD.
+- **`HMDS` = `h` = `EODAS.cycle_hud()` [C]:** canopy HUD (green), helmet display with EO-DAS (cyan), off (dim).
 - **Left panel [C]:** `sw_left_stovl` = `f`, `sw_left_hover` = `d`, `sw_jettison` = `Ctrl+F`.
+- **PCD right half [C: tiles]:** sections `ENG`, `STORES`, `FUEL` and the status tiles (`_build_*` / `_update_*` in `pcd.nas`). The fuel dump box sits on the map, because the lower strip is full.
+- **Weapon reach [C]:** `ENVELOPE` in `weapons.nas` is the only source for the `SHOOT` cue, the range text and the arc on the map. `speed` has to match `Submodels.xml`. Bombs are checked by azimuth only, since the target is far below the nose at the moment of release.
+- **Stations:** `SMS.station_load()` empties the stations in the order of `STATION_ORDER`, outer pylons first. The aircraft outline (`PLANFORM` in `pcd.nas`) is the output of `tools/planform.py`; run it again when the shape of `F-35B.ac` changes.
 - **Contour map [C]:** fills the whole left half without a ring. The grid is fixed to the ground and one step runs per tick; lines are drawn on a hidden layer and swapped in when complete. Outside the loaded scenery, and above 20 NM range, the elevation comes from `elevation-5min.dat` (2160 × 4320 bytes, `tools/terrain/make_elevation.py`). A map point and a symbol at the same place must coincide (`_move_topo`, `_project_tsd`).
 - **Fuel dump box:** `AUTO-DUMP -> STOVL` or `FUEL DUMP ACTIVE` with fuel, weight, target, remainder and percentage; the HUD status line gives the short form. The old `DUMP [Ctrl+F]` prompt stays removed **[C]**.
 - **Stencil labels [C]:** `lbl_master_arm`, `lbl_right_batt`, `lbl_auto_rec`, `lbl_jettison`, `lbl_left_stovl`, `lbl_left_hover`, `lbl_gear_ind`.
@@ -87,7 +94,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 
 ### EO-DAS and helmet display (`eodas.nas`, `hmds_visor.nas`)
 - **Optional:** `/f35/hmds/das-active` and `ir-mode` default to `false`, all `alpha-*` to 1.0 **[C]**. With EO-DAS off nothing looks different.
-- **Keys [C]:** `Shift+L` = `EODAS.toggle()`, `Shift+R` = `EODAS.toggle_ir()`.
+- **Keys [C]:** `h` = `EODAS.cycle_hud()`, `Shift+L` stays free, `Shift+R` = `EODAS.toggle_ir()`.
 - **Look direction:** looking down (-20° to -35°) or to the side and back (8° to 32°) fades tub, seat, centre console and side panels to 0.06. `hide-airframe` is 1 at every angle while EO-DAS is on in the cockpit view **[C]**; tied to the angle, parts would pop out of sight. The path is relative, so multiplayer aircraft are not affected.
 - **Approach:** below 180 kt in the air with more than 6° AoA or the gear down, the PCD goes to 0.45 and the tub to 0.30 whatever the look direction. On the ground only when looking down. PCD screen, frame, keys and hood follow `alpha-panel`, the other PCD parts follow the tub.
 - **Return:** switching EO-DAS off or leaving the cockpit view sets all three opacities to 1.0 at once.

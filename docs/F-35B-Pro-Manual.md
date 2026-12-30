@@ -27,11 +27,10 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 ### Displays
 | Key | Action |
 |---|---|
-| `h` | Canopy HUD on or off |
+| `h` | Steps through canopy HUD, helmet display with EO-DAS, and off |
 | `Shift+H` | HUD day mode (dark shadow behind the symbols) or night mode |
 | `Shift+K` | Cockpit lights: automatic, off, dim, bright |
 | `y` | Lean towards the PCD and back (clicking its side frame does the same) |
-| `Shift+L` | EO-DAS and helmet display |
 | `Shift+R` | HUD and helmet symbols: normal or IR (amber) |
 | `Shift+C` | Canopy: clear, tinted, night vision |
 | `Ctrl+Y` | PCD in a separate window |
@@ -54,8 +53,20 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 
 ## Starting and shutting down
 1. Press `}` and wait for the built-in test to finish.
-2. Press `s` to start the engine.
+2. Throttle to idle, then press `s`. The IPP turns the engine, the fuel opens at 20% N2, the temperature peaks and the engine reaches idle (68% N2) after about 20 seconds. `{` stops a start.
 3. Press `{` to shut down. On the ground below 30 kt this works at once. Otherwise press it again within 3 s to confirm. The PCD `START` key and the menu entry ask in the same way.
+
+### Skipping the start
+Pick a **State** in the FlightGear launcher, on the Summary page below the aircraft picture, or add `--state=<name>` on the command line:
+
+| State | You begin with |
+|---|---|
+| `cold-and-dark` | everything off (also the default on the ground) |
+| `parked-power-on` | battery and IPP on, displays up, engine off |
+| `engine-running` | engine at idle, parking brake set |
+| `stovl-ready` | engine at idle, nozzle down, fuel reduced to hover weight. Move the throttle above half to lift off |
+
+If you start in the air, the engine is already running.
 
 ## Vertical take-off and landing
 1. Slow down below **250 kt** and stay below **10,000 ft**. Above 255 kt the aircraft returns to conventional flight by itself.
@@ -67,13 +78,16 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 4. The stick sets the speed over the ground, the pedals turn the nose.
 5. To take off vertically, press `f` on the ground (the throttle goes to idle), then move the throttle a little above half.
 6. To land by hand, keep the throttle below the centre until the wheels are down. For an automatic landing press `d`, or pick a site with `Shift+D` below 180 kt.
+   - During `AUTOLAND` the aircraft flies itself. Small stick and throttle movements are ignored; the pedals still work.
+   - Move the stick or the throttle clearly and you have control: `AUTOLAND OFF - PILOT` appears and the aircraft stops its descent. If you pushed the throttle forward, it climbs. Pressing `d` again also ends the landing.
+   - After the touchdown the engine stays at idle. If your joystick throttle is still forward you see `LANDED - THROTTLE TO IDLE`; pull it back before the next take-off.
 7. To fly away, press `f` again. The aircraft climbs slightly and accelerates for 30 to 40 seconds. At 185 kt STOVL switches off and `CTOL - THROTTLE UP` appears; keep the throttle forward. Pressing `f` on the way brings you back to the hover.
 
 In the hover the stick commands up to about 47 kt forward and 17 kt backward. The aircraft touches down at about 5 ft/s, a firm landing as on the real one.
 
 ### Automatic ground collision avoidance (Auto GCAS)
 The aircraft works out all the time whether a recovery would still clear the ground, including rising terrain ahead. `PULL UP` comes first. If you do nothing, `AUTO GCAS` appears, the aircraft rolls wings level, pulls up with about 5 g and gives the controls back when the way ahead is clear. You can pull harder during the recovery, but not push.
-- **Switch:** the `AUTO GCAS` knob at the top of the right outboard panel. The PCD shows the state under `ENG / STOVL / SMS`: `ON`, `ON | STBY` (gear down, STOVL or too slow), `OFF` or `FLY UP` during a recovery. It is on at the start; `GCAS OFF` in the HUD reminds you when it is off. The `PULL UP` warning works in both positions.
+- **Switch:** the `AUTO GCAS` knob at the top of the right outboard panel. The `A-GCAS` tile on the PCD shows the state: `ON`, `STBY` (on, but gear down, STOVL or too slow), `OFF` or `FLY UP` during a recovery. It is on at the start; `GCAS OFF` in the HUD reminds you when it is off. The `PULL UP` warning works in both positions.
 - **Off by itself** with the gear down, in STOVL flight, on the ground and below 150 kt.
 - The throttle stays yours. Recovery height grows with speed, so reduce power in a steep dive.
 
@@ -116,7 +130,7 @@ The total is 40,500 lb at full thrust, all from the one engine:
 The power that drives the fan is taken from the rear jet, so more fan means less jet. Close to the ground, the air trapped between fan and jet carries some of the weight, while hot air drawn into the engine costs a little thrust.
 
 ## EO-DAS and helmet display
-- Switch it on with `Shift+L`, the PCD key `HMDS` or the F-35B Pro menu. It is off by default and needs a running engine and 18 V.
+- Switch it on with `h` (second press), the PCD key `HMDS` or the F-35B Pro menu. It is off by default and needs a running engine and 18 V.
 - Speed, altitude and heading move with your head. Horizon, nose marker, flight path and target stay fixed to the outside world. The canopy HUD is hidden.
 - The airframe, canopy frame, wheels, weapon bay and outside lights are not drawn. The cockpit fades when you look down (20° to 35°) or to the side and back.
 - On a slow approach (below 180 kt with the gear down or more than 6° AoA) the PCD becomes partly transparent. Its keys still work.
@@ -155,9 +169,15 @@ The standby display shows attitude, bank, speed, altitude, heading, Mach, altime
 
 ## Panoramic cockpit display (PCD)
 - **Left half:** contour map with airports and radar contacts, heading up. The ticks ahead of the aircraft mark half and full range. Coastlines are cyan; the other lines are at 180, 500, 1,000 and 1,800 m. Up to 20 NM the map uses the loaded scenery, further out a coarser world elevation table, so small islands and narrow valleys are missing at long range.
-- **Right half:** flight data, engine or STOVL status, stores.
+- **Right half:** the attitude indicator and four sections:
+  - `ENG`: N1, throttle and nozzle angle (0° = aft, 90° = down).
+  - `STORES`: the aircraft from above with its stations. White is the selected weapon, red the same with master arm on, an outline is an empty station. Open bay doors are amber. Below are the selected weapon and all rounds.
+  - `FUEL`: quantity with an amber mark at bingo (2,000 lb), flow, and time and range to empty tanks at the present flow and ground speed. A fuel dump is not part of the flow.
+  - Status tiles: gear, lift fan, speed brake, weapon bay, Auto GCAS, canopy. Climb rate and height above ground are in the line above them.
 - With master arm on the left edge of the map lists the targets, nearest first, with the same numbers as on the map. The selected one is red.
 - With master arm on the selected target takes the place of the attitude indicator: type, name, distance, bearing, speed, heading, altitude and closure (`VC`); for an airport the longest runway and the elevation.
+- The last line of the target box says whether the weapon can reach the target: `IN RANGE`, `OUT OF RANGE`, `TOO CLOSE` or `OFF BORESIGHT`. For bombs it is `IN ZONE` with the seconds to go; press the trigger at `DROP`. After the release it counts down to the impact. For missiles that time is an estimate.
+- The orange arc on the map is the reach of the selected weapon.
 - In STOVL flight the landing map opens by itself.
 - The `ICAWS` line at the top left shows the most urgent message: warnings red, cautions yellow. `+N` is the number of further messages, `[MC]` is the master caution. Touch the line to acknowledge.
 - Contacts come from the radar: within 60° of the nose and inside the selected range. There are none in `STBY`.

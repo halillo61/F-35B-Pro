@@ -18,6 +18,36 @@
 			<model type="int">4</model>
 		</rating>
 
+		<!-- Start states for the launcher and for the command line option state (apply_start_state() in electrical_fuel.nas) -->
+		<state n="0">
+			<name type="string">cold-and-dark</name>
+			<description>Parked, cold and dark</description>
+			<overlay>
+				<f35><start-state type="string">cold-and-dark</start-state></f35>
+			</overlay>
+		</state>
+		<state n="1">
+			<name type="string">parked-power-on</name>
+			<description>Parked, battery and IPP on, engine off</description>
+			<overlay>
+				<f35><start-state type="string">parked-power-on</start-state></f35>
+			</overlay>
+		</state>
+		<state n="2">
+			<name type="string">engine-running</name>
+			<description>Parked, engine running</description>
+			<overlay>
+				<f35><start-state type="string">engine-running</start-state></f35>
+			</overlay>
+		</state>
+		<state n="3">
+			<name type="string">stovl-ready</name>
+			<description>Parked, engine running, STOVL doors open and nozzle down</description>
+			<overlay>
+				<f35><start-state type="string">stovl-ready</start-state></f35>
+			</overlay>
+		</state>
+
 		<previews>
 			<preview>
 				<type>exterior</type>
@@ -439,15 +469,15 @@
 						<binding><command>nasal</command><script>f35.toggle_vl_sites();</script></binding>
 					</item>
 					<item>
-						<label>Toggle Canopy HUD (h)</label>
-						<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
+						<label>HUD: Canopy / Helmet / Off (h)</label>
+						<binding><command>nasal</command><script>f35.EODAS.cycle_hud();</script></binding>
 					</item>
 					<item>
 						<label>HUD Day / Night (Shift+H)</label>
 						<binding><command>nasal</command><script>f35.HMDS.toggle_day_mode();</script></binding>
 					</item>
 					<item>
-						<label>Toggle EO-DAS / HMDS Look-Through (Shift+L)</label>
+						<label>Toggle EO-DAS / HMDS Look-Through</label>
 						<binding><command>nasal</command><script>f35.EODAS.toggle();</script></binding>
 					</item>
 					<item>
@@ -824,8 +854,8 @@
 			</key>
 			<key n="104">
 				<name>h</name>
-				<desc>Toggle Canopy HUD</desc>
-				<binding><command>nasal</command><script>f35.HMDS.toggle();</script></binding>
+				<desc>HUD: canopy, helmet display, off</desc>
+				<binding><command>nasal</command><script>f35.EODAS.cycle_hud();</script></binding>
 			</key>
 			<key n="72">
 				<name>H</name>
@@ -836,11 +866,6 @@
 				<name>K</name>
 				<desc>Cockpit Lights: Auto / Off / Dim / Bright</desc>
 				<binding><command>nasal</command><script>f35.COCKPIT_LIGHTS.cycle();</script></binding>
-			</key>
-			<key n="76">
-				<name>L</name>
-				<desc>Toggle EO-DAS / HMDS Look-Through</desc>
-				<binding><command>nasal</command><script>f35.EODAS.toggle();</script></binding>
 			</key>
 			<key n="82">
 				<name>R</name>

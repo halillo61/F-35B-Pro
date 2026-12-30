@@ -3,7 +3,7 @@
 #   0 = COLD_DARK (everything off)
 #   1 = ELEC_BOOT (after } pressed: 1.6s electrical/avionics BIT check)
 #   2 = ELEC_READY (electrical online -> big PCD prompt: press [s] for ignition)
-#   3 = ENG_STARTING (after s pressed: starter + fuel + ignition spool-up)
+#   3 = ENG_STARTING (after s pressed: starter, fuel at 20 % N2, light-off, idle after about 20 s)
 #   4 = ENG_READY_BANNER (engine stabilized at idle -> 1.8s green ready banner)
 #   5 = FLIGHT (normal PCD flight screen + canopy HUD online)
 
@@ -19,10 +19,12 @@ var boot_pct  = props.globals.getNode("/systems/f35/boot-progress", 1);
 
 setprop("/f35/fuel/dump-status", "");
 
-var _start_elapsed = 0.0;
+var _start_t       = 0.0;      # sim time of the starter
 var _ready_elapsed = 0.0;
 var _boot_elapsed  = 0.0;
-var _kick_done     = 0;
+var LIGHT_OFF_N2   = 20.0;     # the fuel opens here. JSBSim cranks an engine only while its fuel is cut off
+var START_LIMIT    = 45.0;     # s, after that the start counts as failed
+var egt_p          = props.globals.getNode("/f35/engine/egt-degf", 1);
 
 # ICAWS alert queue: WARNING > CAUTION > ADVISORY.
 # Within a level the higher prio wins, then the newest. Other systems only call
@@ -280,20 +282,21 @@ var start_engine = func() {
         return;
     }
 
-    _start_elapsed = 0.0;
-    _kick_done = 0;
-    stage_p.setValue(3);
-    status_p.setValue("STARTER & IGNITION ENGAGED...");
+    if ((getprop("/controls/engines/engine[0]/throttle") or 0.0) > 0.05) {
+        notice("THROTTLE TO IDLE, then start the engine", 1.0, 0.45, 0.2);
+        return;
+    }
 
-    # Idle throttle and parking brake, so the aircraft stays put at engine start
-    setprop("/controls/engines/engine[0]/throttle", 0.0);
-    setprop("/controls/gear/brake-parking", 1);
+    _start_t = getprop("/sim/time/elapsed-sec") or 0.0;
+    stage_p.setValue(3);
+    status_p.setValue("STARTER ENGAGED...");
+    ipp_sw.setBoolValue(1);      # the IPP turns the engine
+    apu_sw.setBoolValue(1);
+    if (getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow")) setprop("/controls/gear/brake-parking", 1);
     # Start ONLY main F135-PW-600 (engine[0]); LiftFan/SideFans stay OFF until STOVL
-    setprop("/controls/engines/engine[0]/cutoff", 0);
+    setprop("/controls/engines/engine[0]/cutoff", 1);
     setprop("/controls/engines/engine[0]/starter", 1);
-    setprop("/fdm/jsbsim/propulsion/engine[0]/cutoff", 0);
-    setprop("/fdm/jsbsim/propulsion/engine[0]/starter", 1);
-    notice("F-35B: F135-PW-600 Ignition Initiated (Starter + Fuel Open)", 1.0, 0.78, 0.2);
+    notice("F-35B: Engine start - IPP is turning the F135", 1.0, 0.78, 0.2);
 };
 
 var shutdown = func() {
@@ -333,7 +336,65 @@ var engine_cutoff = func() {
 var cold_and_dark = func() { shutdown(); };
 var autostart = func() {
     power_up_electrical();
+    setprop("/controls/engines/engine[0]/throttle", 0.0);
     settimer(func() { start_engine(); }, 0.3);
+};
+
+# Engine at idle at once, without the start sequence (launcher states, start in the air, Autoflight add-on)
+var instant_start = func() {
+    if (getprop("/engines/engine[0]/running") or 0) return;
+    foreach (var p; [batt_sw, apu_sw, ipp_sw, gen_sw]) p.setBoolValue(1);
+    bus_v.setValue(27.8);
+    boot_pct.setValue(1.0);
+    setprop("/controls/engines/engine[0]/starter", 0);
+    setprop("/controls/engines/engine[0]/cutoff", 0);
+    setprop("/fdm/jsbsim/propulsion/set-running", 0);     # 0 = engine 0; -1 would start all
+    setprop("/fdm/jsbsim/propulsion/engine[0]/n1", 42.0); # JSBSim begins at full speed otherwise
+    setprop("/fdm/jsbsim/propulsion/engine[0]/n2", 68.0);
+    stage_p.setValue(5);
+    status_p.setValue("NORMAL FLIGHT");
+};
+
+# Internal fuel for the hover weight. The aircraft stays on its wheels until the pilot advances the throttle.
+var _fuel_for_hover = func() {
+    var over = gross_lbs() - hover_target_lbs() + 1200.0;     # thrust in reserve to climb and to stop a descent
+    var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0.0;
+    if (over <= 0 or fuel <= 0) return;
+    var keep = math.max(fuel - over, math.min(fuel, FUEL_RESERVE_LBS)) / fuel;
+    for (var i = 0; i < 4; i += 1) {
+        var p = "/consumables/fuel/tank[" ~ i ~ "]/level-lbs";
+        if (getprop(p) != nil) setprop(p, getprop(p) * keep);
+    }
+};
+
+# State chosen in the launcher or with --state= (F-35B-Pro-set.xml). Without one the aircraft is cold and dark on
+# the ground, and has a running engine in the air.
+var apply_start_state = func() {
+    var state = getprop("/f35/start-state") or "";
+    var in_air = !(getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow")) and (getprop("/position/altitude-agl-ft") or 0) > 30.0;
+    if (in_air) {
+        if (state == "cold-and-dark") return;
+        if ((getprop("/controls/engines/engine[0]/throttle") or 0) < 0.1) setprop("/controls/engines/engine[0]/throttle", 0.7);
+        setprop("/controls/gear/brake-parking", 0);
+        instant_start();
+        return;
+    }
+    if (state == "" or state == "cold-and-dark") {
+        notice("F-35B Pro: Cold & Dark - 1) } Electrical ON  2) s Start Engine", 0.3, 0.9, 1.0);
+        return;
+    }
+    setprop("/controls/gear/brake-parking", 1);
+    if (state == "parked-power-on") {
+        power_up_electrical();
+        return;
+    }
+    setprop("/controls/engines/engine[0]/throttle", 0.0);
+    instant_start();
+    if (state != "stovl-ready") return;
+    settimer(func() {      # the flight model needs a moment to take over the weight of the stores
+        _fuel_for_hover();
+        settimer(func() { enter_hover(); }, 1.0);
+    }, 1.5);
 };
 
 var _sys_timer = maketimer(0.20, func() {
@@ -379,28 +440,19 @@ var _sys_timer = maketimer(0.20, func() {
             notice("F-35B: Electrical & IPP READY - Press [s] to start engine!", 0.25, 1.0, 0.45);
         }
     } elsif (st == 3) {
-        _start_elapsed += 0.20;
-        # Keep starter & fuel open ONLY on main engine[0] during spool-up
-        setprop("/controls/engines/engine[0]/cutoff", 0);
-        setprop("/controls/engines/engine[0]/starter", 1);
+        var fuel_on = !(getprop("/controls/engines/engine[0]/cutoff") or 0);
+        setprop("/controls/engines/engine[0]/starter", !run);
+        if (!fuel_on and n2 >= LIGHT_OFF_N2) setprop("/controls/engines/engine[0]/cutoff", 0);
 
-        # JSBSim ignition failsafe for engine[0] only (0 = engine 0; -1 would start all)
-        if (!_kick_done and _start_elapsed >= 3.2 and n2 < 12.0) {
-            _kick_done = 1;
-            setprop("/fdm/jsbsim/propulsion/set-running", 0);
-        }
+        if (!fuel_on) status_p.setValue(sprintf("STARTER CRANKING... N2 %2.0f%%", n2));
+        elsif (n2 < 45.0) status_p.setValue(sprintf("FUEL ON, LIGHT-OFF... N2 %2.0f%%", n2));
+        else status_p.setValue(sprintf("ACCELERATING TO IDLE... N2 %2.0f%%", n2));
 
-        if (n2 < 15.0) {
-            status_p.setValue(sprintf("STARTER CRANKING... N2 %2.0f%%", n2));
-        } elsif (n2 < 45.0) {
-            status_p.setValue(sprintf("FUEL FLOW & LIGHT-OFF... N2 %2.0f%%", n2));
-        } else {
-            status_p.setValue(sprintf("ACCELERATING TO IDLE... N2 %2.0f%%", n2));
-        }
-
-        # Engine stabilized at idle -> release starter, show ready banner
-        if ((run and n2 >= 56.0) or _start_elapsed >= 14.0) {
-            if (!run) setprop("/fdm/jsbsim/propulsion/set-running", 0);
+        if (!run and (getprop("/sim/time/elapsed-sec") or 0.0) - _start_t > START_LIMIT) {
+            engine_cutoff();
+            notice("ENGINE START FAILED - check the fuel, then press s again", 1.0, 0.45, 0.2);
+        } elsif (run and n2 >= 60.0) {
+            # Engine stabilized at idle -> release starter, show ready banner
             for (var j = 0; j < 4; j += 1) {
                 setprop("/controls/engines/engine[" ~ j ~ "]/starter", 0);
                 setprop("/fdm/jsbsim/propulsion/engine[" ~ j ~ "]/starter", 0);
@@ -417,6 +469,14 @@ var _sys_timer = maketimer(0.20, func() {
             status_p.setValue("NORMAL FLIGHT");
         }
     }
+
+    # Temperature peak of the light-off, JSBSim only has the smooth rise
+    var egt = getprop("/engines/engine[0]/egt-degf") or 60.0;
+    if (st == 3 and n2 > LIGHT_OFF_N2) {
+        var x = math.clamp((n2 - LIGHT_OFF_N2) / 48.0, 0.0, 1.0);
+        egt = math.max(egt, 720.0 * x) + 800.0 * math.sin(math.pi * math.sqrt(x));
+    }
+    egt_p.setValue((egt_p.getValue() or egt) + (egt - (egt_p.getValue() or egt)) * 0.35);
 
     _update_fuel_dump();
 
@@ -451,7 +511,7 @@ setlistener("/sim/signals/fdm-initialized", func() {
     boot_pct.setValue(0.0);
     status_p.setValue("COLD & DARK");
     _sys_timer.start();
-    notice("F-35B Pro: Cold & Dark - 1) } Electrical ON  2) s Start Engine", 0.3, 0.9, 1.0);
+    settimer(apply_start_state, 0.5);
 });
 
 # Landing gear lever lock: with weight on the wheels the lever cannot be raised (key g and the cockpit lever)

@@ -25,7 +25,7 @@ P={ # object: (tooltip, action)      action = Nasal text for a left click, or {b
  'sw_right_aux_374':('Auto GCAS ON/OFF: automatic recovery from a dive into the ground','f35.AGCAS.toggle();'),
  'ufcp_knob_0':('HMD Brightness'+PM,stepv('f35.CKPT.hmd_brt(%s);',.1)),
  'ufcp_knob_1':('HMD: Off / Night / Auto / Day'+PM,step('f35.CKPT.hmd_knob(%s);')),
- 'ufcp_knob_2':('HMD Video: EO-DAS Look-Through (Shift+L)','f35.CKPT.press("ufcp_knob_2"); f35.EODAS.toggle();'),
+ 'ufcp_knob_2':('HMD Video: EO-DAS Look-Through','f35.CKPT.press("ufcp_knob_2"); f35.EODAS.toggle();'),
  'ufcp_knob_3':('HMD Video: Canopy Clear / Tint / Night Vision (Shift+C)','f35.CKPT.press("ufcp_knob_3"); f35.HMDS.toggle_canopy_mode();'),
  'ufcp_knob_4':('PCD: Off / Night / Auto / Day'+PM,step('f35.CKPT.mfd_knob(%s);')),
  'ufcp_knob_5':('PCD Brightness'+PM,stepv('f35.CKPT.mfd_brt(%s);',.1)),

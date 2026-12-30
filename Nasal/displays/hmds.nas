@@ -435,14 +435,6 @@ var HMDS = {
         }
     },
 
-    toggle: func() {
-        if (getprop("/f35/hmds/das-active") or 0) {
-            notice("CANOPY HUD IS REPLACED BY THE HMDS WHILE EO-DAS IS ON", 0.3, 0.95, 1.0);
-            return;
-        }
-        me.set_enabled(!me.enabled);
-    },
-
     set_enabled: func(on) {
         me.enabled = on;
         if (me.root == nil) return;
@@ -585,9 +577,10 @@ var HMDS = {
 
                 me.elems.dlz_g.setVisible(is_aim or is_gbu);
                 me.elems.dlz_caret.setTranslation(0, math.clamp(140.0 - (t_nm / 40.0) * 280.0, -140.0, 140.0));
-                if (is_aim and t_nm >= 1.5 and t_nm <= 24.0 and off_deg < 24.0) shoot_now = 1;
-                elsif (is_gun and t_nm <= 1.2 and off_deg < 8.0) shoot_now = 1;
-                elsif (is_gbu and t_nm <= 12.0 and off_deg < 20.0) shoot_now = 1;
+                if (is_aim or is_gun or is_gbu) {
+                    var env = ENVELOPE[wpn];
+                    shoot_now = (t_nm >= env.near and t_nm <= env.far and (is_gbu ? math.abs(d_az) : off_deg) < env.off);   # a bomb target ends up far below the nose
+                }
 
                 me.elems.wpn_r.setText(sprintf("%s %.1fNM", t_cs, t_nm));
             } else {
@@ -604,7 +597,7 @@ var HMDS = {
         me.elems.gcas_g.setVisible(gcas_w and (me._blink_t < 11));
         me.elems.gcas_auto.setVisible(getprop("/f35/gcas/active") or 0);
 
-        # 8. Bottom Status Strip (with STOVL v2 GPS LOCK, AUTO-VL & Off-Boresight HMDS Look Cue)
+        # 8. Bottom Status Strip (with STOVL v2 GPS LOCK, AUTOLAND & Off-Boresight HMDS Look Cue)
         var mtxt = armed ? ("ARM [" ~ wpn ~ "]") : "NAV";
         var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
         var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
@@ -612,8 +605,8 @@ var HMDS = {
         var gps_dm = getprop("/f35/stovl/gps-dist-m") or 0.0;
         var gps_nm = getprop("/f35/stovl/gps-tgt-name") or "";
         if (d.stovl > 0.1) {
-            if (gps_tr) mtxt ~= sprintf(" | GPS-NAV %s (%.0fm)", gps_nm, gps_dm);
-            elsif (vl_on) mtxt ~= sprintf(" | AUTO-VL [GPS %.0fm]", gps_dm);
+            if (gps_tr) mtxt ~= sprintf(" | AUTOLAND %s (%.0fm)", gps_nm, gps_dm);
+            elsif (vl_on) mtxt ~= sprintf(" | AUTOLAND [GPS %.0fm]", gps_dm);
             elsif (d.hover) mtxt ~= (gps_lk ? " | AUTO-HVR [GPS]" : " | AUTO-HVR");
             else mtxt ~= " | STOVL";
         } else {

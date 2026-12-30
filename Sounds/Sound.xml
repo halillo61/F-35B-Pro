@@ -49,7 +49,10 @@
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/wing-vents.wav</path>
    <condition>
-    <property>/engines/engine/running</property>
+    <or>
+     <property>/engines/engine/running</property>
+     <greater-than><property>/engines/engine/n2</property><value>4</value></greater-than>
+    </or>
      	<not>
           <property>/sim/current-view/internal</property>
 	  <property>/engines/engine/out-of-fuel</property>
@@ -87,7 +90,10 @@
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-exhaust.wav</path>
    <condition>
-    	<property>/engines/engine/running</property>
+    	<or>
+    	 <property>/engines/engine/running</property>
+    	 <greater-than><property>/engines/engine/n2</property><value>4</value></greater-than>
+    	</or>
     	 <not>
          	<property>/sim/current-view/internal</property>
 	 	<property>/engines/engine/out-of-fuel</property>
@@ -125,7 +131,10 @@
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-lowfreq.wav</path>
    <condition>
-    	<property>/engines/engine/running</property>
+    	<or>
+    	 <property>/engines/engine/running</property>
+    	 <greater-than><property>/engines/engine/n2</property><value>4</value></greater-than>
+    	</or>
      	<not>
         	<property>/sim/current-view/internal</property>
 		<property>/engines/engine/out-of-fuel</property>

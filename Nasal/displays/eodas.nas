@@ -45,7 +45,7 @@ var EODAS = {
         notice(on ? "EO-DAS: ON (Look-Through + HMDS)" : "EO-DAS: OFF (Canopy HUD)", 0.0, 1.0, 0.72);
     },
 
-    # PCD HMDS key: canopy HUD -> visor (EO-DAS) -> all HUDs off -> canopy HUD
+    # Key h and PCD key HMDS: canopy HUD -> visor (EO-DAS) -> all HUDs off -> canopy HUD
     cycle_hud: func() {
         if (getprop("/f35/hmds/das-active") or 0) {
             HMDS.set_enabled(0);   # first, so that the canopy HUD does not flash up
@@ -53,7 +53,7 @@ var EODAS = {
             notice("HUD [3/3]: OFF", 0.7, 0.7, 0.7);
         } elsif (HMDS.enabled) {
             setprop("/f35/hmds/das-active", 1);
-            notice("HUD [2/3]: VISOR (EO-DAS + HMDS)", 0.0, 1.0, 0.72);
+            notice("HUD [2/3]: HELMET (EO-DAS)", 0.0, 1.0, 0.72);
         } else {
             HMDS.set_enabled(1);
             notice("HUD [1/3]: CANOPY", 0.2, 1.0, 0.4);

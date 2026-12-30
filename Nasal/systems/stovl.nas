@@ -350,13 +350,96 @@ var toggle_hover = func() {
     else enter_hover();
 };
 
+# --- Automatic landing: it has the stick and the lever until the pilot moves one of them ---
+var AL_STICK    = 0.25;    # stick travel that takes over, held for AL_HOLD_SEC
+var AL_HOLD_SEC = 0.3;
+var AL_THROTTLE = 0.10;    # lever travel that takes over
+var AL_JUMP     = 0.12;    # more than this in one tick: a joystick lever reports where it really is
+var autoland_cmd  = props.globals.getNode("/fdm/jsbsim/fcs/autoland-cmd", 1);
+var autoland_vs   = props.globals.getNode("/fdm/jsbsim/fcs/autoland-vs-fps", 1);
+var autoland_park = props.globals.getNode("/fdm/jsbsim/fcs/autoland-park", 1);
+var autoland_prop = props.globals.getNode("/f35/stovl/autoland", 1);
+autoland_prop.setBoolValue(0);
+var _al = { on: 0, thr: 0.0, last: 0.0, jumped: 0, elev: 0.0, ail: 0.0, since: nil, park_last: 0.0, park_jump: 0 };
+
+var _autoland_set = func(on) {
+    _al.on = on;
+    autoland_cmd.setValue(on);
+    autoland_prop.setBoolValue(on);
+    if (!on) {
+        autoland_vs.setValue(0.0);
+        return;
+    }
+    _al.thr = _al.last = throttle_prop.getValue() or 0.0;
+    _al.jumped = 0;
+    _al.elev = getprop("/fdm/jsbsim/fcs/elevator-cmd-norm") or 0.0;
+    _al.ail = getprop("/fdm/jsbsim/fcs/aileron-cmd-norm") or 0.0;
+    _al.since = nil;
+};
+
+# The pilot takes over: height is held, unless the lever itself asked for something else
+var _autoland_release = func(by_lever) {
+    var thr = throttle_prop.getValue() or 0.0;
+    _gps_transit = 0;
+    _gps_carrier_idx = -1;
+    gps_tr_prop.setBoolValue(0);
+    auto_vl_prop.setValue(0);
+    _autoland_set(0);
+    _gps_lock_lat = nil;       # hover over the present spot once the stick is centred
+    _gps_lock_lon = nil;
+    pos_lock_prop.setBoolValue(0);
+    _lever_sent = nil;
+    var off = math.abs(thr - HOVER_NEUTRAL);
+    var direct = by_lever and (!_al.jumped or (thr > _al.thr and thr > HOVER_NEUTRAL));
+    if (!direct and off > HOVER_DETENT) {
+        lever_hold_prop.setValue(1);
+        _lever_ref = off;
+    } else lever_hold_prop.setValue(0);
+    ICAWS.set("autoland", ICAWS.CAUTION, "AUTOLAND OFF - PILOT", 6, 6);
+};
+
+# Called every tick while the automatic landing flies. Returns 1 when the pilot took over.
+var _autoland_watch = func(thr, now) {
+    if (!_al.jumped and math.abs(thr - _al.last) > AL_JUMP) {
+        _al.jumped = 1;
+        _al.thr = thr;
+    }
+    _al.last = thr;
+    if (math.abs(thr - _al.thr) > AL_THROTTLE) {
+        _autoland_release(1);
+        return 1;
+    }
+    var e = getprop("/fdm/jsbsim/fcs/elevator-cmd-norm") or 0.0;
+    var a = getprop("/fdm/jsbsim/fcs/aileron-cmd-norm") or 0.0;
+    if (math.abs(e) < 0.1) _al.elev = 0.0;     # a stick that was held over when the landing began has come back
+    if (math.abs(a) < 0.1) _al.ail = 0.0;
+    if (math.abs(e - _al.elev) < AL_STICK and math.abs(a - _al.ail) < AL_STICK) _al.since = nil;
+    elsif (_al.since == nil) _al.since = now;
+    elsif (now - _al.since >= AL_HOLD_SEC) {
+        _autoland_release(0);
+        return 1;
+    }
+    return 0;
+};
+
+# After an automatic landing a joystick lever may still be far up. The aircraft stays on the ground until the lever
+# has been at idle, or moves in small steps from idle.
+var _autoland_parked = func(thr) {
+    if (!(autoland_park.getValue() or 0)) return;
+    if (thr - _al.park_last > AL_JUMP) _al.park_jump = 1;
+    if (_al.park_jump ? thr < 0.1 : thr > 0.02) autoland_park.setValue(0);
+    elsif (_al.park_jump) stovl_info("LANDED - THROTTLE TO IDLE");
+    _al.park_last = thr;
+};
+
 var abort_gps_landing = func() {
+    _autoland_set(0);
     _gps_transit = 0;
     _gps_carrier_idx = -1;
     gps_tr_prop.setBoolValue(0);
     auto_vl_prop.setValue(0);
     if (_airborne() and (hover_cmd_prop.getValue() or 0) > 0.5) send_lever(hover_lever(0));
-    stovl_info("LANDING ABORTED - HOVER");
+    stovl_info("AUTOLAND OFF - HOVER");
 };
 
 var fly_and_land_gps = func(lat, lon, label = "GPS", carrier_idx = -1) {
@@ -385,12 +468,15 @@ var fly_and_land_gps = func(lat, lon, label = "GPS", carrier_idx = -1) {
         _gps_transit = 1;
         gps_tr_prop.setBoolValue(1);
         auto_vl_prop.setValue(0);
-        send_lever(hover_lever(0));
     } else {
         _gps_transit = 0;
         gps_tr_prop.setBoolValue(0);
         auto_vl_prop.setValue(1);
     }
+    send_lever(hover_lever(0));
+    _lever_sent = nil;
+    _autoland_set(1);
+    stovl_info("AUTOLAND");
 };
 
 # Scan ALL airports, individual runways (at the geometric runway center), helipads,
@@ -537,10 +623,11 @@ var toggle_vl_sites = func() {
     if (contains(f35, "PCD") and f35.PCD != nil) f35.PCD.toggle_vl_menu();
 };
 
-# Called by name from the FGFS-Nasal-Autoflight add-on: same start sequence as the menu
+# Called by name from the FGFS-Nasal-Autoflight add-on: a running engine at once
 var quickstart = func() {
     exit_to_ctol();
-    autostart();
+    setprop("/controls/engines/engine[0]/throttle", 0.0);
+    instant_start();
 };
 
 var _door_open = 0.0;   # 0 = STOVL doors closed, 1 = open
@@ -570,7 +657,7 @@ var _stovl_loop = maketimer(0.05, func() {
         if (_sto_line_age >= 10) set_sto_track();
     }
     update_transition(ias, blend);
-    update_lever_hold(thr);
+    if (!_al.on) update_lever_hold(thr);
     if ((hover_cmd_prop.getValue() or 0) > 0.5 and !(sto_cmd_prop.getValue() or 0) and gross_lbs() > hover_max_lbs())
         ICAWS.set("hover-weight", ICAWS.CAUTION, "HOVER WEIGHT", 4);
     else ICAWS.clear("hover-weight");
@@ -594,8 +681,14 @@ var _stovl_loop = maketimer(0.05, func() {
     # GPS position hold + Auto-VL touchdown cutoff
     var hover_act = getprop("/fdm/jsbsim/fcs/auto-hover-active") or 0;
     var vl_cmd    = auto_vl_prop.getValue() or 0;
-    var elev_in   = math.abs(getprop("/fdm/jsbsim/fcs/elevator-cmd-norm") or 0.0);
-    var ail_in    = math.abs(getprop("/fdm/jsbsim/fcs/aileron-cmd-norm") or 0.0);
+    if (_al.on) {
+        if (!vl_cmd and !_gps_transit) _autoland_set(0);     # ended by another function
+        elsif (_autoland_watch(thr, now)) vl_cmd = 0;
+    }
+    _autoland_parked(thr);
+    # stick as the hover control gets it: 0 during an automatic landing
+    var elev_in   = _al.on ? 0.0 : math.abs(getprop("/fdm/jsbsim/fcs/elevator-cmd-norm") or 0.0);
+    var ail_in    = _al.on ? 0.0 : math.abs(getprop("/fdm/jsbsim/fcs/aileron-cmd-norm") or 0.0);
     var agl_ft    = getprop("/position/altitude-agl-ft") or 0.0;
     var gs_kt     = getprop("/velocities/groundspeed-kt") or 0.0;
     var wow_main  = (getprop("/gear/gear[1]/wow") or 0) and (getprop("/gear/gear[2]/wow") or 0);
@@ -605,6 +698,10 @@ var _stovl_loop = maketimer(0.05, func() {
         gps_tr_prop.setBoolValue(0);
         # The hover control stays on: the lift is cut by fcs/hover-landed, and the lever takes off again
         auto_vl_prop.setValue(0);
+        _autoland_set(0);
+        autoland_park.setValue(1);
+        _al.park_last = 0.0;
+        _al.park_jump = 0;
         throttle_prop.setValue(0.0);
         pos_u_prop.setValue(0.0);
         pos_v_prop.setValue(0.0);
@@ -640,7 +737,7 @@ var _stovl_loop = maketimer(0.05, func() {
 
             if (_gps_transit) {
                 # Stage 1: Auto-Fly horizontally to chosen GPS target, hold safe altitude
-                send_lever(hover_lever(agl_ft < 55.0 ? 2.4 : 0.0));
+                autoland_vs.setValue(agl_ft < 55.0 ? 2.4 : 0.0);
                 pos_u_prop.setValue(math.clamp(dFwd * 0.75, -20.0, 28.0));
                 pos_v_prop.setValue(math.clamp(dRight * 0.75, -20.0, 20.0));
                 if (dist_m < 4.0 and gs_kt < 5.0) {

@@ -3839,6 +3839,11 @@
             <test value="fcs/hover-throttle-out">
                 fcs/auto-hover-active GT 0.5
             </test>
+            <!-- Down after an automatic landing: idle, wherever a joystick lever stands -->
+            <test logic="OR" value="0.0">
+                fcs/autoland-cmd GT 0.5
+                fcs/autoland-park GT 0.5
+            </test>
             <!-- No afterburner with the LiftFan engaged: full throttle = military power -->
             <test value="fcs/fadec-throttle-dry">
                 fcs/stovl-blend GT 0.15

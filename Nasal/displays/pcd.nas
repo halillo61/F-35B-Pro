@@ -3,8 +3,8 @@
 #   - Top Bar: ICAWS + Aircraft Status + Fuel (synced to /consumables/fuel/total-fuel-norm)
 #   - Left 50% TSD: contour map, airports, AI and multiplayer contacts
 #   - Right Upper-Left 25%: EFI (Green tactical HUD-style artificial horizon + IAS/ALT)
-#   - Right Upper-Right 25%: ENG / STOVL / SMS telemetry
-#   - Right Lower Strip: N1 & Fuel vertical bars
+#   - Right Upper-Right 25%: ENG (N1, throttle, nozzle) above STORES (stations, weapon, rounds)
+#   - Right Lower Strip: FUEL (quantity, flow, time, range) and SYSTEMS (status tiles)
 #   - Bottom Strip: 8 backlit softkeys matching 3D bezel buttons
 #   - Center Pedestal SFD: standby attitude, speed, altitude and heading
 
@@ -144,6 +144,10 @@ var PCD = {
                 .setColor(0.45, 1.0, 0.55, 0.95).setText(card));
         }
 
+        # Reach of the selected weapon, master arm only
+        ui.wpn_arc = tsd_clip.createChild("path")
+            .setStrokeLineWidth(1.6).setColor(1.0, 0.55, 0.20, 0.95);
+
         # Subtle radar sweep line
         ui.radar_sweep = root.createChild("path")
             .moveTo(0, 0).lineTo(0, -134)
@@ -151,14 +155,7 @@ var PCD = {
             .setTranslation(tcx, tcy);
 
         # F-35 Ownship silhouette in center of TSD
-        root.createChild("path")
-            .moveTo(tcx, tcy - 13)
-            .lineTo(tcx + 4, tcy - 4).lineTo(tcx + 13, tcy + 4).lineTo(tcx + 13, tcy + 7)
-            .lineTo(tcx + 4, tcy + 5).lineTo(tcx + 6, tcy + 12).lineTo(tcx, tcy + 9)
-            .lineTo(tcx - 6, tcy + 12).lineTo(tcx - 4, tcy + 5).lineTo(tcx - 13, tcy + 7)
-            .lineTo(tcx - 13, tcy + 4).lineTo(tcx - 4, tcy - 4).close()
-            .setStrokeLineWidth(1.5).setColor(1.0, 1.0, 1.0, 1.0)
-            .setColorFill(0.15, 0.85, 0.40, 0.55);
+        me._ownship(root, tcx, tcy, 0.22, [1.0, 1.0, 1.0, 1.0], [0.15, 0.85, 0.40, 0.75]);
 
         # TSD corner labels
         ui.tsd_tl = root.createChild("text")
@@ -181,6 +178,8 @@ var PCD = {
         grid.moveTo(512, 30).lineTo(512, 340);
         grid.moveTo(768, 30).lineTo(768, 256);
         grid.moveTo(512, 256).lineTo(1024, 256);
+        grid.moveTo(768, 106).lineTo(1024, 106);
+        grid.moveTo(768, 256).lineTo(768, 340);
         grid.moveTo(0, 340).lineTo(1024, 340);
 
         # --- TOP STATUS BAR (0..30) ---
@@ -247,20 +246,11 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
             .setColor(0.3, 1.0, 0.5, 1.0).setText("M 0.00 | G 1.0 | AOA 0.0");
 
-        # --- RIGHT UPPER-RIGHT (768..1024, 30..256): ENG / STOVL / SMS ---
-        root.createChild("text")
-            .setTranslation(896, 44).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.35, 0.95, 1.0, 1.0).setText("ENG / STOVL / SMS");
-        ui.eng_txt = root.createChild("text")
-            .setTranslation(780, 62).setAlignment("left-top")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.25, 1.0, 0.45, 1.0).setText("");
-
-        ui.gcas_txt = root.createChild("text")
-            .setTranslation(780, 168).setAlignment("left-top")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.25, 1.0, 0.45, 1.0).setText("");
+        # --- RIGHT: ENG, STORES, FUEL, SYSTEMS ---
+        me._build_eng(root, ui);
+        me._build_stores(root, ui);
+        me._build_fuel(root, ui);
+        me._build_systems(root, ui);
 
         # Selected target: takes the place of the attitude indicator (512..768, 30..256) with master arm on
         ui.tgt_g = root.createChild("group").setVisible(0);
@@ -275,34 +265,7 @@ var PCD = {
             .setTranslation(528, 76).setAlignment("left-top")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(17)
             .setColor(1.0, 0.95, 0.80, 1.0).setText("");
-
-        # --- RIGHT LOWER STRIP (512..1024, 256..340): Vertical N1/Fuel Bars + Status ---
-        root.createChild("text")
-            .setTranslation(560, 328).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
-            .setColor(0.3, 1.0, 0.5, 1.0).setText("N1");
-        root.createChild("path")
-            .moveTo(548, 264).lineTo(572, 264).lineTo(572, 318).lineTo(548, 318).close()
-            .setColor(0.25, 0.8, 0.4, 0.8).setStrokeLineWidth(1.2);
-        ui.n1_bar = root.createChild("path")
-            .moveTo(550, 266).lineTo(570, 266).lineTo(570, 316).lineTo(550, 316).close()
-            .setColorFill(0.20, 0.95, 0.40, 1.0);
-
-        root.createChild("text")
-            .setTranslation(612, 328).setAlignment("center-center")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(12)
-            .setColor(0.3, 0.9, 1.0, 1.0).setText("FUEL");
-        root.createChild("path")
-            .moveTo(600, 264).lineTo(624, 264).lineTo(624, 318).lineTo(600, 318).close()
-            .setColor(0.25, 0.8, 0.9, 0.8).setStrokeLineWidth(1.2);
-        ui.fuel_bar = root.createChild("path")
-            .moveTo(602, 266).lineTo(622, 266).lineTo(622, 316).lineTo(602, 316).close()
-            .setColorFill(0.20, 0.80, 1.0, 1.0);
-
-        ui.low_txt = root.createChild("text")
-            .setTranslation(648, 266).setAlignment("left-top")
-            .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
-            .setColor(0.95, 0.88, 0.25, 1.0).setText("");
+        ui.tgt_zone = me._label(ui.tgt_g, 528, 238, 17, "left-center");
 
         # --- STOVL / HOVER LANDING OVERLAY (Auto-activates in STOVL/Hover, x:0..1024, y:32..338) ---
         me._build_hover_panel(root, ui);
@@ -351,6 +314,313 @@ var PCD = {
         return ui;
     },
 
+    # --- Sections of the right half ---
+    FONT: "LiberationFonts/LiberationMono-Bold.ttf",
+    GREEN: [0.25, 1.0, 0.45, 1.0],
+    AMBER: [1.0, 0.65, 0.1, 1.0],
+    RED:   [1.0, 0.25, 0.2, 1.0],
+    CYAN:  [0.35, 0.95, 1.0, 1.0],
+    DIM:   [0.35, 0.60, 0.42, 1.0],
+
+    _label: func(parent, x, y, fs, align, col = nil, txt = "") {
+        return parent.createChild("text").setTranslation(x, y).setAlignment(align)
+            .setFont(me.FONT).setFontSize(fs).setColor(col == nil ? me.GREEN : col).setText(txt);
+    },
+
+    # Horizontal bar: frame and filling; _set_bar() scales the filling from its left end
+    _bar: func(parent, x, y, w, h, col) {
+        parent.createChild("path").rect(x, y, w, h).setStrokeLineWidth(1.2).setColor(0.25, 0.8, 0.4, 0.8);
+        return parent.createChild("path").rect(0, 0, w - 4, h - 4).setColorFill(col)
+            .setStrokeLineWidth(0).setTranslation(x + 2, y + 2);
+    },
+
+    _set_bar: func(bar, norm) { bar.setScale(math.clamp(norm, 0.004, 1.0), 1.0); },
+
+    # ENG (768..1024, 30..106)
+    _build_eng: func(root, ui) {
+        me._label(root, 778, 43, 13, "left-center", me.CYAN, "ENG");
+        ui.eng_run = me._label(root, 900, 43, 13, "right-center");
+        me._label(root, 778, 66, 13, "left-center", nil, "N1");
+        me._label(root, 778, 89, 13, "left-center", nil, "THR");
+        ui.n1_bar  = me._bar(root, 808, 60, 58, 12, [0.20, 0.95, 0.40, 1.0]);
+        ui.thr_bar = me._bar(root, 808, 83, 58, 12, [0.20, 0.95, 0.40, 1.0]);
+        ui.n1_txt  = me._label(root, 908, 66, 13, "right-center");
+        ui.thr_txt = me._label(root, 908, 89, 13, "right-center");
+        # Nozzle: 0 deg = straight aft (left), 90 deg = down
+        root.createChild("path").moveTo(956, 50).arcSmallCCW(34, 34, 0, 34, 34)
+            .moveTo(990, 50).lineTo(950, 50).moveTo(990, 50).lineTo(990, 90)
+            .setStrokeLineWidth(1.2).setColor(0.25, 0.8, 0.4, 0.8);
+        ui.noz = root.createChild("path").moveTo(0, 0).lineTo(-32, 0).moveTo(-32, 0).lineTo(-24, -4).moveTo(-32, 0).lineTo(-24, 4)
+            .setStrokeLineWidth(2.6).setColor(1.0, 1.0, 1.0, 1.0).setTranslation(990, 50);
+        me._label(root, 922, 74, 11, "left-center", me.DIM, "NOZ");
+        ui.noz_txt = me._label(root, 922, 91, 13, "left-center");
+    },
+
+    _update_eng: func(d) {
+        var ui = me.ui3d;
+        var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
+        var run = getprop("/engines/engine[0]/running") or 0;
+        ui.eng_run.setText(run ? "RUN" : "OFF").setColor(run ? me.GREEN : me.AMBER);
+        me._set_bar(ui.n1_bar, d.n1 / 100.0);
+        me._set_bar(ui.thr_bar, thr);
+        ui.n1_txt.setText(sprintf("%3d%%", int(d.n1 + 0.5)));
+        ui.thr_txt.setText(sprintf("%3d%%", int(thr * 100.0 + 0.5)));
+        ui.noz.setRotation(-d.nozzle_deg * D2R);
+        ui.noz_txt.setText(sprintf("%d°", int(d.nozzle_deg + 0.5)));
+    },
+
+    # The aircraft from above, traced from the 3D model by tools/planform.py: right half, x/y pairs in decimetres
+    # from the centre line and the nose
+    PLANFORM: {
+        body: [0, 0, 3.2, 5.5, 5.6, 12.1, 6.6, 17.4, 8.1, 34.6, 11.1, 43.9, 11.5, 44.1, 16.5, 40.8, 16.8, 41.4, 18.2, 50.1, 18.4, 66.8, 22.8, 78.9, 27.5, 82.6, 54.1, 100.6, 54, 115.9, 18, 123.4, 17.9, 138, 8.1, 139.2, 7.1, 133, 1.4, 132.8, 0.6, 133.1, 0, 132.8],
+        stab: [17.9, 129.4, 36.2, 142.1, 36.1, 150.6, 9.6, 156.4, 8.1, 139.2, 10.8, 137.4, 13, 136.9, 15.4, 136.8, 17.6, 137.9],
+        fin: [13.1, 112.5, 21.1, 129.5, 21.5, 137.5, 21, 143.2, 13, 135.5, 11.5, 132.1, 10.6, 126.8, 10.5, 118.6, 10.9, 116.1],
+        canopy: [0, 18, 0.8, 18.4, 2, 18.2, 3.8, 18.9, 4.9, 20.6, 6.5, 26.1, 7.6, 35.6, 6.8, 36.9, 4.9, 38.2, 2.2, 39, 0, 39.2],
+        fan: [4.8, 39.1, 6.8, 39.5, 7.2, 40.4, 7.9, 45.5, 7.4, 50.2, 8.1, 55.8, 4.9, 57.6, 3.4, 56.9, 1.8, 57.6, 0, 56.9, 0, 40.2],
+        flap: [48.5, 106.6, 48.5, 117.1, 17.9, 123.5, 17.9, 112.9],
+    },
+    PLAN_SCALE: 0.915,     # px per decimetre
+
+    # Outline of one part. whole = 1: one shape across the centre line, 0: one on each side
+    _plan_part: func(g, name, whole, k = nil) {
+        var p = me.PLANFORM[name];
+        if (k == nil) k = me.PLAN_SCALE;
+        var n = size(p);
+        var path = g.createChild("path").moveTo(p[0] * k, p[1] * k);
+        for (var i = 2; i < n; i += 2) path.lineTo(p[i] * k, p[i + 1] * k);
+        if (whole) {
+            for (var i = n - 2; i >= 0; i -= 2) path.lineTo(-p[i] * k, p[i + 1] * k);
+        } else {
+            path.close().moveTo(-p[0] * k, p[1] * k);
+            for (var i = 2; i < n; i += 2) path.lineTo(-p[i] * k, p[i + 1] * k);
+        }
+        return path.close().setStrokeLineWidth(1.2).setColor(0.25, 0.8, 0.4, 0.8);
+    },
+
+    # Small aircraft symbol, k px per decimetre, with its middle (78 dm behind the nose) at x, y
+    _ownship: func(parent, x, y, k, line, fill, details = 0) {
+        var g = parent.createChild("group").setTranslation(x, y - 78 * k);
+        me._plan_part(g, "stab", 0, k).setColor(line).setColorFill(fill);
+        me._plan_part(g, "body", 1, k).setColor(line).setColorFill(fill);
+        if (!details) return;
+        me._plan_part(g, "canopy", 1, k).setStrokeLineWidth(0.8).setColor(0.35, 0.90, 1.0, 0.9);
+        me._plan_part(g, "fin", 0, k).setStrokeLineWidth(0.8).setColor(line);
+    },
+
+    # STORES (768..1024, 106..256): aircraft with its eight stations on the left, weapon and rounds on the right
+    STATIONS: [[-49.5, 98], [-41, 94], [-31, 86], [-9, 78], [9, 78], [31, 86], [41, 94], [49.5, 98]],
+    ROUNDS: [["AIM-120", "aim120-count"], ["AIM-9X", "aim9-count"], ["AGM-65", "agm65-count"], ["BOMB", nil], ["GUN", "gun-rounds"]],
+    _build_stores: func(root, ui) {
+        var g = root.createChild("group").setTranslation(836, 110);
+        me._plan_part(g, "stab", 0).setColorFill(0.03, 0.10, 0.07, 1.0);
+        me._plan_part(g, "body", 1).setColorFill(0.04, 0.13, 0.09, 1.0);
+        me._plan_part(g, "flap", 0).setStrokeLineWidth(0.8).setColor(0.20, 0.60, 0.32, 0.7);
+        me._plan_part(g, "fan", 1).setStrokeLineWidth(0.8).setColor(0.20, 0.60, 0.32, 0.7);
+        me._plan_part(g, "canopy", 1).setColor(0.35, 0.90, 1.0, 0.9).setColorFill(0.08, 0.28, 0.34, 1.0);
+        me._plan_part(g, "fin", 0).setColorFill(0.06, 0.20, 0.13, 1.0);
+        var k = me.PLAN_SCALE;
+        ui.bay_path = g.createChild("path").rect(-15.5 * k, 58 * k, 14 * k, 40 * k).rect(1.5 * k, 58 * k, 14 * k, 40 * k)
+            .setStrokeLineWidth(1.1);
+        ui.stn = [];
+        for (var i = 0; i < 8; i += 1) {
+            var bay = (i == 3 or i == 4);
+            var side = i < 4 ? -1 : 1;
+            var x = me.STATIONS[i][0] * k;
+            var y = me.STATIONS[i][1] * k;
+            var missile = g.createChild("path").moveTo(0, -15).lineTo(1.6, -11).lineTo(1.6, 9).lineTo(3.6, 14).lineTo(-3.6, 14)
+                .lineTo(-1.6, 9).lineTo(-1.6, -11).close().setTranslation(bay ? side * 4.6 : x, y).setStrokeLineWidth(1.0);
+            var bomb = g.createChild("path").moveTo(0, -13).lineTo(2.6, -7).lineTo(2.6, 7).lineTo(1.4, 10).lineTo(3.0, 13).lineTo(-3.0, 13)
+                .lineTo(-1.4, 10).lineTo(-2.6, 7).lineTo(-2.6, -7).close().setTranslation(bay ? side * 11 : x, y).setStrokeLineWidth(1.0);
+            var tank = g.createChild("path").moveTo(0, -23).lineTo(3.2, -13).lineTo(3.2, 13).lineTo(0, 23).lineTo(-3.2, 13)
+                .lineTo(-3.2, -13).close().setTranslation(x, y).setStrokeLineWidth(1.0)
+                .setColor(0.6, 0.75, 0.8, 1.0).setColorFill(0.25, 0.35, 0.40, 1.0);
+            append(ui.stn, { missile: missile, bomb: bomb, tank: tank });
+        }
+        me._label(root, 778, 119, 13, "left-center", me.CYAN, "STORES");
+        ui.arm_txt = me._label(root, 1014, 119, 13, "right-center");
+        ui.wpn_txt = me._label(root, 902, 143, 14, "left-center");
+        ui.rounds = [];
+        forindex (var i; me.ROUNDS) {
+            var y = 171 + i * 17;
+            append(ui.rounds, [me._label(root, 902, y, 13, "left-center", nil, me.ROUNDS[i][0]), me._label(root, 1014, y, 13, "right-center")]);
+        }
+    },
+
+    _stores_key: "",
+    _update_stores: func(d) {
+        var ui = me.ui3d;
+        var c = func(n) { return getprop("/controls/armament/" ~ n) or 0; };
+        var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
+        var bay = c("bay-doors");
+        var key = wpn ~ "|" ~ bay ~ "|" ~ d.master_arm ~ "|" ~ c("aim120-count") ~ "|" ~ c("aim9-count") ~ "|" ~ c("agm65-count")
+            ~ "|" ~ c("gbu32-count") ~ "|" ~ c("b61-count") ~ "|" ~ c("gun-rounds");
+        for (var i = 0; i < 8; i += 1) key ~= "|" ~ (getprop("/sim/weight[" ~ i ~ "]/selected") or "none");
+        if (key == me._stores_key) return;
+        me._stores_key = key;
+
+        ui.arm_txt.setText(d.master_arm ? "ARMED" : "SAFE").setColor(d.master_arm ? me.RED : me.GREEN);
+        ui.bay_path.setColor(bay ? me.AMBER : [0.25, 0.8, 0.4, 0.75]);
+        var active = { "AIM-120C": "aim120", "AIM-9X": "aim9", "AGM-65": "agm65", "GBU-32": "bomb", "B61-12 NUKE": "bomb" };
+        var sel = contains(active, wpn) ? active[wpn] : "";
+        for (var i = 0; i < 8; i += 1) {
+            foreach (var k; ["missile", "bomb"]) ui.stn[i][k].setVisible(0);
+            ui.stn[i].tank.setVisible((getprop("/sim/weight[" ~ i ~ "]/selected") or "") == "370_Gal_Tank");
+        }
+        foreach (var group; ["aim120", "aim9", "agm65", "bomb"]) {
+            var load = SMS.station_load(group);
+            var col = group == sel ? (d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]) : me.GREEN;
+            for (var i = 0; i < 8; i += 1) {
+                if (load[i] == nil) continue;
+                var full = load[i][0] > 0;
+                ui.stn[i][group == "bomb" ? "bomb" : "missile"].setVisible(1)
+                    .setColor(full ? col : me.DIM)
+                    .setColorFill(col[0], col[1], col[2], full ? 0.75 : 0.0);
+            }
+        }
+        ui.wpn_txt.setText(wpn).setColor(d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]);
+        var row = { "aim120": 0, "aim9": 1, "agm65": 2, "bomb": 3, "": 4 }[sel];
+        forindex (var i; me.ROUNDS) {
+            var n = me.ROUNDS[i][1] == nil ? c("gbu32-count") + c("b61-count") : c(me.ROUNDS[i][1]);
+            var rc = i == row ? (d.master_arm ? me.RED : [1.0, 1.0, 1.0, 1.0]) : (n > 0 ? me.GREEN : me.DIM);
+            ui.rounds[i][0].setColor(rc);
+            ui.rounds[i][1].setText(sprintf("%d", n)).setColor(rc);
+        }
+    },
+
+    # FUEL (512..768, 256..340). Time and range at the present flow and ground speed, down to empty tanks.
+    BINGO_LBS: 2000.0,     # ICAWS "BINGO FUEL"
+    _flow: 0.0,            # lb/min, smoothed
+    _build_fuel: func(root, ui) {
+        me._label(root, 522, 269, 13, "left-center", me.CYAN, "FUEL");
+        ui.fuel_lbs = me._label(root, 758, 269, 13, "right-center");
+        ui.fuel_bar = me._bar(root, 522, 280, 236, 12, [0.20, 0.80, 1.0, 1.0]);
+        ui.bingo = root.createChild("path").moveTo(0, 277).lineTo(0, 295).setStrokeLineWidth(2.0).setColor(me.AMBER);
+        ui.fuel_l = me._label(root, 522, 306, 13, "left-center");
+        ui.fuel_r = me._label(root, 758, 306, 13, "right-center");
+        ui.fuel_t = me._label(root, 522, 326, 13, "left-center");
+        ui.fuel_d = me._label(root, 758, 326, 13, "right-center");
+    },
+
+    _update_fuel: func(d) {
+        var ui = me.ui3d;
+        var low = d.fuel_lbs < me.BINGO_LBS;
+        ui.fuel_lbs.setText(sprintf("%d LB", int(d.fuel_lbs))).setColor(low ? me.AMBER : me.GREEN);
+        me._set_bar(ui.fuel_bar, d.fuel_norm);
+        ui.fuel_bar.setColorFill(low ? me.AMBER : [0.20, 0.80, 1.0, 1.0]);
+        if (d.fuel_norm > 0.01) ui.bingo.setTranslation(524 + 232 * math.clamp(me.BINGO_LBS * d.fuel_norm / d.fuel_lbs, 0, 1), 0);
+        var now = (getprop("/fdm/jsbsim/propulsion/engine[0]/fuel-flow-rate-pps") or 0.0) * 60.0;
+        me._flow += (now - me._flow) * 0.05;
+        ui.fuel_l.setText("FLOW");
+        ui.fuel_r.setText(sprintf("%d LB/MIN", int(me._flow + 0.5)));
+        var time = "--:--";
+        var dist = "---";
+        if (me._flow > 1.0) {
+            var min = d.fuel_lbs / me._flow;
+            if (min < 5999) time = sprintf("%d:%02d", int(min / 60), math.mod(int(min), 60));
+            if (d.gs > 50) dist = sprintf("%d", int(min * d.gs / 60.0));
+        }
+        ui.fuel_t.setText("TIME " ~ time);
+        ui.fuel_d.setText("RNG " ~ dist ~ " NM");
+    },
+
+    # SYSTEMS (768..1024, 256..340): climb rate and height, below them six status tiles
+    TILES: ["GEAR", "LIFT FAN", "SPD BRK", "WPN BAY", "A-GCAS", "CANOPY"],
+    _build_systems: func(root, ui) {
+        ui.vs_txt = me._label(root, 896, 268, 13, "center-center");
+        ui.tiles = [];
+        forindex (var i; me.TILES) {
+            var x = 774 + math.mod(i, 3) * 82;
+            var y = 279 + int(i / 3) * 30;
+            var box = root.createChild("path").rect(x, y, 80, 28).setStrokeLineWidth(1.2);
+            me._label(root, x + 40, y + 7, 10, "center-center", [0.70, 0.85, 0.75, 1.0], me.TILES[i]);
+            append(ui.tiles, { box: box, txt: me._label(root, x + 40, y + 20, 13, "center-center"), key: "" });
+        }
+    },
+
+    _set_tile: func(i, txt, col) {
+        var t = me.ui3d.tiles[i];
+        var key = txt ~ col[0] ~ col[1];
+        if (t.key == key) return;
+        t.key = key;
+        t.txt.setText(txt).setColor(col);
+        t.box.setColor(col[0], col[1], col[2], 0.8).setColorFill(col[0] * 0.16, col[1] * 0.16, col[2] * 0.16, 1.0);
+    },
+
+    _update_systems: func(d) {
+        var ui = me.ui3d;
+        if (getprop("/sim/crashed") or 0) ui.vs_txt.setText("!! AIRCRAFT CRASHED !!").setColor(me.RED);
+        else ui.vs_txt.setText(sprintf("VS %+d FPM  AGL %d FT", int(d.vs_fpm), int(d.agl_ft))).setColor(me.GREEN);
+
+        # moving parts are amber until they reach their end position
+        var moving = func(i, pos, zero, one) {
+            if (pos < 0.02) me._set_tile(i, zero, me.GREEN);
+            elsif (pos > 0.98) me._set_tile(i, one, me.CYAN);
+            else me._set_tile(i, sprintf("%d%%", int(pos * 100.0 + 0.5)), me.AMBER);
+        };
+        moving(0, getprop("/gear/gear[0]/position-norm") or 0.0, "UP", "DOWN");
+        moving(1, d.stovl, "STOWED", "ENGAGED");
+        var brk = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
+        me._set_tile(2, brk > 0.02 ? sprintf("%d%%", int(brk * 100.0 + 0.5)) : "IN", brk > 0.02 ? me.AMBER : me.GREEN);
+        var bay = getprop("/controls/armament/bay-doors") or 0;
+        me._set_tile(3, bay ? "OPEN" : "CLOSED", bay ? me.AMBER : me.GREEN);
+
+        # Auto GCAS: STBY = on, but not needed (gear down, STOVL, slow)
+        if (getprop("/f35/gcas/active") or 0) me._set_tile(4, "FLY UP", me.RED);
+        elsif (!(getprop("/f35/gcas/enabled") or 0)) me._set_tile(4, "OFF", me.AMBER);
+        else me._set_tile(4, (getprop("/f35/gcas/ready") or 0) ? "ON" : "STBY", me.GREEN);
+
+        var cnp = getprop("/canopy/position-norm") or 0.0;
+        me._set_tile(5, cnp < 0.02 ? "CLOSED" : "OPEN", cnp < 0.02 ? me.GREEN : me.AMBER);
+    },
+
+    # Reach of the selected weapon as an arc ahead of the aircraft
+    _arc_key: "",
+    _update_arc: func(armed, rng_nm) {
+        var wpn = getprop("/controls/armament/selected-weapon") or "";
+        armed = armed and (getprop(SMS._prop_for(wpn)) or 0) > 0;
+        var key = armed ~ wpn ~ rng_nm;
+        if (key == me._arc_key) return;
+        me._arc_key = key;
+        var arc = me.ui3d.wpn_arc.reset();
+        if (!armed or !contains(ENVELOPE, wpn)) return;
+        var e = ENVELOPE[wpn];
+        var r = e.far * 136.0 / math.max(5.0, rng_nm);
+        if (r < 8) return;
+        var x = r * math.sin(e.off * D2R);
+        var y = r * math.cos(e.off * D2R);
+        arc.moveTo(256 - x * 0.9, 186 - y * 0.9).lineTo(256 - x, 186 - y)
+            .arcSmallCW(r, r, 0, 2 * x, 0).lineTo(256 + x * 0.9, 186 - y * 0.9);
+    },
+
+    # Last line of the target box: countdown after a release, otherwise whether the target can be reached
+    _update_zone: func(t) {
+        var z = me.ui3d.tgt_zone;
+        if (SMS.impact_at != nil) {
+            var left = SMS.impact_at - (getprop("/sim/time/elapsed-sec") or 0.0);
+            if (left > -2.0) {
+                z.setText(left > 0 ? sprintf("IMPACT IN %d S", int(left + 0.99)) : "IMPACT").setColor(me.CYAN);
+                return;
+            }
+            SMS.impact_at = nil;
+        }
+        var wpn = getprop("/controls/armament/selected-weapon") or "";
+        if (t == nil or !contains(ENVELOPE, wpn)) { z.setText(""); return; }
+        if ((getprop(SMS._prop_for(wpn)) or 0) <= 0) { z.setText("NO ROUNDS").setColor(me.AMBER); return; }
+        var e = ENVELOPE[wpn];
+        var bomb = (wpn == "GBU-32" or wpn == "B61-12 NUKE");
+        if (t.d_nm > e.far) z.setText("OUT OF RANGE").setColor(me.AMBER);
+        elsif (t.d_nm < e.near) z.setText("TOO CLOSE").setColor(me.AMBER);
+        elsif ((bomb ? math.abs(t.az) : math.sqrt(t.az * t.az + t.el * t.el)) > e.off) z.setText("OFF BORESIGHT").setColor(me.AMBER);
+        elsif (!bomb) z.setText("IN RANGE").setColor(me.GREEN);
+        else {
+            # Seconds until the trigger has to be pressed for the bomb to fall on the target
+            var sec = t.closure > 50 ? (t.d_nm - SMS.bomb_fall(t.alt_ft)[1]) / t.closure * 3600.0 - _BAY_DELAY_SEC : nil;
+            if (sec != nil and sec < -1.0) z.setText("IN ZONE  PASSED").setColor(me.AMBER);
+            elsif (sec != nil and sec < 1.0) z.setText("IN ZONE  DROP").setColor(me.RED);
+            else z.setText(sec == nil or sec > 999 ? "IN ZONE" : sprintf("IN ZONE  DROP %d S", int(sec + 0.5))).setColor(me.GREEN);
+        }
+    },
+
     _build_dump_box: func(root, ui) {
         var g = root.createChild("group").setVisible(0);
         ui.dump_g = g;
@@ -388,7 +658,7 @@ var PCD = {
         # Free corner of each page: flight / hover camera / landing sites
         if (page == "hover") ui.dump_g.setTranslation(136, 274);
         elsif (page == "vl") ui.dump_g.setTranslation(10, 296);
-        else ui.dump_g.setTranslation(652, 299);
+        else ui.dump_g.setTranslation(84, 276);
 
         var auto = getprop("/f35/fuel/auto-stovl") or 0;
         var title = auto ? "AUTO-DUMP -> STOVL" : "FUEL DUMP ACTIVE";
@@ -728,9 +998,11 @@ var PCD = {
         var t = APG81.target;
         if (t == nil) {
             ui.tgt_title.setText("NO TARGET");
+            me._update_zone(nil);
             ui.tgt_txt.setText(APG81._gun() ? "GUN: AIM WITH THE HUD" : sprintf("%d IN LIST\nSHIFT+Q: NEXT TARGET", size(APG81.contacts)));
             return;
         }
+        me._update_zone(t);
         ui.tgt_title.setText(t.index ? sprintf("TARGET %d/%d  %s", t.index, size(APG81.contacts), t.kind) : "GUN CUE  " ~ t.kind);
         var pos = sprintf("DIST  %.1f NM\nBRG   %03d", t.d_nm, math.mod(int(t.brg + 0.5), 360));
         if (t.airport) {
@@ -815,10 +1087,9 @@ var PCD = {
         var hdg = math.mod(int(d.hdg_deg + 0.5), 360);
         var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
         var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
-        var stovl_s = d.stovl > 0.5 ? (vl_on ? "AUTO-VL" : (d.hover ? (gps_lk ? "HVR-GPS" : "AUTO-HOVER") : "STOVL")) : "CTOL";
+        var stovl_s = d.stovl > 0.5 ? ((vl_on or getprop("/f35/stovl/autoland")) ? "AUTOLAND" : (d.hover ? (gps_lk ? "HVR-GPS" : "AUTO-HOVER") : "STOVL")) : "CTOL";
         # Sync fuel percentage directly with FlightGear / flight_assist total-fuel-norm
         var fuel_pct = math.clamp(d.fuel_norm, 0.0, 1.0);
-        var n1_pct = math.clamp(d.n1 / 100.0, 0.0, 1.0);
         var icaws = getprop("/f35/icaws/msg") or "NOMINAL";
 
         # Top Bar
@@ -879,51 +1150,14 @@ var PCD = {
         me.ui3d.efi_alt.setText(sprintf("%5d", int(d.alt_ft + 0.5)));
         me.ui3d.efi_sub.setText(sprintf("M %.2f | G %+.1f | AOA %.1f", d.mach, d.g_load, d.alpha_deg));
 
-        # Right Upper-Right ENG / STOVL / SMS
-        var bay = (getprop("/controls/armament/bay-doors") or 0) ? "OPEN" : "CLSD";
-        var arm = d.master_arm ? "ARMED" : "SAFE";
-        var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
-        me.ui3d.eng_txt.setText(sprintf(
-            "F135 N1 : %3d%%  THR:%3d%%\nNOZZLE  : %2d deg\nLIFT FAN: %s\nGEAR    : %s\nMASTER  : %s | BAY:%s\nWPN     : %s\n120C:%d GBU:%d GUN:%d",
-            int(d.n1), int((getprop("/controls/engines/engine[0]/throttle") or 0.0) * 100.0 + 0.5), int(d.nozzle_deg),
-            d.stovl > 0.5 ? "ENGAGED" : "STOWED",
-            d.gear_down ? "DOWN" : "UP",
-            arm, bay, wpn,
-            getprop("/controls/armament/aim120-count") or 0,
-            getprop("/controls/armament/gbu32-count") or 0,
-            getprop("/controls/armament/gun-rounds") or 0
-        ));
-
-        # Auto GCAS: OFF amber, recovery red, STBY = on, but not needed (gear down, STOVL, slow)
-        var gcas_on = getprop("/f35/gcas/enabled") or 0;
-        if (getprop("/f35/gcas/active") or 0) {
-            me.ui3d.gcas_txt.setText("A-GCAS  : FLY UP").setColor(1.0, 0.25, 0.2, 1.0);
-        } elsif (gcas_on) {
-            me.ui3d.gcas_txt.setText((getprop("/f35/gcas/ready") or 0) ? "A-GCAS  : ON" : "A-GCAS  : ON | STBY").setColor(0.25, 1.0, 0.45, 1.0);
-        } else {
-            me.ui3d.gcas_txt.setText("A-GCAS  : OFF").setColor(1.0, 0.65, 0.1, 1.0);
-        }
+        me._update_eng(d);
+        me._update_stores(d);
+        me._update_fuel(d);
+        me._update_systems(d);
+        me._update_arc(d.master_arm ? 1 : 0, rng);
 
         me._update_target_box(d.master_arm ? 1 : 0);
         me._update_target_list(d.master_arm ? 1 : 0);
-
-        # Right Lower Strip: Vertical bars (scale from bottom Y=316)
-        var n1_s = math.max(0.02, n1_pct);
-        me.ui3d.n1_bar.setScale(1.0, n1_s);
-        me.ui3d.n1_bar.setTranslation(0, 316 * (1.0 - n1_s));
-
-        var fl_s = math.max(0.02, fuel_pct);
-        me.ui3d.fuel_bar.setScale(1.0, fl_s);
-        me.ui3d.fuel_bar.setTranslation(0, 316 * (1.0 - fl_s));
-
-        var sb_pos = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
-        var st_msg = "SYSTEMS: ALL GREEN";
-        if (getprop("/sim/crashed") or 0) st_msg = "!! AIRCRAFT CRASHED !!";
-        elsif (sb_pos > 0.1) st_msg = sprintf(">> SPD BRK %3d%% <<", int(sb_pos * 100));
-        me.ui3d.low_txt.setText(sprintf(
-            "VS  %+5d fpm  |  AGL %4d ft\n%s",
-            int(d.vs_fpm), int(d.agl_ft), st_msg
-        ));
 
         # GCAS flashing PULL UP banner on PCD
         var gcas_w = getprop("/f35/gcas/warning") or 0;
@@ -1137,13 +1371,7 @@ var PCD = {
             .setColor(0.25, 1.0, 0.50, 0.98).setText("TD");
 
         # Top-down F-35B Aircraft Silhouette & Gear Footprint at center of camera
-        var ac_g = cam_clip.createChild("group").setTranslation(cam_cx, cam_cy);
-        ac_g.createChild("path")
-            .moveTo(0, -20).lineTo(4, -8).lineTo(18, 2).lineTo(18, 8).lineTo(5, 8)
-            .lineTo(10, 16).lineTo(4, 16).lineTo(0, 13).lineTo(-4, 16).lineTo(-10, 16)
-            .lineTo(-5, 8).lineTo(-18, 8).lineTo(-18, 2).lineTo(-4, -8).close()
-            .setStrokeLineWidth(1.5).setColor(0.95, 1.0, 0.95, 0.92)
-            .setColorFill(0.15, 0.35, 0.25, 0.35);
+        me._ownship(cam_clip, cam_cx, cam_cy, 0.36, [0.95, 1.0, 0.95, 0.95], [0.15, 0.35, 0.25, 0.45], 1);
 
         # Nearest Airport / Safe Landing Directional Arrow (rim of camera)
         ui.hvr_apt_arrow = cam_clip.createChild("path")
@@ -1185,12 +1413,7 @@ var PCD = {
             .moveTo(dcx - 78, dcy).lineTo(dcx + 78, dcy)
             .moveTo(dcx, dcy - 78).lineTo(dcx, dcy + 78)
             .setStrokeLineWidth(1.0).setColor(0.20, 0.85, 0.75, 0.45);
-        # Small center F-35B wireframe in drift diagram
-        hg.createChild("path")
-            .moveTo(dcx, dcy - 14).lineTo(dcx + 12, dcy + 4).lineTo(dcx + 3, dcy + 4)
-            .lineTo(dcx + 6, dcy + 12).lineTo(dcx - 6, dcy + 12).lineTo(dcx - 3, dcy + 4)
-            .lineTo(dcx - 12, dcy + 4).close()
-            .setStrokeLineWidth(1.2).setColor(0.45, 1.0, 0.65, 0.80);
+        me._ownship(hg, dcx, dcy, 0.30, [0.45, 1.0, 0.65, 0.85], [0.10, 0.30, 0.20, 0.6]);
 
         ui.hvr_drift_vec = hg.createChild("path")
             .setStrokeLineWidth(2.6).setColor(0.25, 1.0, 0.95, 0.98);
@@ -1538,7 +1761,7 @@ var PCD = {
 
         var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
         var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
-        var mode_s = vl_on ? "AUTO-VL [DESCENT]" : (d.hover ? (gps_lk ? "AUTO-HOVER [GPS LOCK]" : "AUTO-HOVER") : "MANUAL STOVL");
+        var mode_s = vl_on ? "AUTOLAND [DESCENT]" : ((getprop("/f35/stovl/autoland") or 0) ? "AUTOLAND [TO SITE]" : (d.hover ? (gps_lk ? "AUTO-HOVER [GPS LOCK]" : "AUTO-HOVER") : "MANUAL STOVL"));
         var gear_s = d.gear_down ? "GEAR DOWN" : "!! GEAR UP !!";
         ui.hvr_stat1.setText(sprintf("%s | NOZ %2d° | %s", mode_s, int(d.nozzle_deg), gear_s));
         ui.hvr_stat1.setColor(d.gear_down ? [0.30, 1.0, 0.55, 0.98] : [1.0, 0.25, 0.22, 0.98]);
@@ -1635,11 +1858,11 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(13)
             .setColor(0.55, 0.90, 0.95, 0.90).setText("2. F135-PW-600 IGNITION & SPOOL-UP");
 
-        # N2 Progress Bar (Target Idle 60%)
+        # N2 Progress Bar
         bg.createChild("text")
             .setTranslation(536, 98).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
-            .setColor(0.85, 0.96, 0.92, 0.95).setText("N2 CORE RPM (IDLE 60%)");
+            .setColor(0.85, 0.96, 0.92, 0.95).setText("N2 CORE RPM (IDLE 68%)");
         ui.boot_n2_txt = bg.createChild("text")
             .setTranslation(996, 98).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
@@ -1652,16 +1875,16 @@ var PCD = {
             .rect(538, 114, 456, 18)
             .setColorFill(0.20, 0.95, 0.50, 0.95)
             .setStrokeLineWidth(0);
-        # Idle 60% tick mark on N2 bar
+        # Idle tick mark
         bg.createChild("path")
-            .moveTo(538 + 456 * 0.60, 110).lineTo(538 + 456 * 0.60, 136)
+            .moveTo(538 + 456 * 0.68, 110).lineTo(538 + 456 * 0.68, 136)
             .setStrokeLineWidth(1.6).setColor(1.0, 0.85, 0.20, 0.95);
 
-        # N1 Progress Bar (Target Idle 30%)
+        # N1 Progress Bar
         bg.createChild("text")
             .setTranslation(536, 160).setAlignment("left-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
-            .setColor(0.85, 0.96, 0.92, 0.95).setText("N1 FAN RPM  (IDLE 30%)");
+            .setColor(0.85, 0.96, 0.92, 0.95).setText("N1 FAN RPM  (IDLE 42%)");
         ui.boot_n1_txt = bg.createChild("text")
             .setTranslation(996, 160).setAlignment("right-center")
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(16)
@@ -1675,7 +1898,7 @@ var PCD = {
             .setColorFill(0.20, 0.85, 1.0, 0.95)
             .setStrokeLineWidth(0);
         bg.createChild("path")
-            .moveTo(538 + 456 * 0.30, 172).lineTo(538 + 456 * 0.30, 198)
+            .moveTo(538 + 456 * 0.42, 172).lineTo(538 + 456 * 0.42, 198)
             .setStrokeLineWidth(1.6).setColor(1.0, 0.85, 0.20, 0.95);
 
         # 4 Live Ignition Status Pills (STARTER | FUEL | IGNITION | ENGINE)
@@ -1775,12 +1998,12 @@ var PCD = {
         # 4 Status Pills
         me._set_pill(0, st_on ? "ACTIVE" : "OFF", st_on ? col_amb : col_dim);
         me._set_pill(1, !cut ? "OPEN" : "CUTOFF", !cut ? col_ok : col_dim);
-        var ign = (st == 3 and d.n2 >= 12.0 and d.n2 < 56.0);
+        var ign = (st == 3 and !cut and !run);
         me._set_pill(2, ign ? "FIRING" : (run ? "DONE" : "STBY"), ign ? col_amb : (run ? col_ok : col_dim));
         me._set_pill(3, run ? "RUNNING" : (st == 3 ? "SPOOL" : "OFF"), run ? col_ok : (st == 3 ? col_amb : col_dim));
 
         # Right status readout
-        var egt = int(getprop("/engines/engine[0]/egt-degf") or (65 + d.n2 * 11.5));
+        var egt = int(getprop("/f35/engine/egt-degf") or 60);
         var oil = int(d.n2 * 0.95);
         ui.boot_step_txt.setText(st_msg).setColor(st == 4 ? col_ok : (st == 3 ? col_amb : col_cyn));
         ui.boot_step_sub.setText(sprintf("EGT: %3d F  |  OIL: %2d PSI  |  HYD: 3000 PSI", egt, oil));
@@ -1846,7 +2069,7 @@ var PCD = {
             } elsif (idx == 1) {
                 setprop("/controls/electric/apu-generator", !(getprop("/controls/electric/apu-generator") or 0));
             } elsif (idx == 2) {
-                if ((getprop("/engines/engine[0]/running") or 0) or (getprop("/controls/engines/engine[0]/cutoff") == 0)) {
+                if ((getprop("/engines/engine[0]/running") or 0) or (getprop("/systems/f35/startup-stage") or 0) >= 3) {
                     me._request_shutdown();
                 } else {
                     f35.autostart();
@@ -2021,7 +2244,7 @@ var PCD = {
         }
         var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
         var gps_tr = getprop("/f35/stovl/gps-transit") or 0;
-        var mode_s = vl_on ? "AUTO-VL (DESCENDING)" : (gps_tr ? "GPS AUTO-FLY TO TARGET" : (d.hover ? "AUTO-HOVER LOCKED" : (d.stovl > 0.5 ? "MANUAL STOVL" : "CTOL (<250 KT FOR STOVL)")));
+        var mode_s = vl_on ? "AUTOLAND (DESCENDING)" : (gps_tr ? "AUTOLAND (FLYING TO SITE)" : (d.hover ? "AUTO-HOVER LOCKED" : (d.stovl > 0.5 ? "MANUAL STOVL" : "CTOL (<250 KT FOR STOVL)")));
         ui.vl_mode.setText("MODE: " ~ mode_s);
         ui.vl_mode.setColor((vl_on or gps_tr) ? [0.25, 0.98, 1.0, 1.0] : (d.hover ? [1.0, 0.88, 0.20, 1.0] : [0.30, 1.0, 0.55, 1.0]));
         ui.vl_tel.setText(sprintf("IAS %3d KT | GS %3d KT | AGL %4d FT | NOZ %2d°", int(d.ias + 0.5), int(d.gs + 0.5), int(d.agl_ft + 0.5), int(d.nozzle_deg + 0.5)));
