@@ -175,7 +175,7 @@ class Door:
                 extra.pipe([r[t] + self.w * .046 for r in rows[1:-1]], r_)
 
 
-def bay(mesh, skin, ribs, pipes, cables, seed, step=.30):
+def bay(mesh, skin, ribs, pipes, cables, seed, step=.30, gap=.016):
     """Lining, frames and pipe runs on the walls of a bay."""
     used = mesh[0][np.unique(mesh[1])]
     lo, hi = used.min(0), used.max(0)
@@ -187,7 +187,7 @@ def bay(mesh, skin, ribs, pipes, cables, seed, step=.30):
         r = cast(mesh, [x, c[1], c[2]], d)
         return [None if not np.isfinite(q) else np.array([x, c[1], c[2]]) + d[i] * (q - gap) for i, q in enumerate(r)]
     xs = np.linspace(lo[0] + .02, hi[0] - .02, max(4, int((hi[0] - lo[0]) / .12)))
-    rows = [section(x, .016) for x in xs]
+    rows = [section(x, gap) for x in xs]
     sheet(skin, [r + r[:1] for r in rows], c)
     # End walls
     for sx in (-1, 1):
@@ -200,7 +200,7 @@ def bay(mesh, skin, ribs, pipes, cables, seed, step=.30):
         sheet(skin, wall, c)
     # Frames
     for x in np.arange(lo[0] + .12, hi[0] - .08, step):
-        s, run = section(x, .014), []
+        s, run = section(x, gap - .002), []
         for i in range(73):
             p = s[i % 72]
             if p is None or (run and np.linalg.norm(p - run[-1][0]) > .2) or i == 72:
@@ -306,6 +306,24 @@ DOORS = {  # name: (colour, point inside the bay)
 }
 
 
+def seals(M):
+    """Closes the engine bay: a wall from the bay to the skin around the nozzle and a firewall at the front."""
+    p = Part("BaySeals", "dark", crease=60)
+    ang = np.radians(np.arange(0, 360, 1.5))
+    d = np.c_[np.zeros(240), np.sin(ang), np.cos(ang)]
+    near = [(v, t) for n, v, t in M if n in ("fuselage", "door engineL", "door engineR")]
+    # At the sides the skin runs on into the tail booms: the wall ends behind the rim of the opening there
+    for x, rim in ((5.44, .82), (5.54, .795)):
+        o = np.array([x, 0, eng.Z0])
+        r = np.minimum.reduce([cast(m, o, d) for m in near])
+        r = np.where(np.isfinite(r), np.minimum(r - .004, rim), .64)
+        r = np.minimum.reduce([np.roll(r, k) for k in (-1, 0, 1)])    # straight edges stay inside a curved skin
+        p.loft([o + d * np.minimum(r, .634)[:, None], o + d * r[:, None]])
+    o = np.array([3.665, 0, eng.Z0])
+    p.loft([o + d * .50, o + d * .66])
+    return p
+
+
 def key(name):
     return "In" + name.replace("door", "Door").replace(" ", "")
 
@@ -343,7 +361,9 @@ def airframe():
         if hi[2] - lo[2] < .2 or hi[2] - lo[2] > 1.4 or lo[0] < -3.8 and lo[2] > 1:   # roll post slots, tube and well of the lift fan
             continue
         mat = "grey" if (abs(lo[0] + 3.57) < .3 or abs(lo[0] + 1.25) < .1 or lo[0] > 3.5) else "white"
-        bay((v, t), *skins[mat], pipes, cables, 35 + k)
+        # The swivel duct fills the engine bay up to a radius of 0.632: lining close to the wall and no frames there
+        bay((v, t), skins[mat][0], skins[mat][1], pipes, cables, 35 + k, *((9.0, .003) if lo[0] > 3.5 else ()))
+    parts.append(seals(M))
     # Louvres in the auxiliary inlet
     lv = Part("InletLouvres", "steel", crease=30)
     for x in np.linspace(-1.02, -.05, 8):
