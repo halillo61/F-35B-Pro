@@ -36,6 +36,8 @@ var DAMAGE = {
     wing_vap: 0.0,
     tip_vap: 0.0,
     _prev_ias: nil,
+    _prev_mach: nil,
+    mach_rate: 0.0,       # per second, smoothed
     _prev_ab: 0,
     ab_kick: 0.0,
     gnd_dist_m: 0.0,
@@ -361,6 +363,8 @@ var DAMAGE = {
             var vib_x = 0.0;
             var vib_y = 0.0;
             var mach = getprop("/velocities/mach") or 0.0;
+            if (me._prev_mach != nil and dt > 0.001) me.mach_rate += ((mach - me._prev_mach) / dt - me.mach_rate) * 0.06;
+            me._prev_mach = mach;
             if (!on_ground) {
                 # Two kinds of buffet: slow pulses near the stall, fast shudder under G, near Mach 1 and with the speed brake
                 var fast_amp = 0.0;
@@ -378,8 +382,10 @@ var DAMAGE = {
                 if (d.g_load > 4.2) {
                     fast_amp += math.clamp((d.g_load - 4.2) * 0.00034, 0.0, 0.0016);
                 }
-                if (mach > 0.94 and mach < 1.04) {
-                    fast_amp += math.sin((mach - 0.94) / 0.10 * 3.14159) * 0.0012 * dens_k;
+                # Light shudder while the speed passes through Mach 1, none when it is held there
+                if (mach > 0.98 and mach < 1.02) {
+                    var passing = math.clamp((math.abs(me.mach_rate) - 0.002) / 0.004, 0.0, 1.0);
+                    fast_amp += math.sin((mach - 0.98) / 0.04 * 3.14159) * 0.0006 * dens_k * passing;
                 }
                 if (sb > 0.15 and d.ias > 170.0) {
                     var sb_spd = math.clamp((d.ias - 170.0) / 260.0, 0.0, 1.0);
