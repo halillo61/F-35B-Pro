@@ -169,6 +169,18 @@
       </offset>
     </input>
     <input>
+      <!-- the route manager gives a course over the ground -->
+      <condition>
+        <equals><property>/autopilot/locks/heading</property><value>true-heading-hold</value></equals>
+        <property>/autopilot/settings/gps-driving-true-heading</property>
+      </condition>
+      <property>/autopilot/settings/true-heading-deg</property>
+      <offset>
+        <property>/orientation/track-deg</property>
+        <scale>-1.0</scale>
+      </offset>
+    </input>
+    <input>
       <condition><equals><property>/autopilot/locks/heading</property><value>true-heading-hold</value></equals></condition>
       <property>/autopilot/settings/true-heading-deg</property>
       <offset>

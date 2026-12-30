@@ -171,10 +171,16 @@
     <function><product><property>fcs/ap/pitch-w</property><property>fcs/ap/g-sum</property></product></function>
   </fcs_function>
 
-  <!-- Bank angle: 30 deg at most for a heading -->
+  <!-- Bank angle for a heading or a route: 30 deg at most when slow, 45 deg from 350 kt, otherwise the turns get too wide -->
+  <fcs_function name="fcs/ap/phi-limit-deg">
+    <function><table><independentVar>velocities/vc-kts</independentVar><tableData>
+      250 30
+      350 45
+    </tableData></table></function>
+  </fcs_function>
   <fcs_function name="fcs/ap/phi-hdg-deg">
     <function><product><value>0.0035</value><max><value>300</value><property>velocities/vt-fps</property></max><property>fcs/ap/hdg-err-deg</property></product></function>
-    <clipto><min>-30</min><max>30</max></clipto>
+    <clipto><min>-fcs/ap/phi-limit-deg</min><max>fcs/ap/phi-limit-deg</max></clipto>
   </fcs_function>
   <switch name="fcs/ap/phi-target-deg">
     <default value="fcs/ap/target-roll-deg"/>
@@ -190,7 +196,7 @@
     <function><product><property>fcs/ap/roll-w</property><property>fcs/ap/roll-rate-raw</property></product></function>
   </fcs_function>
 
-  <!-- Autothrottle: speed error to acceleration, acceleration error to lever travel. Dry thrust only.
+  <!-- Autothrottle: speed error to acceleration, acceleration error to lever travel. Up to full afterburner.
        Switched off it follows the lever, so it takes over without a jump. -->
   <washout_filter name="fcs/ap/vc-washout">
     <input>velocities/vc-kts</input>
@@ -225,7 +231,7 @@
     <default value="fcs/ap/throttle-follow"/>
     <test logic="AND" value="0">
       fcs/ap/throttle-on EQ 1
-      fcs/ap/throttle GE 0.839
+      fcs/ap/throttle GE 0.999
       fcs/ap/throttle-rate GT 0
     </test>
     <test logic="AND" value="0">
@@ -238,7 +244,7 @@
   <integrator name="fcs/ap/throttle">
     <input>fcs/ap/throttle-in</input>
     <c1>1.0</c1>
-    <clipto><min>0.0</min><max>0.84</max></clipto>
+    <clipto><min>0.0</min><max>1.0</max></clipto>
   </integrator>
 
 </channel>

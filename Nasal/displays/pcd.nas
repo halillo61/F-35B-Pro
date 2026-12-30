@@ -34,6 +34,7 @@ var PCD = {
     topo_levels: [0.5, 180.0, 500.0, 1000.0, 1800.0],
     apt_timer: 0,
     tgt_timer: 0,
+    route_timer: 0,
     LIST_ROWS: 7,          # rows of the target list on the map
 
     # STOVL / Hover Downward EOTS FLIR Landing Camera state (13x13 live ground grid)
@@ -80,6 +81,11 @@ var PCD = {
                 }
             }
         }
+
+        # Route of the route manager: passed legs are left out, the leg being flown is brighter
+        ui.route = tsd_clip.createChild("path").setStrokeLineWidth(1.6).setColor(0.95, 0.45, 1.0, 0.75);
+        ui.route_leg = tsd_clip.createChild("path").setStrokeLineWidth(2.4).setColor(1.0, 0.60, 1.0, 1.0);
+        ui.route_wp = me._label(tsd_clip, 0, 0, 12, "left-center", [1.0, 0.70, 1.0, 1.0]);
 
         # Pre-allocated live airport markers (10 slots: diamond icon + ICAO label)
         ui.apts = [];
@@ -246,6 +252,10 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(12)
             .setColor(0.3, 1.0, 0.5, 1.0).setText("M 0.00 | G 1.0 | AOA 0.0");
 
+        # Active autopilot modes, one line above the attitude indicator
+        ui.ap_back = ui.efi_g.createChild("path").rect(514, 32, 252, 22).setColorFill(0.012, 0.045, 0.040, 1.0).setStrokeLineWidth(0);
+        ui.ap_line = me._label(ui.efi_g, 640, 43, 12, "center-center");
+
         # --- RIGHT: ENG, STORES, FUEL, SYSTEMS ---
         me._build_eng(root, ui);
         me._build_stores(root, ui);
@@ -266,6 +276,9 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(17)
             .setColor(1.0, 0.95, 0.80, 1.0).setText("");
         ui.tgt_zone = me._label(ui.tgt_g, 528, 238, 17, "left-center");
+
+        # --- AUTOPILOT PAGE (right half) ---
+        PCD_AP.build(root);
 
         # --- STOVL / HOVER LANDING OVERLAY (Auto-activates in STOVL/Hover, x:0..1024, y:32..338) ---
         me._build_hover_panel(root, ui);
@@ -292,7 +305,7 @@ var PCD = {
 
         # --- BOTTOM SOFTKEY BAR (340..384): 8 dynamic backlit softkeys (3D bezel + 2D click) ---
         var self = me;
-        var labels = ["BATT", "IPP", "START", "STOVL/HVR", "VL SITES", "ARM", "BAY", "HMDS"];
+        var labels = ["BATT", "IPP", "START", "STOVL/HVR", "VL SITES", "ARM", "AP", "HMDS"];
         ui.keys = [];
         for (var k = 0; k < 8; k += 1) {
             (func(idx) {
@@ -928,7 +941,13 @@ var PCD = {
     },
 
     # Project world (lat, lon) onto heading-up TSD pixel coordinates
+    # Place on the map, nil outside its edges
     _project_tsd: func(ac_lat, ac_lon, hdg_deg, rng_nm, tgt_lat, tgt_lon) {
+        var p = me._map_xy(ac_lat, ac_lon, hdg_deg, rng_nm, tgt_lat, tgt_lon);
+        return (p[0] < 8 or p[0] > 504 or p[1] < 38 or p[1] > 332) ? nil : p;
+    },
+
+    _map_xy: func(ac_lat, ac_lon, hdg_deg, rng_nm, tgt_lat, tgt_lon) {
         var north_nm = (tgt_lat - ac_lat) * 60.0;
         var east_nm  = _norm180(tgt_lon - ac_lon) * 60.0 * math.max(0.15, math.cos(ac_lat * D2R));
         var cos_h = math.cos(hdg_deg * D2R);
@@ -936,9 +955,7 @@ var PCD = {
         var fwd_nm =  north_nm * cos_h + east_nm * sin_h;
         var rgt_nm = -north_nm * sin_h + east_nm * cos_h;
         var scale  = 136.0 / math.max(5.0, rng_nm);
-        var x = 256.0 + rgt_nm * scale;
-        var y = 186.0 - fwd_nm * scale;
-        return (x < 8 or x > 504 or y < 38 or y > 332) ? nil : [x, y];
+        return [256.0 + rgt_nm * scale, 186.0 - fwd_nm * scale];
     },
 
     _update_airports: func(lat, lon, hdg_deg, rng_nm) {
@@ -964,6 +981,33 @@ var PCD = {
     _apt_id: "",
     _apt_line: "",
     _apt_name: "",
+
+    _update_route: func(lat, lon, hdg_deg, rng_nm) {
+        var ui = me.ui3d;
+        var rm = "/autopilot/route-manager/";
+        ui.route.reset();
+        ui.route_leg.reset();
+        var cur = (getprop(rm ~ "active") or 0) ? (getprop(rm ~ "current-wp") or 0) : -1;
+        ui.route_wp.setVisible(cur >= 0);
+        if (cur < 0) return;
+        var num = math.min(getprop(rm ~ "route/num") or 0, cur + 40);
+        for (var i = cur; i < num; i += 1) {
+            var w = rm ~ "route/wp[" ~ i ~ "]/";
+            var wlat = getprop(w ~ "latitude-deg");
+            var wlon = getprop(w ~ "longitude-deg");
+            if (wlat == nil or wlon == nil) continue;
+            var p = me._map_xy(lat, lon, hdg_deg, rng_nm, wlat, wlon);
+            if (i == cur) {
+                ui.route_leg.moveTo(256, 186).lineTo(p[0], p[1]);
+                ui.route.moveTo(p[0], p[1]);
+                ui.route_wp.setTranslation(p[0] + 8, p[1] - 9).setText(getprop(w ~ "id") or "");
+            } else {
+                ui.route.lineTo(p[0], p[1]);
+            }
+            ui.route.moveTo(p[0] - 4, p[1] - 4).lineTo(p[0] + 4, p[1] - 4).lineTo(p[0] + 4, p[1] + 4).lineTo(p[0] - 4, p[1] + 4)
+                .lineTo(p[0] - 4, p[1] - 4).moveTo(p[0], p[1]);
+        }
+    },
 
     # Name and longest runway of an airport, looked up once per selection
     _airport_text: func(id) {
@@ -1115,6 +1159,11 @@ var PCD = {
             me.apt_timer = 0;
             me._last_apt_cnt = me._update_airports(lat, lon, d.hdg_deg, rng);
         }
+        me.route_timer += 1;
+        if (me.route_timer >= 4) { # every ~0.2s
+            me.route_timer = 0;
+            me._update_route(lat, lon, d.hdg_deg, rng);
+        }
         me.tgt_timer += 1;
         var mark_key = APG81.sel_key ~ "|" ~ size(APG81.contacts) ~ "|" ~ (getprop("/controls/armament/selected-weapon") or "") ~ d.master_arm;
         if (mark_key != me._mark_key) { me._mark_key = mark_key; me.tgt_timer = 8; }   # new selection: redraw the markers at once
@@ -1138,6 +1187,12 @@ var PCD = {
         me.ui3d.efi_spd.setText(sprintf("%3d", int(d.ias + 0.5)));
         me.ui3d.efi_alt.setText(sprintf("%5d", int(d.alt_ft + 0.5)));
         me.ui3d.efi_sub.setText(sprintf("M %.2f | G %+.1f | AOA %.1f", d.mach, d.g_load, d.alpha_deg));
+
+        var ap_txt = "";
+        foreach (var m; AP.modes()) if (m != "") ap_txt ~= (ap_txt != "" ? "  " : "") ~ m;
+        var ap_ok = AP.inhibit() == "";
+        me.ui3d.ap_back.setVisible(ap_txt != "");
+        me.ui3d.ap_line.setText(ap_txt).setColor(ap_ok ? me.CYAN : me.AMBER);
 
         me._update_eng(d);
         me._update_stores(d);
@@ -1192,9 +1247,11 @@ var PCD = {
             me._set_key(5, me.vl_sel < size(me.vl_sites) - 1, [0.25, 0.95, 0.55]);
             me._set_key(6, size(me.vl_sites) > 0, [0.20, 1.0, 0.45]);
             me._set_key(7, vl_act, vl_act ? [1.0, 0.22, 0.18] : [0.2, 0.85, 1.0]);
+        } elsif (PCD_AP.open) {
+            PCD_AP.set_keys(me.ui3d.keys);
         } else {
             var flt = me._flight_keys();
-            var main_lbls = [flt ? "DUMP" : "BATT", flt ? "LAND HERE" : "IPP", "START", "STOVL/HVR", "VL SITES", "ARM", "BAY", "HMDS"];
+            var main_lbls = [flt ? "DUMP" : "BATT", flt ? "LAND HERE" : "IPP", "START", "STOVL/HVR", "VL SITES", "ARM", "AP", "HMDS"];
             for (var ki = 0; ki < 8; ki += 1) me.ui3d.keys[ki].txt.setText(main_lbls[ki]);
             if (flt) {
                 me._set_key(0, getprop("/controls/fuel/dump-valve") or 0, [1.0, 0.65, 0.1]);
@@ -1208,7 +1265,7 @@ var PCD = {
             else me._set_key(3, d.stovl > 0.5, [0.2, 0.95, 1.0]);
             me._set_key(4, getprop("/f35/stovl/gps-transit") or 0, [1.0, 0.85, 0.1]);
             me._set_key(5, d.master_arm, [1.0, 0.25, 0.2]);
-            me._set_key(6, (getprop("/controls/armament/bay-doors") or 0), [1.0, 0.65, 0.1]);
+            me._set_key(6, AP.engaged(), ap_ok ? me.GREEN : me.AMBER);
             # HMDS key: green = canopy HUD, cyan = visor, unlit = HUDs off
             var das_on = getprop("/f35/hmds/das-active") or 0;
             me._set_key(7, das_on or HMDS.enabled, das_on ? [0.2, 0.95, 1.0] : [0.2, 1.0, 0.4]);
@@ -1244,6 +1301,12 @@ var PCD = {
                 me._update_vl_panel(d);
             }
         }
+
+        # Autopilot page; there is no autopilot in STOVL
+        if (d.stovl > 0.35) PCD_AP.open = 0;
+        var show_ap = !show_boot and !show_vl and PCD_AP.open;
+        PCD_AP.g.setVisible(show_ap);
+        if (show_ap) PCD_AP.update(d);
 
         # Switch PCD workspace automatically to EOTS Downward Landing Camera in STOVL / Hover (when VL menu closed)
         var show_hvr = (!show_boot and !show_vl and d.stovl > 0.35) ? 1 : 0;
@@ -2010,6 +2073,7 @@ var PCD = {
 
     open_vl_menu: func() {
         me.vl_menu_open = 1;
+        PCD_AP.open = 0;
         me.refresh_vl_sites();
     },
 
@@ -2052,15 +2116,18 @@ var PCD = {
             return ["Back to Main Page", "STOVL + Auto-Hover ON/OFF (f)", "Land Here (d)", "Refresh Nearest Sites", "Previous Site",
                 "Next Site", "Fly to Site and Land", act ? "Abort Landing" : "Land at Route Waypoint"][idx];
         }
+        if (PCD_AP.open) return PCD_AP.key_name(idx);
         var flt = me._flight_keys();
         var run = (getprop("/engines/engine[0]/running") or 0) or (getprop("/systems/f35/startup-stage") or 0) >= 3;
         return [flt ? "Fuel Dump ON/OFF (Ctrl+F)" : "Battery ON/OFF", flt ? "Land Here ON/OFF (d)" : "IPP ON/OFF",
             run ? "Engine Shutdown" : "Automatic Start", "STOVL + Auto-Hover ON/OFF (f)", "Landing Sites (Shift+D)", "Master Arm (m)",
-            "Weapon Bay Doors (Ctrl+O)", "HUD: Canopy / Visor / Off"][idx];
+            "Autopilot Page", "HUD: Canopy / Visor / Off"][idx];
     },
 
     press_key: func(idx) {
-        if (!me.vl_menu_open) {
+        if (PCD_AP.open and !me.vl_menu_open) {
+            PCD_AP.press(idx);
+        } elsif (!me.vl_menu_open) {
             # MAIN PCD PAGE SOFTKEYS
             var flt = me._flight_keys();
             if (idx == 0 and flt) {
@@ -2084,7 +2151,7 @@ var PCD = {
             } elsif (idx == 5) {
                 f35.SMS.toggle_arm();
             } elsif (idx == 6) {
-                f35.SMS.toggle_bay();
+                PCD_AP.open = 1;
             } elsif (idx == 7) {
                 f35.EODAS.cycle_hud();
             }

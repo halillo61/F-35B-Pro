@@ -126,7 +126,23 @@ Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 an
 The F-35B carries no drop tanks. For long flights use aerial refuelling.
 
 ### Autopilot
-The FlightGear autopilot dialog (F11) and its keys work: `Ctrl+A` altitude, `Ctrl+H` heading, `Ctrl+S` speed, `Ctrl+P` pitch, `Ctrl+W` wings level. Without a chosen target the keys hold the present altitude, heading and speed. Turns use up to 30° of bank, and the autothrottle stays below the afterburner. Move the stick firmly to take over. It is off on the ground, in STOVL and during an Auto GCAS recovery.
+Press `AP` on the main display. The right half becomes the autopilot page, the map stays on the left.
+
+| Key | Function |
+|---|---|
+| `BACK` | Main page. The autopilot stays on |
+| `AP ON` / `AP OFF` | Holds the present altitude and heading / switches everything off |
+| `ALT`, `HDG`, `SPD` | First press: hold the present value. Then `-` and `+` change it. Press again to switch it off. With several modes on, a press first selects the one that `-` and `+` change |
+| `ROUTE` | Follows the route of the FlightGear route manager (menu Autopilot > Route Manager). Press again to leave it and hold the heading |
+| `-`, `+` | 100 ft, 1° or 5 kt per press. Hold the key to run through the values, after a moment in bigger steps |
+
+- Blue is the mode that `-` and `+` change, green is on, amber is on but not possible at the moment; the reason is at the top right.
+- The map shows the route in pink. The aircraft begins each turn before the waypoint. After the last waypoint it holds its heading.
+- With `ALT` on the aircraft also flies the altitudes of the route: when a waypoint with an altitude is next, FlightGear sets it as the new target. Without `ALT` the route is followed in heading only.
+- On the main page the active modes are above the attitude indicator, and `AP` is lit.
+- It is the FlightGear autopilot: the dialog (F11) and the keys `Ctrl+A` altitude, `Ctrl+H` heading, `Ctrl+S` speed, `Ctrl+P` pitch and `Ctrl+W` wings level do the same, and the page shows their modes too.
+- Turns use up to 30° of bank, from 350 kt up to 45°. The autothrottle uses the afterburner when the speed needs it, which costs a lot of fuel; the page then shows `AB` instead of `THR`.
+- Move the stick firmly to take over. The autopilot is off on the ground, in STOVL and during an Auto GCAS recovery.
 
 ### Short take-off
 For loads that are too heavy for a vertical take-off, up to 55,000 lb.
@@ -212,5 +228,5 @@ The standby display shows attitude, bank, speed, altitude, heading, Mach, altime
 - In STOVL flight the landing map opens by itself.
 - The `ICAWS` line at the top left shows the most urgent message: warnings red, cautions yellow. `+N` is the number of further messages, `[MC]` is the master caution. Touch the line to acknowledge.
 - Contacts come from the radar: within 60° of the nose and inside the selected range. There are none in `STBY`.
-- **Bottom keys in flight:** `DUMP`, `LAND HERE`, `START`, `STOVL/HVR`, `VL SITES`, `ARM`, `BAY`, `HMDS`. `HMDS` steps through canopy HUD, helmet display and off. With the engine stopped the first two are `BATT` and `IPP`. The `VL SITES` page has its own set.
+- **Bottom keys in flight:** `DUMP`, `LAND HERE`, `START`, `STOVL/HVR`, `VL SITES`, `ARM`, `AP`, `HMDS`. `AP` opens the autopilot page. `HMDS` steps through canopy HUD, helmet display and off. With the engine stopped the first two are `BATT` and `IPP`. The `VL SITES` and `AP` pages have their own sets. The weapon bay switch is on the pedestal below the master arm, `Ctrl+O` and the switch on the stick do the same.
 - `y`, or a click on the display frame or the panel round it, brings your head closer to the display; view, angle and zoom return to where they were. If you have already zoomed in on the display by hand, the first press goes to the wide cockpit view and the next one leans in. A smaller `/f35/pcd-view/fov` (default 62) makes it larger. While you lean in, the canopy HUD is not exactly aligned with the outside world.

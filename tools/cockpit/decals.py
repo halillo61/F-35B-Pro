@@ -106,6 +106,7 @@ def cover(n,w,h,sc,txt=(),base=GY,**k):
     for t in txt: p.text(*t)
     return p
 cover('P_cov',158,84,((6,78),(152,78),(152,8),(6,8),(152,46))).save()
+p=Plate('P_bay',44,50); [p.screw(*q,2.0) for q in ((4,46),(40,46),(4,4),(40,4))]; p.text(22,45,'WPN BAY',2.9); p.text(22,38.5,'OPEN',2.6); p.text(22,7.5,'CLOSE',2.6); p.save()
 import math as _m
 p=Plate('P_adj',13,56,base=(150,156,160),out=[(6.5+6.5*_m.sin(a),28+28*_m.cos(a)) for a in [2*_m.pi*k/28 for k in range(28)][::-1]]); p.text(6.5,28,'PEDAL ADJ',3.6,(40,44,48),rot=90,lit=False); p.save()
 p=Plate('P_vent',62,58); [p.screw(*q,2.6) for q in ((6,6),(56,6),(6,52),(56,52))]; p.save()

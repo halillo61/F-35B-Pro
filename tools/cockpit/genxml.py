@@ -29,6 +29,7 @@ P={ # object: (label, action)      action = Nasal text for a left click, or {but
  'ufcp_knob_4':('PCD: Off / Night / Auto / Day'+PM,step('f35.CKPT.mfd_knob(%s);')),
  'ufcp_knob_5':('PCD Brightness'+PM,stepv('f35.CKPT.mfd_brt(%s);',.1)),
  'sw_master_arm':('Master Arm (m)','f35.SMS.toggle_arm();'),
+ 'sw_wpn_bay':('Weapon Bay Doors (Ctrl+O)','f35.toggle_bay_doors();'),
  'kn_vol_a':('Radio A (COM1) Volume'+PM,stepv('f35.CKPT.volume("/instrumentation/comm/volume", %s, "RADIO A");',.05)),
  'kn_vol_b':('Radio B (COM2) Volume'+PM,stepv('f35.CKPT.volume("/instrumentation/comm[1]/volume", %s, "RADIO B");',.05)),
  'kn_vol_c':('Overall Sound Volume'+PM,stepv('f35.CKPT.volume("/sim/sound/volume", %s, "SOUND");',.05)),

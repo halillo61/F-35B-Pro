@@ -658,7 +658,16 @@ def check_autopilot_and_tanks() -> None:
     check('<system file="ap"/>' in fdm, "Systems/ap.xml is not loaded")
     check("<input>fcs/ap/pitch-g</input>" in fdm and "<input>fcs/ap/roll-deg_s</input>" in fdm, "the normal law must read the autopilot output")
     check("<output>/controls/flight" not in law + rules, "the autopilot must not write to the stick")
-    check("<max>0.84</max>" in law, "the autothrottle must stay below the afterburner")
+    ap, page, pcd = nasal("Nasal/systems/autopilot.nas"), nasal("Nasal/displays/pcd_ap.nas"), nasal("Nasal/displays/pcd.nas")
+    check(re.search(r"idx == 6\) \{\s*PCD_AP\.open = 1;", method_body(pcd, "press_key")), "pcd.nas: softkey 6 must open the autopilot page")
+    check(all(f'"{k}"' in page for k in ("BACK", "ALT", "HDG", "SPD", "ROUTE", "-", "+")), "pcd_ap.nas: a key label is missing")
+    check(all(f"/autopilot/{p}" in ap for p in ("locks/", "settings/", "route-manager/")), "autopilot.nas must work on the FlightGear autopilot")
+    check("d.stovl > 0.35) PCD_AP.open = 0" in pcd, "pcd.nas: the autopilot page must close in STOVL")
+    check("fcs/ap/phi-limit-deg" in law and "fcs/ap/phi-limit-deg" in ap, "bank limit and lead turn must use the same figure")
+    check("/orientation/track-deg" in rules and "gps-driving-true-heading" in rules, "the route must be flown over the ground track")
+    keys = read("Models/Instruments/PCD/pcd_3d.xml")
+    check(keys.count("AP.release_key()") == 2, "pcd_3d.xml: - and + need the release binding")
+    check("toggle_bay_doors()" in read("Models/Instruments/PCD/pcd_3d.xml").split("<object-name>sw_wpn_bay</object-name>")[-1][:900], "the weapon bay switch must open the doors")
     check("simulation/sim-time-sec lt 0.05" in fdm, "the pitch integrator must be held until the simulation runs")
     check(fdm.count('<tank type="FUEL">') == 2, "two internal tanks, the F-35B has no drop tanks")
     entries = xml("F-35B-Pro-set.xml").findall("consumables/fuel/tank")
@@ -687,7 +696,7 @@ def check_afterburner_and_multiplayer() -> None:
     table = fdm.split('name="fcs/fadec-throttle"')[1].split("</tableData>")[0]
     check(re.search(rf"{lever:.2f}\s+1\.00\s", table), "AB_LEVER must be the lever position of full dry thrust in fcs/fadec-throttle")
     limit = float(re.search(r'integrator name="fcs/ap/throttle".*?<max>([\d.]+)', read("Systems/ap.xml"), re.S).group(1))
-    check(limit < lever, "the autothrottle must stay below the afterburner")
+    check(limit == 1.0 and "fcs/ap/throttle GE 0.999" in read("Systems/ap.xml"), "the autothrottle may use the full afterburner; the integrator must stop at the limit")
     check("fcs/throttle-pos-norm" in stovl, "stovl.nas must read the afterburner from the FDM")
     # what other pilots see: both lists must be the same
     sent = {(e.tag, e.get("n"), e.get("alias").lstrip("/")) for e in xml("F-35B-Pro-set.xml").find("sim/multiplay/generic")}

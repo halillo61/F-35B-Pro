@@ -340,8 +340,10 @@ def build(sc):
     def vol(c): return [lathe([(0,.0092),(.002,.0092),(.0028,.0078),(.012,.0074),(.0128,.0066),(.0128,.0050),(.0225,.0047),(.0235,.0038),(.0235,0)],c,X,'clear',36,P,flutes=12,fd=.07),box(x1+.0235,x1+.0240,c[1]-.0005,c[1]+.0005,c[2],c[2]+.0040,'black',.0001,P)]
     for n,x,y,pr in (('kn_vol_a',40,68,'instrumentation/comm/volume'),('kn_vol_b',17,42,'instrumentation/comm[1]/volume'),('kn_vol_c',40,15,'sim/sound/volume')): rot(n,vol(pa(x,y)),pa(x,y),X,'P',pr,270,-135)
     sw('sw_master_arm',pa(66,42),X,U3,'P','controls/armament/master-arm',L=.021,mx=P,big=True); put('master_arm_base',S_,'P','pnl',mx=P)
+    # weapon bay doors, below the master arm on the blank cover
+    sw('sw_wpn_bay',(x1+.0025,-.0270,-.3095),X,U3,'P','controls/armament/bay-doors',L=.021,mx=P,big=True)
     # blank cover, pedal adjustment, test connector, air outlet
-    put('pedestal_lower_plate',[pz('P_arm',-.103,-.2605),pz('P_cov',-.0535,-.3500,x1+.0010,extra='struct')],'P','pnl',mx=P)
+    put('pedestal_lower_plate',[pz('P_arm',-.103,-.2605),pz('P_cov',-.0535,-.3500,x1+.0010,extra='struct'),pz('P_bay',-.0490,-.3345,x1+.0025)],'P','pnl',mx=P)
     put('pedestal_keys',[lathe([(0,.0125),(.0015,.0125),(.0015,.0105)],(x1-.003,-.0300,-.4010),X,'steel',28,P)]+[screw((.0745,-.0300+a,-.4010+b),X,.0020,P) for a in (-.0135,.0135) for b in (-.0135,.0135)]+[lathe([(0,.0102),(.004,.0102),(.004,.0095),(.0055,.0095),(.0055,.0102),(.0095,.0102),(.0095,.0112),(.0175,.0112),(.0185,.0102),(.0185,.002),(.0200,.0018),(.0200,0)],(.0745,-.0300,-.4010),X,'steel',32,P,flutes=16,fd=.03)]
         +[tube([(.0930,-.0300,-.4010),(.0975,-.0285,-.4060),(.0960,-.0235,-.4200),(.0900,-.0215,-.4270),(.0835,-.0250,-.4200),(.0760,-.0300,-.4150)],.0009,'steel',6,P)],'P','pnl',mx=P)
     H_=[plate('P_adj',(.0985,-.0885,-.3350),Y,U3,X,P,t=.0065,extra='clear')]; key('sw_pedal_adj',H_,X,'P',.004)

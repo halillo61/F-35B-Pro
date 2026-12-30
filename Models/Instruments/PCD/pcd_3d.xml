@@ -233,7 +233,7 @@
     </hovered>
   </animation>
 
-  <!-- Softkey 6: BAY (Main) / GO LAND ON SELECTED (VL Menu) -->
+  <!-- Softkey 6: AP (Main) / GO LAND ON SELECTED (VL Menu) / - (Autopilot, repeats while held) -->
   <animation>
     <type>pick</type>
     <object-name>btn_6</object-name>
@@ -245,6 +245,12 @@
         <command>nasal</command>
         <script>f35.PCD.press_key(6);</script>
       </binding>
+      <mod-up>
+        <binding>
+          <command>nasal</command>
+          <script>f35.AP.release_key();</script>
+        </binding>
+      </mod-up>
     </action>
     <hovered>
       <binding>
@@ -258,7 +264,7 @@
     </hovered>
   </animation>
 
-  <!-- Softkey 7: HMDS (Main) / ROUTE WP or ABORT (VL Menu) -->
+  <!-- Softkey 7: HMDS (Main) / ROUTE WP or ABORT (VL Menu) / + (Autopilot, repeats while held) -->
   <animation>
     <type>pick</type>
     <object-name>btn_7</object-name>
@@ -270,6 +276,12 @@
         <command>nasal</command>
         <script>f35.PCD.press_key(7);</script>
       </binding>
+      <mod-up>
+        <binding>
+          <command>nasal</command>
+          <script>f35.AP.release_key();</script>
+        </binding>
+      </mod-up>
     </action>
     <hovered>
       <binding>
@@ -326,6 +338,8 @@
     <object-name>sw_pedal_adj</object-name>
     <object-name>sw_right_aux_334_base</object-name>
     <object-name>sw_right_batt_base</object-name>
+    <object-name>sw_wpn_bay</object-name>
+    <object-name>sw_wpn_bay_base</object-name>
     <object-name>ufcp_knob_5</object-name>
   </effect>
   <animation>
@@ -747,6 +761,29 @@
     </action>
     <hovered>
       <binding><command>set-tooltip</command><tooltip-id>ck-sw-master-arm</tooltip-id><label>Master Arm (m)</label></binding>
+    </hovered>
+  </animation>
+  <animation>
+    <type>rotate</type>
+    <object-name>sw_wpn_bay</object-name>
+    <property>controls/armament/bay-doors</property>
+    <factor>48</factor>
+    <offset-deg>-24</offset-deg>
+    <center><x-m>0.08400</x-m> <y-m>-0.02700</y-m> <z-m>-0.30950</z-m></center>
+    <axis><x>0.00000</x><y>-1.00000</y><z>0.00000</z></axis>
+  </animation>
+  <animation>
+    <type>pick</type>
+    <object-name>sw_wpn_bay</object-name>
+    <object-name>sw_wpn_bay_base</object-name>
+    <visible>true</visible>
+    <action>
+      <button>0</button>
+      <repeatable>false</repeatable>
+      <binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
+    </action>
+    <hovered>
+      <binding><command>set-tooltip</command><tooltip-id>ck-sw-wpn-bay</tooltip-id><label>Weapon Bay Doors (Ctrl+O)</label></binding>
     </hovered>
   </animation>
   <animation>

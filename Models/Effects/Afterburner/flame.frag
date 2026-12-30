@@ -31,17 +31,18 @@ vec3 ember(float heat) {
     return mix(c, vec3(1.0, 0.76, 0.46), smoothstep(0.70, 1.05, heat));
 }
 
-// heat at a place in the duct: a bed of coals, bent by its own turbulence, with short veins that run outwards
-float coals(vec3 p, float r, float time, float stage) {
-    float bed = noise(vec3(p.yz * 0.95 + 0.6, p.x * 0.35 - time * 0.375));
-    vec2 bent = p.yz + (vec2(bed, noise(vec3(p.zy * 1.1 + 0.2, time * 0.5))) - 0.5) * 0.08;
-    vec2 dir = bent / max(length(bent), 0.05);
-    float along = r - p.x * 0.45 - time * 1.5;
-    float vein = noise(vec3(dir * 1.7 + bent * 1.5 + 0.5, along));
-    float grain = noise(vec3(bent * 3.6 + 0.3, along * 2.0));
-    float spark = noise(vec3(bent * 8.5 + 0.1, along * 3.0));
-    float n = bed * 0.36 + vein * mix(0.08, 0.24, smoothstep(0.05, 0.3, r)) + grain * 0.26 + spark * 0.16;
-    return smoothstep(0.06, 0.70, n) * (0.84 + 0.16 * stage);
+// Heat at a place in the duct. Everything is arranged round the engine axis and nothing moves sideways:
+// 15 fixed vanes with a sheet of flame between each pair, a ring where the fuel burns, and streaks that rush straight aft.
+float burner(vec3 p, float r, float time, float deep) {
+    vec2 dir = p.yz / max(r, 0.02);
+    float sector = abs(fract(atan(p.z, p.y) * 2.38732 + 0.5) - 0.5) * 2.0;           // 0 on a vane, 1 between two (15 / 2 pi)
+    float sheet = smoothstep(0.02, 0.30, sector);
+    float ring = (0.36 + 0.64 * smoothstep(0.05, 0.27, r)) * (1.0 - 0.50 * smoothstep(0.33, 0.50, r));
+    float streak = noise(vec3(dir * 2.6 + 0.5, p.x * 0.25 - time * 4.0));            // along the axis only
+    float fine = noise(vec3(dir * 5.3 + 0.2, p.x * 0.5 - time * 7.0));
+    float flicker = 1.0 + 0.030 * sin(time * 47.1239) + 0.022 * sin(time * 73.8274);
+    float heat = ring * mix(1.0, 0.72 + 0.28 * sheet, deep * smoothstep(0.08, 0.16, r));
+    return heat * (0.56 + 0.42 * streak + 0.34 * fine) * flicker;
 }
 
 void main() {
@@ -63,16 +64,13 @@ void main() {
             float r = length(p.yz);
             if (r > 0.505 || p.x > 0.0) continue;
             float deep = clamp(-p.x / 1.10, 0.0, 1.0);               // 1 at the flame holder, 0 at the exit
-            float heat = coals(p, r, time, level) * mix(0.42, 1.0, smoothstep(0.25, 0.85, level));
-            // the flame holder: a hot ring and spokes, a dark cone in the middle
-            float ang = atan(p.z, p.y);
-            heat *= 0.80 + 0.34 * exp(-pow((r - 0.30) / 0.09, 2.0)) * deep;
-            heat *= 1.0 - 0.30 * exp(-r * r * 110.0) * deep;
-            heat *= 0.93 + 0.07 * cos(ang * 15.0) * smoothstep(0.08, 0.3, r);
-            heat *= mix(0.45, 1.0, smoothstep(0.10, 0.80, deep));    // cooler towards the exit
-            heat *= 1.0 - 0.38 * smoothstep(0.36, 0.50, r);          // and at the wall
-            float a = (i == 4) ? 1.0 : 0.10 + 0.42 * heat * deep;
-            c += left * a * ember(heat * 1.22);
+            float heat = burner(p, r, time, deep) * mix(0.42, 1.0, smoothstep(0.25, 0.85, level));
+            heat *= mix(0.50, 1.0, smoothstep(0.05, 0.85, deep));    // cooler towards the exit
+            heat *= 0.96 + 0.04 * cos(p.x * 57.12) * smoothstep(0.44, 0.49, r);    // rings of cooling holes in the wall, 0.11 m apart
+            float a = (i == 4) ? 1.0 : 0.06 + 0.30 * heat * deep;
+            vec3 fire = ember(heat * 1.15);
+            fire = mix(fire, vec3(0.42, 0.20, 0.22), 0.65 * deep * exp(-r * r * 160.0));    // the tail cone of the turbine, dull violet
+            c += left * a * fire;
             left *= 1.0 - a;
         }
         float open = smoothstep(0.0, 0.55, clamp(-pos.x / 1.10, 0.0, 1.0));
