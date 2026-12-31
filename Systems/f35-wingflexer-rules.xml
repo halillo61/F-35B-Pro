@@ -66,8 +66,6 @@
         <sum>
           <property>/sim/systems/wingflexer/params/fuel-node-1-kg</property>
           <property>/sim/systems/wingflexer/params/fuel-node-2-kg</property>
-          <property>/sim/systems/wingflexer/params/fuel-node-3-kg</property>
-          <property>/sim/systems/wingflexer/params/fuel-node-4-kg</property>
         </sum>
       </product>
     </sum></expression></input>

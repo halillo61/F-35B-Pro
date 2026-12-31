@@ -89,7 +89,17 @@
     <name>target altitude</name>
     <type>gain</type>
     <gain>1.0</gain>
-    <input>/autopilot/settings/target-altitude-ft</input>
+    <!-- The pilot chooses an indicated altitude, the flight law works with the true one: add the error of the altimeter setting -->
+    <input>
+      <property>/autopilot/settings/target-altitude-ft</property>
+      <offset>
+        <property>/position/altitude-ft</property>
+        <offset>
+          <property>/instrumentation/altimeter/indicated-altitude-ft</property>
+          <scale>-1.0</scale>
+        </offset>
+      </offset>
+    </input>
     <output>/fdm/jsbsim/fcs/ap/target-alt-ft</output>
   </filter>
   <filter>

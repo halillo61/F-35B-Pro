@@ -11,11 +11,11 @@
       <wrap-t>repeat</wrap-t>
       <internal-format>normalized</internal-format>
     </texture>
-    <intensity type="float"><use>/f35/effects/tip-vortex-scale</use></intensity>
-    <airspeed type="float"><use>/velocities/airspeed-kt</use></airspeed>
-    <g_load type="float"><use>/accelerations/pilot-gdamped</use></g_load>
-    <aoa type="float"><use>/orientation/alpha-deg</use></aoa>
-    <roll_rate type="float"><use>/fdm/jsbsim/velocities/p-rad_sec</use></roll_rate>
+    <intensity type="float"><use>f35/effects/tip-vortex-scale</use></intensity>
+    <airspeed type="float"><use>velocities/airspeed-kt</use></airspeed>
+    <g_load type="float"><use>accelerations/pilot-gdamped</use></g_load>
+    <aoa type="float"><use>orientation/alpha-deg</use></aoa>
+    <roll_rate type="float"><use>fdm/jsbsim/velocities/p-rad_sec</use></roll_rate>
   </parameters>
 
   <technique n="4">

@@ -618,7 +618,7 @@ def check_nasal_contracts() -> None:
         check(const(fuel, name) == want, f"electrical_fuel.nas: {name} must be {want:g}")
     check(re.search(r"hover_max_lbs = func\(\) HOVER_MAX_SL_LBS \* density_ratio\(\)", fuel), "hover_max_lbs() must scale with air density")
     check("/fdm/jsbsim/fcs/stovl-density-ratio" in fuel, "electrical_fuel.nas must read fcs/stovl-density-ratio")
-    check("t < 4" in func_body(fuel, "_update_fuel_dump"), "fuel dump must drain all 4 tanks")
+    check("t < 2" in func_body(fuel, "_update_fuel_dump"), "fuel dump must drain both tanks")
     check("NO HOVER AT THIS ALT/LOAD" in func_body(fuel, "report_no_hover"), "report_no_hover() text missing")
     check("hover_out_of_reach()" in func_body(fuel, "toggle_fuel_dump"), "manual dump must refuse when hover is out of reach")
     check("set_auto_stovl(0)" in func_body(fuel, "stop_fuel_dump"), "stop_fuel_dump() must clear the pending STOVL entry")
@@ -852,10 +852,67 @@ def check_labels_and_vapour() -> None:
         check(head[25] == 4, f"{name} must be grey with alpha: FlightGear compresses coloured pictures and breaks the heights")
 
 
+def check_physics_agreement() -> None:
+    """Numbers that several files share."""
+    root = xml("F-35B-jsbsim.xml")
+    fdm, stovl = read("F-35B-jsbsim.xml"), read("Systems/stovl.xml")
+
+    def at(el: ET.Element, axis: str) -> float:
+        return num(el.findtext(f".//{axis}"))
+
+    contacts = {c.get("name"): c for c in root.iter("contact")}
+    left, right, nose = (contacts.get(n) for n in ("LEFT_MAIN", "RIGHT_MAIN", "NOSE"))
+    check(left is not None and right is not None and nose is not None, "FDM: a wheel contact is missing")
+    if left is not None and right is not None:
+        check(at(left, "x") == at(right, "x") and at(left, "y") == -at(right, "y") and at(left, "z") == at(right, "z"),
+              "FDM: main wheels must be symmetrical")
+        height = re.search(r'name="fcs/wheel-height-ft">.*?cg-z-in</property><value>([\d.]+)<.*?<value>([\d.]+)</value><property>inertia/cg-x-in', stovl, re.S)
+        check(height and abs(float(height.group(1)) + at(left, "z")) < 0.02 and abs(float(height.group(2)) - at(left, "x")) < 0.02,
+              "stovl.xml: fcs/wheel-height-ft must use the main wheel position of the FDM")
+    check("position/h-agl-ft" not in re.sub(r'<fcs_function name="fcs/wheel-height-ft">.*?</fcs_function>', "", re.sub(r"<!--.*?-->", "", stovl, flags=re.S), flags=re.S),
+          "stovl.xml: h-agl-ft is the height of the CG, use fcs/wheel-height-ft")
+
+    stations = [m for m in root.iter("pointmass") if (m.get("name") or "").startswith("Station")]
+    check(len(stations) == 11, "FDM: 11 store stations expected")
+    for i in range(1, 12):
+        check(fdm.count(f"pointmass-dragarea-sqft[{i}]") >= 1, f"FDM: station {i} has a mass but no drag")
+    where = {m.get("name"): m for m in stations}
+    for i in range(1, 6):
+        a, b = where.get(f"Station{i}"), where.get(f"Station{12 - i}")
+        check(a is not None and b is not None and at(a, "x") == at(b, "x") and at(a, "y") == -at(b, "y") and at(a, "z") == at(b, "z"),
+              f"FDM: stations {i} and {12 - i} must be symmetrical")
+    names = [m.group(1) for m in re.finditer(r'<(?:pure_gain|summer|switch|fcs_function|lag_filter|integrator|pid|aerosurface_scale|deadband|kinematic|actuator) name="([^"]+)"', fdm)]
+    outputs = [m.strip() for m in re.findall(r"<output>([^<]+)</output>", fdm)]
+    check(not [n for n, c in Counter(names + outputs).items() if c > 1],
+          "FDM: a property has two sources: " + ", ".join(n for n, c in Counter(names + outputs).items() if c > 1))
+
+    table = re.search(r'name="fcs/hover-sink-limit-fps">.*?<tableData>(.*?)</tableData>', stovl, re.S)
+    sink = re.search(r"SINK: \[(\[.*?\])\],", read("Nasal/displays/pcd.nas"))
+    a = [float(v) for v in table.group(1).split()] if table else []
+    b = [float(v) for v in re.findall(r"[\d.]+", sink.group(1))] if sink else [0.0]
+    check([abs(v) for v in a] == b, "pcd.nas: SINK must be the table of fcs/hover-sink-limit-fps")
+
+    model = xml("Models/F-35B.xml")
+    full = {"surface-positions/elevator-pos-norm": 25.0, "surface-positions/slat-pos-norm": 25.0, "surface-positions/rudder-pos-norm": 30.0}
+    for anim in model.iter("animation"):
+        prop = (anim.findtext("property") or "").strip("/ ")
+        if prop in full and anim.findtext("factor"):
+            check(abs(num(anim.findtext("factor"))) == full[prop], f"Models/F-35B.xml: {prop} must turn the surface by the angle of the FDM ({full[prop]:g} deg at 1.0)")
+    for path in [*(ROOT / "Models").rglob("*.eff"), ROOT / "Models/F-35B.xml", ROOT / "Models/Lights/RedLight.xml", ROOT / "Models/Lights/GreenLight.xml", ROOT / "Models/Lights/slime_lights.xml", ROOT / "Models/Effects/boom/fx.xml"]:
+        text = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.S)
+        found = [v for v in re.findall(r"<(?:property|use|factor-prop|alpha-prop)>(/[^<]+)<", text) if not v.startswith("/sim/rendering")]
+        check(not found, f"{path.relative_to(ROOT)}: absolute path {found[:2]} would show the state of the viewer on multiplayer aircraft")
+
+    guns = {s.findtext("name"): s for s in xml("Submodels.xml").iter("submodel") if s.findtext("name") in ("Tracer", "Round")}
+    if len(guns) == 2:
+        for key in ("speed", "delay", "weight", "cd", "eda", "pitch-offset"):
+            check(num(guns["Tracer"].findtext(key)) == num(guns["Round"].findtext(key)), f"Submodels.xml: {key} of Tracer and Round must be equal")
+
+
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
+        steps += [check_models, check_physics_agreement, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

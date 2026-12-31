@@ -32,12 +32,12 @@
    <location name="AERORP" unit="IN">
      <x> 364.50 </x>
      <y>   0.00 </y>
-     <z> -12.00 </z>
+     <z>  32.00 </z>
    </location>
    <location name="EYEPOINT" unit="IN">
-     <x> 122.84 </x>
+     <x> 143.90 </x>
      <y>   0.00 </y>
-     <z>  36.00 </z>
+     <z>  65.28 </z>
    </location>
    <location name="VRP" unit="IN">
      <x>328.94</x>
@@ -47,6 +47,8 @@
  </metrics>
 
  <mass_balance>
+   <!-- Structural frame: x = 328.94 in + model x (aft), z = 20 in + model z (up). The CG lies on the engine axis, model z 0.2195 m;
+        the centre of volume of the fuselage is at 0.232 m. -->
    <ixx unit="SLUG*FT2">     18500 </ixx>
    <iyy unit="SLUG*FT2">     88000 </iyy>
    <izz unit="SLUG*FT2">    102000 </izz>
@@ -55,65 +57,62 @@
    <location name="CG" unit="IN">
      <x> 368.52 </x>
      <y>   0.00 </y>
-     <z> -15.36 </z>
+     <z>  28.64 </z>
    </location>
    <pointmass name="Pilot">
      <weight unit="LBS"> 230 </weight>
      <location unit="IN">
-       <x> 122.84 </x>
+       <x> 144.00 </x>
        <y>   0.00 </y>
-       <z>  10.00 </z>
+       <z>  52.00 </z>
      </location>
    </pointmass>
    <!-- Stores: pointmass[1..11] = station 1..11 = /sim/weight[0..10]; weights written by SMS._sync_stores() in weapons.nas -->
   <pointmass name="Station1">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 429 </x><y> -195 </y><z> 5 </z></location>
+    <location unit="IN"><x> 429.3 </x><y> -194.9 </y><z> 25.1 </z></location>
   </pointmass>
   <pointmass name="Station2">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 422 </x><y> -168 </y><z> -2 </z></location>
+    <location unit="IN"><x> 421.9 </x><y> -168.1 </y><z> 18.5 </z></location>
   </pointmass>
   <pointmass name="Station3">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 397 </x><y> -128 </y><z> -2 </z></location>
+    <location unit="IN"><x> 397.4 </x><y> -128.3 </y><z> 18.5 </z></location>
   </pointmass>
   <pointmass name="Station4">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 330 </x><y> -46 </y><z> -15 </z></location>
+    <location unit="IN"><x> 330.1 </x><y> -45.7 </y><z> 6.8 </z></location>
   </pointmass>
   <pointmass name="Station5">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 331 </x><y> -27 </y><z> -17 </z></location>
+    <location unit="IN"><x> 330.9 </x><y> -26.8 </y><z> 3.5 </z></location>
   </pointmass>
   <pointmass name="Station6">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 349 </x><y> 0 </y><z> -40 </z></location>
+    <location unit="IN"><x> 349.4 </x><y> 0 </y><z> -19.6 </z></location>
   </pointmass>
   <pointmass name="Station7">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 331 </x><y> 27 </y><z> -17 </z></location>
+    <location unit="IN"><x> 330.9 </x><y> 26.8 </y><z> 3.5 </z></location>
   </pointmass>
   <pointmass name="Station8">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 330 </x><y> 46 </y><z> -15 </z></location>
+    <location unit="IN"><x> 330.1 </x><y> 45.7 </y><z> 6.8 </z></location>
   </pointmass>
   <pointmass name="Station9">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 397 </x><y> 128 </y><z> -2 </z></location>
+    <location unit="IN"><x> 397.4 </x><y> 128.3 </y><z> 18.5 </z></location>
   </pointmass>
   <pointmass name="Station10">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 422 </x><y> 168 </y><z> -2 </z></location>
+    <location unit="IN"><x> 421.9 </x><y> 168.1 </y><z> 18.5 </z></location>
   </pointmass>
   <pointmass name="Station11">
     <weight unit="LBS"> 0 </weight>
-    <location unit="IN"><x> 429 </x><y> 195 </y><z> 5 </z></location>
+    <location unit="IN"><x> 429.3 </x><y> 194.9 </y><z> 25.1 </z></location>
   </pointmass>
  </mass_balance>
-
-
- 
 
  <ground_reactions>
 
@@ -126,9 +125,9 @@
    <static_friction>  0.80 </static_friction>
    <dynamic_friction> 0.50 </dynamic_friction>
    <rolling_friction> 0.020 </rolling_friction>
-   <spring_coeff unit="LBS/FT">      20000.00 </spring_coeff>
-   <damping_coeff unit="LBS/FT/SEC">  4800.00 </damping_coeff>
-   <damping_coeff_rebound unit="LBS/FT/SEC"> 6500.00 </damping_coeff_rebound>
+   <spring_coeff unit="LBS/FT">      36000.00 </spring_coeff>
+   <damping_coeff unit="LBS/FT/SEC">  8600.00 </damping_coeff>
+   <damping_coeff_rebound unit="LBS/FT/SEC">11700.00 </damping_coeff_rebound>
    <max_steer unit="DEG"> 52.00 </max_steer>
    <brake_group>NONE</brake_group>
    <retractable>1</retractable>
@@ -136,8 +135,8 @@
 
   <contact type="BOGEY" name="LEFT_MAIN">
    <location unit="IN">
-     <x> 382.50 </x>
-     <y> -77.92 </y>
+     <x> 398.00 </x>
+     <y> -81.30 </y>
      <z> -58.66 </z>
    </location>
    <static_friction>  0.82 </static_friction>
@@ -153,8 +152,8 @@
 
   <contact type="BOGEY" name="RIGHT_MAIN">
    <location unit="IN">
-     <x> 382.50 </x>
-     <y>  77.92 </y>
+     <x> 398.00 </x>
+     <y>  81.30 </y>
      <z> -58.66 </z>
    </location>
    <static_friction>  0.82 </static_friction>
@@ -168,42 +167,78 @@
    <retractable>1</retractable>
  </contact>
 
+  <!-- Points of the 3D model that touch the ground first: wing tips, weapon bay doors, nose, nozzle and fins -->
   <contact type="STRUCTURE" name="LEFT_WING">
-    <location unit="IN">
-     <x> 368.52 </x>
-     <y> -210.60 </y>
-     <z> -15.36 </z>
-    </location>
+    <location unit="IN"><x> 447.1 </x><y> -216.5 </y><z> 39.7 </z></location>
     <static_friction>  0.80 </static_friction>
     <dynamic_friction> 0.50 </dynamic_friction>
-    <spring_coeff unit="LBS/FT">      59535.00 </spring_coeff>
-    <damping_coeff unit="LBS/FT/SEC"> 11907.00 </damping_coeff>
- </contact>
-
+    <spring_coeff unit="LBS/FT">      20000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 4000 </damping_coeff>
+  </contact>
   <contact type="STRUCTURE" name="RIGHT_WING">
-    <location unit="IN">
-     <x> 368.52 </x>
-     <y>  210.60 </y>
-     <z> -15.36 </z>
-    </location>
+    <location unit="IN"><x> 447.1 </x><y> 216.5 </y><z> 39.7 </z></location>
     <static_friction>  0.80 </static_friction>
     <dynamic_friction> 0.50 </dynamic_friction>
-    <spring_coeff unit="LBS/FT">      59535.00 </spring_coeff>
-    <damping_coeff unit="LBS/FT/SEC"> 11907.00 </damping_coeff>
- </contact>
-
+    <spring_coeff unit="LBS/FT">      20000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 4000 </damping_coeff>
+  </contact>
+  <contact type="STRUCTURE" name="LEFT_BELLY">
+    <location unit="IN"><x> 269.9 </x><y> -35.4 </y><z> -11.5 </z></location>
+    <static_friction>  0.80 </static_friction>
+    <dynamic_friction> 0.50 </dynamic_friction>
+    <spring_coeff unit="LBS/FT">      40000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 8000 </damping_coeff>
+  </contact>
+  <contact type="STRUCTURE" name="RIGHT_BELLY">
+    <location unit="IN"><x> 269.9 </x><y> 35.4 </y><z> -11.5 </z></location>
+    <static_friction>  0.80 </static_friction>
+    <dynamic_friction> 0.50 </dynamic_friction>
+    <spring_coeff unit="LBS/FT">      40000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 8000 </damping_coeff>
+  </contact>
+  <contact type="STRUCTURE" name="REAR_BELLY">
+    <location unit="IN"><x> 474.6 </x><y> 0.0 </y><z> -7.2 </z></location>
+    <static_friction>  0.80 </static_friction>
+    <dynamic_friction> 0.50 </dynamic_friction>
+    <spring_coeff unit="LBS/FT">      40000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 8000 </damping_coeff>
+  </contact>
+  <contact type="STRUCTURE" name="NOSE_LOWER">
+    <location unit="IN"><x> 93.9 </x><y> 0.0 </y><z> 5.0 </z></location>
+    <static_friction>  0.80 </static_friction>
+    <dynamic_friction> 0.50 </dynamic_friction>
+    <spring_coeff unit="LBS/FT">      20000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 4000 </damping_coeff>
+  </contact>
+  <contact type="STRUCTURE" name="NOZZLE">
+    <location unit="IN"><x> 547.4 </x><y> 0.0 </y><z> 3.9 </z></location>
+    <static_friction>  0.80 </static_friction>
+    <dynamic_friction> 0.50 </dynamic_friction>
+    <spring_coeff unit="LBS/FT">      40000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 8000 </damping_coeff>
+  </contact>
+  <contact type="STRUCTURE" name="LEFT_FIN">
+    <location unit="IN"><x> 565.2 </x><y> -82.7 </y><z> 131.8 </z></location>
+    <static_friction>  0.80 </static_friction>
+    <dynamic_friction> 0.50 </dynamic_friction>
+    <spring_coeff unit="LBS/FT">      20000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 4000 </damping_coeff>
+  </contact>
+  <contact type="STRUCTURE" name="RIGHT_FIN">
+    <location unit="IN"><x> 565.2 </x><y> 82.7 </y><z> 131.8 </z></location>
+    <static_friction>  0.80 </static_friction>
+    <dynamic_friction> 0.50 </dynamic_friction>
+    <spring_coeff unit="LBS/FT">      20000 </spring_coeff>
+    <damping_coeff unit="LBS/FT/SEC"> 4000 </damping_coeff>
+  </contact>
  </ground_reactions>
-
-
-
-
 
     <propulsion>
         <engine file="F135-PW-600">
     <location unit="IN">
       <x> 528.00 </x>
       <y>   0.00 </y>
-      <z>   -15.36 </z>
+      <z>   28.64 </z>
     </location>
     <orient unit="DEG">
       <pitch> 0.00 </pitch>
@@ -216,7 +251,7 @@
      <location unit="IN">
        <x> 528.00 </x>
        <y>   0.00 </y>
-       <z>   -15.36 </z>
+       <z>   28.64 </z>
      </location>
      <orient unit="DEG">
        <pitch> 0.00 </pitch>
@@ -225,94 +260,12 @@
      </orient>
     </thruster>
         </engine>
-	
-        <engine file="liftfan">
-    <location unit="IN">
-      <x> 164.20 </x>
-      <y>   0.00 </y>
-      <z>   -15.36 </z>
-    </location>
-    <orient unit="DEG">
-      <pitch> 90.00 </pitch>
-      <roll>   0.00 </roll>
-      <yaw>   0.00 </yaw>
-    </orient>
-    <feed>0</feed>
-    <feed>1</feed>
-    <thruster file="direct">
-     <location unit="IN">
-       <x> 164.20 </x>
-       <y>   0.00 </y>
-       <z>   -15.36 </z>
-     </location>
-     <orient unit="DEG">
-       <pitch> 90.00 </pitch>
-       <roll>   0.00 </roll>
-       <yaw>   0.00 </yaw>
-     </orient>
-    </thruster>
-        </engine>
 
-        <engine file="sidefan">
-    <location unit="IN">
-      <x> 368.52 </x>
-      <y>  80.00 </y>
-      <z>   -15.36 </z>
-    </location>
-    <orient unit="DEG">
-      <pitch> 90.00 </pitch>
-      <roll>   0.00 </roll>
-      <yaw>   0.00 </yaw>
-    </orient>
-    <feed>0</feed>
-    <feed>1</feed>
-    <thruster file="direct">
-     <location unit="IN">
-       <x> 368.52 </x>
-       <y>  80.00 </y>
-       <z>   -15.36 </z>
-     </location>
-     <orient unit="DEG">
-       <pitch> 90.00 </pitch>
-       <roll>   0.00 </roll>
-       <yaw>   0.00 </yaw>
-     </orient>
-    </thruster>
-        </engine>
-
-        <engine file="sidefan">
-    <location unit="IN">
-      <x> 368.52 </x>
-      <y>  -80.00 </y>
-      <z>   -15.36 </z>
-    </location>
-    <orient unit="DEG">
-      <pitch> 90.00 </pitch>
-      <roll>   0.00 </roll>
-      <yaw>   0.00 </yaw>
-    </orient>
-    <feed>0</feed>
-    <feed>1</feed>
-    <thruster file="direct">
-     <location unit="IN">
-       <x> 368.52 </x>
-       <y>  -80.00 </y>
-       <z>   -15.36 </z>
-     </location>
-     <orient unit="DEG">
-       <pitch> 90.00 </pitch>
-       <roll>   0.00 </roll>
-       <yaw>   0.00 </yaw>
-     </orient>
-    </thruster>
-        </engine>
-
-	
         <tank type="FUEL">    <!-- Internal Left Tank (100% full at startup) -->
             <location unit="IN">
      <x> 362.00 </x>   <!-- estimate: the fuel sits ahead of the empty CG, which moves aft as it burns -->
      <y>  40.00 </y>
-     <z> -15.36 </z>
+     <z> 28.64 </z>
             </location>
             <capacity unit="LBS"> 6550 </capacity>
             <contents unit="LBS"> 6550 </contents>
@@ -322,7 +275,7 @@
             <location unit="IN">
      <x> 362.00 </x>   <!-- estimate: the fuel sits ahead of the empty CG, which moves aft as it burns -->
      <y> -40.00 </y>
-     <z> -15.36 </z>
+     <z> 28.64 </z>
             </location>
             <capacity unit="LBS"> 6550 </capacity>
             <contents unit="LBS"> 6550 </contents>
@@ -333,47 +286,46 @@
     <!-- STOVL lift system: magnitudes from Systems/stovl.xml, positions measured on the 3D model (x = 328.94 in + model x) -->
     <external_reactions>
         <force name="stovl_liftfan" frame="BODY">
-            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 28.64 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_liftfan_x" frame="BODY">
-            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> -41 </z></location>
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 3 </z></location>
             <direction><x> 1 </x><y> 0 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_ram_x" frame="BODY">
-            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 20 </z></location>
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 64 </z></location>
             <direction><x> 1 </x><y> 0 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_ram_y" frame="BODY">
-            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 20 </z></location>
+            <location unit="IN"><x> 212.1 </x><y> 0 </y><z> 64 </z></location>
             <direction><x> 0 </x><y> 1 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_roll_right" frame="BODY">
-            <location unit="IN"><x> 408.9 </x><y> 107.1 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 408.9 </x><y> 107.1 </y><z> 28.64 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_roll_left" frame="BODY">
-            <location unit="IN"><x> 408.9 </x><y> -107.1 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 408.9 </x><y> -107.1 </y><z> 28.64 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_nozzle_x" frame="BODY">
-            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> 28.64 </z></location>
             <direction><x> 1 </x><y> 0 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_nozzle_z" frame="BODY">
-            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> 28.64 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
         <force name="stovl_yaw" frame="BODY">
-            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 528.0 </x><y> 0 </y><z> 28.64 </z></location>
             <direction><x> 0 </x><y> 1 </y><z> 0 </z></direction>
         </force>
         <force name="stovl_ground_effect" frame="BODY">
-            <location unit="IN"><x> 379.7 </x><y> 0 </y><z> -15.36 </z></location>
+            <location unit="IN"><x> 379.7 </x><y> 0 </y><z> 28.64 </z></location>
             <direction><x> 0 </x><y> 0 </y><z> -1 </z></direction>
         </force>
     </external_reactions>
-
 
     <flight_control name="F-35B FLCS">
     <!-- Systems the source control laws expect but that are not modelled here: fixed to "powered / serviceable" values -->
@@ -403,6 +355,8 @@
     <property value="0">inertia/pointmass-dragarea-sqft[7]</property>
     <property value="0">inertia/pointmass-dragarea-sqft[8]</property>
     <property value="0">inertia/pointmass-dragarea-sqft[9]</property>
+    <property value="0">inertia/pointmass-dragarea-sqft[10]</property>
+    <property value="0">inertia/pointmass-dragarea-sqft[11]</property>
 
     <channel execrate="1" name="FLCS alpha scaling">
         <pure_gain name="fcs/fly-by-wire/alpha-flcs">
@@ -425,36 +379,19 @@
             </test>
         </switch>
 
-        <switch name="fcs/fly-by-wire/Note-5">
-            <description>
-                LJQC: Note 5 in 189675
-            </description>
-            <default value="0"/>
-            <test logic="OR" value="1">
-                gear/gear-cmd-norm == 1
-            </test>
-        </switch>
-
         <switch name="fcs/fly-by-wire/condition-a">
             <description>
                 LJQC: According to Note 1 in 189675, condition on q_c is 600.
             </description>
             <default value="0"/>
             <test logic="AND" value="1">
-                fcs/fly-by-wire/Note-5 == 1
+                gear/gear-cmd-norm == 1
                 fcs/fly-by-wire/q_c lt 600
             </test>
         </switch>
 
-        <switch name="fcs/fly-by-wire/condition-z-raw">
-            <default value="0"/>
-            <test logic="OR" value="1">
-                fcs/fly-by-wire/condition-a == 1
-            </test>
-        </switch>
-
         <lag_filter name="fcs/fly-by-wire/condition-z">
-            <input> fcs/fly-by-wire/condition-z-raw </input>
+            <input> fcs/fly-by-wire/condition-a </input>
             <c1> 0.125 </c1>
         </lag_filter>
 
@@ -552,8 +489,7 @@
                 </table>
             </function>
         </fcs_function>
-		
-		
+
 		<fcs_function name="fcs/fly-by-wire/pitch/N4">
             <description>LJQC: 189675 low alpha pitch rate gain N4 schedule.</description>
             <function>
@@ -719,35 +655,6 @@
         </fcs_function>
 
     </channel><!-- end of FBW lookup -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <channel execrate="1" name="Pitch">
 
@@ -933,20 +840,6 @@
             </clipto>
         </summer>
 
-        <pure_gain name="fcs/fly-by-wire/pitch/control-c/da_p">
-            <description>
-                I just named this control-c since it uses the
-                same enable switch, its really control-b.
-
-                da_p is factored in 3 places in pitch system.
-                      Purpose is to reduce inertia-coupling pitch-out departures
-                      when rolling at high angle of attack.
-                      its not used in yaw, ari or roll.
-            </description>
-            <input> fcs/fly-by-wire/pitch/control-c/roll-rate-schedule-limited </input>
-            <gain>1</gain>
-        </pure_gain>
-
         <lag_filter name="fcs/fly-by-wire/pitch/a_f">
             <description>
                         Exit A
@@ -960,7 +853,7 @@
                 LJQC: According to 189675, alpha-sum only goes into the 20.4 limiter path. It doesn't goes into the 15.0/0.322 path.
             </description>
             <input> fcs/fly-by-wire/pitch/a_f </input>
-            <input> fcs/fly-by-wire/pitch/control-c/da_p </input>
+            <input> fcs/fly-by-wire/pitch/control-c/roll-rate-schedule-limited </input>
         </summer>
 
         <switch name="fcs/fly-by-wire/pitch/alpha-indicated-mpo">
@@ -995,7 +888,6 @@
         </fcs_function>
 
         <pure_gain name="fcs/fly-by-wire/pitch/high-alpha-cmd-neutralizer">
-            <description></description>
             <input>fcs/fly-by-wire/pitch/alpha-indicated-sum</input>
             <gain> 0.5 </gain>
             <clipto>
@@ -1051,20 +943,6 @@
                 <min> 0 </min>
                 <max>10000</max>
             </clipto>
-        </pure_gain>
-
-        <pure_gain name="fcs/fly-by-wire/pitch/pitch-rate-lower">
-            <input>fcs/fly-by-wire/pitch/pitch-rate-gain-sum-gain</input>
-            <gain> 1 </gain>
-            <clipto>
-                <min> -10000 </min>
-                <max> 0 </max>
-            </clipto>
-        </pure_gain>
-
-        <pure_gain name="fcs/fly-by-wire/pitch/pitch-rate-lower-gain">
-            <input>fcs/fly-by-wire/pitch/pitch-rate-lower</input>
-            <gain>0</gain>
         </pure_gain>
 
         <fcs_function name="fcs/fly-by-wire/pitch/normal-1">
@@ -1158,7 +1036,6 @@
 
         <summer name="fcs/fly-by-wire/pitch/alpha-and-n-and-pitch-rate-combined">
             <input> fcs/fly-by-wire/pitch/pitch-rate-upper </input>
-            <input> fcs/fly-by-wire/pitch/pitch-rate-lower-gain </input>
             <input> fcs/fly-by-wire/pitch/n-and-pitch-rate-combined </input>
         </summer>
 
@@ -1209,22 +1086,6 @@
 
     </channel>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     <channel execrate="1" name="Pitch Integrator loop and surfaces">
 
         <pure_gain name="fcs/fly-by-wire/pitch/main-error">
@@ -1233,8 +1094,6 @@
         </pure_gain>
 
         <pure_gain name="fcs/fly-by-wire/pitch/main-error-scheduled">
-            <description>
-            </description>
             <input>fcs/fly-by-wire/pitch/main-error</input>
             <gain> fcs/fly-by-wire/pitch/F3 </gain>
         </pure_gain>
@@ -1254,7 +1113,6 @@
         <summer name="fcs/fly-by-wire/pitch/integrator-pre">
             <input> fcs/fly-by-wire/pitch/integrator-feedback-mlg </input>
             <input> -fcs/fly-by-wire/pitch/amplifier </input>
-            <input> -fcs/fly-by-wire/pitch/int-balance </input>
         </summer>
 
         <!-- STOVL: the hover pitch law (Systems/stovl.xml) moves the tail. The integrator follows the tail meanwhile,
@@ -1343,22 +1201,6 @@
             <input> fcs/fly-by-wire/pitch/main-error-scheduled </input>
         </summer>
 
-        <pure_gain name="fcs/fly-by-wire/pitch/integrator-selftest">
-            <input>fcs/fly-by-wire/pitch/integrator-post</input>
-            <gain>1</gain>
-        </pure_gain>
-
-        <summer name="fcs/fly-by-wire/pitch/int-balance-summer">
-            <description></description>
-            <input> fcs/fly-by-wire/pitch/integrator-post </input>
-            <input> -fcs/fly-by-wire/pitch/integrator-selftest </input>
-        </summer>
-
-        <pure_gain name="fcs/fly-by-wire/pitch/int-balance">
-            <input>fcs/fly-by-wire/pitch/int-balance-summer</input>
-            <gain> 0.5 </gain>
-        </pure_gain>
-
         <deadband name="fcs/fly-by-wire/pitch/integrator-feedback-deadzone">
             <description>
                          It deceptionally looks like 23 on diagram.
@@ -1389,17 +1231,22 @@
 
         <summer name="fcs/fly-by-wire/pitch/integrator-final">
             <input> fcs/fly-by-wire/pitch/alpha-feedback </input>
-            <input> fcs/fly-by-wire/pitch/integrator-selftest </input>
+            <input> fcs/fly-by-wire/pitch/integrator-post </input>
         </summer>
 
         <switch name="fcs/fly-by-wire/pitch/integrator-final-elec">
-            <description>
-            </description>
             <default value="fcs/fly-by-wire/pitch/integrator-final"/>
             <test logic="AND" value="fcs/fly-by-wire/pitch/integrator-final-elec">
                 elec/powered EQ 0
             </test>
         </switch>
+
+        <!-- On the wheels a load factor cannot be commanded, so the stick also moves the tail directly: 15 deg at the stop,
+             all of the travel together with the normal law. Fades in after the touchdown and out after the lift-off -->
+        <lag_filter name="fcs/fly-by-wire/pitch/ground-weight">
+            <input>fcs/fly-by-wire/MLG-GND</input>
+            <c1>2.0</c1>
+        </lag_filter>
 
         <fcs_function name="fcs/fly-by-wire/pitch/tail-cmd-mixed">
             <function>
@@ -1407,6 +1254,12 @@
                     <product>
                         <difference><v>1.0</v><p>fcs/stovl-tail-w</p></difference>
                         <sum>
+                            <product>
+                                <v>15.0</v>
+                                <p>fcs/fly-by-wire/pitch/ground-weight</p>
+                                <p>fcs/gcas/stick-pitch</p>
+                                <p>elec/powered</p>
+                            </product>
                             <product>
                                 <difference><v>1.0</v><p>fcs/high-aoa/w</p></difference>
                                 <p>fcs/fly-by-wire/pitch/integrator-final-elec</p>
@@ -1436,9 +1289,6 @@
         </summer>
 
         <switch name="fcs/fly-by-wire/pitch/gravity-speed">
-            <description>
-
-            </description>
             <default value="0.025"/>
             <test  logic="OR" value="5">
                 systems/eha/a-on EQ 1
@@ -1447,9 +1297,6 @@
         </switch>
 
         <switch name="fcs/fly-by-wire/pitch/gravity-target-right">
-            <description>
-
-            </description>
             <default value="0"/>
             <test  logic="OR" value="fcs/fly-by-wire/pitch/right-sum">
                 systems/eha/a-on EQ 1
@@ -1463,9 +1310,6 @@
         </switch>
 
         <actuator name="fcs/fly-by-wire/pitch/gravity-droop-right">
-            <description>
-
-            </description>
           <input> fcs/fly-by-wire/pitch/gravity-target-right </input>
           <rate_limit sense="incr"> fcs/fly-by-wire/pitch/gravity-speed </rate_limit>
           <rate_limit sense="decr"> 5 </rate_limit>
@@ -1475,9 +1319,6 @@
         </actuator>
 
         <switch name="fcs/fly-by-wire/pitch/gravity-target-left">
-            <description>
-
-            </description>
             <default value="0"/>
             <test  logic="OR" value="fcs/fly-by-wire/pitch/left-sum">
                 systems/eha/a-on EQ 1
@@ -1491,9 +1332,6 @@
         </switch>
 
         <actuator name="fcs/fly-by-wire/pitch/gravity-droop-left">
-            <description>
-
-            </description>
           <input> fcs/fly-by-wire/pitch/gravity-target-left </input>
           <rate_limit sense="incr"> fcs/fly-by-wire/pitch/gravity-speed </rate_limit>
           <rate_limit sense="decr"> 5 </rate_limit>
@@ -1606,51 +1444,7 @@
 
     </channel><!-- end of pitch channels -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     <channel execrate="1" name="Roll">
-
-        <fcs_function name="fcs/aileron-cmd-pow-norm">
-            <function>
-                    <ifthen>
-                        <lt>
-                            <p> fcs/gcas/stick-roll </p>
-                            <v> 0 </v>
-                        </lt>
-                        <product>
-                            <v> -1 </v>
-                            <pow>
-                                <abs>
-                                    <p>fcs/gcas/stick-roll</p>
-                                </abs>
-                                <v>1.3</v>
-                            </pow>
-                        </product>
-                        <pow>
-                            <p>fcs/gcas/stick-roll</p>
-                            <v>1.3</v>
-                        </pow>
-                    </ifthen>
-            </function>
-        </fcs_function>
 
         <fcs_function name="fcs/fly-by-wire/roll/stick-force-lbf">
             <function>
@@ -1913,8 +1707,6 @@
         </switch>
 
         <switch name="fcs/fly-by-wire/roll/switch-elec">
-            <description>
-            </description>
             <default value="fcs/fly-by-wire/roll/switch"/>
             <test logic="AND" value="fcs/fly-by-wire/roll/switch-elec">
                 elec/powered EQ 0
@@ -1922,7 +1714,6 @@
         </switch>
 
         <pure_gain name="fcs/fly-by-wire/roll/final">
-            <description></description>
             <input>fcs/fly-by-wire/roll/switch-elec</input>
             <gain> 0.145 </gain>
             <clipto>
@@ -2131,16 +1922,6 @@
 
     </channel><!-- end of roll channel -->
 
-
-
-
-
-
-
-
-
-
-
     <channel execrate="1" name="Aileron Rudder Interconnect">
 
         <fcs_function name="fcs/fly-by-wire/ari/inverter-norm">
@@ -2193,20 +1974,6 @@
         </pure_gain>
 
     </channel><!-- end of ARI channel -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <channel execrate="1" name="Yaw">
 
@@ -2302,15 +2069,11 @@
         </summer>
 
         <pure_gain name="fcs/fly-by-wire/yaw/variable-F-gained">
-            <description>
-            </description>
             <input>fcs/fly-by-wire/pitch/control-c/roll-rate-schedule-limited</input>
             <gain> 4.0 </gain>
         </pure_gain>
 
         <summer name="fcs/fly-by-wire/yaw/authority-limiter-input">
-            <description>
-            </description>
             <input>fcs/fly-by-wire/pitch/a_f</input>
             <input>fcs/fly-by-wire/yaw/variable-F-gained</input>
         </summer>
@@ -2319,9 +2082,6 @@
             <description>
                 In Cat I TP-1538 say 20-30, but modern flight manual say 14-26.
                 Here I have implemented modern values.
-
-                TODO: Consider using aero/alpha-deg here instead of a_f.
-                      TP-1538 does say it uses alpha indicated directly.
 
                 LJQC: 189675 uses a_f + variable-F * 4.0.
             </description>
@@ -2407,7 +2167,6 @@
         <pure_gain name="fcs/fly-by-wire/yaw/alt-schedule">
             <description>
                 Is +0.75 in diagram.
-                TODO: check the validity
 
                 LJQC: +0.75 valid in 189675. Rudder against the yaw.
             </description>
@@ -2461,8 +2220,6 @@
         </summer>
 
         <switch name="fcs/fly-by-wire/yaw/rudder-sum-elec">
-            <description>
-            </description>
             <default value="fcs/fly-by-wire/yaw/rudder-sum"/>
             <test logic="AND" value="fcs/fly-by-wire/yaw/rudder-sum-elec">
                 elec/powered EQ 0
@@ -2545,36 +2302,6 @@
 
     </channel><!-- end of yaw channel -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     <channel execrate="1" name="Leading edge flaps">
 
         <!-- TN D-8176 has an alternative LEF schedule, consider trying it, even though it older than TP-1538,
@@ -2625,8 +2352,6 @@
                 The LEF's are automatically programmed when the LE FLAPS switch is in AUTO.
                 Exceptions are:
                 - When weight is on both MLG (the LEF's are 2 degrees up).
-                - When the throttle is at IDLE and MLG wheel speed is greater than
-                  60 knots groundspeed (the LEF's are 2 degrees up).
                 - LEF asymmetry brakes are locked.
                 - When the FLCS is operating on standby gains.
                 In addition, from observation, the LEF's are extended to 15 degrees
@@ -2636,8 +2361,7 @@
                 Flight manual (CREDITS.md) page 1-120
                 DBU - Standby gains are not engaged.
                 Flight manual (CREDITS.md) page 1-121
-                DBU - LEF are not commanded to 2 degrees up when MLG wheel speed is8522
-                greater than 60 knots and the throttle is IDLE or if MLG WOW.
+                DBU - LEF are not commanded to 2 degrees up when MLG WOW.
             </description>
             <default value="fcs/fly-by-wire/lef/cmd-pos"/>
             <test logic="AND" value="fcs/fly-by-wire/lef/cmd-pos-elec">
@@ -2645,11 +2369,6 @@
             </test>
             <test logic="AND" value="0">  <!-- Should be -2 deg -->
                 fcs/fly-by-wire/MLG-GND == 1
-            </test>
-            <test logic="AND" value="0">  <!-- Should be -2 deg -->
-                gear/unit[1]/wheel-speed-fps gt 100
-                fcs/throttle-cmd-deg lt 18
-                fcs/throttle-cmd-deg ge 16
             </test>
             <test logic="AND" value="15">
                 <!-- Using wheel-speed-fps to detect start of flight, either take off or go around.
@@ -2721,18 +2440,6 @@
 
     </channel><!-- end of LEF channel -->
 
-
-
-
-
-
-
-
-
-
-
-
-
     <channel name="Trailing edge flaps">
 
         <switch name="fcs/fly-by-wire/tef/cmd-gear">
@@ -2781,8 +2488,6 @@
         </integrator>
 
         <switch name="fcs/fly-by-wire/tef/int-elec">
-            <description>
-            </description>
             <default value="fcs/fly-by-wire/tef/int"/>
             <test logic="AND" value="fcs/fly-by-wire/tef/int-elec">
                 elec/powered EQ 0
@@ -2828,13 +2533,6 @@
 
     </channel><!-- end of TEF channel -->
 
-
-
-
-
-
-
-
     <channel name="Fly-by-wire mappings to model">
 
         <pure_gain name="fcs/fly-by-wire/model/rudder-pos-norm">
@@ -2856,7 +2554,6 @@
             <input>fcs/fly-by-wire/pitch/horz-tail-left-deflection-deg</input>
             <gain>-0.017453</gain>
             <output>fcs/dht-left-pos-rad</output>
-            <output>fcs/elevator-pos-norm</output>
         </pure_gain>
 
         <pure_gain name="fcs/fly-by-wire/model/left-aileron-pos-norm">
@@ -2942,64 +2639,13 @@
 
     </channel><!-- end of FBW anim channel -->
 
-
-
 <!-- end: FBW control system by Nikolai V. Chr. -->
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
     <channel name="Throttle">
 
         <!-- Throttle curve: dry thrust from 0 to 85%, afterburner from 85 to 100%. This table is the only place for the
              threshold: fcs/throttle-pos-norm above 1 means afterburner, stovl.nas reads that. The lever position 0.85 is
-             AB_LEVER in stovl.nas; the autothrottle (ap.xml) stays below it. -->
+             AB_LEVER in stovl.nas. -->
         <fcs_function name="fcs/fadec-throttle">
             <function>
                 <table>
@@ -3042,28 +2688,13 @@
             <output>fcs/throttle-pos-norm</output>
         </switch>
 
-        <pure_gain name="fcs/throttle-cmd-deg">
-            <input>fcs/throttle-cmd-norm</input>
-            <gain>60</gain>
-        </pure_gain>
-
     </channel>
 
     <channel name="Speedbrake">
         <!-- No dedicated airbrake panel on the F-35 (split rudders + flaperons): weaker than a dedicated airbrake -->
-        <scheduled_gain name="speedbrake scheduler">
-            <input>fcs/speedbrake-cmd-norm</input>
-            <table>
-                <independentVar>gear/gear-cmd-norm</independentVar>
-                <tableData>
-                    0    1.0
-                    1    1.0000
-                </tableData>
-            </table>
-        </scheduled_gain>
 
         <kinematic name="Speedbrake Control">
-            <input>fcs/speedbrake-scheduler</input>
+            <input>fcs/speedbrake-cmd-norm</input>
             <traverse>
                 <setting><position>0</position><time>0</time></setting>
                 <setting><position>60</position><time>0.9</time></setting>
@@ -3116,17 +2747,26 @@
             <test value="0">
                 /f35/damage/gear-collapsed GT 0.5
             </test>
-            <output>gear/gear-pos-norm</output>
         </switch>
 
+        <!-- Angle at full pedal: a turn of 0.4 g at most, atan(0.4 g * wheelbase 18.04 ft / v^2), and 52 deg at the stop.
+             Above about 0.8 g the aircraft would tip over its outer main wheel -->
         <scheduled_gain name="Scheduled Steer Pos Deg">
             <input>fcs/steer-cmd-norm</input>
             <table>
                 <independentVar>velocities/vg-fps</independentVar>
                 <tableData>
-                    10.0        80.0
-                    50.0        15.0
-                    150.0       2.0
+                    10.0        52.00
+                    15.0        45.90
+                    20.0        30.13
+                    25.0        20.38
+                    30.0        14.47
+                    40.0        8.26
+                    50.0        5.31
+                    70.0        2.71
+                    100.0       1.33
+                    150.0       0.59
+                    200.0       0.33
                 </tableData>
             </table>
         </scheduled_gain>
@@ -3203,8 +2843,6 @@
     </channel>
     </flight_control>
 
-
-
     <system file="stovl"/>
     <system file="high-aoa"/>
     <system file="gcas"/>
@@ -3221,11 +2859,9 @@ In all aero tables that do not have author listed, the numbers was typed in by N
 Where nothing else is mentioned the aerodynamics come from TP 1538
 This aerodynamics differ from the wind tunnel data, in that all elevator effects have been 25% enlarged due to enlarged hstab.
 
-
  Todo:
 ======
 Put in engine gyroscopic effect (160 slugs-ft2/sec)
-
 
  Missing wind-tunnel data:
 ==========================
@@ -3244,41 +2880,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         <min> 31 </min>
         <max> 36 </max>
     </hysteresis_limits>
-
-    <function name="aero/CG-pos-c">
-        <description>
-            CG position
-        </description>
-        <sum>
-            <v>0.35</v><!-- X_CG-ref -->
-            <quotient>
-                <product>
-                    <difference>
-                        <p>inertia/cg-x-in</p>
-                        <v>-176.5</v><!-- X_CG-ref (inches) -->
-                    </difference>
-                    <v>0.083333</v><!-- in to ft -->
-                </product>
-                <property>metrics/cbarw-ft</property>
-            </quotient>
-        </sum>
-    </function>
-
-    <function name="aero/static-margin-c">
-        <description>
-            Static margin in fraction of chord
-        </description>
-        <quotient>
-            <product>
-                <difference>
-                    <p>metrics/aero-rp-x-in</p>
-                    <p>inertia/cg-x-in</p>
-                </difference>
-                <v>0.083333</v><!-- in to ft -->
-            </product>
-            <property>metrics/cbarw-ft</property>
-        </quotient>
-    </function>
 
     <function name="aero/coefficient/CDwave">
         <product>
@@ -3384,7 +2985,7 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         <description>
             Change in Z due to ground effect
 
-            This is bad hack, GE should really be a addition, not a factor
+            as a factor on the lift of the wing
         </description>
         <sum>
             <v>1</v>
@@ -3420,78 +3021,42 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         </sum>
     </function>
 
-    <function name="aero/coefficient/force/CDpylon1">
-        <description>drag for pylon
-                     TODO: add wave drag
-            </description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[1]</property>
-            </product>
+    <!-- Drag of the stores and pylons (lb), one function per station; drag areas from weapons.nas -->
+    <function name="aero/stores/drag-1-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[1]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon2">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[2]</property>
-            </product>
+    <function name="aero/stores/drag-2-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[2]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon3">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[3]</property>
-            </product>
+    <function name="aero/stores/drag-3-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[3]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon4">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[4]</property>
-            </product>
+    <function name="aero/stores/drag-4-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[4]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon5">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[5]</property>
-            </product>
+    <function name="aero/stores/drag-5-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[5]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon6">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[6]</property>
-            </product>
+    <function name="aero/stores/drag-6-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[6]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon7">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[7]</property>
-            </product>
+    <function name="aero/stores/drag-7-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[7]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon8">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[8]</property>
-            </product>
+    <function name="aero/stores/drag-8-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[8]</property></product>
     </function>
-
-    <function name="aero/coefficient/force/CDpylon9">
-        <description>drag for pylon</description>
-            <product>
-                <property>aero/qbar-psf</property>
-                <property>inertia/pointmass-dragarea-sqft[9]</property>
-            </product>
+    <function name="aero/stores/drag-9-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[9]</property></product>
+    </function>
+    <function name="aero/stores/drag-10-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[10]</property></product>
+    </function>
+    <function name="aero/stores/drag-11-lbs">
+        <product><property>aero/qbar-psf</property><property>inertia/pointmass-dragarea-sqft[11]</property></product>
+    </function>
+    <function name="aero/stores/drag-lbs">
+        <sum><property>aero/stores/drag-1-lbs</property><property>aero/stores/drag-2-lbs</property><property>aero/stores/drag-3-lbs</property><property>aero/stores/drag-4-lbs</property><property>aero/stores/drag-5-lbs</property><property>aero/stores/drag-6-lbs</property><property>aero/stores/drag-7-lbs</property><property>aero/stores/drag-8-lbs</property><property>aero/stores/drag-9-lbs</property><property>aero/stores/drag-10-lbs</property><property>aero/stores/drag-11-lbs</property></sum>
     </function>
 
     <function name="aero/coefficient/Cx">
@@ -3827,25 +3392,9 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
             </product>
         </function>
 
-        <function name="aero/coefficient/force/Xpylons-lbf">
-            <description>drag for pylon</description>
-                <product>
-                    <sum>
-                        <property>aero/coefficient/force/CDpylon1</property>
-                        <property>aero/coefficient/force/CDpylon2</property>
-                        <property>aero/coefficient/force/CDpylon3</property>
-                        <property>aero/coefficient/force/CDpylon4</property>
-                        <property>aero/coefficient/force/CDpylon5</property>
-                        <property>aero/coefficient/force/CDpylon6</property>
-                        <property>aero/coefficient/force/CDpylon7</property>
-                        <property>aero/coefficient/force/CDpylon8</property>
-                        <property>aero/coefficient/force/CDpylon9</property>
-                    </sum>
-                    <cos>
-                      <property>aero/alpha-rad</property>
-                    </cos>
-                    <v>-1</v>
-                </product>
+        <function name="aero/coefficient/force/X_stores-lbf">
+            <description>Stores and pylons</description>
+            <product><value>-1</value><property>aero/stores/drag-lbs</property><cos><property>aero/alpha-rad</property></cos></product>
         </function>
 
         <function name="aero/coefficient/force/CDx-lbf">
@@ -3879,21 +3428,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         </function>
 
     </axis>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <function name="aero/coefficient/CDz">
         <description>Drag</description>
@@ -4246,7 +3780,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
             </sum>
     </function>
 
-
     <axis name="Z">
 
         <function name="aero/coefficient/force/Z_t-lbf">
@@ -4259,38 +3792,12 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
             </product>
         </function>         
 
-        <function name="aero/coefficient/force/Zpylons-lbf">
-            <description>Z for pylon</description>
-                <product>
-                    <sum>
-                        <property>aero/coefficient/force/CDpylon1</property>
-                        <property>aero/coefficient/force/CDpylon2</property>
-                        <property>aero/coefficient/force/CDpylon3</property>
-                        <property>aero/coefficient/force/CDpylon4</property>
-                        <property>aero/coefficient/force/CDpylon5</property>
-                        <property>aero/coefficient/force/CDpylon6</property>
-                        <property>aero/coefficient/force/CDpylon7</property>
-                        <property>aero/coefficient/force/CDpylon8</property>
-                        <property>aero/coefficient/force/CDpylon9</property>
-                    </sum>
-                    <sin>
-                      <property>aero/alpha-rad</property>
-                    </sin>
-                    <v>-1</v>
-                </product>
-        </function>         
+        <function name="aero/coefficient/force/Z_stores-lbf">
+            <description>Stores and pylons</description>
+            <product><value>-1</value><property>aero/stores/drag-lbs</property><sin><property>aero/alpha-rad</property></sin></product>
+        </function>
 
     </axis>
-
-
-
-
-
-
-
-
-
-
 
     <function name="aero/function/n_dh">
         <description>
@@ -4759,23 +4266,15 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
             </product>
         </function>
 
+        <function name="aero/coefficient/moment/M_stores-lbf_ft">
+            <description>Drag of the stores below and behind the aerodynamic reference point (arms in ft)</description>
+            <sum>
+                <product><cos><property>aero/alpha-rad</property></cos><sum><product><value>-0.575</value><property>aero/stores/drag-1-lbs</property></product><product><value>-1.125</value><property>aero/stores/drag-2-lbs</property></product><product><value>-1.125</value><property>aero/stores/drag-3-lbs</property></product><product><value>-2.100</value><property>aero/stores/drag-4-lbs</property></product><product><value>-2.375</value><property>aero/stores/drag-5-lbs</property></product><product><value>-4.300</value><property>aero/stores/drag-6-lbs</property></product><product><value>-2.375</value><property>aero/stores/drag-7-lbs</property></product><product><value>-2.100</value><property>aero/stores/drag-8-lbs</property></product><product><value>-1.125</value><property>aero/stores/drag-9-lbs</property></product><product><value>-1.125</value><property>aero/stores/drag-10-lbs</property></product><product><value>-0.575</value><property>aero/stores/drag-11-lbs</property></product></sum></product>
+                <product><sin><property>aero/alpha-rad</property></sin><sum><product><value>-5.400</value><property>aero/stores/drag-1-lbs</property></product><product><value>-4.783</value><property>aero/stores/drag-2-lbs</property></product><product><value>-2.742</value><property>aero/stores/drag-3-lbs</property></product><product><value>2.867</value><property>aero/stores/drag-4-lbs</property></product><product><value>2.800</value><property>aero/stores/drag-5-lbs</property></product><product><value>1.258</value><property>aero/stores/drag-6-lbs</property></product><product><value>2.800</value><property>aero/stores/drag-7-lbs</property></product><product><value>2.867</value><property>aero/stores/drag-8-lbs</property></product><product><value>-2.742</value><property>aero/stores/drag-9-lbs</property></product><product><value>-4.783</value><property>aero/stores/drag-10-lbs</property></product><product><value>-5.400</value><property>aero/stores/drag-11-lbs</property></product></sum></product>
+            </sum>
+        </function>
+
     </axis>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <function name="aero/coefficient/Cy">
         <description>
@@ -5102,7 +4601,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         </difference>
     </function>
 
-
     <function name="aero/coefficient/Cy_t">
         <description>
            Total Side Force Coefficient
@@ -5169,19 +4667,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
         </function>
 
     </axis>
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <function name="aero/coefficient/Cn_dh0">
         <description>
@@ -5335,9 +4820,6 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
             </tableData>
         </table>
     </function>
-
-
-
 
         <function name="aero/coefficient/Cn">
             <description>
@@ -5725,69 +5207,12 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
             </product>
         </function>
 
-        <function name="aero/coefficient/moment/CnPylons-lbf_ft">
-            <description>
-                      Yaw due asymmetric stores on wing pylons
-
-                      Drag force of single pylon times length from center, gives yaw moment
-            </description>
-            <product>
-                <sum>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon1</property>
-                        <value>-4.79412</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon2</property>
-                        <value>-3.95167</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon3</property>
-                        <value>-2.88034</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon4</property>
-                        <value>-1.62889</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon5</property>
-                        <value>0</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon6</property>
-                        <value>1.62889</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon7</property>
-                        <value>2.88034</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon8</property>
-                        <value>3.95167</value>
-                    </product>
-                    <product>
-                        <property>aero/coefficient/force/CDpylon9</property>
-                        <value>4.79412</value>
-                    </product>
-                </sum>
-                <value>3.28084</value><!-- convert meter to feet -->
-            </product>
+        <function name="aero/coefficient/moment/N_stores-lbf_ft">
+            <description>Drag of the stores times their distance from the centreline (ft)</description>
+            <product><cos><property>aero/alpha-rad</property></cos><sum><product><value>-16.242</value><property>aero/stores/drag-1-lbs</property></product><product><value>-14.008</value><property>aero/stores/drag-2-lbs</property></product><product><value>-10.692</value><property>aero/stores/drag-3-lbs</property></product><product><value>-3.808</value><property>aero/stores/drag-4-lbs</property></product><product><value>-2.233</value><property>aero/stores/drag-5-lbs</property></product><product><value>2.233</value><property>aero/stores/drag-7-lbs</property></product><product><value>3.808</value><property>aero/stores/drag-8-lbs</property></product><product><value>10.692</value><property>aero/stores/drag-9-lbs</property></product><product><value>14.008</value><property>aero/stores/drag-10-lbs</property></product><product><value>16.242</value><property>aero/stores/drag-11-lbs</property></product></sum></product>
         </function>
 
     </axis>
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <function name="aero/coefficient/Cl_dh0">
         <description>
@@ -6306,6 +5731,10 @@ Put in engine gyroscopic effect (160 slugs-ft2/sec)
                 <property>aero/coefficient/Cl_t</property>
             </product>
         </function>                        
+
+        <function name="aero/coefficient/moment/L_stores-lbf_ft">
+            <product><value>-1</value><sin><property>aero/alpha-rad</property></sin><sum><product><value>-16.242</value><property>aero/stores/drag-1-lbs</property></product><product><value>-14.008</value><property>aero/stores/drag-2-lbs</property></product><product><value>-10.692</value><property>aero/stores/drag-3-lbs</property></product><product><value>-3.808</value><property>aero/stores/drag-4-lbs</property></product><product><value>-2.233</value><property>aero/stores/drag-5-lbs</property></product><product><value>2.233</value><property>aero/stores/drag-7-lbs</property></product><product><value>3.808</value><property>aero/stores/drag-8-lbs</property></product><product><value>10.692</value><property>aero/stores/drag-9-lbs</property></product><product><value>14.008</value><property>aero/stores/drag-10-lbs</property></product><product><value>16.242</value><property>aero/stores/drag-11-lbs</property></product></sum></product>
+        </function>
 
     </axis>
 

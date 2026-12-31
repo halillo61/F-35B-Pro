@@ -17,14 +17,21 @@
 
     <texture>smoke.png</texture>
 
-    <condition><greater-than>
-      <property>position/altitude-ft</property>
-      <value>24000</value>
+    <!-- Exhaust of a running engine freezes below about -44 deg C (Schmidt-Appleman, 60 % humidity), 30000 ft in the
+         standard atmosphere. The altitude is used because it is also known for multiplayer aircraft -->
+    <condition>
+      <greater-than>
+        <property>position/altitude-ft</property>
+        <value>30000</value>
       </greater-than>
-	  <greater-than>
-     <property>velocities/airspeed-kt</property>
-     <value>100</value>
-	 </greater-than>
+      <greater-than>
+        <property>velocities/airspeed-kt</property>
+        <value>100</value>
+      </greater-than>
+      <greater-than>
+        <property>engines/engine[0]/n2</property>
+        <value>50</value>
+      </greater-than>
     </condition>
 
     <emissive>false</emissive>

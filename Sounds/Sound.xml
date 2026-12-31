@@ -45,18 +45,12 @@
   </engine>
   
   <engine>
-   <name>APU Exhaust</name>
+   <name>IPP Exhaust</name>
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/wing-vents.wav</path>
    <condition>
-    <or>
-     <property>/engines/engine/running</property>
-     <greater-than><property>/engines/engine/n2</property><value>4</value></greater-than>
-    </or>
-     	<not>
-          <property>/sim/current-view/internal</property>
-	  <property>/engines/engine/out-of-fuel</property>
-     	</not>
+    <greater-than><property>/fdm/jsbsim/elec/ipp-norm</property><value>0.02</value></greater-than>
+    <not><property>/sim/current-view/internal</property></not>
    </condition>
    <position>
     	<x>2.0</x>
@@ -72,14 +66,14 @@
     	<outer-gain>0.6</outer-gain>
    </orientation>
    <volume>
-    	<property>engines/engine[2]/n2</property>
-    	<factor>0.03</factor>
+    	<property>/fdm/jsbsim/elec/ipp-norm</property>
+    	<factor>0.45</factor>
 	<min>0.0</min>
 	<max>1.0</max>
    </volume>
    <pitch>
-    	<property>engines/engine[2]/n2</property>
-	<factor>0.2</factor>
+    	<property>/fdm/jsbsim/elec/ipp-norm</property>
+	<factor>1.0</factor>
 	<min>0.0</min>
 	<max>1.0</max>
    </pitch>
@@ -154,7 +148,7 @@
     	<outer-gain>0.5</outer-gain>
    </orientation>
    <volume>
-    	<property>engines/engine/thrust-lbs</property>
+    	<property>engines/engine/thrust_lb</property>
     	<factor>0.0001</factor>
     	<offset>0.25</offset>
 	<min>0.0</min>
@@ -169,7 +163,7 @@
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/roar-medium.wav</path>
    <condition>
-	 <property>engines/engine/afterburner</property>
+	 <property>/f35/engine/ab-active</property>
     	   <not>
 		<property>/sim/current-view/internal</property>
 		<property>/engines/engine/out-of-fuel</property>
@@ -189,8 +183,10 @@
     	<outer-gain>0.78</outer-gain>
    </orientation>
    <volume>
-        <offset>1.0</offset>
-	<min>0.45</min>
+        <property>/f35/engine/ab-scale</property>
+        <factor>0.70</factor>
+        <offset>-0.26</offset>
+	<min>0.10</min>
 	<max>1.0</max>
    </volume>
    <pitch><value>0.88</value></pitch>
@@ -201,7 +197,7 @@
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/deep-noise.wav</path>
    <condition>
-	 <property>engines/engine/afterburner</property>
+	 <property>/f35/engine/ab-active</property>
     	   <not>
 		<property>/sim/current-view/internal</property>
 		<property>/engines/engine/out-of-fuel</property>
@@ -213,8 +209,10 @@
 	<z>0.2</z>
    </position>
    <volume>
-        <offset>0.90</offset>
-	<min>0.40</min>
+        <property>/f35/engine/ab-scale</property>
+        <factor>0.60</factor>
+        <offset>-0.20</offset>
+	<min>0.10</min>
 	<max>1.0</max>
    </volume>
    <pitch><value>0.82</value></pitch>
@@ -225,7 +223,7 @@
    <mode>looped</mode>
    <path>Aircraft/F-35B-Pro/Sounds/Samples/reheat.wav</path>
    <condition>
-	 <property>engines/engine/afterburner</property>
+	 <property>/f35/engine/ab-active</property>
     	   <not>
 		<property>/sim/current-view/internal</property>
 		<property>/engines/engine/out-of-fuel</property>
@@ -237,8 +235,10 @@
 	<z>0.2</z>
    </position>
    <volume>
-        <offset>0.42</offset>
-	<min>0.20</min>
+        <property>/f35/engine/ab-scale</property>
+        <factor>0.32</factor>
+        <offset>-0.10</offset>
+	<min>0.10</min>
 	<max>0.55</max>
    </volume>
    <pitch><value>0.84</value></pitch>
@@ -280,14 +280,14 @@
    <reference-dist>4.0</reference-dist>
    <max-dist>30.0</max-dist>
    <volume>
-    	<property>engines/engine/thrust-lbs</property>
+    	<property>engines/engine/thrust_lb</property>
     	<factor>0.000016</factor>
     	<offset>0.10</offset>
 	<min>0.08</min>
 	<max>0.68</max>
    </volume>
    <pitch>
-    	<property>engines/engine/thrust-lbs</property>
+    	<property>engines/engine/thrust_lb</property>
     	<factor>0.000009</factor>
     	<offset>0.60</offset>
 	<min>0.60</min>
@@ -485,7 +485,7 @@
 			<name>canopy click up</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
-				<equals><property>/sim/model/F-35/controls/canopy/canopy-switch</property><value>3</value></equals>
+				<equals><property>/f35/canopy/command</property><value>3</value></equals>
 			</condition>
 			<volume>
 				<factor>1.0</factor>
@@ -496,7 +496,7 @@
 			<name>canopy click down</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
 			<condition>
-				<equals><property>/sim/model/F-35/controls/canopy/canopy-switch</property><value>1</value></equals>
+				<equals><property>/f35/canopy/command</property><value>1</value></equals>
 			</condition>
 			<volume>
 				<factor>1.0</factor>
@@ -551,32 +551,6 @@
 				<max>1.0</max>
 			</volume>
 		</click>
-		<click>
-			<name>Reverser down</name>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
-			<condition>
-				<property>/controls/engines/engine[0]/reverser</property>
-				<!--property>/controls/engines/engine[1]/reverser</property-->
-			</condition>
-			<volume>
-				<factor>1.0</factor>
-				<max>1.0</max>
-			</volume>
-		</click>
-		<click>
-			<name>Reverser brakes up</name>
-			<path>Aircraft/F-35B-Pro/Sounds/Samples/click.wav</path>
-			<condition>
-				<not>
-				   <property>/controls/engines/engine[0]/reverser</property>
-				   <!--property>/controls/engines/engine[1]/reverser</property-->
-				</not>
-			</condition>
-			<volume>
-				<factor>1.0</factor>
-				<max>1.0</max>
-			</volume>
-		</click>
 
 
 		
@@ -601,7 +575,7 @@
 			<name>closed canopy</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/canopy-close2.wav</path>
 			<condition>
-				<and><equals><property>/sim/model/F-35/controls/canopy/canopy-switch</property><value>1</value></equals><less-than><property>/canopy/position-norm</property><value>0.03</value></less-than></and>
+				<and><equals><property>/f35/canopy/command</property><value>1</value></equals><less-than><property>/canopy/position-norm</property><value>0.03</value></less-than></and>
 			</condition>
 			<volume>
 				<factor>1</factor>
@@ -631,7 +605,7 @@
       <path>Aircraft/F-35B-Pro/Sounds/gunfire.wav</path>
       <condition> 
         <property>controls/armament/trigger</property>
-        <property>ai/submodels/submodel/count</property>
+      
       </condition>
       <volume> 
         <factor>1.2</factor>
@@ -917,8 +891,8 @@
   <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
-     <property>/consumables/fuel/total-fuel-gals</property>
-    <value>200.00</value>
+     <property>/consumables/fuel/total-fuel-lbs</property>
+    <value>2000</value>
     </less-than>
 	
   </condition>
@@ -930,8 +904,8 @@
   <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
-     <property>/consumables/fuel/total-fuel-gals</property>
-    <value>150.0</value>
+     <property>/consumables/fuel/total-fuel-lbs</property>
+    <value>1500</value>
     </less-than>
 	
   </condition>
@@ -943,8 +917,8 @@
   <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
-     <property>/consumables/fuel/total-fuel-gals</property>
-    <value>100.00</value>
+     <property>/consumables/fuel/total-fuel-lbs</property>
+    <value>1000</value>
     </less-than>
 	
   </condition>
@@ -956,8 +930,8 @@
   <path>Aircraft/F-35B-Pro/Sounds/fuellow.wav</path>
   <condition>
     <less-than>
-     <property>/consumables/fuel/total-fuel-gals</property>
-    <value>50.00</value>
+     <property>/consumables/fuel/total-fuel-lbs</property>
+    <value>500</value>
     </less-than>
 	
   </condition>
@@ -1034,7 +1008,7 @@
         </greater-than>
         <less-than>
           <property>/position/altitude-agl-ft</property>
-          <value>55.0</value>
+          <value>59.0</value>
         </less-than>
       </and>
     </condition>

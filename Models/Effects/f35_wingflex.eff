@@ -5,6 +5,6 @@
   <name>Aircraft/F-35B-Pro/Models/Effects/f35_wingflex</name>
   <inherits-from>Aircraft/F-35B-Pro/Models/Effects/f35_have_glass</inherits-from>
   <parameters>
-    <wingflex-z><use>/sim/systems/wingflexer/z-m</use></wingflex-z>
+    <wingflex-z><use>sim/systems/wingflexer/z-m</use></wingflex-z>
   </parameters>
 </PropertyList>

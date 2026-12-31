@@ -60,7 +60,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Leaving in the air [C]:** lift is not cut at once. `fcs/stovl-out-cmd` turns the nozzle back gradually, the aircraft climbs slightly and accelerates, and STOVL ends at 185 kt (`OUT_END_KIAS`). The pitch target (`fcs/stovl-out-theta-deg`) stays until the lift has faded.
 - **On the ground** the throttle goes to idle and the aircraft does not lift off by itself. It takes off above 0.58, also after an automatic landing. Touchdown does not clear the hover command; `fcs/hover-landed` removes the lift.
 - **Target selection:** `APG81.next_target()` is the only way to select a target, nothing is locked by itself. The gun is the exception: no contacts on the map, the HUD points to the one closest to the nose. `APG81._groups()` decides which contacts suit the weapon. Master arm on or off clears the selection.
-- **Dummy engines:** `liftfan` and `sidefan` give no thrust, but JSBSim burns idle fuel for them according to `milthrust`. Keep that figure near zero, otherwise 2,200 lb/h disappear from the tanks.
+- **One engine [C]:** the lift fan and roll posts are forces in `stovl.xml`, not engines. Their power comes out of the main jet.
 - **Short takeoff [C]:** `fcs/sto-cmd` together with `stovl-cmd`, `auto-hover-cmd` and `stovl-out-cmd`. On the roll the nozzle stays at 48° and a nose-down moment holds the nose wheel down until `fcs/sto-vr-kts`. At the rotation the nozzle turns further down for lift, then `fcs/sto-tilt-rad` turns it aft on a fixed schedule over the speed and the nose holds 12°; the climb rate must not steer the nozzle, that made the aircraft porpoise. On the roll `fcs/sto-track-*` holds the runway centreline with nose wheel and nozzle while the pedals are centred; `set_sto_track()` in `stovl.nas` supplies the line and, on a ship, the deck velocity and the length of deck ahead (`fcs/sto-deck-ft`, 0 = runway): the aircraft rotates 1.5 s before the edge even below `fcs/sto-vr-kts`. `update_transition()` must not cancel it while the wheels are still on the ground. Back to the hover is refused while the aircraft is too heavy for it.
 - **High angle of attack [C]:** `Systems/high-aoa.xml` takes tail, flaperons and rudders over between 22° and 31° and commands up to 50°. Off with the gear down, on the ground, in STOVL and above 300 kt; below 22° the normal law is untouched. While it has the tail, the integrator of the normal law follows. The aero tables would leave no nose-down control and no directional stability up there, so `Cm_`, `Cn_` and `Cl_high-aoa` in `F-35B-jsbsim.xml` add them above 30°. These three are estimates, not measured data, and must stay 0 at 30° and below.
 - **Auto GCAS [C]:** `agcas.nas` decides, `Systems/gcas.xml` flies. The recovery replaces the stick inside the FDM (`fcs/gcas/stick-pitch`, `fcs/gcas/stick-roll`); the normal and the high angle of attack law must read these two and not `fcs/elevator-cmd-norm` / `fcs/aileron-cmd-norm`. Never write to `/controls/flight` for it, the joystick and the autopilot would fight it. The hover law keeps the plain stick, because the recovery is off in STOVL, with the gear down, on the ground and below 150 kt. The forecast (`AGCAS_MAX_G`, lift limit) has to stay below what the aircraft really pulls. The pilot can pull harder during a recovery, not push.
@@ -94,7 +94,21 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Tail and jets are one control law.** While the hover law is active `fcs/stovl-tail-deg` drives the tail; the FLCS integrator follows it (`stovl-tail-track`) and takes over without a jump. Do not multiply the tail command by `stovl-blend`: the nose pitches up to 60° on the way out.
 - The hover limit of 39,500 lb leaves 2.5% for control and differs from 40,500 lb on purpose.
 
+### Geometry and ground handling (`F-35B-jsbsim.xml`)
+- **One coordinate system [C]:** structural x (in) = 328.94 + model x / 0.0254, z (in) = 20 + model z / 0.0254. Wheels, structure contacts, tanks, stations, eye point and jets all come from the 3D model this way.
+- **Heights [C]:** `position/h-agl-ft` and FlightGear's `/position/altitude-agl-ft` are the height of the centre of gravity, about 7 ft on the ground. Everything that looks for the ground uses `fcs/wheel-height-ft`, 0 with the wheels on the ground. It contains the position of the main wheels.
+- **Vertical centre of gravity:** on the axis of the engine, so full power does not pitch the aircraft.
+- **Stores [C]:** every station has a point mass and a drag area at the same place. `SMS` in `weapons.nas` writes both.
+- **Steering:** at most 0.4 g sideways at full pedal. The aircraft tips over its outer main wheel from about 0.8 g.
+- **Rotation:** with the main wheels on the ground the stick also moves the tail directly (`fcs/fly-by-wire/pitch/ground-weight`); a load factor cannot be commanded there.
+- **Doors:** `/f35/stovl/doors-closed-norm`, 1 closed. It is no longer kept in the mixture lever.
+- **Control surfaces [C]:** the model turns them by the angles of the FDM at 1.0: tail 25°, leading edge flaps 25°, rudders 30°, flaperons 21.5°.
+
 ## 3. Displays (`Nasal/displays/`, `Models/Instruments/PCD/pcd_3d.xml`, `Models/Cockpit.xml`)
+- **Altitude and heading:** all displays, the autopilot and its page use the altitude of the altimeter (`alt_ft` of `f35_bus`) and magnetic headings (`mag_deg()`). The altimeter setting follows the local pressure for 20 s after the start, because the weather arrives late, or until the pilot turns the knob.
+- **Canopy HUD:** `HUD_PX` is the only scale. Ladder, flight path marker, target box and impact point go through `_hud_xy()`; the helmet display uses the same direction functions.
+- **Time to touchdown on the hover page [C]:** `SINK` in `pcd.nas` is a copy of the table of `fcs/hover-sink-limit-fps`.
+- **Multiplayer [C]:** animations and effects use relative property paths. With an absolute path every other F-35B shows the state of the viewer's own aircraft.
 - **PCD bottom keys [C: labels and `btn_N` to `PCD.press_key(N)`]:**
 
 | Page | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |

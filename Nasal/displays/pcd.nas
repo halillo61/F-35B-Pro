@@ -222,12 +222,15 @@ var PCD = {
         var ecy = 144;
         var efi_clip = ui.efi_g.createChild("group");
         efi_clip.set("clip", "rect(34, 764, 252, 516)");
-        ui.efi_adi = efi_clip.createChild("group").setTranslation(ecx, ecy);
+        ui.efi_roll = efi_clip.createChild("group").setTranslation(ecx, ecy);
+        ui.efi_adi = ui.efi_roll.createChild("group");
         var elad = ui.efi_adi.createChild("path")
             .setStrokeLineWidth(1.8).setColor(0.25, 1.0, 0.45, 0.95);
         elad.moveTo(-95, 0).lineTo(-22, 0).moveTo(22, 0).lineTo(95, 0);
-        foreach (var p; [-30, -20, -10, 10, 20, 30]) {
+        for (var p = -90; p <= 90; p += 10) {
+            if (p == 0) continue;
             var yy = -p * 2.6;
+            if (math.mod(p, 30) == 0) me._label(ui.efi_adi, 34, yy, 10, "left-center", nil, sprintf("%d", math.abs(p)));
             elad.moveTo(-28, yy).lineTo(-10, yy).moveTo(10, yy).lineTo(28, yy);
         }
         ui.efi_g.createChild("path")
@@ -462,7 +465,7 @@ var PCD = {
         var ui = me.ui3d;
         var c = func(n) { return getprop("/controls/armament/" ~ n) or 0; };
         var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
-        var bay = c("bay-doors");
+        var bay = (getprop("/baydoors/position-norm") or 0) > 0.02;
         var key = wpn ~ "|" ~ bay ~ "|" ~ d.master_arm ~ "|" ~ c("aim120-count") ~ "|" ~ c("aim9-count") ~ "|" ~ c("gbu32-count")
             ~ "|" ~ c("gbu12-count") ~ "|" ~ c("gun-rounds");
         for (var i = 0; i < 11; i += 1) key ~= "|" ~ (getprop("/sim/weight[" ~ i ~ "]/selected") or "none");
@@ -563,8 +566,8 @@ var PCD = {
         moving(1, d.stovl, "STOWED", "ENGAGED");
         var brk = getprop("/surface-positions/speedbrake-pos-norm") or 0.0;
         me._set_tile(2, brk > 0.02 ? sprintf("%d%%", int(brk * 100.0 + 0.5)) : "IN", brk > 0.02 ? me.AMBER : me.GREEN);
-        var bay = getprop("/controls/armament/bay-doors") or 0;
-        me._set_tile(3, bay ? "OPEN" : "CLOSED", bay ? me.AMBER : me.GREEN);
+        var bay = getprop("/baydoors/position-norm") or 0.0;
+        me._set_tile(3, bay < 0.02 ? "CLOSED" : (bay > 0.98 ? "OPEN" : sprintf("%d%%", int(bay * 100.0 + 0.5))), bay < 0.02 ? me.GREEN : me.AMBER);
 
         # Auto GCAS: STBY = on, but not needed (gear down, STOVL, slow)
         if (getprop("/f35/gcas/active") or 0) me._set_tile(4, "FLY UP", me.RED);
@@ -760,7 +763,6 @@ var PCD = {
     },
 
     init: func() {
-        # Initialize 17x17 elevation grid
         me._load_elevation();
 
         # 1. Main 20x8" PCD Canvas on 3D mesh "pcd_screen"
@@ -1037,13 +1039,13 @@ var PCD = {
         }
         me._update_zone(t);
         ui.tgt_title.setText(t.index ? sprintf("TARGET %d/%d  %s", t.index, size(APG81.contacts), t.kind) : "GUN CUE  " ~ t.kind);
-        var pos = sprintf("DIST  %.1f NM\nBRG   %03d", t.d_nm, math.mod(int(t.brg + 0.5), 360));
+        var pos = sprintf("DIST  %.1f NM\nBRG   %03d", t.d_nm, mag_deg(t.brg));
         if (t.airport) {
             me._airport_text(t.cs);
             ui.tgt_txt.setText(sprintf("%s\n%s\n%s\nELEV  %d FT", substr(me._apt_name, 0, 22), pos, me._apt_line, int(t.alt_ft)));
             return;
         }
-        ui.tgt_txt.setText(sprintf("%s\n%s\nSPEED %d KT\nHDG   %03d\n%s", substr(t.cs, 0, 22), pos, int(t.spd + 0.5), math.mod(int(t.hdg + 0.5), 360),
+        ui.tgt_txt.setText(sprintf("%s\n%s\nSPEED %d KT\nHDG   %03d\n%s", substr(t.cs, 0, 22), pos, int(t.spd + 0.5), mag_deg(t.hdg),
             t.kind == "AIRCRAFT" ? sprintf("ALT   %d FT\nVC    %+d KT", int(t.alt_ft), int(t.closure)) : sprintf("VC    %+d KT", int(t.closure))));
     },
 
@@ -1117,11 +1119,10 @@ var PCD = {
         if (me.sfd_root != nil) me.sfd_root.setVisible(powered);
         if (!powered) return;
 
-        var hdg = math.mod(int(d.hdg_deg + 0.5), 360);
+        var hdg = math.mod(int(d.hdg_mag + 0.5), 360);
         var vl_on  = (getprop("/fdm/jsbsim/fcs/auto-vl-cmd") or 0) > 0.5;
         var gps_lk = (getprop("/f35/stovl/pos-hold-locked") or 0) ? 1 : 0;
         var stovl_s = d.stovl > 0.5 ? ((vl_on or getprop("/f35/stovl/autoland")) ? "AUTOLAND" : (d.hover ? (gps_lk ? "HVR-GPS" : "AUTO-HOVER") : "STOVL")) : "CTOL";
-        # Sync fuel percentage directly with FlightGear / flight_assist total-fuel-norm
         var fuel_pct = math.clamp(d.fuel_norm, 0.0, 1.0);
         var icaws = getprop("/f35/icaws/msg") or "NOMINAL";
 
@@ -1181,9 +1182,8 @@ var PCD = {
         me.ui3d.tsd_bl.setText(sprintf("APT %d | TRK %d | %s", me._last_apt_cnt, me._last_tgt_cnt, lstr));
 
         # Right Upper-Left EFI
-        var epy = math.clamp(d.pitch_deg * 2.6, -72, 72);
-        me.ui3d.efi_adi.setTranslation(640, 144 + epy);
-        me.ui3d.efi_adi.setRotation(-d.roll_deg * D2R);
+        me.ui3d.efi_roll.setRotation(-d.roll_deg * D2R);
+        me.ui3d.efi_adi.setTranslation(0, d.pitch_deg * 2.6);
         me.ui3d.efi_spd.setText(sprintf("%3d", int(d.ias + 0.5)));
         me.ui3d.efi_alt.setText(sprintf("%5d", int(d.alt_ft + 0.5)));
         me.ui3d.efi_sub.setText(sprintf("M %.2f | G %+.1f | AOA %.1f", d.mach, d.g_load, d.alpha_deg));
@@ -1540,6 +1540,25 @@ var PCD = {
             .setColor(0.95, 0.85, 0.30, 0.95).setText("");
     },
 
+    # Seconds from h_ft to the ground at v_fps at most; the flight law slows the descent near the ground.
+    # SINK is the table of fcs/hover-sink-limit-fps in Systems/stovl.xml: height ft, ft/s
+    SINK: [[0.4, 5.0], [16.4, 5.0], [41.4, 5.5], [86.4, 7.0], [126.4, 10.0]],
+    _descent_time: func(h_ft, v_fps) {
+        var t = 0.0;
+        var n = 24;
+        for (var i = 0; i < n; i += 1) {
+            var h = h_ft * (i + 0.5) / n;
+            var s = me.SINK[0][1];
+            for (var k = 1; k < size(me.SINK); k += 1) {
+                var a = me.SINK[k - 1];
+                var b = me.SINK[k];
+                if (h > a[0]) s = a[1] + (b[1] - a[1]) * math.min(1.0, (h - a[0]) / (b[0] - a[0]));
+            }
+            t += h_ft / n / math.max(math.min(s, v_fps), 0.5);
+        }
+        return math.max(t, 0.0);
+    },
+
     _classify_geod: func(info, ref_elev_m, cell_m) {
         if (info == nil) return [0, ref_elev_m];
         var elev = info[0];
@@ -1596,7 +1615,7 @@ var PCD = {
 
         # Center ground reference elevation directly under aircraft
         var c_info = geodinfo(lat, lon);
-        var ref_elev = (c_info != nil) ? c_info[0] : (d.alt_ft * 0.3048 - agl_m);
+        var ref_elev = (c_info != nil) ? c_info[0] : (getprop("/position/ground-elev-m") or 0.0);
 
         # Sample 2 rows per tick (13 rows -> full refresh every ~0.35s)
         # Flat ground stays dark; hazards and runways stand out
@@ -1674,7 +1693,7 @@ var PCD = {
             var brg   = my_c.course_to(apt_c);
             var rel_r = (brg - d.hdg_deg) * D2R;
             var dist_s = (d_m < 1852.0) ? sprintf("%dm", int(d_m)) : sprintf("%.1fNM", d_m / 1852.0);
-            apt_str = sprintf("APT %s | BRG %03d° | %s", apt.id, int(brg), dist_s);
+            apt_str = sprintf("APT %s | BRG %03d° | %s", apt.id, mag_deg(brg), dist_s);
 
             # Draw directional guidance arrow on camera rim if airport > 35m away
             if (d_m > 35.0) {
@@ -1703,9 +1722,17 @@ var PCD = {
             # Draw actual Runway outline on downward camera if within 2.5 km
             var drew_rwy = 0;
             if (d_m < 2500.0 and apt.runways != nil) {
+                # The runway whose centre is nearest
+                var rw = nil;
+                var rw_d = 0.0;
                 foreach (var rname; keys(apt.runways)) {
-                    var rw = apt.runways[rname];
-                    if (rw == nil or rw.lat == nil or rw.lon == nil) continue;
+                    var r = apt.runways[rname];
+                    var mid_n = (r.lat - lat) * m_per_deg_lat + math.cos(r.heading * D2R) * r.length * 0.5;
+                    var mid_e = (r.lon - lon) * m_per_deg_lon + math.sin(r.heading * D2R) * r.length * 0.5;
+                    var rd = mid_n * mid_n + mid_e * mid_e;
+                    if (rw == nil or rd < rw_d) { rw = r; rw_d = rd; }
+                }
+                if (rw != nil) {
                     var rw_hdg_r = (rw.heading or 0.0) * D2R;
                     var rw_len = rw.length or 1500.0;
                     var rw_hw  = (rw.width or 40.0) * 0.5;
@@ -1740,7 +1767,6 @@ var PCD = {
                         .lineTo(cam_cx + c1_rgt * px_per_m_x, cam_cy - c1_fwd * px_per_m_y)
                         .setVisible(1);
                     drew_rwy = 1;
-                    break;
                 }
             }
             if (!drew_rwy) {
@@ -1749,16 +1775,13 @@ var PCD = {
             }
         }
 
-        # Predicted touchdown point if the throttle were cut now
+        # Touchdown point with the present drift: at the present sink rate, or with the lever pulled back to idle when not sinking
         var u_fps = getprop("/fdm/jsbsim/velocities/u-fps") or 0.0;
         var v_fps = getprop("/fdm/jsbsim/velocities/v-fps") or 0.0;
         var u_mps = u_fps * 0.3048;
         var v_mps = v_fps * 0.3048;
         var vs_mps = (d.vs_fpm / 60.0) * 0.3048;
-        # Time to touchdown if cutting throttle (controlled ~3.8 m/s^2 vertical settle) or current sink
-        var t_cut = math.sqrt(2.0 * math.max(agl_m, 0.3) / 3.8);
-        var t_td  = (vs_mps < -1.0) ? math.min(t_cut, agl_m / (-vs_mps)) : t_cut;
-        t_td = math.clamp(t_td, 0.25, 10.0);
+        var t_td = math.min(me._descent_time(d.agl_ft, vs_mps < -0.6 ? -vs_mps * M2FT : 10.0), 99.0);
 
         var td_fwd_m = u_mps * t_td;
         var td_rgt_m = v_mps * t_td;
@@ -1874,7 +1897,7 @@ var PCD = {
             "MAIN BATTERY 28V BUS",
             "IPP / APU GENERATOR",
             "AVIONICS / PCD / SFD",
-            "FUEL BOOST & HYD 3000",
+            "HYDRAULICS A / B",
             "F135-PW-600 ENGINE"
         ];
         for (var i = 0; i < 5; i += 1) {
@@ -1985,7 +2008,7 @@ var PCD = {
         ui.boot_step_sub = bg.createChild("text")
             .setTranslation(766, 306).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
-            .setColor(0.75, 0.92, 0.90, 0.92).setText("EGT: -- C  |  OIL: -- PSI  |  HYD: 3000 PSI");
+            .setColor(0.75, 0.92, 0.90, 0.92).setText("");
     },
 
     _set_pill: func(idx, txt, col) {
@@ -1996,7 +2019,6 @@ var PCD = {
 
     _update_boot_panel: func(d, st) {
         var ui = me.ui3d;
-        me._boot_blink = math.mod(me._boot_blink + 1, 20);
         var bp  = getprop("/systems/f35/boot-progress") or 0.0;
         var run = getprop("/engines/engine[0]/running") or 0;
         var st_on = getprop("/controls/engines/engine[0]/starter") or 0;
@@ -2012,9 +2034,13 @@ var PCD = {
 
         # Left checklist rows
         ui.boot_rows[0].setText(sprintf("ONLINE (%.1fV)", d.bus_volts)).setColor(col_ok);
-        ui.boot_rows[1].setText(bp >= 0.35 or st >= 2 ? "RUNNING 100%" : "STARTING...").setColor(bp >= 0.35 or st >= 2 ? col_ok : col_amb);
+        var ipp = getprop("/fdm/jsbsim/elec/ipp-norm") or 0.0;
+        ui.boot_rows[1].setText(sprintf(ipp > 0.99 ? "RUNNING %d%%" : "STARTING %d%%", int(ipp * 100 + 0.5))).setColor(ipp > 0.99 ? col_ok : col_amb);
         ui.boot_rows[2].setText(bp >= 0.65 or st >= 2 ? "BIT PASSED" : "SELF-TEST...").setColor(bp >= 0.65 or st >= 2 ? col_ok : col_cyn);
-        ui.boot_rows[3].setText(bp >= 0.90 or st >= 2 ? "ARMED / 3000 PSI" : "CHECKING...").setColor(bp >= 0.90 or st >= 2 ? col_ok : col_amb);
+        # The pumps sit on the engine: no pressure before it turns
+        var hyd_a = getprop("/fdm/jsbsim/systems/hydraulics/a-psi") or 0.0;
+        var hyd_b = getprop("/fdm/jsbsim/systems/hydraulics/b-psi") or 0.0;
+        ui.boot_rows[3].setText(sprintf("%d / %d PSI", hyd_a, hyd_b)).setColor(math.min(hyd_a, hyd_b) >= 1500 ? col_ok : col_dim);
 
         if (st == 1) {
             ui.boot_rows[4].setText("OFF (WAIT BIT)").setColor(col_dim);
@@ -2056,9 +2082,9 @@ var PCD = {
 
         # Right status readout
         var egt = int(getprop("/f35/engine/egt-degf") or 60);
-        var oil = int(d.n2 * 0.95);
         ui.boot_step_txt.setText(st_msg).setColor(st == 4 ? col_ok : (st == 3 ? col_amb : col_cyn));
-        ui.boot_step_sub.setText(sprintf("EGT: %3d F  |  OIL: %2d PSI  |  HYD: 3000 PSI", egt, oil));
+        ui.boot_step_sub.setText(sprintf("EGT: %d F  |  OIL: %d PSI  |  FLOW: %d LB/MIN", egt, getprop("/engines/engine[0]/oil-pressure-psi") or 0,
+            int((getprop("/fdm/jsbsim/propulsion/engine[0]/fuel-flow-rate-pps") or 0.0) * 60.0 + 0.5)));
     },
 
     # =========================================================================
@@ -2102,7 +2128,7 @@ var PCD = {
         var now = getprop("/sim/time/elapsed-sec") or 0.0;
         if ((wow and gs < 30.0) or now - me._shutdown_armed_t <= 3.0) {
             me._shutdown_armed_t = -99.0;
-            f35.cold_and_dark();
+            f35.shutdown();
         } else {
             me._shutdown_armed_t = now;
             notice("ENGINE SHUTDOWN: repeat the shutdown command within 3 s to confirm!", 1.0, 0.45, 0.2);
@@ -2332,7 +2358,7 @@ var PCD = {
             ui.vl_empty.setText("");
             var sel = me.vl_sites[math.clamp(me.vl_sel, 0, n - 1)];
             ui.vl_tgt_name.setText(sel.label);
-            ui.vl_tgt_info.setText(sprintf("%.2f NM (%.0f m) | BRG %03d° | %s", sel.dist_nm, sel.dist_m, int(sel.brg + 0.5), sel.sub));
+            ui.vl_tgt_info.setText(sprintf("%.2f NM (%.0f m) | BRG %03d° | %s", sel.dist_nm, sel.dist_m, mag_deg(sel.brg), sel.sub));
         }
 
         for (var r = 0; r < me.VL_ROWS; r += 1) {
@@ -2351,7 +2377,7 @@ var PCD = {
                 row.tag.setVisible(1).setText("[" ~ s.type ~ "]").setColor(tcol);
                 row.lbl.setVisible(1).setText((is_sel ? "> " : "  ") ~ s.label)
                     .setColor(is_sel ? [1.0, 0.96, 0.35, 1.0] : [0.88, 0.95, 0.92, 0.95]);
-                row.info.setVisible(1).setText(sprintf("%.2f NM | %03d° | %s", s.dist_nm, int(s.brg + 0.5), s.sub));
+                row.info.setVisible(1).setText(sprintf("%.2f NM | %03d° | %s", s.dist_nm, mag_deg(s.brg), s.sub));
             } else {
                 row.box.setVisible(0);
                 row.tag.setVisible(0);

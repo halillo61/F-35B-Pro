@@ -149,11 +149,6 @@ var DAMAGE = {
         setprop("/f35/crash/explosion-burst", 1);
         # Collapse landing gear physically so jet drops onto belly instead of standing upright
         setprop("/controls/gear/gear-down", 0);
-        setprop("/fdm/jsbsim/gear/gear-cmd-norm", 0.0);
-        setprop("/fdm/jsbsim/gear/gear-pos-norm", 0.0);
-        for (var i = 0; i < 3; i += 1) {
-            setprop("/gear/gear[" ~ i ~ "]/position-norm", 0.0);
-        }
         # Cut engine, deploy speedbrake & lock brakes for wreck skid
         setprop("/controls/engines/engine[0]/cutoff", 1);
         setprop("/controls/engines/engine[0]/throttle", 0.0);
@@ -183,7 +178,7 @@ var DAMAGE = {
         canopy_update(d);
 
         # 1. Crash / Hard-Landing / Belly-Landing Detection
-        if (!on_ground and d.agl_ft > 18.0) {
+        if (!on_ground and d.agl_ft > 14.0) {
             me.was_airborne = 1;
             me.last_vs_fpm = d.vs_fpm;
         } elsif (on_ground and me.was_airborne and !me.crashed) {
@@ -200,7 +195,8 @@ var DAMAGE = {
                 ICAWS.set("hard-landing", ICAWS.CAUTION, "HARD LANDING - GEAR INSPECT", 2);
             }
         }
-        if (!me.crashed and me.was_airborne and d.agl_ft < 3.5 and !d.gear_down and d.gs > 50.0) {
+        if (!me.crashed and me.was_airborne and d.agl_ft < -3.5 and !d.gear_down and (d.gs > 50.0 or me.last_vs_fpm < -1300.0)) {
+            # The wheels are 3.9 ft below the belly, so the belly has touched down
             me._trigger_crash("TERRAIN IMPACT (GEAR UP)");
         }
 
@@ -220,7 +216,7 @@ var DAMAGE = {
         # 2. PULL UP
         # AGCAS knows the terrain ahead and decides. The simple rule covers only what it leaves out: gear down and slow flight.
         var gcas_warn = (AGCAS.predicted or AGCAS.active) ? 1 : 0;
-        if (!gcas_warn and !(getprop("/f35/gcas/ready") or 0) and !on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.agl_ft < 8000.0 and d.ias > 100.0 and d.vs_fpm < -1000.0) {
+        if (!gcas_warn and !(getprop("/f35/gcas/ready") or 0) and !on_ground and d.stovl < 0.25 and d.agl_ft > 21.0 and d.agl_ft < 8000.0 and d.ias > 100.0 and d.vs_fpm < -1000.0) {
             var sink_fps = -d.vs_fpm / 60.0;
             # Reaction time (3.5s) + 4G pull-out recovery arc + 200 ft terrain margin
             var h_warn = sink_fps * 3.5 + (sink_fps * sink_fps) / 160.0 + 200.0;
@@ -231,7 +227,7 @@ var DAMAGE = {
         else ICAWS.clear("gcas");
 
         # 2b. Stall warning by angle of attack (wing-borne flight only: in the hover the wing does not carry)
-        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 25.0 and d.ias > 40.0
+        if (!on_ground and d.stovl < 0.25 and d.agl_ft > 21.0 and d.ias > 40.0
             and d.alpha_deg > (ICAWS.is_active("stall") ? STALL_AOA_OFF : STALL_AOA)) ICAWS.set("stall", ICAWS.WARNING, "STALL", 7);
         else ICAWS.clear("stall");
 
@@ -282,7 +278,7 @@ var DAMAGE = {
         var lex_target = 0.0;
         var wing_target = 0.0;
         var tip_target = 0.0;
-        if (!on_ground and d.agl_ft > 15.0 and d.ias > 140.0) {
+        if (!on_ground and d.agl_ft > 11.0 and d.ias > 140.0) {
             var spd_k = math.clamp((d.ias - 140.0) / 85.0, 0.0, 1.0);
             # The pressure over the wing drops with the lift, so the load decides. A high angle of attack
             # brings the vapour a little earlier but makes none by itself.

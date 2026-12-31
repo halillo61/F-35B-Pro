@@ -13,7 +13,7 @@ var QA_BENCH = {
 
     _set_status: func(msg) {
         if (me.lbl_status != nil) me.lbl_status.setText("TEST: " ~ msg);
-        screen.log.write("QA BENCH: " ~ msg, 0.30, 0.95, 1.0);
+        notice("QA BENCH: " ~ msg, 0.30, 0.95, 1.0);
     },
 
     # Hands-free Safe Cruise Hold between tests: rolls wings level, climbs if low (<3000 ft AGL), holds ~340 kt
@@ -80,8 +80,9 @@ var QA_BENCH = {
         me.t_sec = 0.0;
         me._set_status(name);
         var self = me;
+        var start = getprop("/sim/time/elapsed-sec") or 0.0;
         me._timer = maketimer(0.05, func() {
-            self.t_sec += 0.05;
+            self.t_sec = (getprop("/sim/time/elapsed-sec") or 0.0) - start;
             step_fn(self.t_sec);
         });
         me._timer.start();
@@ -93,23 +94,16 @@ var QA_BENCH = {
         var next_cmd = (getprop("/controls/gear/gear-down") or 0) ? 0 : 1;
         setprop("/controls/gear/gear-down", next_cmd);
         me._start_loop("GEAR CYCLE (Auto Up/Down)", func(t) {
+            if (t >= 26.0) {     # four movements: the gear is back where it was
+                self.start_safe_hold();
+                return;
+            }
             var phase = int(t / 6.5);
             var want = math.mod(phase, 2) == 0 ? next_cmd : !next_cmd;
             if ((getprop("/controls/gear/gear-down") or 0) != want) {
                 setprop("/controls/gear/gear-down", want);
             }
-            if (t >= 26.0) self.start_safe_hold();
         });
-    },
-
-    set_gear_pos: func(pos) {
-        me.stop();
-        setprop("/controls/gear/gear-down", pos > 0.5 ? 1 : 0);
-        setprop("/fdm/jsbsim/gear/gear-pos-norm", pos);
-        for (var i = 0; i < 3; i += 1) {
-            setprop("/gear/gear[" ~ i ~ "]/position-norm", pos);
-        }
-        me._set_status(sprintf("GEAR SET -> %d%%", int(pos * 100 + 0.5)));
     },
 
     # 2. High-G Pull & Vapor Test (6 s pull, then level off)
@@ -161,9 +155,9 @@ var QA_BENCH = {
     run_speedbrake_test: func() {
         var self = me;
         setprop("/controls/engines/engine[0]/throttle", 0.0);
-        setprop("/controls/flight/speedbrake", 1.0);
         me._start_loop("SPEEDBRAKE & DECEL (5.5s)", func(t) {
             if (t >= 5.5) self.start_safe_hold();
+            else setprop("/controls/flight/speedbrake", 1.0);     # _start_loop has just closed it
         });
     },
 
@@ -179,7 +173,7 @@ var QA_BENCH = {
             } elsif (t < 10.0) {
                 setprop("/controls/flight/elevator", 0.0);
             } else {
-                self.start_safe_hold();
+                self.stop();     # stays in the hover
             }
         });
     },
@@ -256,14 +250,6 @@ var QA_BENCH = {
         };
 
         add_btn(vbox, "1) Gear Auto Cycle (Up / Down)", func() { self.run_gear_cycle(); });
-
-        var h_gear = canvas.HBoxLayout.new();
-        vbox.addItem(h_gear);
-        add_btn(h_gear, "0%",   func() { self.set_gear_pos(0.00); });
-        add_btn(h_gear, "25%",  func() { self.set_gear_pos(0.25); });
-        add_btn(h_gear, "50%",  func() { self.set_gear_pos(0.50); });
-        add_btn(h_gear, "75%",  func() { self.set_gear_pos(0.75); });
-        add_btn(h_gear, "100%", func() { self.set_gear_pos(1.00); });
 
         add_btn(vbox, "2) High-G Pull & Vapor / Buffet (6s)", func() { self.run_high_g_vapor(); });
         add_btn(vbox, "3) Glide & Wingtip Vortex / Stall Mush (8s)", func() { self.run_glide_test(); });

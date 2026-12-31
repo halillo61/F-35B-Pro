@@ -75,7 +75,7 @@
   </fcs_function>
   <fcs_function name="fcs/ap/vs-agl">
     <function><product><value>0.2</value>
-      <difference><property>fcs/ap/target-agl-ft</property><property>position/h-agl-ft</property></difference></product></function>
+      <difference><property>fcs/ap/target-agl-ft</property><property>fcs/wheel-height-ft</property></difference></product></function>
   </fcs_function>
   <fcs_function name="fcs/ap/vs-speed">
     <function><difference>

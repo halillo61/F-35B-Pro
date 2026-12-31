@@ -36,6 +36,24 @@
 
   <channel name="STOVL Mode and Transition">
 
+<!-- Height of the main wheels (gear extended) above the ground, 0 at the touchdown. JSBSim's own h-agl-ft is that of the CG -->
+<fcs_function name="fcs/wheel-height-ft">
+  <function>
+    <difference>
+      <property>position/h-agl-ft</property>
+      <product>
+        <quotient><sum><property>inertia/cg-z-in</property><value>58.66</value></sum><value>12</value></quotient>
+        <cos><property>attitude/theta-rad</property></cos>
+        <cos><property>attitude/phi-rad</property></cos>
+      </product>
+      <product>
+        <quotient><difference><value>398.0</value><property>inertia/cg-x-in</property></difference><value>12</value></quotient>
+        <sin><property>attitude/theta-rad</property></sin>
+      </product>
+    </difference>
+  </function>
+</fcs_function>
+
     <!-- Shaft power for the LiftFan, roll posts and yaw jet: 1 whenever the main engine runs at idle (N1 42) or above,
          0 when it is stopped. No scaling in between: the 3BSM thrust is not scaled, so any other value upsets the pitch balance. -->
     <fcs_function name="fcs/stovl-power-norm">
@@ -99,7 +117,7 @@
       <test logic="AND" value="fcs/stovl-speed-floor">
         fcs/stovl-power-norm GT 0.05
         fcs/stovl-blend GT 0.05
-        position/h-agl-ft GT 12.0
+        fcs/wheel-height-ft GT 8.4
         velocities/vc-kts LT 165.0
       </test>
     </switch>
@@ -143,7 +161,7 @@
         gear/unit[2]/WOW GT 0.5
       </test>
       <test value="0">
-        position/h-agl-ft GT 12.0
+        fcs/wheel-height-ft GT 8.4
       </test>
     </switch>
 
@@ -160,7 +178,7 @@
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/auto-hover-active GT 0.5
-        position/h-agl-ft GT 8.0
+        fcs/wheel-height-ft GT 4.4
       </test>
     </switch>
 
@@ -199,7 +217,7 @@
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/sto-cmd GT 0.5
-        position/h-agl-ft LT 12.0
+        fcs/wheel-height-ft LT 8.4
       </test>
     </switch>
 
@@ -240,7 +258,7 @@
       <default value="0"/>
       <test logic="AND" value="1">
         fcs/sto-cmd GT 0.5
-        position/h-agl-ft LT 6.0
+        fcs/wheel-height-ft LT 2.4
         fcs/sto-track-vx-fps GT 8.0
         fcs/rudder-cmd-norm GT -0.03
         fcs/rudder-cmd-norm LT 0.03
@@ -375,7 +393,7 @@
       <default value="0.5"/>
       <test logic="OR" value="12.0">
         fcs/sto-rotate GT 0.5
-        position/h-agl-ft GE 12.0
+        fcs/wheel-height-ft GE 8.4
       </test>
     </switch>
 
@@ -392,12 +410,12 @@
       </test>
       <test logic="AND" value="0">
         fcs/stovl-blend GT 0.70
-        position/h-agl-ft GT 8.0
+        fcs/wheel-height-ft GT 4.4
       </test>
       <!-- The tail keeps flying the attitude while the lift fades out -->
       <test logic="AND" value="0">
         fcs/stovl-out-cmd GT 0.5
-        position/h-agl-ft GT 8.0
+        fcs/wheel-height-ft GT 4.4
       </test>
     </switch>
 
@@ -664,7 +682,7 @@
       <!-- STOVL lost while slow and in the air: same conditions as the lift floor in fcs/stovl-target-blend -->
       <test logic="AND" value="0.72">
         fcs/stovl-power-norm GT 0.05
-        position/h-agl-ft GT 12.0
+        fcs/wheel-height-ft GT 8.4
         velocities/vc-kts LT 165.0
       </test>
     </switch>
@@ -696,12 +714,6 @@
       <output>propulsion/engine[0]/pitch-angle-rad</output>
     </actuator>
 
-    <!-- The engine thruster itself never yaws: the sideways swivel of the 3BSM is part of the nozzle force below -->
-    <pure_gain name="fcs/nozzle-yaw-rad">
-      <input>fcs/stovl-blend</input>
-      <gain>0.0</gain>
-      <output>propulsion/engine[0]/yaw-angle-rad</output>
-    </pure_gain>
 
   </channel>
 
@@ -711,12 +723,12 @@
     <fcs_function name="fcs/auto-vl-vs-target-fps">
       <function>
         <table>
-          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <independentVar lookup="row">fcs/wheel-height-ft</independentVar>
           <tableData>
-              0.0  -5.0
-             20.0  -5.0
-             45.0  -5.5
-            150.0  -7.0
+              -3.6  -5.0
+             16.4  -5.0
+             41.4  -5.5
+            146.4  -7.0
           </tableData>
         </table>
       </function>
@@ -746,17 +758,17 @@
       </function>
     </fcs_function>
 
-    <!-- Fastest descent the lever can ask for: slows down by itself to 5 ft/s, a firm vertical landing (gear on ground = 3.3 ft) -->
+    <!-- Fastest descent the lever can ask for: slows down by itself to 5 ft/s, a firm vertical landing  -->
     <fcs_function name="fcs/hover-sink-limit-fps">
       <function>
         <table>
-          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <independentVar lookup="row">fcs/wheel-height-ft</independentVar>
           <tableData>
-              4.0   -5.0
-             20.0   -5.0
-             45.0   -5.5
-             90.0   -7.0
-            130.0  -10.0
+              0.4   -5.0
+             16.4   -5.0
+             41.4   -5.5
+             86.4   -7.0
+            126.4  -10.0
           </tableData>
         </table>
       </function>
@@ -826,19 +838,19 @@
       <clipto><min>-0.45</min><max>0.45</max></clipto>
     </pid>
 
-    <!-- Ground effect below 30 ft AGL (gear on ground = 3.3 ft): fountain lift, and thrust lost to hot gas ingestion.
-         Net: +3 percent at touchdown height, about -1 percent near 14 ft, 0 from 30 ft up. Fades out by 60 kt -->
+    <!-- Ground effect below 26 ft : fountain lift, and thrust lost to hot gas ingestion.
+         Net: +3 percent at touchdown, about -1 percent near 10 ft, 0 from 26 ft up. Fades out by 60 kt -->
     <fcs_function name="fcs/stovl-fountain-table">
       <function>
         <table>
-          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <independentVar lookup="row">fcs/wheel-height-ft</independentVar>
           <tableData>
-                  3  0.07
-                  6  0.048
-                  10  0.024
-                  14  0.01
-                  20  0.003
-                  30  0
+                  -0.6  0.07
+                  2.4  0.048
+                  6.4  0.024
+                  10.4  0.01
+                  16.4  0.003
+                  26.4  0
                 </tableData>
         </table>
       </function>
@@ -847,14 +859,14 @@
     <fcs_function name="fcs/stovl-hgi-loss-table">
       <function>
         <table>
-          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <independentVar lookup="row">fcs/wheel-height-ft</independentVar>
           <tableData>
-                  3  0.04
-                  6  0.034
-                  10  0.027
-                  14  0.019
-                  20  0.009
-                  30  0
+                  -0.6  0.04
+                  2.4  0.034
+                  6.4  0.027
+                  10.4  0.019
+                  16.4  0.009
+                  26.4  0
                 </tableData>
         </table>
       </function>
@@ -1000,10 +1012,10 @@
     <fcs_function name="fcs/hover-brake-pitch-deg">
       <function>
         <table>
-          <independentVar lookup="row">position/h-agl-ft</independentVar>
+          <independentVar lookup="row">fcs/wheel-height-ft</independentVar>
           <tableData>
-                  30  1.8
-                  80  7
+                  26.4  1.8
+                  76.4  7
                 </tableData>
         </table>
       </function>
@@ -1324,7 +1336,7 @@
                 </product>
                 <product>
                   <cos><property>propulsion/engine[0]/pitch-angle-rad</property></cos>
-                  <sum><property>inertia/cg-z-in</property><value>15.36</value></sum>
+                  <difference><property>inertia/cg-z-in</property><value>28.64</value></difference>
                 </product>
               </difference>
             </product>
@@ -1340,7 +1352,7 @@
             </product>
             <product>
               <sin><property>fcs/stovl-fan-vector-rad</property></sin>
-              <sum><property>inertia/cg-z-in</property><value>41.0</value></sum>
+              <difference><property>inertia/cg-z-in</property><value>3.0</value></difference>
             </product>
           </sum>
         </quotient>
@@ -1549,7 +1561,6 @@
       <function>
         <product>
           <property>fcs/stovl-gross-lbs</property>
-          <value>1</value>
           <sum>
             <difference>
               <value>1</value>

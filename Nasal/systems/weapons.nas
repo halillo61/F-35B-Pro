@@ -46,6 +46,7 @@ var ENVELOPE = {
     "GBU-12":       { near: 0.0, far: 8.0,  off: 20.0, speed: 0 },
     "GAU-22 25mm":  { near: 0.0, far: 1.2,  off: 8.0,  speed: 0 },
 };
+var _bay_door = aircraft.door.new("baydoors", 0.85);     # moves /baydoors/position-norm
 var _BAY_DELAY_SEC = 0.95;   # from the trigger to the release: the bay doors have to open first
 
 # Order in which the stations are emptied (index of /sim/weight), outside first
@@ -113,12 +114,24 @@ var SMS = {
         return nil;
     },
 
-    # Fall of a bomb from here to elev_ft: [seconds, ground distance in NM]
+    # Fall of a bomb from here to elev_ft without its small air drag: [seconds, ground distance in NM]
     bomb_fall: func(elev_ft) {
         var h = math.max((getprop("/position/altitude-ft") or 0.0) - elev_ft, 0.0);
         var up = getprop("/velocities/vertical-speed-fps") or 0.0;
         var t = (up + math.sqrt(up * up + 64.348 * h)) / 32.174;
         return [t, t * (getprop("/velocities/groundspeed-kt") or 0.0) / 3600.0];
+    },
+
+    # Direction to the place where a bomb released now would fall, in body axes. The second pass takes the terrain there.
+    impact_dir: func() {
+        var trk = getprop("/orientation/track-deg") or 0.0;
+        var elev = getprop("/position/ground-elev-ft") or 0.0;
+        var fall = me.bomb_fall(elev);
+        var c = geo.aircraft_position().apply_course_distance(trk, fall[1] * NM2M);
+        var e = geo.elevation(c.lat(), c.lon());
+        if (e != nil) { elev = e * M2FT; fall = me.bomb_fall(elev); }
+        var h = math.max((getprop("/position/altitude-ft") or 0.0) - elev, 0.0);
+        return body_dir(trk, -math.atan2(h, math.max(fall[1] * NM2M * M2FT, 1.0)) * R2D);
     },
 
     # Countdown to the impact of the last weapon released at a selected target
@@ -208,13 +221,8 @@ var SMS = {
         }
         var v = open_flag ? 1 : 0;
         setprop("/controls/armament/bay-doors", v);
-        setprop("/controls/f35/bay-doors", v);
-        setprop("/controls/doors/bay-doors", v);
-        if (contains(globals, "baydoors") and baydoors != nil) {
-            baydoors.baydoors_switch(v ? 1 : -1);
-        } else {
-            interpolate("/baydoors/position-norm", v, 0.85);
-        }
+        if (v) _bay_door.open();
+        else _bay_door.close();
     },
 
     toggle_bay: func() {
@@ -315,7 +323,7 @@ var SMS = {
             var msg = sprintf("GAU-22 25mm BURST [REM %d]", rem - burst);
             setprop("/controls/armament/last-event", msg);
             notice(msg, 1.0, 0.55, 0.15);
-            settimer(func() { setprop("/controls/armament/trigger", 0); }, 0.38);
+            settimer(func() { setprop("/controls/armament/trigger", 0); }, burst * 0.018);    # delay of the rounds in Submodels.xml
             return;
         }
         if (me.firing_busy) return;

@@ -6,7 +6,7 @@
 var _ap_chosen = {};
 var AP_HOLD = [
     { lock: "altitude", mode: "altitude-hold", setting: "target-altitude-ft",
-      now: func() math.max(100, math.round(getprop("/position/altitude-ft") or 0.0, 100)) },
+      now: func() math.max(100, math.round(getprop("/instrumentation/altimeter/indicated-altitude-ft") or 0.0, 100)) },
     { lock: "speed", mode: "speed-with-throttle", setting: "target-speed-kt",
       now: func() math.round(getprop("/velocities/airspeed-kt") or 0.0, 5) },
     { lock: "heading", mode: "dg-heading-hold", setting: "heading-bug-deg",

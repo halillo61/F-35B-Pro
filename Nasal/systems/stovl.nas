@@ -17,7 +17,7 @@ var gps_dm_prop       = props.globals.getNode("/f35/stovl/gps-dist-m", 1);
 var gps_nm_prop       = props.globals.getNode("/f35/stovl/gps-tgt-name", 1);
 var aug_prop          = props.globals.getNode("/controls/engines/engine[0]/augmentation", 1);
 var throttle_prop     = props.globals.getNode("/controls/engines/engine[0]/throttle", 1);
-var mix_legacy_prop   = props.globals.getNode("/controls/engines/engine[0]/mixture", 1);
+var doors_prop        = props.globals.getNode("/f35/stovl/doors-closed-norm", 1);
 var noz_yaw_prop      = props.globals.getNode("/surface-positions/nozzle-yaw", 1);
 var noz_pos_prop      = props.globals.getNode("/engines/engine[0]/nozzle-pos-norm", 1);
 var glow_prop         = props.globals.getNode("/f35/engine/reheat-glow", 1);
@@ -684,15 +684,14 @@ var _stovl_loop = maketimer(0.05, func() {
     var n2    = getprop("/engines/engine[0]/n2") or 0.0;
     var run   = (getprop("/engines/engine[0]/running") or 0) and (n2 > 45.0);
 
-    # Sync legacy mixture property (1 = CTOL, 0 = STOVL) so 3D nozzle/liftfan doors animate smoothly
-    # The doors stay open until the nozzle is nearly up again, and then close at a visible speed
+    # STOVL doors of the 3D model, 1 = closed. They stay open until the nozzle is nearly up again, and then close at a visible speed
     var noz  = getprop("/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad") or 0.0;
     var open = math.max(blend, math.clamp(noz / 0.17, 0.0, 1.0));
     var now  = getprop("/sim/time/elapsed-sec") or 0.0;
     var step = math.clamp(now - _door_time, 0.0, 0.5);
     _door_time = now;
     _door_open += math.clamp(open - _door_open, -0.45 * step, 2.5 * step);
-    mix_legacy_prop.setValue(1.0 - (_door_open * 0.95));
+    doors_prop.setValue(1.0 - _door_open);
 
     # Sync nozzle yaw for 3D model
     var yaw = getprop("/fdm/jsbsim/fcs/stovl-yaw-rad") or 0.0;
@@ -709,11 +708,11 @@ var _stovl_loop = maketimer(0.05, func() {
     # stick as the hover control gets it: 0 during an automatic landing
     var elev_in   = _al.on ? 0.0 : math.abs(getprop("/fdm/jsbsim/fcs/elevator-cmd-norm") or 0.0);
     var ail_in    = _al.on ? 0.0 : math.abs(getprop("/fdm/jsbsim/fcs/aileron-cmd-norm") or 0.0);
-    var agl_ft    = getprop("/position/altitude-agl-ft") or 0.0;
+    var agl_ft    = getprop("/fdm/jsbsim/fcs/wheel-height-ft") or 0.0;
     var gs_kt     = getprop("/velocities/groundspeed-kt") or 0.0;
     var wow_main  = (getprop("/gear/gear[1]/wow") or 0) and (getprop("/gear/gear[2]/wow") or 0);
 
-    if (vl_cmd > 0.5 and wow_main and agl_ft < 6.0) {
+    if (vl_cmd > 0.5 and wow_main and agl_ft < 2.4) {
         _gps_transit = 0;
         gps_tr_prop.setBoolValue(0);
         # The hover control stays on: the lift is cut by fcs/hover-landed, and the lever takes off again
@@ -729,7 +728,7 @@ var _stovl_loop = maketimer(0.05, func() {
         _gps_lock_lat = nil;
         _gps_lock_lon = nil;
         stovl_info("TOUCHDOWN - THROTTLE IDLE");
-    } elsif (hover_act > 0.5 and !(out_cmd_prop.getValue() or 0) and agl_ft > 3.5 and elev_in < 0.06 and ail_in < 0.06) {
+    } elsif (hover_act > 0.5 and !(out_cmd_prop.getValue() or 0) and agl_ft > 0.0 and elev_in < 0.06 and ail_in < 0.06) {
         if (_gps_lock_lat == nil and gs_kt < 12.0) {
             _gps_lock_lat = getprop("/position/latitude-deg");
             _gps_lock_lon = getprop("/position/longitude-deg");
@@ -757,7 +756,7 @@ var _stovl_loop = maketimer(0.05, func() {
 
             if (_gps_transit) {
                 # Stage 1: Auto-Fly horizontally to chosen GPS target, hold safe altitude
-                autoland_vs.setValue(agl_ft < 55.0 ? 2.4 : 0.0);
+                autoland_vs.setValue(agl_ft < 51.0 ? 2.4 : 0.0);
                 pos_u_prop.setValue(math.clamp(dFwd * 0.75, -20.0, 28.0));
                 pos_v_prop.setValue(math.clamp(dRight * 0.75, -20.0, 20.0));
                 if (dist_m < 4.0 and gs_kt < 5.0) {
@@ -785,9 +784,6 @@ var _stovl_loop = maketimer(0.05, func() {
         pos_v_prop.setValue(0.0);
     }
 
-    # Nozzle and glow follow the engine, not the climb rate lever
-    if (hover_act > 0.5) thr = getprop("/fdm/jsbsim/fcs/hover-throttle-out") or thr;
-
     # Afterburner: the FDM decides (fcs/throttle-pos-norm: 0..1 dry, 1..2 afterburner, never above 1 in STOVL)
     var power = getprop("/fdm/jsbsim/fcs/throttle-pos-norm") or 0.0;
     var stage = run ? math.clamp(power - 1.0, 0.0, 1.0) : 0.0;
@@ -796,16 +792,10 @@ var _stovl_loop = maketimer(0.05, func() {
     ab_act_prop.setValue(ab_on);
 
     # Variable-area iris nozzle schedule:
-    # Off/Idle -> open (0.70); dry power (0.80) -> tightly converged (0.12); afterburner -> wide open (0.98)
-    var noz = 0.70;
-    if (run) {
-        if (thr <= 0.80) {
-            noz = 0.70 - (thr / 0.80) * 0.58;
-        } else {
-            noz = 0.12 + ((thr - 0.80) / 0.20) * 0.88;
-        }
-    }
-    noz_pos_prop.setValue(math.clamp(noz, 0.0, 1.0));
+    # off and idle 0.70 open, full dry thrust 0.12, full afterburner 1.0. It follows the engine, not the lever
+    var iris = 0.70;
+    if (run) iris = 0.70 - 0.58 * math.clamp(power, 0.0, 1.0) + 0.88 * stage;
+    noz_pos_prop.setValue(iris);
 
     # Glow in the duct: nothing at idle, dull red at full dry thrust, from there without a jump up to the full fire.
     # Glow and flame need about a second to follow the engine.

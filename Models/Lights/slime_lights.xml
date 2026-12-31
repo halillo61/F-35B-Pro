@@ -11,7 +11,7 @@
     <object-name>slime_tail_L</object-name>
     <object-name>slime_tail_R</object-name>
     <condition>
-      <property>/controls/electric/battery-switch</property>
+      <greater-than><property>systems/electrical/outputs/main-bus-v</property><value>18.0</value></greater-than>
     </condition>
   </animation>
 
@@ -27,7 +27,6 @@
       <red>0.42</red>
       <green>1.00</green>
       <blue>0.32</blue>
-      <factor-prop>/controls/electric/battery-switch</factor-prop>
     </emission>
   </animation>
 </PropertyList>

@@ -49,7 +49,7 @@ var CKPT = {
         var st = getprop("/systems/f35/startup-stage") or 0;
         me._set("/f35/cockpit/engine-switch", st >= 3 ? 1 : 0);
         me._set("/f35/cockpit/engine-guard", st >= 3 ? 0 : 1);   # open while the engine is off
-        me._set("/f35/cockpit/canopy-switch", (getprop("/sim/model/F-35/controls/canopy/canopy-switch") or 1) >= 3 ? 1 : 0);
+        me._set("/f35/cockpit/canopy-switch", (getprop("/f35/canopy/command") or 1) >= 3 ? 1 : 0);
     },
 
     _set: func(p, v) {

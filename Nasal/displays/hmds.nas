@@ -42,6 +42,39 @@ var hmds_palette = func(ir) {
 var HUD_SHADOW = [0.0, 0.0, 0.0, 0.80];
 var hmds_shadow_palette = func(c) { return { PRI: c, DIM: c, ARM: c, WARN: c, HVR: c }; };
 
+var HUD_PX = 18.0;            # px per degree of the canopy HUD: ladder, flight path, target and impact point share it
+var HUD_APPROACH_AOA = 13.0;  # deg, middle of the AoA bracket; its ends are 2 deg away
+
+# Unit vector to a true bearing and an elevation (deg) in body axes: x forward, y right, z down
+var body_dir = func(bearing, elev) {
+    var az = (bearing - (getprop("/orientation/heading-deg") or 0.0)) * D2R;
+    var th = (getprop("/orientation/pitch-deg") or 0.0) * D2R;
+    var ph = (getprop("/orientation/roll-deg") or 0.0) * D2R;
+    var te = elev * D2R;
+    var x = math.cos(te) * math.cos(az);
+    var y = math.cos(te) * math.sin(az);
+    var z = -math.sin(te);
+    var z1 = x * math.sin(th) + z * math.cos(th);
+    return [x * math.cos(th) - z * math.sin(th), y * math.cos(ph) + z1 * math.sin(ph), -y * math.sin(ph) + z1 * math.cos(ph)];
+};
+# Direction of flight in body axes, nil below 30 kt
+var flight_dir = func() {
+    var u = getprop("/fdm/jsbsim/velocities/u-fps") or 0.0;
+    var v = getprop("/fdm/jsbsim/velocities/v-fps") or 0.0;
+    var w = getprop("/fdm/jsbsim/velocities/w-fps") or 0.0;
+    var s = math.sqrt(u * u + v * v + w * w);
+    return s > 50.0 ? [u / s, v / s, w / s] : nil;
+};
+# Radar target in body axes
+var target_dir = func() body_dir(getprop("/instrumentation/f35-radar/target-bearing-deg") or 0.0, getprop("/instrumentation/f35-radar/target-elev-deg") or 0.0);
+# Body direction -> px right and down of the nose marker
+var _hud_xy = func(b) {
+    var r = math.sqrt(b[1] * b[1] + b[2] * b[2]);
+    if (r < 0.000001) return [0.0, 0.0];
+    var k = math.atan2(r, b[0]) * R2D * HUD_PX / r;
+    return [b[1] * k, b[2] * k];
+};
+
 var HMDS = {
     enabled: 1,
     night_boost_enabled: 1,
@@ -149,10 +182,10 @@ var HMDS = {
             .moveTo(76, 0).lineTo(420, 0)
             .setStrokeLineWidth(2.1).setColor(c);
 
-        # Pitch rungs (-90..+90 every 5 deg, 18 px/deg in 2048 space); the clip above hides those off the glass
+        # Pitch rungs (-90..+90 every 5 deg, HUD_PX per degree); the clip above hides those off the glass
         for (var deg = -90; deg <= 90; deg += 5) {
             if (deg == 0) continue;
-            var y = -deg * 18.0;
+            var y = -deg * HUD_PX;
             var is10 = (math.mod(math.abs(deg), 10) == 0);
             var w_in  = 64;
             var w_out = is10 ? 185 : 120;
@@ -330,8 +363,9 @@ var HMDS = {
         me.elems.dlz_g.createChild("path")
             .moveTo(0, -140).lineTo(0, 140)
             .moveTo(-16, -140).lineTo(0, -140)
-            .moveTo(-18, -22).lineTo(0, -22).lineTo(0, 118).lineTo(-18, 118).close()
             .setStrokeLineWidth(1.9).setColor(ca);
+        me.elems.dlz_zone = me.elems.dlz_g.createChild("path").setStrokeLineWidth(1.9).setColor(ca);
+        me.elems.dlz_wpn = "";
         me.elems.dlz_caret = me.elems.dlz_g.createChild("path")
             .moveTo(-22, 0).lineTo(-38, -9).lineTo(-38, 9).close()
             .setStrokeLineWidth(2.0).setColor(cw);
@@ -463,6 +497,15 @@ var HMDS = {
         if (shaded) me.shade._draw(d);
     },
 
+    # Fall line from the flight path marker (x0, y0) to the impact point (x1, y1)
+    _draw_impact: func(x0, y0, x1, y1, limited) {
+        var len = math.max(math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)), 1.0);
+        var p = me.elems.ccip_path.reset();
+        if (len > 40) p.moveTo(x0 + (x1 - x0) * 20 / len, y0 + (y1 - y0) * 20 / len).lineTo(x1 - (x1 - x0) * 20 / len, y1 - (y1 - y0) * 20 / len);
+        p.moveTo(x1, y1 - 20).lineTo(x1 + 18, y1).lineTo(x1, y1 + 20).lineTo(x1 - 18, y1).close();
+        if (limited) p.moveTo((x0 + x1) / 2 - 22, (y0 + y1) / 2).lineTo((x0 + x1) / 2 + 22, (y0 + y1) / 2);
+    },
+
     # Symbology update, shared with HMDS_VISOR (hmds_visor.nas)
     _draw: func(d) {
         var cx = 1024.0;
@@ -470,34 +513,36 @@ var HMDS = {
         me._blink_t = math.mod(me._blink_t + 1, 20);
 
         # 1. Heading tape
-        var hdg = math.mod(d.hdg_deg + 360.0, 360.0);
+        var hdg = math.mod(d.hdg_mag + 360.0, 360.0);
         me.elems.hdg.setText(sprintf("%03d", math.mod(int(hdg + 0.5), 360)));
         me.elems.hdg_tape.setTranslation(cx - hdg * 12.0, 132.0);
 
-        # 2. Pitch Ladder & Horizon (18 px/deg)
-        var pitch_px = d.pitch_deg * 18.0;
+        # 2. Pitch Ladder & Horizon
+        var pitch_px = d.pitch_deg * HUD_PX;
         var roll = d.roll_deg * D2R;
         # Turn about the nose marker, not about the horizon line
         me.elems.ladder.setTranslation(cx + math.sin(roll) * pitch_px, cy + math.cos(roll) * pitch_px);
         me.elems.ladder.setRotation(-roll);
 
         # 3. FPM
-        var beta = getprop("/orientation/side-slip-deg") or 0.0;
-        var fpm_x = math.clamp(-beta * 14.0, -240, 240);
-        var fpm_y = math.clamp(d.alpha_deg * 14.0, -190, 220);
-        me.elems.fpm.setTranslation(cx + fpm_x, cy + fpm_y);
+        var fly = flight_dir();
+        var fpm = fly == nil ? [0.0, 0.0] : _hud_xy(fly);
+        var fpm_x = math.clamp(fpm[0], -430, 430);
+        var fpm_y = math.clamp(fpm[1], -290, 290);
+        me.elems.fpm.setTranslation(cx + fpm_x, cy + fpm_y).setVisible(fly != nil);
         me.elems.aoa_brk.setVisible(d.gear_down and d.stovl < 0.3);
+        me.elems.aoa_brk.setTranslation(0, math.clamp((HUD_APPROACH_AOA - d.alpha_deg) * 14.0, -84, 84));
 
         # 4. Left IAS / Mach / AoA / G
         me.elems.ias.setText(sprintf("%3d", int(d.ias + 0.5)));
-        me.elems.ias_ticks.setTranslation(0, math.mod(d.ias, 10.0) * 2.4);
+        me.elems.ias_ticks.setTranslation(0, math.mod(d.ias, 20.0) * 2.4);
         me.elems.mach.setText(sprintf("M %.2f", d.mach));
         me.elems.aoa.setText(sprintf("a %4.1f", d.alpha_deg));
         me.elems.gload.setText(sprintf("G %4.1f", d.g_load));
 
         # 5. Right ALT / AGL / VSI
         me.elems.alt.setText(sprintf("%5d", int(d.alt_ft + 0.5)));
-        me.elems.alt_ticks.setTranslation(0, math.mod(d.alt_ft, 100.0) * 0.24);
+        me.elems.alt_ticks.setTranslation(0, math.mod(d.alt_ft, 200.0) * 0.24);
         me.elems.agl.setText(sprintf("R %4d", int(d.agl_ft)));
         me.elems.gs.setText(sprintf("GS %3d", int(d.gs + 0.5)));
         me.elems.vsi.setText(sprintf("VS %+4d", int(d.vs_fpm)));
@@ -529,37 +574,30 @@ var HMDS = {
             me.elems.gun_ret.setVisible(is_gun);
             me.elems.ccip_path.setVisible(is_gbu);
             if (is_gbu) {
-                var fx = cx + fpm_x;
-                var fy = cy + fpm_y;
-                var dy = math.min(fy + 220, 810);
-                me.elems.ccip_path.reset()
-                    .moveTo(fx, fy + 20).lineTo(fx, dy - 20)
-                    .moveTo(fx, dy - 20).lineTo(fx + 18, dy).lineTo(fx, dy + 20).lineTo(fx - 18, dy).close();
+                # Computed impact point; a bar across the line: it lies below the edge of the HUD
+                var hit = _hud_xy(SMS.impact_dir());
+                var far = math.max(math.abs(hit[0]) / 460.0, math.abs(hit[1]) / 290.0, 1.0);
+                me._draw_impact(cx + fpm_x, cy + fpm_y, cx + hit[0] / far, cy + hit[1] / far, far > 1.0);
             }
 
             me.elems.wpn_l.setText(sprintf("%s [%d]", is_gun ? "GAU-22" : wpn, getprop(SMS._prop_for(wpn)) or 0));
 
             var shoot_now = 0;
             if (t_valid) {
-                var t_brg = getprop("/instrumentation/f35-radar/target-bearing-deg") or 0.0;
-                var t_el  = getprop("/instrumentation/f35-radar/target-elev-deg") or 0.0;
                 var t_vc  = getprop("/instrumentation/f35-radar/target-closure-kt") or 0.0;
-                var d_az  = _norm180(t_brg - hdg);
-                var d_el  = t_el - d.pitch_deg;
-                var rr    = d.roll_deg * D2R;
-                var rx    = d_az * math.cos(rr) - d_el * math.sin(rr);
-                var ry    = d_az * math.sin(rr) + d_el * math.cos(rr);
-                var tx    = cx + rx * 20.0;
-                var ty    = cy - ry * 20.0;
-                var off_deg = math.sqrt(d_az * d_az + d_el * d_el);
-
-                if (tx > 520 and tx < 1528 and ty > 210 and ty < 810 and math.abs(d_az) < 24.0) {
+                var d_az  = _norm180((getprop("/instrumentation/f35-radar/target-bearing-deg") or 0.0) - d.hdg_deg);
+                var dir   = target_dir();
+                var off_deg = math.acos(math.clamp(dir[0], -1.0, 1.0)) * R2D;
+                var pos   = _hud_xy(dir);
+                var tx    = cx + pos[0];
+                var ty    = cy + pos[1];
+                if (tx > 520 and tx < 1528 and ty > 210 and ty < 810) {
                     me.elems.td_box.setVisible(1).setTranslation(tx, ty);
                     me.elems.td_lbl.setText(sprintf("%s\n%.1fNM\nVc%+d", t_cs, t_nm, int(t_vc)));
                     me.elems.tgt_ptr.setVisible(0);
                 } else {
                     me.elems.td_box.setVisible(0);
-                    var ang = math.atan2(-ry, rx);
+                    var ang = math.atan2(pos[1], pos[0]);
                     var x0 = cx + math.cos(ang) * 120;
                     var y0 = cy + math.sin(ang) * 120;
                     var x1 = cx + math.cos(ang) * 210;
@@ -573,9 +611,15 @@ var HMDS = {
                 }
 
                 me.elems.dlz_g.setVisible(is_aim or is_gbu);
-                me.elems.dlz_caret.setTranslation(0, math.clamp(140.0 - (t_nm / 40.0) * 280.0, -140.0, 140.0));
-                if (is_aim or is_gun or is_gbu) {
+                if (contains(ENVELOPE, wpn)) {
                     var env = ENVELOPE[wpn];
+                    # Scale of the range bar: 0 at the bottom, one and a half times the longest range at the top
+                    var nm_px = 280.0 / (env.far * 1.5);
+                    if (me.elems.dlz_wpn != wpn) {
+                        me.elems.dlz_wpn = wpn;
+                        me.elems.dlz_zone.reset().rect(-18, 140 - env.far * nm_px, 18, (env.far - env.near) * nm_px);
+                    }
+                    me.elems.dlz_caret.setTranslation(0, math.clamp(140.0 - t_nm * nm_px, -140.0, 140.0));
                     shoot_now = (t_nm >= env.near and t_nm <= env.far and (is_gbu ? math.abs(d_az) : off_deg) < env.off);   # a bomb target ends up far below the nose
                 }
 
@@ -630,7 +674,7 @@ var HMDS = {
             thr_pct, int(d.n1), math.clamp(d.fuel_norm, 0, 1) * 100.0,
             d.gear_down ? " | GEAR" : "",
             d.stovl > 0.1 ? sprintf(" | NOZ %d°", int(d.nozzle_deg + 0.5)) : "",
-            (getprop("/controls/armament/bay-doors") or 0) ? " | BAY OPEN" : "",
+            (getprop("/baydoors/position-norm") or 0) > 0.02 ? " | BAY OPEN" : "",
             (getprop("/f35/gcas/enabled") or 0) ? "" : " | GCAS OFF", me._night_active ? " | NV" : ""));
     }
 };

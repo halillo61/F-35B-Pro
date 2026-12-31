@@ -14,7 +14,7 @@
         </greater-than>
         <less-than>
           <property>position/altitude-agl-ft</property>
-          <value>45.0</value>
+          <value>49.0</value>
         </less-than>
       </and>
     </condition>

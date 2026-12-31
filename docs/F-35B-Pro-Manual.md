@@ -151,7 +151,7 @@ For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 2. Push the throttle fully forward. The aircraft keeps to the runway centreline by itself, also in a crosswind; the pedals take over as soon as you touch them. Do not pull the stick: the aircraft rotates by itself at the right speed for its weight.
 3. After lift-off it climbs and turns the nozzle aft. Raise the gear. At 185 kt STOVL switches off as after a hover.
 
-Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,300 lb) needs about **840 ft** and 89 kt on a standard day, 530 ft into 20 kt of wind; 53,300 lb needs about 1,600 ft.
+Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,300 lb) needs about **860 ft** and 91 kt on a standard day, 540 ft into 20 kt of wind; 53,300 lb needs about 1,700 ft.
 
 **From a carrier** the same keys apply. Line up with the deck, set the parking brake, press `Shift+F`, then release the brake and push the throttle fully forward. The aircraft knows where the deck ends on the Nimitz class (Nimitz, Eisenhower, Truman, Vinson) and on Kuznetsov and Liaoning: it rotates just before the edge, whatever the speed, and turns the nozzle further down for more lift. On other ships it rotates by speed only.
 
@@ -213,6 +213,8 @@ The power that drives the fan is taken from the rear jet, so more fan means less
 | Right of the seat | `SAFE` lever | Moves only; ejection is not modelled |
 
 The standby display shows attitude, bank, speed, altitude, heading, Mach, altimeter setting and vertical speed.
+
+All altitudes are those of the altimeter and follow the `BARO` knob (standby display, corner knob). The setting starts at the local sea level pressure. All headings and bearings are magnetic.
 
 ## Panoramic cockpit display (PCD)
 - **Left half:** contour map with airports and radar contacts, heading up. The ticks ahead of the aircraft mark half and full range. Coastlines are cyan; the other lines are at 180, 500, 1,000 and 1,800 m. Up to 20 NM the map uses the loaded scenery, further out a coarser world elevation table, so small islands and narrow valleys are missing at long range.

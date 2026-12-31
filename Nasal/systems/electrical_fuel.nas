@@ -215,8 +215,8 @@ var _update_fuel_dump = func() {
             dump_sw.setBoolValue(0);
             set_dump_status(rem <= 0.0 ? "READY" : "RESERVE", 6);
         } else {
-            # Share the flow over the 4 tanks by content
-            for (var t = 0; t < 4; t += 1) {
+            # Share the flow over the two tanks by content
+            for (var t = 0; t < 2; t += 1) {
                 var p  = "/consumables/fuel/tank[" ~ t ~ "]/level-lbs";
                 var fv = getprop(p) or 0.0;
                 if (fv > 0.0) setprop(p, math.max(0.0, fv - out * fv / total));
@@ -331,19 +331,21 @@ var start_engine = func() {
     ipp_sw.setBoolValue(1);      # the IPP turns the engine
     apu_sw.setBoolValue(1);
     if (getprop("/gear/gear[1]/wow") or getprop("/gear/gear[2]/wow")) setprop("/controls/gear/brake-parking", 1);
-    # Start ONLY main F135-PW-600 (engine[0]); LiftFan/SideFans stay OFF until STOVL
     setprop("/controls/engines/engine[0]/cutoff", 1);
     setprop("/controls/engines/engine[0]/starter", 1);
     notice("F-35B: Engine start - IPP is turning the F135", 1.0, 0.78, 0.2);
 };
 
+# Fuel and starter off
+var _engine_stop = func() {
+    setprop("/controls/engines/engine[0]/cutoff", 1);
+    setprop("/controls/engines/engine[0]/starter", 0);
+    setprop("/fdm/jsbsim/propulsion/engine[0]/cutoff", 1);
+    setprop("/fdm/jsbsim/propulsion/engine[0]/starter", 0);
+};
+
 var shutdown = func() {
-    for (var i = 0; i < 4; i += 1) {
-        setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 1);
-        setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 1);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/starter", 0);
-    }
+    _engine_stop();
     ipp_sw.setBoolValue(0);
     apu_sw.setBoolValue(0);
     gen_sw.setBoolValue(0);
@@ -359,12 +361,7 @@ var shutdown = func() {
 
 # ENGINE switch to OFF: the engine stops, battery and IPP keep the displays alive; [s] or the switch starts it again
 var engine_cutoff = func() {
-    for (var i = 0; i < 4; i += 1) {
-        setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 1);
-        setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 1);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/starter", 0);
-    }
+    _engine_stop();
     stop_fuel_dump();
     _restart_t = nil;
     if (airborne()) {      # keep the flight displays
@@ -376,8 +373,6 @@ var engine_cutoff = func() {
     notice("F-35B: ENGINE OFF", 1.0, 0.78, 0.2);
 };
 
-# Compatibility aliases for PCD bezel buttons / menu
-var cold_and_dark = func() { shutdown(); };
 var autostart = func() {
     power_up_electrical();
     setprop("/controls/engines/engine[0]/throttle", 0.0);
@@ -404,7 +399,7 @@ var _fuel_for_hover = func() {
     var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0.0;
     if (over <= 0 or fuel <= 0) return;
     var keep = math.max(fuel - over, math.min(fuel, FUEL_RESERVE_LBS)) / fuel;
-    for (var i = 0; i < 4; i += 1) {
+    for (var i = 0; i < 2; i += 1) {
         var p = "/consumables/fuel/tank[" ~ i ~ "]/level-lbs";
         if (getprop(p) != nil) setprop(p, getprop(p) * keep);
     }
@@ -422,7 +417,6 @@ var apply_start_state = func() {
         # Gear up, unless the flight begins slowly on an approach
         if ((getprop("/velocities/airspeed-kt") or 0) > 200) {
             setprop("/controls/gear/gear-down", 0);
-            setprop("/fdm/jsbsim/gear/gear-pos-norm", 0);
         }
         instant_start();
         return;
@@ -524,10 +518,8 @@ var _sys_timer = maketimer(0.20, func() {
             notice("ENGINE START FAILED - check the fuel, then press s again", 1.0, 0.45, 0.2);
         } elsif (run and n2 >= 60.0) {
             # Engine stabilized at idle -> release starter, show ready banner
-            for (var j = 0; j < 4; j += 1) {
-                setprop("/controls/engines/engine[" ~ j ~ "]/starter", 0);
-                setprop("/fdm/jsbsim/propulsion/engine[" ~ j ~ "]/starter", 0);
-            }
+            setprop("/controls/engines/engine[0]/starter", 0);
+            setprop("/fdm/jsbsim/propulsion/engine[0]/starter", 0);
             _ready_elapsed = 0.0;
             stage_p.setValue(4);
             status_p.setValue("F135-PW-600 ONLINE - READY FOR FLIGHT!");
@@ -573,12 +565,7 @@ var _sys_timer = maketimer(0.20, func() {
 
 setlistener("/sim/signals/fdm-initialized", func() {
     # Cold and dark: everything stays off until the pilot presses }
-    for (var i = 0; i < 4; i += 1) {
-        setprop("/controls/engines/engine[" ~ i ~ "]/cutoff", 1);
-        setprop("/controls/engines/engine[" ~ i ~ "]/starter", 0);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/cutoff", 1);
-        setprop("/fdm/jsbsim/propulsion/engine[" ~ i ~ "]/starter", 0);
-    }
+    _engine_stop();
     batt_sw.setBoolValue(0);
     apu_sw.setBoolValue(0);
     gen_sw.setBoolValue(0);

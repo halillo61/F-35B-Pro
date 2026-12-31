@@ -434,7 +434,7 @@ def xml(info):
     <object-name>FanRotorLower</object-name>
     <object-name>FanHub</object-name>
     <object-name>VaneFrame</object-name>
-%s    <condition><less-than><property>controls/engines/engine/mixture</property><value>0.99</value></less-than></condition>
+%s    <condition><less-than><property>f35/stovl/doors-closed-norm</property><value>0.99</value></less-than></condition>
   </animation>
 """ % "".join("    <object-name>FanVane%d</object-name>\n" % (i + 1) for i in range(5)))
     for n, s in (("FanRotorUpper", 20), ("FanRotorLower", -20)):

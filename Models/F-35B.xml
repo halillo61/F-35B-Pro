@@ -17,37 +17,13 @@
 		<path>Aircraft/F-35B-Pro/Models/Airframe/Bays.xml</path>
 	</model>
 	
-	<!-- Rembrandt -->
-	
-	<!-- Turns auto switching for glass -->
-	<!-- SimGear ignores <condition> in <effect> and keeps only the first effect given for an object,
-	     so canopy and eots must not be listed here: it would block f35_canopy_glass below. -->
-	
+	<!-- canopy and eots must not be listed here: SimGear keeps only the first effect given for an object, and theirs is
+	     f35_canopy_glass below -->
 	<effect>
 		<inherits-from>Effects/model-transparent</inherits-from>
-		<condition>
-			<property>sim/rendering/rembrandt/enabled</property>
-		</condition>
 		<object-name>lights</object-name>
 	</effect>
-	
-	<!-- Turns off non Rembrant lighting and effects -->
-	
-	<animation>
-		<type>select</type>
-		<object-name>Taxi-Light-Left</object-name>
-		<object-name>Taxi-Light-Right</object-name>
-		<object-name>NoseGearLandinglight</object-name>
-		<object-name>sonicboom</object-name>
-		<object-name>redlight</object-name>
-		<object-name>greenlight</object-name>
-		<condition>
-			<not>
-				<property>/sim/rendering/rembrandt/enabled</property>
-			</not>
-		</condition>
-	</animation>
-	
+
 	<!-- Lights -->
 	
 	<model>
@@ -121,7 +97,7 @@
 			if (find("/ai/", self.getPath()) == 0) {
 				foreach (var m; [
 					["float[0]", "baydoors/position-norm"],
-					["float[1]", "controls/engines/engine[0]/mixture"],
+					["float[1]", "f35/stovl/doors-closed-norm"],
 					["float[2]", "fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad"],
 					["float[3]", "fdm/jsbsim/fcs/stovl-fan-vector-rad"],
 					["float[4]", "surface-positions/nozzle-yaw"],
@@ -326,9 +302,9 @@
 		<object-name>canopy</object-name>
 		<condition>
 			<or>
-				<not><property>/sim/current-view/internal</property></not>
+				<not><property>sim/current-view/internal</property></not>
 				<equals>
-					<property>/f35/canopy-tint-mode</property>
+					<property>f35/canopy-tint-mode</property>
 					<value>1</value>
 				</equals>
 			</or>
@@ -340,7 +316,7 @@
 		<type>material</type>
 		<object-name>canopy</object-name>
 		<transparency>
-			<alpha-prop>/sim/current-view/internal</alpha-prop>
+			<alpha-prop>sim/current-view/internal</alpha-prop>
 			<factor>-0.52</factor>
 			<offset>0.72</offset>
 		</transparency>
@@ -395,7 +371,7 @@
 		<type>rotate</type>
 		<object-name>elevators</object-name>
 		<property>surface-positions/elevator-pos-norm</property>
-		<factor>35</factor>
+		<factor>25</factor>
 		<axis>
 			<x1-m> 6.18</x1-m>
 			<y1-m>-0.87</y1-m>
@@ -412,7 +388,7 @@
 		<type>rotate</type>
 		<object-name>spoilerL</object-name>
 		<property>surface-positions/slat-pos-norm</property>
-		<factor>-35</factor>
+		<factor>-25</factor>
 		<axis>
 			<x1-m> 2.70</x1-m>
 			<y1-m>-5.41</y1-m>
@@ -427,7 +403,7 @@
 		<type>rotate</type>
 		<object-name>spoilerR</object-name>
 		<property>surface-positions/slat-pos-norm</property>
-		<factor>35</factor>
+		<factor>25</factor>
 		<axis>
 			<x1-m> 2.70</x1-m>
 			<y1-m> 5.41</y1-m>
@@ -444,7 +420,7 @@
 		<type>rotate</type>
 		<object-name>rudderL</object-name>
 		<property>surface-positions/rudder-pos-norm</property>
-		<factor>-35</factor>
+		<factor>-30</factor>
 		<axis>
 			<x1-m> 5.14</x1-m>
 			<y1-m>-1.30</y1-m>
@@ -459,7 +435,7 @@
 		<type>rotate</type>
 		<object-name>rudderR</object-name>
 		<property>surface-positions/rudder-pos-norm</property>
-		<factor>-35</factor>
+		<factor>-30</factor>
 		<axis>
 			<x1-m> 5.14</x1-m>
 			<y1-m> 1.30</y1-m>
@@ -635,7 +611,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>door fan</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -663,7 +639,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>door fanL</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -691,7 +667,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>door fanR</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -719,7 +695,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>door topL</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -747,7 +723,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>door topR</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -876,7 +852,7 @@
 		<!-- Hinge line moved outward and up: the open door clears the swivel duct at full yaw -->
 		<type>rotate</type>
 		<object-name>door engineL</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -905,7 +881,7 @@
 		<!-- Hinge line moved outward and up: the open door clears the swivel duct at full yaw -->
 		<type>rotate</type>
 		<object-name>door engineR</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -935,7 +911,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>thrusterL</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -963,7 +939,7 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>thrusterR</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/stovl/doors-closed-norm</property>
 		<interpolation>
 			<entry>
 				<ind>0.0</ind>
@@ -993,19 +969,13 @@
 		<object-name>fuel top</object-name>
 		<object-name>fuel intake</object-name>
 		<object-name>fuel lever</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/refuel-probe/position-norm</property>
 		<interpolation>
 			<entry>
-				<ind>0.0</ind>
-				<dep>-20</dep>
+				<ind>0.0</ind><dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.5</ind>
-				<dep>-20</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
+				<ind>1.0</ind><dep>-20</dep>
 			</entry>
 		</interpolation>
 		<axis>   
@@ -1021,19 +991,13 @@
 	<animation>
 		<type>rotate</type>
 		<object-name>fuel intake</object-name>
-		<property>controls/engines/engine/mixture</property>
+		<property>f35/refuel-probe/position-norm</property>
 		<interpolation>
 			<entry>
-				<ind>0.0</ind>
-				<dep>15</dep>
+				<ind>0.0</ind><dep>0</dep>
 			</entry>
 			<entry>
-				<ind>0.5</ind>
-				<dep>15</dep>
-			</entry>
-			<entry>
-				<ind>1.0</ind>
-				<dep>0</dep>
+				<ind>1.0</ind><dep>15</dep>
 			</entry>
 		</interpolation>
 		<axis>   

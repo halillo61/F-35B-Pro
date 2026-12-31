@@ -1,14 +1,16 @@
 <?xml version="1.0"?>
 
 <PropertyList>
+ <!-- Gun: 25 mm, 3300 rounds a minute, 3400 ft/s, 0.47 lb, frontal area 0.00528 sq ft. Tracer and Round are the same shot,
+      one draws the light and the other reports the hit, so all their numbers must stay equal -->
  
  <submodel>
     <name>Tracer</name> 
     <model>Aircraft/F-35B-Pro/Models/Effects/tracer.xml</model>
     <trigger>controls/armament/trigger</trigger>
-    <speed>2500</speed>
+    <speed>3400</speed>
     <repeat>true</repeat>
-    <delay>0.025</delay>
+    <delay>0.018</delay>
     <count>-1</count>
     <x-offset>4.4</x-offset>
     <y-offset>0.0</y-offset>
@@ -16,18 +18,18 @@
     <pitch-offset> 0.5 </pitch-offset>
     <life>10.0</life>
     <wind>false</wind>
-    <weight>0.1069</weight>
+    <weight>0.47</weight>
     <cd>0.193</cd>
-    <eda>0.00136354</eda> 
+    <eda>0.00528</eda>
    </submodel>
 
    <submodel>
     <name>Round</name>
     <model>Aircraft/F-35B-Pro/Models/Effects/null.ac</model>
     <trigger>controls/armament/trigger</trigger>
-    <speed>2041</speed>
+    <speed>3400</speed>
     <repeat>true</repeat>
-    <delay>0.025</delay>
+    <delay>0.018</delay>
     <count>-1</count>
     <x-offset>4.4</x-offset>
     <y-offset>0.0</y-offset>
@@ -35,9 +37,9 @@
     <pitch-offset> 0.5 </pitch-offset>
     <life>10.0</life>
     <wind>false</wind>
-    <weight>0.1069</weight>
+    <weight>0.47</weight>
     <cd>0.193</cd>
-    <eda>0.00136354</eda> 
+    <eda>0.00528</eda>
     <collision>true</collision>
     <collision-report>sim/ai/aircraft/collision/bullet</collision-report>
     <impact>true</impact>
@@ -58,7 +60,6 @@
     <z-offset>-3.35</z-offset>
     <pitch-offset> 0 </pitch-offset>
     <yaw-offset> 0.0 </yaw-offset>
-    <pitch-offset> 0 </pitch-offset>
     <eda>10</eda>
     <wind>true</wind>
     <buoyancy>33</buoyancy>
@@ -81,7 +82,7 @@
     <pitch-offset>-2.0</pitch-offset>
     <life>0.34</life>
     <wind>false</wind>
-    <weight>335.0</weight>
+    <weight>356.0</weight>
     <cd>0.12</cd>
     <eda>0.35</eda>
     <buoyancy>0.0</buoyancy>
@@ -103,7 +104,7 @@
     <pitch-offset>-1.5</pitch-offset>
     <life>25.0</life>
     <wind>false</wind>
-    <weight>335.0</weight>
+    <weight>356.0</weight>
     <cd>0.12</cd>
     <eda>0.35</eda>
     <buoyancy>24.0</buoyancy>
@@ -151,9 +152,9 @@
     <y-offset>1.7</y-offset>
     <z-offset>-2.8</z-offset>
     <pitch-offset>-2.0</pitch-offset>
-    <life>40.0</life>
+    <life>90.0</life>
     <wind>true</wind>
-    <weight>1000.0</weight>
+    <weight>1013.0</weight>
     <cd>0.18</cd>
     <eda>0.50</eda>
     <buoyancy>0.0</buoyancy>
@@ -175,7 +176,7 @@
     <y-offset>1.7</y-offset>
     <z-offset>-2.8</z-offset>
     <pitch-offset>-2.0</pitch-offset>
-    <life>40.0</life>
+    <life>90.0</life>
     <wind>true</wind>
     <weight>510.0</weight>
     <cd>0.18</cd>

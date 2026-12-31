@@ -96,7 +96,6 @@ var HMDS_VISOR = {
         e.alt_line.reset().moveTo(1554, 322).quadTo(1642, 512, 1554, 702);
         e.hdg_clip.set("clip", "rect(56, 1290, 150, 758)");
         e.mode.setTranslation(1024, 868);
-        e.status.setTranslation(1024, 912);
         # Data rows directly below the speed / altitude boxes, inside the brackets
         e.mach.setTranslation(426, 578);
         e.aoa.setTranslation(426, 612);
@@ -208,10 +207,8 @@ var HMDS_VISOR = {
         var roll = math.atan2(_visor_dot(me._R, up), _visor_dot(me._U, up));
 
         var bore = me._project([1.0, 0.0, 0.0]);
-        var vel = [getprop("/fdm/jsbsim/velocities/u-fps") or 0.0, getprop("/fdm/jsbsim/velocities/v-fps") or 0.0,
-                   getprop("/fdm/jsbsim/velocities/w-fps") or 0.0];
-        var spd = math.sqrt(_visor_dot(vel, vel));
-        var fpm = spd > 50.0 ? me._project([vel[0] / spd, vel[1] / spd, vel[2] / spd], 1) : nil;
+        var fly = flight_dir();
+        var fpm = fly != nil ? me._project(fly, 1) : nil;
 
         var armed = getprop("/controls/armament/master-arm") or 0;
         var wpn = getprop("/controls/armament/selected-weapon") or "AIM-120C";
@@ -219,17 +216,12 @@ var HMDS_VISOR = {
         var tgt = nil;
         var ang = 0.0;
         if (has_tgt) {
-            var az = _norm180((getprop("/instrumentation/f35-radar/target-bearing-deg") or 0.0) - (getprop("/orientation/heading-deg") or 0.0)) * D2R;
-            var te = (getprop("/instrumentation/f35-radar/target-elev-deg") or 0.0) * D2R;
-            var lx = math.cos(te) * math.cos(az);
-            var ly = math.cos(te) * math.sin(az);
-            var lz = -math.sin(te);
-            var z1 = lx * math.sin(th) + lz * math.cos(th);
-            var b = [lx * math.cos(th) - lz * math.sin(th), ly * math.cos(ph) + z1 * math.sin(ph), -ly * math.sin(ph) + z1 * math.cos(ph)];
+            var b = target_dir();
             tgt = me._project(b);
             ang = math.atan2(-_visor_dot(me._U, b), _visor_dot(me._R, b));
         }
 
+        var hit = armed and SMS.is_bomb(wpn) ? me._project(SMS.impact_dir(), 1) : nil;
         # The numbers trail a quick head movement a little and settle again
         var now = systime();
         var dt = math.clamp(now - me._t, 0.001, 0.2);
@@ -272,8 +264,8 @@ var HMDS_VISOR = {
             me._at(e.ase_ring, wpn == "AIM-120C" ? bore : nil);
             me._at(e.gun_ret, wpn == "GAU-22 25mm" ? bore : nil);
             if (SMS.is_bomb(wpn) and fpm != nil) {
-                e.ccip_path.reset().moveTo(0, 20).lineTo(0, 160).lineTo(18, 180).lineTo(0, 200).lineTo(-18, 180).lineTo(0, 160);
-                me._at(e.ccip_path, fpm);
+                me._at(e.ccip_path, hit);
+                if (hit != nil) layer._draw_impact(fpm[0] - hit[0], fpm[1] - hit[1], 0, 0, 0);
             } else e.ccip_path.hide();
             e.dlz_g.setTranslation(1300, 490 - me._lift);
             me._at(e.td_box, tgt);
@@ -317,7 +309,7 @@ var HMDS_VISOR = {
 
         foreach (var layer; [me, me.shadow]) {
             layer._draw(d);
-            layer.elems.status.setVisible(d.stovl > 0.1 or (getprop("/controls/armament/bay-doors") or 0));   # needed in the hover and with the bay open only
+            layer.elems.status.setVisible(d.stovl > 0.1 or (getprop("/baydoors/position-norm") or 0) > 0.02);   # needed in the hover and with the bay open only
         }
         me._place();
     }
