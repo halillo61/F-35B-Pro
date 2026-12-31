@@ -431,7 +431,8 @@ var DAMAGE = {
     }
 };
 
-setlistener("/sim/signals/fdm-initialized", func() {
+var _damage_init_l = setlistener("/sim/signals/fdm-initialized", func() {
+    removelistener(_damage_init_l);   # once: the signal comes again after a change of the position
     settimer(func() { DAMAGE.init(); }, 1.5);
 });
 setlistener("/sim/signals/reinit", func() {

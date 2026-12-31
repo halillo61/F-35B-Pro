@@ -397,6 +397,9 @@ var fire_weapon         = func() { SMS.fire(); };
 
 setlistener("/sim/signals/fdm-initialized", func() {
     SMS.init();
+});
+var _sms_init_l = setlistener("/sim/signals/fdm-initialized", func() {
+    removelistener(_sms_init_l);   # once: the signal comes again after a change of the position
     for (var i = 0; i < 11; i += 1) {
         setlistener("/sim/weight[" ~ i ~ "]/selected", func() { SMS._sync_stores(); }, 0, 0);
     }

@@ -42,7 +42,17 @@ var hmds_palette = func(ir) {
 var HUD_SHADOW = [0.0, 0.0, 0.0, 0.80];
 var hmds_shadow_palette = func(c) { return { PRI: c, DIM: c, ARM: c, WARN: c, HVR: c }; };
 
-var HUD_PX = 18.0;            # px per degree of the canopy HUD: ladder, flight path, target and impact point share it
+# The canopy HUD lies 1:1 on the outside world. Measured on hud_3d.ac from the normal eye point; scripts/check_invariants.py
+# repeats the measurement. Ladder, nose marker, flight path, target and impact point all use these numbers.
+var HUD_PX = 34.6;            # px per degree to the side
+var HUD_PY = 39.1;            # px per degree up and down
+var HUD_NOSE_Y = 491.4;       # px, where the nose of the aircraft points
+var HUD_GLASS_M = 0.82;       # from the eye to the glass ahead
+# Nose marker in px. The symbols are at infinity: when the g load moves the head (damage_g.nas), they move on the glass with it
+var _hud_nose = func() {
+    var px = R2D / HUD_GLASS_M;
+    return [1024.0 + DAMAGE.g_lean * px * HUD_PX, HUD_NOSE_Y - DAMAGE.g_sink * px * HUD_PY];
+};
 var HUD_APPROACH_AOA = 13.0;  # deg, middle of the AoA bracket; its ends are 2 deg away
 
 # Unit vector to a true bearing and an elevation (deg) in body axes: x forward, y right, z down
@@ -67,12 +77,12 @@ var flight_dir = func() {
 };
 # Radar target in body axes
 var target_dir = func() body_dir(getprop("/instrumentation/f35-radar/target-bearing-deg") or 0.0, getprop("/instrumentation/f35-radar/target-elev-deg") or 0.0);
-# Body direction -> px right and down of the nose marker
+# Body direction -> px right and down of the nose marker (HUD_NOSE_Y)
 var _hud_xy = func(b) {
     var r = math.sqrt(b[1] * b[1] + b[2] * b[2]);
     if (r < 0.000001) return [0.0, 0.0];
-    var k = math.atan2(r, b[0]) * R2D * HUD_PX / r;
-    return [b[1] * k, b[2] * k];
+    var k = math.atan2(r, b[0]) * R2D / r;
+    return [b[1] * k * HUD_PX, b[2] * k * HUD_PY];
 };
 
 var HMDS = {
@@ -173,8 +183,10 @@ var HMDS = {
         # --- 1. WIDE CENTRAL PITCH LADDER & HORIZON ---
         var lad_clip = me.root.createChild("group");
         me.elems.lad_clip = lad_clip;
-        lad_clip.set("clip", "rect(210, 1520, 820, 528)");
-        me.elems.ladder = lad_clip.createChild("group").setTranslation(cx, cy);
+        lad_clip.set("clip", "rect(248, 1520, 814, 528)");
+        # Inside this group a degree is HUD_PX long in every direction, so the ladder turns without distortion
+        me.elems.earth = lad_clip.createChild("group").setTranslation(cx, HUD_NOSE_Y).setScale(1.0, HUD_PY / HUD_PX);
+        me.elems.ladder = me.elems.earth.createChild("group");
 
         # Horizon line with a gap in the centre
         me.elems.ladder.createChild("path")
@@ -235,7 +247,7 @@ var HMDS = {
         var hdg_y = 132.0;
         var hdg_clip = me.elems.top_g.createChild("group");
         me.elems.hdg_clip = hdg_clip;
-        hdg_clip.set("clip", "rect(56, 1540, 150, 508)");
+        hdg_clip.set("clip", "rect(100, 1324, 194, 724)");   # the glass is lower at the sides: no half letters
         me.elems.hdg_tape = hdg_clip.createChild("group").setTranslation(cx, hdg_y);
         var ht_p = me.elems.hdg_tape.createChild("path").setStrokeLineWidth(1.9).setColor(c);
         for (var d = -90; d <= 450; d += 5) {
@@ -386,7 +398,7 @@ var HMDS = {
             .setStrokeLineWidth(2.2).setColor(cw).setVisible(0);
 
         me.elems.shoot_cue = me.elems.combat_g.createChild("text")
-            .setTranslation(cx, 240).setAlignment("center-center")
+            .setTranslation(cx, 274).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(40)
             .setColor(cw).setText("SHOOT").setVisible(0);
 
@@ -414,13 +426,13 @@ var HMDS = {
             .setFont("LiberationFonts/LiberationSans-Bold.ttf").setFontSize(44)
             .setColor(cw).setText("AUTO GCAS").setVisible(0);
 
-        # --- 8. BOTTOM STATUS STRIP --- (between the -10 and -15 degree rungs in level flight, well above the hood)
+        # --- 8. BOTTOM STATUS STRIP --- (below the ladder, on the edge of the dark hood; anything below 875 px disappears behind the hood)
         me.elems.mode = me.elems.bot_g.createChild("text")
-            .setTranslation(cx, 724).setAlignment("center-center")
+            .setTranslation(cx, 833).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(28)
             .setColor(c).setText("NAV | CTOL");
         me.elems.status = me.elems.bot_g.createChild("text")
-            .setTranslation(cx, 755).setAlignment("center-center")
+            .setTranslation(cx, 860).setAlignment("center-center")
             .setFont("LiberationFonts/LiberationSans-Regular.ttf").setFontSize(24)
             .setColor(c).setText("");
     },
@@ -511,8 +523,12 @@ var HMDS = {
         var cx = 1024.0;
         var cy = 512.0;
         me._blink_t = math.mod(me._blink_t + 1, 20);
+        var nose = _hud_nose();
+        var nx = nose[0];
+        var ny = nose[1];
 
-        # 1. Heading tape
+        # 1. Heading tape, low enough for its letters to stay on the glass (the visor moves it itself)
+        me.elems.top_g.setTranslation(0, 44);
         var hdg = math.mod(d.hdg_mag + 360.0, 360.0);
         me.elems.hdg.setText(sprintf("%03d", math.mod(int(hdg + 0.5), 360)));
         me.elems.hdg_tape.setTranslation(cx - hdg * 12.0, 132.0);
@@ -520,16 +536,20 @@ var HMDS = {
         # 2. Pitch Ladder & Horizon
         var pitch_px = d.pitch_deg * HUD_PX;
         var roll = d.roll_deg * D2R;
+        me.elems.earth.setTranslation(nx, ny);
         # Turn about the nose marker, not about the horizon line
-        me.elems.ladder.setTranslation(cx + math.sin(roll) * pitch_px, cy + math.cos(roll) * pitch_px);
+        me.elems.ladder.setTranslation(math.sin(roll) * pitch_px, math.cos(roll) * pitch_px);
         me.elems.ladder.setRotation(-roll);
 
-        # 3. FPM
+        # 3. Nose marker and FPM (dashed while it is held at the edge)
+        foreach (var n; ["ase_ring", "gun_ret"]) me.elems[n].setTranslation(nx, ny);
+        me.elems.bore.setTranslation(nx - cx, ny - cy);
         var fly = flight_dir();
         var fpm = fly == nil ? [0.0, 0.0] : _hud_xy(fly);
         var fpm_x = math.clamp(fpm[0], -430, 430);
-        var fpm_y = math.clamp(fpm[1], -290, 290);
-        me.elems.fpm.setTranslation(cx + fpm_x, cy + fpm_y).setVisible(fly != nil);
+        var fpm_y = math.clamp(fpm[1], -236, 300);
+        me.elems.fpm.setTranslation(nx + fpm_x, ny + fpm_y).setVisible(fly != nil);
+        if (me._in_texture) me.elems.fpm_sym.set("stroke-dasharray", fpm_x != fpm[0] or fpm_y != fpm[1] ? "10,6" : "none");
         me.elems.aoa_brk.setVisible(d.gear_down and d.stovl < 0.3);
         me.elems.aoa_brk.setTranslation(0, math.clamp((HUD_APPROACH_AOA - d.alpha_deg) * 14.0, -84, 84));
 
@@ -576,8 +596,8 @@ var HMDS = {
             if (is_gbu) {
                 # Computed impact point; a bar across the line: it lies below the edge of the HUD
                 var hit = _hud_xy(SMS.impact_dir());
-                var far = math.max(math.abs(hit[0]) / 460.0, math.abs(hit[1]) / 290.0, 1.0);
-                me._draw_impact(cx + fpm_x, cy + fpm_y, cx + hit[0] / far, cy + hit[1] / far, far > 1.0);
+                var far = math.max(math.abs(hit[0]) / 460.0, math.abs(hit[1]) / 300.0, 1.0);
+                me._draw_impact(nx + fpm_x, ny + fpm_y, nx + hit[0] / far, ny + hit[1] / far, far > 1.0);
             }
 
             me.elems.wpn_l.setText(sprintf("%s [%d]", is_gun ? "GAU-22" : wpn, getprop(SMS._prop_for(wpn)) or 0));
@@ -589,19 +609,19 @@ var HMDS = {
                 var dir   = target_dir();
                 var off_deg = math.acos(math.clamp(dir[0], -1.0, 1.0)) * R2D;
                 var pos   = _hud_xy(dir);
-                var tx    = cx + pos[0];
-                var ty    = cy + pos[1];
-                if (tx > 520 and tx < 1528 and ty > 210 and ty < 810) {
+                var tx    = nx + pos[0];
+                var ty    = ny + pos[1];
+                if (tx > 520 and tx < 1528 and ty > 248 and ty < 810) {
                     me.elems.td_box.setVisible(1).setTranslation(tx, ty);
                     me.elems.td_lbl.setText(sprintf("%s\n%.1fNM\nVc%+d", t_cs, t_nm, int(t_vc)));
                     me.elems.tgt_ptr.setVisible(0);
                 } else {
                     me.elems.td_box.setVisible(0);
                     var ang = math.atan2(pos[1], pos[0]);
-                    var x0 = cx + math.cos(ang) * 120;
-                    var y0 = cy + math.sin(ang) * 120;
-                    var x1 = cx + math.cos(ang) * 210;
-                    var y1 = cy + math.sin(ang) * 210;
+                    var x0 = nx + math.cos(ang) * 120;
+                    var y0 = ny + math.sin(ang) * 120;
+                    var x1 = nx + math.cos(ang) * 210;
+                    var y1 = ny + math.sin(ang) * 210;
                     me.elems.tgt_ptr.reset()
                         .moveTo(x0, y0).lineTo(x1, y1)
                         .moveTo(x1 - math.cos(ang - 0.4) * 18, y1 - math.sin(ang - 0.4) * 18)
@@ -679,6 +699,7 @@ var HMDS = {
     }
 };
 
-setlistener("/sim/signals/fdm-initialized", func() {
+var _hmds_init_l = setlistener("/sim/signals/fdm-initialized", func() {
+    removelistener(_hmds_init_l);   # once: the signal comes again after a change of the position
     settimer(func() { HMDS.init(); }, 1.0);
 });

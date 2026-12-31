@@ -2388,6 +2388,7 @@ var PCD = {
     },
 };
 
-setlistener("/sim/signals/fdm-initialized", func() {
+var _pcd_init_l = setlistener("/sim/signals/fdm-initialized", func() {
+    removelistener(_pcd_init_l);   # once: the signal comes again after a change of the position
     settimer(func() { PCD.init(); }, 1.2);
 });

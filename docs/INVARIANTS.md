@@ -106,7 +106,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 
 ## 3. Displays (`Nasal/displays/`, `Models/Instruments/PCD/pcd_3d.xml`, `Models/Cockpit.xml`)
 - **Altitude and heading:** all displays, the autopilot and its page use the altitude of the altimeter (`alt_ft` of `f35_bus`) and magnetic headings (`mag_deg()`). The altimeter setting follows the local pressure for 20 s after the start, because the weather arrives late, or until the pilot turns the knob.
-- **Canopy HUD:** `HUD_PX` is the only scale. Ladder, flight path marker, target box and impact point go through `_hud_xy()`; the helmet display uses the same direction functions.
+- **Canopy HUD [C]:** it lies 1:1 on the outside world, seen from the normal eye point. `HUD_PX`, `HUD_PY` and `HUD_NOSE_Y` are measured on `hud_3d.ac`: measure again after a change of the glass or of the eye point. Ladder, flight path marker, target box and impact point go through `_hud_xy()`; the helmet display uses the same direction functions.
 - **Time to touchdown on the hover page [C]:** `SINK` in `pcd.nas` is a copy of the table of `fcs/hover-sink-limit-fps`.
 - **Multiplayer [C]:** animations and effects use relative property paths. With an absolute path every other F-35B shows the state of the viewer's own aircraft.
 - **PCD bottom keys [C: labels and `btn_N` to `PCD.press_key(N)`]:**
@@ -140,7 +140,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Write opacities only when they change** (`_das_set`). Writing the same value already invalidates the technique and the object stays opaque.
 - **No `canvas.Window` for the helmet display [C].** FlightGear 2024.1 blocks clicks under the window even with `capture-events = 0`. The symbols go straight onto `canvas.getDesktop()`.
 - **One set of symbols:** the helmet display uses `HMDS._build_hud()` and `_draw()` and thins them out with `_restyle()`. Add new symbols in `hmds.nas` only.
-- **Bottom rows of the canopy HUD [C]:** they stay above `y = 780`, because the hood covers the lower part of the glass. The helmet display keeps its own positions.
+- **Bottom rows of the canopy HUD [C]:** they stay between `y = 832` and `862`: the pitch ladder ends at 814, and below about 875 the hood covers the glass. The helmet display keeps its own positions.
 - **Two depths:** horizon, pitch ladder, nose marker, flight path and target are fixed to the world (`_place()`, every frame). Numbers move with the head. Size: `/f35/hmds/visor-scale` (0.66).
 - **Layout [C]:** numbers stay above the edge over the PCD. When zoomed out `_set_lift()` raises them by up to `VISOR_LIFT_MAX`; the scale stays. `_limit_fpm()` keeps the flight path marker inside `VISOR_BOX` and draws it dashed at the limit.
 - **Colour:** with `ir-mode` on, both displays are amber, otherwise both are teal, by day and night (`_hmds_colors`) **[C]**. By day the canopy HUD draws a dark offset copy behind its symbols (`HMDS.shade`), the helmet display always. `ir-mode` switches on when the sun angle passes 1.38 rad and off by day; `Shift+R` holds until the next change.

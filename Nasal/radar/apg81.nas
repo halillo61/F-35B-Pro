@@ -254,7 +254,8 @@ var APG81 = {
 };
 
 var _apg81_timer = maketimer(0.15, func() { APG81.scan(); });
-setlistener("/sim/signals/fdm-initialized", func() {
+var _apg81_init_l = setlistener("/sim/signals/fdm-initialized", func() {
+    removelistener(_apg81_init_l);   # once: the signal comes again after a change of the position
     _apg81_timer.start();
     setlistener("/controls/armament/master-arm", func() { APG81.drop_target(); }, 0, 0);
     setlistener("/controls/armament/selected-weapon", func() { APG81.scan(); }, 0, 0);

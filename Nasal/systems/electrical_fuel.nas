@@ -562,6 +562,7 @@ var _sys_timer = maketimer(0.20, func() {
     else ICAWS.clear("bingo");
     ICAWS.expire();
 });
+_sys_timer.simulatedTime = 1;      # stops with the pause
 
 setlistener("/sim/signals/fdm-initialized", func() {
     # Cold and dark: everything stays off until the pilot presses }
@@ -578,7 +579,6 @@ setlistener("/sim/signals/fdm-initialized", func() {
     _restart_t = nil;
     FAIL.clear();
     setprop("/f35/fail/random", 0);
-    _sys_timer.simulatedTime = 1;      # stops with the pause
     _sys_timer.start();
     settimer(apply_start_state, 0.5);
 });

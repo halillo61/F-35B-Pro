@@ -367,7 +367,7 @@ def check_rudder_and_rows() -> None:
     check("var _hmds_colors = func(ir)" in hmds, "hmds.nas: canopy HUD and helmet display share one set of colours")
     gear = (ROOT / "Models/Gear.xml").read_text()
     check("fdm/jsbsim/fcs/nose-wheel-deg" in gear and 'name="fcs/nose-wheel-deg"' in fdm, "Gear.xml: the nose wheel follows the steering angle")
-    check(len(rows) == 4 and all(int(y) + 18 <= lim for y, lim in zip(sorted(map(int, rows)), (780, 780, 860, 860))), "hmds.nas: bottom rows must stay above the hood")
+    check(len(rows) == 4 and all(832 <= int(y) <= 862 for y in rows), "hmds.nas: bottom rows must stay between the ladder and the hidden part of the hood")
 
 
 def _ac_mesh(rel: str, names: set) -> dict:
@@ -909,10 +909,59 @@ def check_physics_agreement() -> None:
             check(num(guns["Tracer"].findtext(key)) == num(guns["Round"].findtext(key)), f"Submodels.xml: {key} of Tracer and Round must be equal")
 
 
+def check_init_once() -> None:
+    """fdm-initialized comes again after a change of the position: displays, bus and listeners must be set up once."""
+    for path in sorted((ROOT / "Nasal").rglob("*.nas")):
+        code = nasal(str(path.relative_to(ROOT)))
+        for m in re.finditer(r'setlistener\("/sim/signals/fdm-initialized", func\(\w*\) \{\n(.*?)^\}', code, re.S | re.M):
+            body = m.group(1)
+            builds = re.search(r"setlistener\(|\.register\(|canvas\.new|(?:HMDS|HMDS_VISOR|PCD|PCD_VIEW|DAMAGE|EODAS|AGCAS|CKPT|COCKPIT_LIGHTS|COCKPIT_TIPS)\.init\(", body)
+            check(not builds or "removelistener(" in body, f"{path.name}: set-up at fdm-initialized must run once")
+            check("simulatedTime" not in body, f"{path.name}: simulatedTime cannot be changed on a running timer")
+
+
+def check_hud_scale() -> None:
+    """The canopy HUD lies 1:1 on the outside world: measure its glass from the eye point and compare with hmds.nas."""
+    lines = read("Models/Instruments/HUD/hud_3d.ac").split("\n")
+    start = next(i for i, l in enumerate(lines) if l.startswith("numvert"))
+    count = int(lines[start].split()[1])
+    points = [[float(v) for v in l.split()] for l in lines[start + 1:start + 1 + count]]
+    view = xml("F-35B-Pro-set.xml").find("sim/view[@n='0']/config")
+    ex, ey = float(view.findtext("z-offset-m")), float(view.findtext("y-offset-m"))
+    side, height = [], []
+    for i, l in enumerate(lines):
+        if not l.startswith("refs"):
+            continue
+        for ref in lines[i + 1:i + 1 + int(l.split()[1])]:
+            k, u, v = ref.split()
+            x, y, z = points[int(k)]
+            fwd, up, right = ex - x, y - ey, -z
+            r = math.hypot(up, right)
+            if r < 1e-6:
+                continue
+            deg = math.degrees(math.atan2(r, fwd)) / r
+            px, py = float(u) * 2048 - 1024, (1 - float(v)) * 1024
+            if abs(px) < 520 and abs(py - 512) < 330:
+                side.append((right * deg, px))
+                height.append((-up * deg, py))
+
+    def line(pairs):
+        n, sx, sy = len(pairs), sum(a for a, _ in pairs), sum(b for _, b in pairs)
+        k = (n * sum(a * b for a, b in pairs) - sx * sy) / (n * sum(a * a for a, _ in pairs) - sx * sx)
+        return k, (sy - k * sx) / n
+
+    hmds = nasal("Nasal/displays/hmds.nas")
+    have = {n: float(re.search(rf"var {n} = ([\d.]+)", hmds).group(1)) for n in ("HUD_PX", "HUD_PY", "HUD_NOSE_Y")}
+    (kx, _), (ky, nose) = line(side), line(height)
+    check(abs(kx - have["HUD_PX"]) < 0.2, f"hmds.nas: HUD_PX should be {kx:.1f}")
+    check(abs(ky - have["HUD_PY"]) < 0.2, f"hmds.nas: HUD_PY should be {ky:.1f}")
+    check(abs(nose - have["HUD_NOSE_Y"]) < 2.0, f"hmds.nas: HUD_NOSE_Y should be {nose:.1f}")
+
+
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_physics_agreement, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
+        steps += [check_models, check_physics_agreement, check_hud_scale, check_init_once, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:
