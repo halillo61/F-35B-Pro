@@ -2,11 +2,20 @@
 # this file only sets and reads /autopilot/locks and /autopilot/settings, so the PCD page, the F11 dialog and the Ctrl keys
 # always agree. Systems/autopilot.xml and Systems/ap.xml do the flying. The route comes from the FlightGear route manager.
 
+# What the altimeter shows once its needle has settled. The instrument follows some seconds late, and after a change of
+# position by thousands of feet: a hold that starts from the needle, or a correction made with it, would aim at the past.
+var _press_alt_ft = func(inhg) 145366.45 * (1.0 - math.pow(math.max(inhg, 0.5) / 29.92126, 0.190284));
+var settled_altitude_ft = func() {
+    var p = getprop("/environment/pressure-inhg");
+    if (p == nil) return getprop("/position/altitude-ft") or 0.0;
+    return _press_alt_ft(p) - _press_alt_ft(getprop("/instrumentation/altimeter/setting-inhg") or 29.92126);
+};
+
 # Until a target was chosen, a lock holds what the aircraft is doing now and not 0 ft or 0 kt.
 var _ap_chosen = {};
 var AP_HOLD = [
     { lock: "altitude", mode: "altitude-hold", setting: "target-altitude-ft",
-      now: func() math.max(100, math.round(getprop("/instrumentation/altimeter/indicated-altitude-ft") or 0.0, 100)) },
+      now: func() math.max(100, math.round(settled_altitude_ft(), 100)) },
     { lock: "speed", mode: "speed-with-throttle", setting: "target-speed-kt",
       now: func() math.round(getprop("/velocities/airspeed-kt") or 0.0, 5) },
     { lock: "heading", mode: "dg-heading-hold", setting: "heading-bug-deg",
@@ -45,6 +54,7 @@ var AP = {
     setting: func(name) { return getprop("/autopilot/settings/" ~ name) or 0.0; },
 
     is_on: func(mode) {
+        if (mode == "ROUTE" and me.lock("heading") == "path-hold") return 1;     # on the way to the runway (autoland.nas)
         if (mode == "ROUTE") return me.lock("heading") == "true-heading-hold" and (getprop("/autopilot/settings/gps-driving-true-heading") or 0);
         var h = AP_HOLD[me.STEP[mode].hold];
         return me.lock(h.lock) == h.mode;
@@ -107,6 +117,7 @@ var AP = {
             return;
         }
         if (!me._ready()) return;
+        if (ALAND.rwy != nil and ALAND.request()) return;     # a runway is chosen on the map: fly the approach to it and land
         var rm = "/autopilot/route-manager/";
         if (!(getprop(rm ~ "active") or 0)) {
             if ((getprop(rm ~ "route/num") or 0) < 1) {
@@ -168,12 +179,15 @@ var AP = {
         elsif (a == "pitch-hold") out[0] = sprintf("PIT %+.1f", me.setting("target-pitch-deg"));
         elsif (a == "fpa-hold") out[0] = sprintf("FPA %+.1f", me.setting("target-fpa-deg"));
         elsif (a == "gs1-hold") out[0] = "GS";
+        elsif (a == "approach-hold") out[0] = "LAND";
         elsif (me.lock("speed") == "speed-with-pitch-trim") out[0] = "PITCH FOR SPD";
         var h = me.lock("heading");
         if (h == "dg-heading-hold") out[1] = sprintf("HDG %03d", me.setting("heading-bug-deg"));
+        elsif (h == "path-hold") out[1] = "TO RWY " ~ (ALAND.rwy != nil ? ALAND.rwy.id : "");
         elsif (me.is_on("ROUTE")) out[1] = "ROUTE " ~ (getprop("/autopilot/route-manager/wp/id") or "");
         elsif (h == "true-heading-hold") out[1] = sprintf("TRUE %03d", me.setting("true-heading-deg"));
         elsif (h == "nav1-hold") out[1] = "NAV1";
+        elsif (h == "approach-hold") out[1] = "RWY " ~ (ALAND.rwy != nil ? ALAND.rwy.id : "");
         elsif (h == "wing-leveler") out[1] = "WINGS LVL";
         if (me.lock("speed") != "") out[2] = sprintf("SPD %d", me.setting("target-speed-kt"));
         return out;
@@ -204,16 +218,21 @@ var AP = {
 
     # Behind the last waypoint FlightGear leaves the old course in the settings: hold the heading instead
     _route_state: func() {
+        # The pilot chooses an indicated altitude, the flight law works with the true one (Systems/autopilot.xml)
+        setprop("/autopilot/internal/altimeter-error-ft", (getprop("/position/altitude-ft") or 0.0) - settled_altitude_ft());
         var active = getprop("/autopilot/route-manager/active") or 0;
         if (me._on_route and !active and me.lock("heading") == "true-heading-hold") {
             me.hold("HDG");
             notice("ROUTE FINISHED - HOLDING HEADING", 1.0, 0.8, 0.2);
         }
-        me._on_route = active and me.is_on("ROUTE");
+        me._on_route = active and me.lock("heading") == "true-heading-hold" and me.is_on("ROUTE");
         if (me._on_route) me._lead_turn();
     },
 };
 
 var _ap_watch = maketimer(0.25, func() { AP._route_state(); });
 _ap_watch.simulatedTime = 1;
-setlistener("/sim/signals/fdm-initialized", func() { _ap_watch.start(); }, 0, 0);
+setlistener("/sim/signals/fdm-initialized", func() {
+    if (_ap_watch.isRunning) release_autopilot();     # another position: the old targets belong to the old one
+    else _ap_watch.start();
+});      # every write counts: the signal is still 1 from the first start

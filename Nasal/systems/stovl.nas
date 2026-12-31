@@ -19,7 +19,7 @@ var aug_prop          = props.globals.getNode("/controls/engines/engine[0]/augme
 var throttle_prop     = props.globals.getNode("/controls/engines/engine[0]/throttle", 1);
 var doors_prop        = props.globals.getNode("/f35/stovl/doors-closed-norm", 1);
 var noz_yaw_prop      = props.globals.getNode("/surface-positions/nozzle-yaw", 1);
-var noz_pos_prop      = props.globals.getNode("/engines/engine[0]/nozzle-pos-norm", 1);
+var noz_pos_prop      = props.globals.getNode("/f35/engine/nozzle-norm", 1);      # FlightGear writes its own value to nozzle-pos-norm
 var glow_prop         = props.globals.getNode("/f35/engine/reheat-glow", 1);
 var ab_act_prop       = props.globals.getNode("/f35/engine/ab-active", 1);
 var ab_scl_prop       = props.globals.getNode("/f35/engine/ab-scale", 1);
@@ -468,7 +468,10 @@ var fly_and_land_gps = func(lat, lon, label = "GPS", carrier_idx = -1) {
         stovl_inhibit("LAND INHIBIT: >180 KIAS");
         return;
     }
-    if ((hover_cmd_prop.getValue() or 0) < 0.5 and !enter_hover()) return;
+    if ((hover_cmd_prop.getValue() or 0) < 0.5 and !enter_hover()) {
+        if (_auto_stovl_after_dump) _land_after_dump = [lat, lon, label, carrier_idx];   # too heavy: go there after the dump
+        return;
+    }
     out_cmd_prop.setValue(0);
     _gps_lock_lat = lat;
     _gps_lock_lon = lon;
@@ -666,9 +669,12 @@ var _stovl_loop = maketimer(0.05, func() {
         if (ias > STOVL_MAX_KIAS) cancel_auto_stovl("AUTO-DUMP CANCELLED: >250 KIAS");
         elsif (!(getprop("/engines/engine[0]/running") or 0)) cancel_auto_stovl("AUTO-DUMP CANCELLED: ENGINE OFF");
         elsif (!dump_sw.getBoolValue()) {
+            var site = _land_after_dump;
             set_auto_stovl(0);
-            if (gross_lbs() <= hover_max_lbs()) enter_hover();
-            else report_no_hover();
+            if (gross_lbs() > hover_max_lbs()) report_no_hover();
+            elsif (site != nil and ias <= LAND_MAX_KIAS) fly_and_land_gps(site[0], site[1], site[2], site[3]);
+            else enter_hover();
+            thr = throttle_prop.getValue() or 0.0;   # moved by the hover, not by the pilot
         }
     }
     # Armed and lining up: measure the line again until the roll begins (8 ft/s in stovl.xml)
@@ -769,6 +775,10 @@ var _stovl_loop = maketimer(0.05, func() {
                 pos_v_prop.setValue(math.clamp(dRight * 0.75, -12.0, 12.0));
             }
         }
+    } elsif (_al.on and _gps_transit and hover_act <= 0.5 and (hover_cmd_prop.getValue() or 0) > 0.5) {
+        # Landing site chosen in cruise: it is kept while the jet slows down into the hover
+        pos_u_prop.setValue(0.0);
+        pos_v_prop.setValue(0.0);
     } else {
         if (_gps_transit) {
             _gps_transit = 0;

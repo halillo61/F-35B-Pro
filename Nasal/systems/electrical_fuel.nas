@@ -137,6 +137,7 @@ var _dump_start_gross = nil;
 var _dump_last_t      = 0.0;
 var _dump_stat_until  = 0.0;
 var _auto_stovl_after_dump = 0;
+var _land_after_dump = nil;   # landing site chosen before the dump: arguments of fly_and_land_gps() (stovl.nas)
 
 var gross_lbs     = func() getprop("/fdm/jsbsim/inertia/weight-lbs") or 0.0;
 var density_ratio = func() getprop("/fdm/jsbsim/fcs/stovl-density-ratio") or 1.0;
@@ -157,6 +158,7 @@ var set_dump_status = func(txt, hold_sec = 0) {
 
 var set_auto_stovl = func(on) {
     _auto_stovl_after_dump = on;
+    _land_after_dump = nil;
     setprop("/f35/fuel/auto-stovl", on);
 };
 set_auto_stovl(0);
@@ -381,7 +383,8 @@ var autostart = func() {
 
 # Engine at idle at once, without the start sequence (launcher states, start in the air, Autoflight add-on)
 var instant_start = func() {
-    if (getprop("/engines/engine[0]/running") or 0) return;
+    # After a change of position the engine may still count as running while the switches are off already
+    if ((getprop("/engines/engine[0]/running") or 0) and (stage_p.getValue() or 0) >= 5) return;
     foreach (var p; [batt_sw, apu_sw, ipp_sw, gen_sw]) p.setBoolValue(1);
     boot_pct.setValue(1.0);
     setprop("/controls/engines/engine[0]/starter", 0);

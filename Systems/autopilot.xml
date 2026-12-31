@@ -37,6 +37,10 @@
       <value>6.0</value>
     </input>
     <input>
+      <condition><equals><property>/autopilot/locks/altitude</property><value>approach-hold</value></equals></condition>
+      <value>8.0</value>
+    </input>
+    <input>
       <condition><equals><property>/autopilot/locks/speed</property><value>speed-with-pitch-trim</value></equals></condition>
       <value>7.0</value>
     </input>
@@ -67,6 +71,15 @@
       <condition><equals><property>/autopilot/locks/heading</property><value>nav1-hold</value></equals></condition>
       <value>2.0</value>
     </input>
+    <!-- Automatic landing (Nasal/systems/autoland.nas, Systems/approach.xml) -->
+    <input>
+      <condition><equals><property>/autopilot/locks/heading</property><value>approach-hold</value></equals></condition>
+      <value>3.0</value>
+    </input>
+    <input>
+      <condition><equals><property>/autopilot/locks/heading</property><value>path-hold</value></equals></condition>
+      <value>4.0</value>
+    </input>
     <input>0.0</input>
     <output>/fdm/jsbsim/fcs/ap/roll-mode</output>
   </filter>
@@ -89,16 +102,11 @@
     <name>target altitude</name>
     <type>gain</type>
     <gain>1.0</gain>
-    <!-- The pilot chooses an indicated altitude, the flight law works with the true one: add the error of the altimeter setting -->
+    <!-- The pilot chooses an indicated altitude, the flight law works with the true one: add the error of the altimeter
+         setting, without the lag of the instrument (Nasal/systems/autopilot.nas) -->
     <input>
       <property>/autopilot/settings/target-altitude-ft</property>
-      <offset>
-        <property>/position/altitude-ft</property>
-        <offset>
-          <property>/instrumentation/altimeter/indicated-altitude-ft</property>
-          <scale>-1.0</scale>
-        </offset>
-      </offset>
+      <offset><property>/autopilot/internal/altimeter-error-ft</property></offset>
     </input>
     <output>/fdm/jsbsim/fcs/ap/target-alt-ft</output>
   </filter>

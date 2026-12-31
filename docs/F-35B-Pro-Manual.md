@@ -144,6 +144,18 @@ Press `AP` on the main display. The right half becomes the autopilot page, the m
 - Turns use up to 30° of bank, from 350 kt up to 45°. The autothrottle uses the afterburner when the speed needs it, which costs a lot of fuel; the page then shows `AB` instead of `THR`.
 - Move the stick firmly to take over. The autopilot is off on the ground, in STOVL and during an Auto GCAS recovery.
 
+### Automatic landing on a runway
+1. Choose a runway on the map (see the panoramic display below) and wait for `READY`.
+2. Press `LAND` in the box (it closes, the state stays at the bottom of the map) or `ROUTE` on the autopilot page. The aircraft follows the pink line, slows down, lowers the gear, lands, brakes and sets the parking brake.
+
+- The line is a turn, a straight leg and a final of 5 NM; 4 or 3 NM, or a downwind and base leg on the free side, if the ground asks for it, and a longer final only if nothing else works. The ground below is measured every 0.2 NM. The line stays 1,000 ft above it on the way where that is possible, at least 300 ft, and 150 ft under the glide path, less close to the runway. The glide path is 3°, up to 4.5° over high ground.
+- If the aircraft is too high it circles down in the last turn of the line.
+- If there is no free way, the reason is shown, for example `TERRAIN 2.4 NM FINAL`, and `TRY 29` if the opposite runway works. `NO GO AROUND PATH` is only a warning.
+- More than 25 NM away the aircraft first flies straight to the airport, and works out the approach when it is near.
+- No ILS is needed and none is used: the aircraft works with the coordinates of the runway.
+- Limits: 25 kt crosswind, 10 kt tailwind. A go-around follows if the approach becomes unstable; after the second one the pilot has to decide.
+- Move the stick firmly to take over. During the landing roll push the throttle forward to take off again.
+
 ### Short take-off
 For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 
@@ -217,7 +229,13 @@ The standby display shows attitude, bank, speed, altitude, heading, Mach, altime
 All altitudes are those of the altimeter and follow the `BARO` knob (standby display, corner knob). The setting starts at the local sea level pressure. All headings and bearings are magnetic.
 
 ## Panoramic cockpit display (PCD)
-- **Left half:** contour map with airports and radar contacts, heading up. The ticks ahead of the aircraft mark half and full range. Coastlines are cyan; the other lines are at 180, 500, 1,000 and 1,800 m. Up to 20 NM the map uses the loaded scenery, further out a coarser world elevation table, so small islands and narrow valleys are missing at long range.
+- **Left half:** topographic map with airports and radar contacts, heading up. The ticks ahead of the aircraft mark half and full range. The map comes from OpenTopoMap over the internet and is kept on your disk (`cache/maps/opentopomap` in the FlightGear home folder), so a place you have visited also works offline. Beyond 10 NM range only airports with a longer runway are shown (800 m at 20 NM, 1,500 m at 40 NM, 2,200 m above); in a new area they appear one after the other. Where airports are close together only the one with the longest runway is drawn: shorten the range to see the others.
+- **`TOPO` / `LINES`** at the top left of the map: click to change between the topographic map and contour lines. `NO NET` means that pictures are missing and cannot be loaded; after 3 s the lines are drawn as well. Coastlines are cyan; the other lines are at 180, 500, 1,000 and 1,800 m. Up to 20 NM the lines use the loaded scenery, further out a coarser world elevation table, so small islands and narrow valleys are missing at long range.
+- **Choosing a runway:** click an airport on the map. A box shows its distance, bearing, elevation, the fuel left on arrival and four runways with length and ILS frequency; `1/2>` turns the page. Click a runway to choose it: the aircraft works out the approach once (`COMPUTING APPROACH` with a percentage and a bar), then the map shows the whole line in pink with a mark where the final begins. `CLR` removes the runway, `X` closes the box.
+- **`ICAO`** next to `TOPO`: enter the code of any airport with the keys on the screen, also one far off the map. Two letters are enough for a list of matches. An arrow at the edge of the map points to a chosen airport that is not on it.
+- **`LAND`** in the box flies the line and lands, see below.
+- **`V-LND`** in the box flies to the middle of the chosen runway and lands vertically, like `GO LAND` on the landing site page. It needs less than 5 NM and 180 kt. If the aircraft is too heavy to hover, it dumps fuel first and then flies there.
+- The screen itself can be clicked in the cockpit: the bottom keys, the `ICAWS` line, the visor field and the map.
 - **Right half:** the attitude indicator and four sections:
   - `ENG`: N1, throttle and nozzle angle (0° = aft, 90° = down).
   - `STORES`: the aircraft from above with its stations. White is the selected weapon, red the same with master arm on, an outline is an empty station. Open bay doors are amber. Below are the selected weapon and all rounds.

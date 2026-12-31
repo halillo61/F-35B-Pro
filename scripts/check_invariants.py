@@ -465,6 +465,19 @@ def check_contour_map() -> None:
     table = ROOT / "Data/elevation-5min.dat"
     check(table.is_file() and table.stat().st_size == 2160 * 4320, "elevation-5min.dat must hold 2160 x 4320 bytes")
     check("_coarse_elev" in pcd and "tsd_rose" not in pcd, "pcd.nas: contour map without a ring, coarse elevation outside the scenery")
+    tick = method_body(pcd, "update")
+    check(0 < tick.find("me._step_topo(") < tick.find("me._move_topo("), "pcd.nas: step before move, otherwise the contour map is blank for one tick")
+
+
+def check_topo_map() -> None:
+    pcd, topo = nasal("Nasal/displays/pcd.nas"), nasal("Nasal/displays/pcd_map.nas")
+    check(re.search(r'"node": "pcd_screen", "capture-events": 1', pcd), "pcd.nas: the screen must take clicks")
+    check(re.search(r"self\.press_key\(idx\);\s*AP\.release_key\(\);", pcd), "pcd.nas: a click on a softkey must end the repeat of - and +")
+    m = re.search(r"LOADS: (\d+)", topo)
+    check(m and int(m.group(1)) <= 2, "pcd_map.nas: at most two downloads at a time")
+    check("me.retry_t = me._now() +" in method_body(topo, "_fetched") and "_complete(path)" in method_body(topo, "_fetch"), "pcd_map.nas: a failed or damaged download must wait before the next one")
+    check("© OpenTopoMap" in topo and "OpenStreetMap" in topo and "OpenTopoMap" in read("CREDITS.md"), "the credit of the map is missing")
+    check("t.img.setVisible(0)" not in method_body(topo, "_fetch"), "pcd_map.nas: the old picture stays until the new one is there")
 
 
 def check_high_aoa() -> None:
@@ -657,6 +670,9 @@ def check_nasal_contracts() -> None:
     states = re.findall(r'<name type="string">([\w-]+)</name>\s*<description>[^<]+</description>\s*<overlay>\s*<f35><start-state type="string">([\w-]+)<', read("F-35B-Pro-set.xml"))
     check([a for a, b in states] == ["cold-and-dark", "parked-power-on", "engine-running", "stovl-ready"] and all(a == b for a, b in states), "F-35B-Pro-set.xml: four start states, each setting its own name")
     check(all(f'"{a}"' in read("Nasal/systems/electrical_fuel.nas") for a in ("cold-and-dark", "parked-power-on", "stovl-ready")), "apply_start_state() must know the start states")
+    check("_land_after_dump = [" in func_body(stovl, "fly_and_land_gps") and "_land_after_dump = nil" in func_body(fuel, "set_auto_stovl"),
+          "a landing site chosen while too heavy must survive the fuel dump, and be forgotten when the dump is cancelled")
+    check("elsif (_al.on and _gps_transit and hover_act <= 0.5" in stovl, "stovl.nas: a landing site chosen in cruise must survive the transition to the hover")
     check("LAND_MAX_KIAS" in func_body(stovl, "fly_and_land_gps"), "fly_and_land_gps() must respect LAND_MAX_KIAS")
 
     for label in ("DUMP", "LAND HERE", "STOVL/HVR", "VL SITES", "BATT", "IPP"):
@@ -742,6 +758,35 @@ def check_bindings() -> None:
     labels = {t.findtext("name") for t in pcd.findall("text")}
     for lbl in ("master_arm", "right_batt", "auto_rec", "jettison", "left_stovl", "left_hover", "gear_ind"):
         check(f"lbl_{lbl}" in labels, f"pcd_3d.xml: stencil label lbl_{lbl} missing")
+
+
+def check_nozzle_position() -> None:
+    files = ("Models/Engine/F35-Nozzle-Sector.xml", "Models/F-35B.xml", "F-35B-Pro-set.xml", "Nasal/systems/stovl.nas")
+    for f in files:
+        code = nasal(f) if f.endswith(".nas") else re.sub(r"<!--.*?-->", "", read(f), flags=re.S)
+        check("f35/engine/nozzle-norm" in code and "nozzle-pos-norm" not in code, f"{f}: FlightGear also writes nozzle-pos-norm, the nozzle would flicker")
+
+
+def check_runway_landing() -> None:
+    fdm, law, appr, rules = read("F-35B-jsbsim.xml"), read("Systems/ap.xml"), read("Systems/approach.xml"), read("Systems/autopilot.xml")
+    land, ap, topo = nasal("Nasal/systems/autoland.nas"), nasal("Nasal/systems/autopilot.nas"), nasal("Nasal/displays/pcd_map.nas")
+    check(0 < fdm.find('<system file="approach"/>') < fdm.find('<system file="ap"/>'), "approach.xml must run before ap.xml")
+    check(all(f"<input>fcs/appr/{p}</input>" in fdm for p in ("nose-g", "yaw-deg", "steer-deg")), "the landing roll is not connected to the controls")
+    check("<output>/controls" not in appr, "approach.xml must not write to /controls")
+    for lock in ("path-hold", "approach-hold"):
+        check(f"<value>{lock}</value>" in rules and f'"{lock}"' in land, f"the lock {lock} is missing in autopilot.xml or autoland.nas")
+    check("fcs/ap/path-phi-deg" in law and "fcs/ap/path-phi-deg" in land, "the bank of the line does not reach the roll law")
+    used = set(re.findall(r'setprop\(f ~ "([a-z-]+)"', land))
+    check(used and all(f">fcs/appr/{p}</property>" in appr for p in used), "autoland.nas sets a property that approach.xml does not have")
+    check("me._begin(" not in method_body(land, "_fly_route"), "autoland.nas: the line must not be worked out again on the way")
+    check("_far(me.rwy) > ALAND_FAR" in method_body(land, "request"), "autoland.nas: far away there is no loaded ground to plan with")
+    check("settled_altitude_ft()" in ap and "altimeter-error-ft" in ap and "altimeter-error-ft" in rules, "altitude hold must not use the lagging needle")
+    check("ALAND.progress()" in topo and "ALAND.plan.pts" in topo, "pcd_map.nas: the approach and its progress must be shown")
+    check("ALAND.on_line()" in method_body(nasal("Nasal/systems/agcas.nas"), "_possible"), "agcas.nas: GCAS must stand by on the measured line only")
+    check(not re.search(r'fdm-initialized", func\(\) \{[^}]*(\}[^}]*)?\}, 0, 0\)', ap), "autopilot.nas: the signal stays 1, a listener for changes misses a new position")
+    check("stage_p.getValue()" in nasal("Nasal/systems/electrical_fuel.nas").split("instant_start = func")[1][:300], "electrical_fuel.nas: a new position with a running engine must switch the power on again")
+    m = re.search(r'KEYS: "([^"]+)"', topo)
+    check(m and sorted(m.group(1)) == sorted("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), "pcd_map.nas: a key for the ICAO code is missing")
 
 
 def check_autopilot_and_tanks() -> None:
@@ -961,7 +1006,7 @@ def check_hud_scale() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_physics_agreement, check_hud_scale, check_init_once, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
+        steps += [check_models, check_physics_agreement, check_hud_scale, check_init_once, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_nozzle_position, check_runway_landing, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_topo_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

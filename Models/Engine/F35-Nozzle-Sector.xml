@@ -88,7 +88,7 @@
   <animation>
     <type>rotate</type>
     <object-name>us1</object-name>
-    <property>engines/engine[0]/nozzle-pos-norm</property>
+    <property>f35/engine/nozzle-norm</property>
     <interpolation>
       <entry><ind>0.0</ind><dep>-6.0</dep></entry>
       <entry><ind>0.5</ind><dep>0.0</dep></entry>
@@ -101,7 +101,7 @@
   <animation>
     <type>rotate</type>
     <object-name>us_seal</object-name>
-    <property>engines/engine[0]/nozzle-pos-norm</property>
+    <property>f35/engine/nozzle-norm</property>
     <interpolation>
       <entry><ind>0.0</ind><dep>-6.0</dep></entry>
       <entry><ind>0.5</ind><dep>0.0</dep></entry>
@@ -114,7 +114,7 @@
   <animation>
     <type>rotate</type>
     <object-name>ls1</object-name>
-    <property>engines/engine[0]/nozzle-pos-norm</property>
+    <property>f35/engine/nozzle-norm</property>
     <interpolation>
       <entry><ind>0.0</ind><dep>-6.0</dep></entry>
       <entry><ind>0.5</ind><dep>0.0</dep></entry>
@@ -127,7 +127,7 @@
   <animation>
     <type>rotate</type>
     <object-name>ls2</object-name>
-    <property>engines/engine[0]/nozzle-pos-norm</property>
+    <property>f35/engine/nozzle-norm</property>
     <interpolation>
       <entry><ind>0.0</ind><dep>-6.0</dep></entry>
       <entry><ind>0.5</ind><dep>0.0</dep></entry>

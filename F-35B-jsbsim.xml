@@ -338,6 +338,9 @@
     <property value="0">fcs/gcas/stick-roll</property>
     <property value="0">fcs/ap/pitch-g</property>
     <property value="0">fcs/ap/roll-deg_s</property>
+    <property value="0">fcs/appr/nose-g</property>
+    <property value="0">fcs/appr/yaw-deg</property>
+    <property value="0">fcs/appr/steer-deg</property>
     <property value="0">fcs/stovl-tail-w</property>
     <property value="0">fcs/stovl-tail-deg</property>
     <property value="0">fcs/fbw-override</property>
@@ -729,6 +732,7 @@
             <input>fcs/fly-by-wire/pitch/trim-scaled</input>
             <input>fcs/fly-by-wire/pitch/command-g</input>
             <input>fcs/ap/pitch-g</input>
+            <input>fcs/appr/nose-g</input>
         </summer>
 
         <switch name="fcs/fly-by-wire/pitch/negative-g-limit-final">
@@ -2066,6 +2070,7 @@
         <summer name="fcs/fly-by-wire/yaw/command-sum">
             <input>fcs/fly-by-wire/yaw/trim-scaled</input>
             <input>-fcs/fly-by-wire/yaw/command-deg</input>
+            <input>fcs/appr/yaw-deg</input>
         </summer>
 
         <pure_gain name="fcs/fly-by-wire/yaw/variable-F-gained">
@@ -2771,10 +2776,11 @@
             </table>
         </scheduled_gain>
 
-        <!-- Pedals plus the runway tracking of the short takeoff -->
+        <!-- Pedals plus the runway tracking of the short takeoff and of the automatic landing -->
         <summer name="fcs/steer-sum-deg">
             <input>fcs/scheduled-steer-pos-deg</input>
             <input>fcs/sto-track-steer-deg</input>
+            <input>fcs/appr/steer-deg</input>
         </summer>
         <switch name="fcs/steer-hyd-deg">
             <default value="0"/>
@@ -2846,6 +2852,7 @@
     <system file="stovl"/>
     <system file="high-aoa"/>
     <system file="gcas"/>
+    <system file="approach"/>
     <system file="ap"/>
     <system file="power"/>
 

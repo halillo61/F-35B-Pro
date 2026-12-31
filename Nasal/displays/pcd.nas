@@ -1,7 +1,7 @@
 # F-35B-Pro PCD (20x8" Panoramic Cockpit Display) + SFD (Standby Flight Display)
 # Features:
 #   - Top Bar: ICAWS + Aircraft Status + Fuel (synced to /consumables/fuel/total-fuel-norm)
-#   - Left 50% TSD: contour map, airports, AI and multiplayer contacts
+#   - Left 50% TSD: topographic map (pcd_map.nas) or contour lines, airports, AI and multiplayer contacts
 #   - Right Upper-Left 25%: EFI (Green tactical HUD-style artificial horizon + IAS/ALT)
 #   - Right Upper-Right 25%: ENG (N1, throttle, nozzle) above STORES (stations, weapon, rounds)
 #   - Right Lower Strip: FUEL (quantity, flow, time, range) and SYSTEMS (status tiles)
@@ -19,7 +19,7 @@ var PCD = {
     sweep_deg: -60,
     sweep_dir: 1,
 
-    # Contour map. The grid is north-up and fixed to the ground at the point where sampling started; the finished
+    # Contour map, drawn while the topographic map has no pictures or is switched off. The grid is north-up and fixed to the ground at the point where sampling started; the finished
     # lines move and turn with the aircraft (_move_topo). One grid row per tick, then one path per tick into the hidden
     # layer, which replaces the visible one when it is complete.
     TOPO_N: 43,
@@ -60,6 +60,7 @@ var PCD = {
         # Clip group for contours, airports and targets
         var tsd_clip = root.createChild("group");
         tsd_clip.set("clip", "rect(32, 510, 338, 2)");
+        PCD_MAP.build(tsd_clip);
 
         # 5 Isohypse (contour) line layers (coastline -> foothills -> ridges -> mountains -> peaks)
         var topo_cols = [
@@ -82,14 +83,16 @@ var PCD = {
             }
         }
 
-        # Route of the route manager: passed legs are left out, the leg being flown is brighter
+        # Route of the route manager, hidden while the approach of ALAND is drawn: passed legs are left out, the leg being flown is brighter
         ui.route = tsd_clip.createChild("path").setStrokeLineWidth(1.6).setColor(0.95, 0.45, 1.0, 0.75);
         ui.route_leg = tsd_clip.createChild("path").setStrokeLineWidth(2.4).setColor(1.0, 0.60, 1.0, 1.0);
         ui.route_wp = me._label(tsd_clip, 0, 0, 12, "left-center", [1.0, 0.70, 1.0, 1.0]);
 
-        # Pre-allocated live airport markers (10 slots: diamond icon + ICAO label)
+        PCD_MAP.build_line(tsd_clip);
+
+        # Airport markers: diamond and ICAO label
         ui.apts = [];
-        for (var a = 0; a < 10; a += 1) {
+        for (var a = 0; a < me.APTS; a += 1) {
             var ag = tsd_clip.createChild("group").setVisible(0);
             ag.createChild("path")
                 .moveTo(0, -5).lineTo(5, 0).lineTo(0, 5).lineTo(-5, 0).close()
@@ -99,6 +102,7 @@ var PCD = {
                 .setTranslation(7, 0).setAlignment("left-center")
                 .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(11)
                 .setColor(0.35, 0.98, 1.0, 0.95).setText("");
+            me._backed(at);
             append(ui.apts, { g: ag, t: at });
         }
 
@@ -114,6 +118,7 @@ var PCD = {
                 .setTranslation(7, 0).setAlignment("left-center")
                 .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(10)
                 .setColor(1.0, 0.90, 0.25, 0.98).setText("");
+            me._backed(tt);
             append(ui.tgts, { g: tg, t: tt, p: tp, sel: 0 });
         }
 
@@ -176,6 +181,8 @@ var PCD = {
             .setTranslation(10, 330).setAlignment("left-bottom")
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
             .setColor(0.30, 1.0, 0.50, 0.95).setText("APT 0 | TRK 0 | GS 0 kt");
+        foreach (var t; [ui.tsd_tl, ui.tsd_tr, ui.tsd_bl] ~ ui.tsd_marks ~ ui.tsd_card) me._backed(t);
+        PCD_MAP.build_box(root);
 
         # Borders between the pages
         var grid = root.createChild("path")
@@ -321,8 +328,12 @@ var PCD = {
                     .setTranslation(kx + 58, 362).setAlignment("center-center")
                     .setFont("LiberationFonts/LiberationMono-Bold.ttf").setFontSize(14)
                     .setColor(0.55, 0.95, 0.65, 1.0).setText(labels[idx]);
-                box.addEventListener("click", func(e) { self.press_key(idx); });
-                txt.addEventListener("click", func(e) { self.press_key(idx); });
+                foreach (var el; [box, txt]) {
+                    el.addEventListener("click", func(e) {
+                        self.press_key(idx);
+                        AP.release_key();   # a click on the screen is one step: there is no release to end the repeat
+                    });
+                }
                 append(ui.keys, { box: box, txt: txt });
             })(k);
         }
@@ -337,6 +348,9 @@ var PCD = {
     RED:   [1.0, 0.25, 0.2, 1.0],
     CYAN:  [0.35, 0.95, 1.0, 1.0],
     DIM:   [0.35, 0.60, 0.42, 1.0],
+
+    # Dark ground behind a text on the map
+    _backed: func(t) t.setDrawMode(canvas.Text.TEXT + canvas.Text.FILLEDBOUNDINGBOX).setColorFill(0.01, 0.04, 0.04, 0.85).setPadding(2),
 
     _label: func(parent, x, y, fs, align, col = nil, txt = "") {
         return parent.createChild("text").setTranslation(x, y).setAlignment(align)
@@ -772,11 +786,12 @@ var PCD = {
             "view": [1024, 384],
             "mipmapping": 1
         });
-        me.canvas3d.addPlacement({ "node": "pcd_screen" });
+        me.canvas3d.addPlacement({ "node": "pcd_screen", "capture-events": 1 });   # clicks on the screen in the cockpit
         me.canvas3d.set("background", "rgba(3,4,6,1)");
         me.root3d = me.canvas3d.createGroup();
         me.ui3d = me._build_pcd(me.root3d);
         me.root3d.setVisible(0);
+        me.root3d.addEventListener("click", func(e) { PCD_MAP.click(e.clientX, e.clientY); });
 
         # 2. Standby Flight Display (SFD) Canvas on 3D mesh "sfd_screen"
         me.sfd_canvas = canvas.new({
@@ -931,7 +946,10 @@ var PCD = {
         var h = -hdg_deg * D2R;
         me.ui3d.topo[me.topo_layer].setVisible(1).setScale(px / s[2]).setRotation(h)
             .setTranslation(256.0 + dx * math.cos(h) - dy * math.sin(h), 186.0 + dx * math.sin(h) + dy * math.cos(h));
+    },
 
+    _move_letters: func(hdg_deg) {
+        var h = -hdg_deg * D2R;
         # Compass letters: from the aircraft symbol towards the edge of the map
         for (var i = 0; i < 4; i += 1) {
             var a = i * 90.0 * D2R + h;
@@ -960,24 +978,70 @@ var PCD = {
         return [256.0 + rgt_nm * scale, 186.0 - fwd_nm * scale];
     },
 
-    _update_airports: func(lat, lon, hdg_deg, rng_nm) {
-        var apts = findAirportsWithinRange(math.min(rng_nm * 2.0, 160.0));   # up to the corners of the map
-        var shown = 0;
-        if (apts != nil) {
-            for (var i = 0; i < size(apts) and shown < size(me.ui3d.apts); i += 1) {
-                var a = apts[i];
-                if (a == nil or a.lat == nil or a.lon == nil) continue;
-                var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, a.lat, a.lon);
-                if (xy == nil) continue;
-                me.ui3d.apts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
-                me.ui3d.apts[shown].t.setText(a.id or "");
-                shown += 1;
+    # Airports near the aircraft, nearest first. At longer ranges only those with a long runway, the longest first
+    APTS: 14,
+    APT_MIN_M: [[10, 0], [20, 800], [40, 1500], [9999, 2200]],   # range in NM, runway length in m
+    APT_GAP_PX: 24.0,      # at longer ranges the smaller of two airports closer than this is left out
+    apts_near: [],
+    apts_shown: [],        # with their place on the map, for PCD_MAP.click()
+    _apt_len: {},          # longest runway of an airport
+    _apt_todo: [],         # airports whose runways are not known yet
+
+    _find_airports: func(rng_nm) {
+        var min_m = 0;
+        foreach (var m; me.APT_MIN_M) if (rng_nm <= m[0]) { min_m = m[1]; break; }
+        var near = [];
+        me._apt_todo = [];
+        foreach (var a; findAirportsWithinRange(math.min(rng_nm * 2.0, 160.0)) or []) {   # up to the corners of the map
+            if (a == nil or a.lat == nil or a.lon == nil) continue;
+            var len = 0;
+            if (min_m > 0) {
+                if (!contains(me._apt_len, a.id)) { append(me._apt_todo, a); continue; }
+                len = me._apt_len[a.id];
+                if (len < min_m) continue;
             }
+            append(near, { id: a.id, lat: a.lat, lon: a.lon, len: len });
+            if (min_m == 0 and size(near) >= 60) break;
         }
-        for (var j = shown; j < size(me.ui3d.apts); j += 1) {
-            me.ui3d.apts[j].g.setVisible(0);
+        me.apts_near = min_m > 0 ? sort(near, func(a, b) b.len - a.len) : near;
+        me._apt_gap = min_m > 0 ? me.APT_GAP_PX : 0.0;
+    },
+    _apt_gap: 0.0,
+
+    # FlightGear needs about 10 ms to load the runways of an airport: one per tick, or the picture would stop
+    _read_runways: func() {
+        if (!size(me._apt_todo)) return;
+        var a = me._apt_todo[0];
+        me._apt_todo = subvec(me._apt_todo, 1);
+        var best = 0;
+        foreach (var k; keys(a.runways)) best = math.max(best, a.runways[k].length);
+        me._apt_len[a.id] = best;
+    },
+
+    # Every tick, so that the markers stay on their place while the map moves
+    _move_airports: func(lat, lon, hdg_deg, rng_nm) {
+        me.apts_shown = [];
+        foreach (var a; me.apts_near) {
+            var n = size(me.apts_shown);
+            if (n >= size(me.ui3d.apts)) break;
+            var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, a.lat, a.lon);
+            if (xy == nil) continue;
+            var free = 1;
+            if (me._apt_gap > 0)
+                foreach (var o; me.apts_shown)
+                    if (math.pow(o.x - xy[0], 2) + math.pow(o.y - xy[1], 2) < me._apt_gap * me._apt_gap) { free = 0; break; }
+            if (!free) continue;
+            append(me.apts_shown, { id: a.id, x: xy[0], y: xy[1] });
+            me.ui3d.apts[n].t.setText(a.id);
+            me.ui3d.apts[n].g.setTranslation(xy[0], xy[1]).setVisible(1);
         }
-        return shown;
+        for (var j = size(me.apts_shown); j < size(me.ui3d.apts); j += 1) me.ui3d.apts[j].g.setVisible(0);
+    },
+
+    # No other page over the left half
+    map_shown: func() {
+        var st = getprop("/systems/f35/startup-stage") or 0;
+        return (st < 1 or st > 4) and !me.vl_menu_open and me._in_hover_ui != 1;
     },
 
     _apt_id: "",
@@ -989,7 +1053,7 @@ var PCD = {
         var rm = "/autopilot/route-manager/";
         ui.route.reset();
         ui.route_leg.reset();
-        var cur = (getprop(rm ~ "active") or 0) ? (getprop(rm ~ "current-wp") or 0) : -1;
+        var cur = (getprop(rm ~ "active") or 0) and ALAND.plan == nil ? (getprop(rm ~ "current-wp") or 0) : -1;
         ui.route_wp.setVisible(cur >= 0);
         if (cur < 0) return;
         var num = math.min(getprop(rm ~ "route/num") or 0, cur + 40);
@@ -1107,7 +1171,7 @@ var PCD = {
         return shown;
     },
 
-    _last_apt_cnt: 0,
+    _lines: -1,            # contour lines are being drawn
     _last_rng: 40,
     tsd_marks_set: 0,
     _last_tgt_cnt: 0,
@@ -1147,23 +1211,35 @@ var PCD = {
             me.ui3d.tsd_marks[0].setText(sprintf("%g", rng * 0.5));
             me.ui3d.tsd_marks[1].setText(sprintf("%g", rng));
         }
+        # A finished contour map is shown in the same tick in which it replaces the old one: step first, then move
+        var lines = PCD_MAP.update(lat, lon, d.hdg_deg, rng);
+        if (lines != me._lines) {
+            me._lines = lines;
+            me.topo_row = 0;
+            me.topo_shown = nil;
+            foreach (var t; me.ui3d.topo) t.setVisible(0);
+        }
+        if (lines) me._step_topo(lat, lon, rng);
         me._move_topo(lat, lon, d.hdg_deg, rng);
+        me._move_letters(d.hdg_deg);
+        PCD_MAP.update_line(lat, lon, d.hdg_deg, rng);
         me.sweep_deg += me.sweep_dir * 4.0;
         if (me.sweep_deg >= 60) { me.sweep_deg = 60; me.sweep_dir = -1; }
         if (me.sweep_deg <= -60) { me.sweep_deg = -60; me.sweep_dir = 1; }
         me.ui3d.radar_sweep.setRotation(me.sweep_deg * D2R);
 
-        me._step_topo(lat, lon, rng);
-
         me.apt_timer += 1;
         if (me.apt_timer >= 20) { # every ~1.0s
             me.apt_timer = 0;
-            me._last_apt_cnt = me._update_airports(lat, lon, d.hdg_deg, rng);
+            me._find_airports(rng);
         }
+        me._read_runways();
+        me._move_airports(lat, lon, d.hdg_deg, rng);
         me.route_timer += 1;
         if (me.route_timer >= 4) { # every ~0.2s
             me.route_timer = 0;
             me._update_route(lat, lon, d.hdg_deg, rng);
+            PCD_MAP.update_box();
         }
         me.tgt_timer += 1;
         var mark_key = APG81.sel_key ~ "|" ~ size(APG81.contacts) ~ "|" ~ (getprop("/controls/armament/selected-weapon") or "") ~ d.master_arm;
@@ -1179,7 +1255,7 @@ var PCD = {
         var lck = getprop("/instrumentation/f35-radar/target-callsign") or "NONE";
         var ldst = getprop("/instrumentation/f35-radar/target-dist-nm") or 0.0;
         var lstr = (lck != "NONE" and lck != "STBY") ? sprintf("%s %.0fNM", lck, ldst) : "NO LCK";
-        me.ui3d.tsd_bl.setText(sprintf("APT %d | TRK %d | %s", me._last_apt_cnt, me._last_tgt_cnt, lstr));
+        me.ui3d.tsd_bl.setText(sprintf("APT %d | TRK %d | %s", size(me.apts_shown), me._last_tgt_cnt, lstr));
 
         # Right Upper-Left EFI
         me.ui3d.efi_roll.setRotation(-d.roll_deg * D2R);

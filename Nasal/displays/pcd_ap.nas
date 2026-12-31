@@ -1,6 +1,9 @@
 # F-35B-Pro PCD: autopilot page, right half of the display. The map stays on the left and shows the route.
 # Everything shown here is read from the FlightGear autopilot and route manager (Nasal/systems/autopilot.nas).
 
+# A mode that has no key on this page
+var _ap_other_mode = func() ALAND.phase != "" ? "AUTO LANDING" : "F11 MODE";
+
 var PCD_AP = {
     open: 0,
     rows: {},
@@ -79,7 +82,7 @@ var PCD_AP = {
         # Altitude; the other vertical modes come from the FlightGear dialog
         var alt = AP.is_on("ALT");
         var err = AP.setting("target-altitude-ft") - d.alt_ft;
-        me._show("ALT", look("ALT", modes[0] != ""), alt ? (math.abs(err) < 150 ? "HOLD" : (err > 0 ? "CLIMB" : "DESCEND")) : (modes[0] != "" ? "F11 MODE" : "OFF"),
+        me._show("ALT", look("ALT", modes[0] != ""), alt ? (math.abs(err) < 150 ? "HOLD" : (err > 0 ? "CLIMB" : "DESCEND")) : (modes[0] != "" ? _ap_other_mode() : "OFF"),
             alt ? sprintf("%d", AP.setting("target-altitude-ft")) : (modes[0] != "" ? modes[0] : "- - -"),
             sprintf("NOW %d", d.alt_ft), sprintf("VS %+d", math.round(d.vs_fpm, 50)));
 
@@ -88,7 +91,7 @@ var PCD_AP = {
         var mag = getprop("/orientation/heading-magnetic-deg") or 0.0;
         var turn = _norm180(AP.setting("heading-bug-deg") - mag);
         var other = modes[1] != "" and !hdg and !AP.is_on("ROUTE");
-        me._show("HDG", look("HDG", hdg or other), hdg ? (math.abs(turn) < 2 ? "HOLD" : "TURN") : (other ? "F11 MODE" : "OFF"),
+        me._show("HDG", look("HDG", hdg or other), hdg ? (math.abs(turn) < 2 ? "HOLD" : "TURN") : (other ? _ap_other_mode() : "OFF"),
             hdg ? sprintf("%03d", AP.setting("heading-bug-deg")) : (other ? modes[1] : "- - -"),
             sprintf("NOW %03d", math.mod(int(mag + 0.5), 360)),
             hdg and math.abs(turn) >= 2 ? sprintf("%s %d", turn > 0 ? "RIGHT" : "LEFT", math.abs(turn) + 0.5) : sprintf("BANK %d", math.abs(d.roll_deg) + 0.5));
@@ -99,7 +102,7 @@ var PCD_AP = {
         var short = AP.setting("target-speed-kt") - d.ias;
         var full = spd and lever > 0.99 and short > 5;
         var idle = spd and lever < 0.005 and short < -5;
-        me._show("SPD", look("SPD", modes[2] != ""), spd ? (math.abs(short) < 5 ? "HOLD" : (short > 0 ? "FASTER" : "SLOWER")) : (modes[2] != "" ? "F11 MODE" : "OFF"),
+        me._show("SPD", look("SPD", modes[2] != ""), spd ? (math.abs(short) < 5 ? "HOLD" : (short > 0 ? "FASTER" : "SLOWER")) : (modes[2] != "" ? _ap_other_mode() : "OFF"),
             modes[2] != "" ? sprintf("%d", AP.setting("target-speed-kt")) : "- - -",
             sprintf("NOW %d", d.ias + 0.5), full ? "FULL THRUST" : (idle ? "IDLE THRUST" : sprintf("%s %d%%", lever > AB_LEVER ? "AB" : "THR", lever * 100 + 0.5)),
             full or idle ? PCD.AMBER : nil);

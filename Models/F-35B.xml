@@ -101,7 +101,7 @@
 					["float[2]", "fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad"],
 					["float[3]", "fdm/jsbsim/fcs/stovl-fan-vector-rad"],
 					["float[4]", "surface-positions/nozzle-yaw"],
-					["float[5]", "engines/engine[0]/nozzle-pos-norm"],
+					["float[5]", "f35/engine/nozzle-norm"],
 					["float[6]", "f35/engine/reheat-glow"],
 					["float[7]", "f35/engine/ab-scale"],
 					["float[8]", "systems/electrical/outputs/main-bus-v"],

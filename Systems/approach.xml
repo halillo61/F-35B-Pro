@@ -1,0 +1,262 @@
+<?xml version="1.0"?>
+<!--
+  F-35B-Pro automatic conventional landing: the flight laws of the final approach, the flare and the landing roll.
+  Nasal/systems/autoland.nas plans the approach, gives the runway and the speed and decides about a go-around. Here the
+  aircraft is guided to the runway at the full rate of the FDM, so the touchdown does not depend on the frame rate.
+  Systems/ap.xml flies fcs/appr/vs-cmd-fps and fcs/appr/phi-cmd-deg (alt-mode 8, roll-mode 3). /controls is never written.
+
+  x is the way along the runway from the threshold, negative before it, y the distance right of the centreline.
+-->
+<system name="approach">
+
+<property value="0">fcs/appr/on</property>
+<property value="0">fcs/appr/thr-lat-deg</property>
+<property value="0">fcs/appr/thr-lon-deg</property>
+<property value="364000">fcs/appr/ft-per-lat-deg</property>
+<property value="364000">fcs/appr/ft-per-lon-deg</property>
+<property value="0">fcs/appr/psi-rad</property>
+<property value="0">fcs/appr/thr-elev-ft</property>
+<property value="0.0524">fcs/appr/slope</property>
+<!-- Height of the main wheels over the threshold. The line meets the runway about 950 ft behind it -->
+<property value="50">fcs/appr/tch-ft</property>
+<!-- Level flight at this altitude until the glide path comes down to it -->
+<property value="0">fcs/appr/hold-alt-ft</property>
+<property value="0">fcs/appr/flare</property>
+<property value="0">fcs/appr/rollout</property>
+
+<channel name="Approach">
+
+  <!-- Place and speed relative to the runway -->
+  <fcs_function name="fcs/appr/north-ft">
+    <function><product><property>fcs/appr/ft-per-lat-deg</property>
+      <difference><property>position/lat-geod-deg</property><property>fcs/appr/thr-lat-deg</property></difference></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/east-ft">
+    <function><product><property>fcs/appr/ft-per-lon-deg</property>
+      <difference><property>position/long-gc-deg</property><property>fcs/appr/thr-lon-deg</property></difference></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/x-ft">
+    <function><sum>
+      <product><property>fcs/appr/north-ft</property><cos><property>fcs/appr/psi-rad</property></cos></product>
+      <product><property>fcs/appr/east-ft</property><sin><property>fcs/appr/psi-rad</property></sin></product>
+    </sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/y-ft">
+    <function><difference>
+      <product><property>fcs/appr/east-ft</property><cos><property>fcs/appr/psi-rad</property></cos></product>
+      <product><property>fcs/appr/north-ft</property><sin><property>fcs/appr/psi-rad</property></sin></product>
+    </difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/vx-fps">
+    <function><sum>
+      <product><property>velocities/v-north-fps</property><cos><property>fcs/appr/psi-rad</property></cos></product>
+      <product><property>velocities/v-east-fps</property><sin><property>fcs/appr/psi-rad</property></sin></product>
+    </sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/vy-fps">
+    <function><difference>
+      <product><property>velocities/v-east-fps</property><cos><property>fcs/appr/psi-rad</property></cos></product>
+      <product><property>velocities/v-north-fps</property><sin><property>fcs/appr/psi-rad</property></sin></product>
+    </difference></function>
+  </fcs_function>
+
+  <!-- Height of the wheels below (+) or above (-) the glide path -->
+  <fcs_function name="fcs/appr/gs-err-ft">
+    <function><difference>
+      <sum><property>fcs/appr/thr-elev-ft</property><property>fcs/appr/tch-ft</property></sum>
+      <product><property>fcs/appr/x-ft</property><property>fcs/appr/slope</property></product>
+      <difference>
+        <property>position/h-sl-ft</property>
+        <difference><property>position/h-agl-ft</property><property>fcs/wheel-height-ft</property></difference>
+      </difference>
+    </difference></function>
+  </fcs_function>
+
+  <!-- Flare from about 55 ft: the sink rate falls with the height, to 2 ft/s at the ground -->
+  <switch name="fcs/appr/flare">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      fcs/appr/on EQ 1
+      fcs/appr/flare EQ 1
+    </test>
+    <test logic="AND" value="1">
+      fcs/appr/on EQ 1
+      fcs/appr/x-ft GT -1500
+      fcs/wheel-height-ft LT fcs/appr/flare-ft
+    </test>
+  </switch>
+  <fcs_function name="fcs/appr/flare-ft">
+    <function><max><value>20</value><min><value>90</value>
+      <quotient><difference><product><value>-1</value><property>velocities/h-dot-fps</property></product><value>2.0</value></difference>
+        <value>0.20</value></quotient></min></max></function>
+  </fcs_function>
+
+  <!-- On the ground after the flare. Main wheels, so a bounce does not end it -->
+  <switch name="fcs/appr/rollout">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      fcs/appr/on EQ 1
+      fcs/appr/rollout EQ 1
+    </test>
+    <test logic="AND" value="1">
+      fcs/appr/flare EQ 1
+      gear/unit[1]/WOW EQ 1
+      gear/unit[2]/WOW EQ 1
+    </test>
+  </switch>
+
+  <fcs_function name="fcs/appr/vs-gs-fps">
+    <function><sum>
+      <product><value>-1</value><property>fcs/appr/vx-fps</property><property>fcs/appr/slope</property></product>
+      <max><value>-14</value><min><value>40</value><product><value>0.20</value><property>fcs/appr/gs-err-ft</property></product></min></max>
+    </sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/vs-hold-fps">
+    <function><max><value>-30</value><min><value>40</value>
+      <product><value>0.12</value><difference><property>fcs/appr/hold-alt-ft</property><property>position/h-sl-ft</property></difference></product>
+    </min></max></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/vs-flare-fps">
+    <function><difference><value>-2.0</value>
+      <product><value>0.20</value><max><value>0</value><property>fcs/wheel-height-ft</property></max></product></difference></function>
+  </fcs_function>
+  <!-- Whatever is lower, level flight or the glide path: so the glide path is met from below without a switch -->
+  <fcs_function name="fcs/appr/vs-path-fps">
+    <function><min><property>fcs/appr/vs-hold-fps</property><property>fcs/appr/vs-gs-fps</property></min></function>
+  </fcs_function>
+  <switch name="fcs/appr/vs-cmd-fps">
+    <default value="fcs/appr/vs-path-fps"/>
+    <test value="fcs/appr/vs-flare-fps">fcs/appr/flare EQ 1</test>
+  </switch>
+  <!-- Load factor command for the bend of the flare, about four times what the bend itself needs (see fcs/ap/appr-err-rad) -->
+  <fcs_function name="fcs/appr/g-flare">
+    <function><product><property>fcs/appr/flare</property>
+      <max><value>0</value><min><value>0.35</value><product><value>-0.024</value><property>velocities/h-dot-fps</property></product></min></max>
+    </product></function>
+  </fcs_function>
+
+  <!-- Course over the ground: at most 30 deg towards the centreline -->
+  <fcs_function name="fcs/appr/track-err-rad">
+    <function><difference>
+      <max><value>-0.52</value><min><value>0.52</value>
+        <quotient><product><value>-0.07</value><property>fcs/appr/y-ft</property></product><max><value>100</value><property>velocities/vg-fps</property></max></quotient>
+      </min></max>
+      <atan2><property>fcs/appr/vy-fps</property><property>fcs/appr/vx-fps</property></atan2>
+    </difference></function>
+  </fcs_function>
+  <!-- Bank angle for it, small near the ground -->
+  <fcs_function name="fcs/appr/phi-limit-deg">
+    <function><table><independentVar>fcs/wheel-height-ft</independentVar><tableData>
+      10 3
+      50 6
+      300 15
+      800 30
+    </tableData></table></function>
+  </fcs_function>
+  <fcs_function name="fcs/appr/phi-cmd-deg">
+    <function><product><value>0.62</value><property>velocities/vg-fps</property><property>fcs/appr/track-err-rad</property></product></function>
+    <clipto><min>-fcs/appr/phi-limit-deg</min><max>fcs/appr/phi-limit-deg</max></clipto>
+  </fcs_function>
+
+  <!-- Nose off the course (+: runway to the right of it) -->
+  <fcs_function name="fcs/appr/psi-err-rad">
+    <function><atan2>
+      <sin><difference><property>fcs/appr/psi-rad</property><property>attitude/psi-rad</property></difference></sin>
+      <cos><difference><property>fcs/appr/psi-rad</property><property>attitude/psi-rad</property></difference></cos>
+    </atan2></function>
+  </fcs_function>
+
+  <!-- Landing roll: yaw rate that brings the aircraft back to the centreline, by nose wheel and rudders. Pedals take over -->
+  <switch name="fcs/appr/steer-sel">
+    <default value="0"/>
+    <test logic="AND" value="1">
+      fcs/appr/rollout EQ 1
+      fcs/rudder-cmd-norm GT -0.1
+      fcs/rudder-cmd-norm LT 0.1
+      fcs/appr/vx-fps GT 8
+    </test>
+  </switch>
+  <fcs_function name="fcs/appr/roll-err-rad">
+    <function><difference>
+      <max><value>-0.055</value><min><value>0.055</value>
+        <quotient><product><value>-0.30</value><property>fcs/appr/y-ft</property></product><max><value>60</value><property>fcs/appr/vx-fps</property></max></quotient>
+      </min></max>
+      <quotient><property>fcs/appr/vy-fps</property><max><value>40</value><property>fcs/appr/vx-fps</property></max></quotient>
+    </difference></function>
+  </fcs_function>
+  <!-- Slow part: the wind keeps turning the nose into it -->
+  <switch name="fcs/appr/roll-int-trigger">
+    <default value="-1"/>
+    <test logic="AND" value="0">
+      fcs/appr/steer-sel EQ 1
+      gear/unit[0]/WOW EQ 1
+    </test>
+  </switch>
+  <pid name="fcs/appr/roll-int">
+    <input>fcs/appr/roll-err-rad</input>
+    <kp>0</kp>
+    <ki>0.6</ki>
+    <kd>0</kd>
+    <trigger>fcs/appr/roll-int-trigger</trigger>
+    <clipto><min>-0.10</min><max>0.10</max></clipto>
+  </pid>
+  <fcs_function name="fcs/appr/r-cmd-rad_sec">
+    <function><product><property>fcs/appr/steer-sel</property><sum>
+      <product><value>2.0</value><property>fcs/appr/roll-err-rad</property></product>
+      <property>fcs/appr/roll-int</property>
+    </sum></product></function>
+    <clipto><min>-0.10</min><max>0.10</max></clipto>
+  </fcs_function>
+  <!-- About 2.5 times the angle without tyre slip -->
+  <fcs_function name="fcs/appr/steer-deg">
+    <function><quotient><product><value>2500</value><property>fcs/appr/r-cmd-rad_sec</property></product>
+      <max><property>fcs/appr/vx-fps</property><value>25.0</value></max></quotient></function>
+    <clipto><min>-6.0</min><max>6.0</max></clipto>
+  </fcs_function>
+
+  <!-- Nose wheel down at once: with the nose up the wings still carry, and a crosswind pushes the aircraft off the line -->
+  <switch name="fcs/appr/nose-raw-g">
+    <default value="0"/>
+    <test logic="AND" value="-1.0">
+      fcs/appr/rollout EQ 1
+      fcs/elevator-cmd-norm GT -0.1
+      attitude/theta-deg GT 2.0
+    </test>
+  </switch>
+  <lag_filter name="fcs/appr/nose-g">
+    <input>fcs/appr/nose-raw-g</input>
+    <c1>3.0</c1>
+  </lag_filter>
+
+  <!-- Rudders: out of the crosswind heading just before the touchdown, then help on the roll. Negative is to the right -->
+  <switch name="fcs/appr/yaw-raw-deg">
+    <default value="0"/>
+    <test value="fcs/appr/yaw-roll-deg">fcs/appr/rollout EQ 1</test>
+    <test logic="AND" value="fcs/appr/yaw-align-deg">
+      fcs/appr/flare EQ 1
+      fcs/wheel-height-ft LT 18
+    </test>
+    <clipto><min>-20</min><max>20</max></clipto>
+  </switch>
+  <fcs_function name="fcs/appr/yaw-align-deg">
+    <function><product><value>-30</value><property>fcs/appr/psi-err-rad</property></product></function>
+  </fcs_function>
+  <!-- Heading that leads back to the centreline, at most 3 deg off, with damping: the wheels slip while the nose is still up -->
+  <fcs_function name="fcs/appr/yaw-roll-deg">
+    <function><product><property>fcs/appr/steer-sel</property><difference>
+      <product><value>120</value><property>velocities/r-rad_sec</property></product>
+      <product><value>250</value><sum>
+        <property>fcs/appr/psi-err-rad</property>
+        <max><value>-0.10</value><min><value>0.10</value>
+          <quotient><product><value>-0.6</value><property>fcs/appr/y-ft</property></product><max><value>60</value><property>fcs/appr/vx-fps</property></max></quotient>
+        </min></max>
+      </sum></product>
+    </difference></product></function>
+  </fcs_function>
+  <lag_filter name="fcs/appr/yaw-deg">
+    <input>fcs/appr/yaw-raw-deg</input>
+    <c1>5.0</c1>
+  </lag_filter>
+
+</channel>
+</system>

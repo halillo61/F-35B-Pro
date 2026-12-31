@@ -29,4 +29,5 @@ All of them are GPL and part of FGAddon. Author lists are copied from the aircra
 | Stall horn entry in `Sounds/Sound.xml` | FlightGear A340 |
 | "Pull up" voice | FlightGear base package, `Sounds/mk-viii/pull-up.wav` (not copied) |
 | `Systems/f35-wingflexer*.xml` | FlightGear Wingflexer, as set up for the F-16 |
+| Map on the PCD (loaded at run time, not part of the package) | Map data © OpenStreetMap contributors, SRTM; map style © OpenTopoMap (CC-BY-SA) |
 | `Data/elevation-5min.dat` | Averaged from NOAA ETOPO1 (public domain) with `tools/terrain/make_elevation.py` |

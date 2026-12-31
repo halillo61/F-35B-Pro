@@ -5,8 +5,9 @@
   to the normal law as a load factor and a roll rate (fcs/ap/pitch-g, fcs/ap/roll-deg_s), so /controls/flight stays with the
   pilot. Only the throttle lever moves, because the autothrottle sets fcs/ap/throttle.
 
-  fcs/ap/alt-mode: 1 altitude, 2 height above ground, 3 vertical speed, 4 pitch, 5 glideslope, 6 flight path, 7 speed by pitch
-  fcs/ap/roll-mode: 1 bank angle, 2 heading
+  fcs/ap/alt-mode: 1 altitude, 2 height above ground, 3 vertical speed, 4 pitch, 5 glideslope, 6 flight path, 7 speed by pitch,
+  8 approach and landing (Systems/approach.xml)
+  fcs/ap/roll-mode: 1 bank angle, 2 heading, 3 approach and landing, 4 along a line (autoland.nas sets fcs/ap/path-phi-deg)
 -->
 <system name="ap">
 
@@ -20,6 +21,7 @@
 <property value="0">fcs/ap/target-fpa-deg</property>
 <property value="0">fcs/ap/target-gs-fps</property>
 <property value="0">fcs/ap/target-roll-deg</property>
+<property value="0">fcs/ap/path-phi-deg</property>
 <property value="0">fcs/ap/target-kt</property>
 <property value="0">fcs/ap/hdg-err-deg</property>
 <property value="0">fcs/ap/lever</property>
@@ -102,6 +104,7 @@
     <test value="fcs/ap/target-vs-fps">fcs/ap/alt-mode EQ 3</test>
     <test value="fcs/ap/target-gs-fps">fcs/ap/alt-mode EQ 5</test>
     <test value="fcs/ap/vs-fpa">fcs/ap/alt-mode EQ 6</test>
+    <test value="fcs/appr/vs-cmd-fps">fcs/ap/alt-mode EQ 8</test>
   </switch>
 
   <!-- Error of the flight path, or of the pitch attitude in pitch hold, in rad -->
@@ -117,6 +120,12 @@
   <fcs_function name="fcs/ap/gamma-err-rad">
     <function><difference><property>fcs/ap/gamma-cmd-smooth</property><property>flight-path/gamma-rad</property></difference></function>
   </fcs_function>
+  <!-- The flare is too short for a smoothed command: straight and firmer. With the gear down the normal law also holds the
+       angle of attack, so the same load factor command does less than in cruise -->
+  <fcs_function name="fcs/ap/appr-err-rad">
+    <function><product><value>4.0</value>
+      <difference><property>fcs/ap/gamma-cmd-rad</property><property>flight-path/gamma-rad</property></difference></product></function>
+  </fcs_function>
   <fcs_function name="fcs/ap/theta-err-rad">
     <function><difference>
       <product><value>0.0174533</value><property>fcs/ap/target-pitch-deg</property></product>
@@ -125,7 +134,8 @@
   <switch name="fcs/ap/path-err-rad">
     <default value="fcs/ap/gamma-err-rad"/>
     <test value="fcs/ap/theta-err-rad">fcs/ap/alt-mode EQ 4</test>
-    <clipto><min>-0.07</min><max>0.07</max></clipto>
+    <test value="fcs/ap/appr-err-rad">fcs/ap/alt-mode EQ 8</test>
+    <clipto><min>-0.14</min><max>0.14</max></clipto>
   </switch>
 
   <!-- Load factor above 1 g: what turning the path takes, plus what the bank angle takes, plus a slow correction -->
@@ -165,6 +175,7 @@
     <input>fcs/ap/g-path</input>
     <input>fcs/ap/g-bank</input>
     <input>fcs/ap/g-int</input>
+    <input>fcs/appr/g-flare</input>
     <clipto><min>-0.8</min><max>1.5</max></clipto>
   </summer>
   <fcs_function name="fcs/ap/pitch-g">
@@ -185,10 +196,14 @@
   <switch name="fcs/ap/phi-target-deg">
     <default value="fcs/ap/target-roll-deg"/>
     <test value="fcs/ap/phi-hdg-deg">fcs/ap/roll-mode EQ 2</test>
+    <test value="fcs/appr/phi-cmd-deg">fcs/ap/roll-mode EQ 3</test>
+    <test value="fcs/ap/path-phi-deg">fcs/ap/roll-mode EQ 4</test>
     <clipto><min>-60</min><max>60</max></clipto>
   </switch>
+  <!-- Twice as firm on the way to the runway and on the final approach, against gusts and the roll that sideslip brings -->
   <fcs_function name="fcs/ap/roll-rate-raw">
-    <function><product><value>1.0</value>
+    <function><product>
+      <ifthen><ge><property>fcs/ap/roll-mode</property><value>3</value></ge><value>2.0</value><value>1.0</value></ifthen>
       <difference><property>fcs/ap/phi-target-deg</property><property>attitude/phi-deg</property></difference></product></function>
     <clipto><min>-15</min><max>15</max></clipto>
   </fcs_function>
@@ -229,6 +244,17 @@
   </fcs_function>
   <switch name="fcs/ap/throttle-in">
     <default value="fcs/ap/throttle-follow"/>
+    <!-- End of the flare: the lever goes back to idle -->
+    <test logic="AND" value="0">
+      fcs/ap/throttle-on EQ 1
+      fcs/appr/flare EQ 1
+      fcs/ap/throttle LE 0.001
+    </test>
+    <test logic="AND" value="-0.15">
+      fcs/ap/throttle-on EQ 1
+      fcs/appr/flare EQ 1
+      fcs/wheel-height-ft LT 20
+    </test>
     <test logic="AND" value="0">
       fcs/ap/throttle-on EQ 1
       fcs/ap/throttle GE 0.999

@@ -15,7 +15,8 @@ An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B
 - **Start-up from cold and dark.** Battery, IPP, built-in test, then a 20-second engine start. Or pick a state in the launcher: power on, engine running, or ready for a vertical take-off.
 - **STOVL and hover.** Lift fan, swivel nozzle and roll posts share the thrust of the one engine (40,500 lb in total) and act where they sit on the airframe. In the hover the throttle commands climb rate and the stick commands ground speed. Too heavy to hover? Fuel is dumped down to hover weight first.
 - **High angle of attack.** Full aft stick at low speed holds up to 50°, with roll and yaw still under control.
-- **Panoramic display.** Contour map with airports and radar contacts out to 160 NM, flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
+- **Automatic landing.** Choose a runway on the map: the aircraft works out an approach clear of the terrain, draws it, flies it and lands, with or without an ILS.
+- **Panoramic display.** Topographic map with clickable airports and runways and radar contacts out to 160 NM (contour lines when offline), flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
 - **HUD and helmet display.** A HUD on the canopy, or helmet symbology with a see-through cockpit (EO-DAS). Both turn amber at night.
 - **Cockpit.** Levers, switches and knobs that have a function can be clicked. Panel lettering lights up at night. Night vision brightens the view outside and leaves the cockpit as it is.
 - **Weapons.** AIM-120C, AIM-9X, GBU-32, GBU-12 and the 25 mm gun pod on eleven stations, with master arm and bay doors.

@@ -4,6 +4,7 @@
 #   /f35/gcas/enabled     switch on the right panel (AUTO GCAS), menu
 #   /f35/gcas/active      1 during a recovery
 #   /f35/gcas/predicted   1 when a recovery would be needed within AGCAS_WARN_S: PULL UP before the aircraft acts
+# Standing by while the aircraft is on the line of an automatic landing: its turns lead past hills that lie straight ahead.
 # Off with the gear down, in STOVL, on the ground, below 150 kt and after a crash.
 
 var AGCAS_BUFFER_M = 45.0;     # least height over the terrain during the recovery; in low flight 60 % of the present height
@@ -59,6 +60,7 @@ var AGCAS = {
         if ((getprop("/controls/gear/gear-down") or 0) or (getprop("/fdm/jsbsim/fcs/stovl-cmd") or 0) > 0.5) return 0;
         if ((getprop("/fdm/jsbsim/fcs/stovl-tail-w") or 0) > 0.05) return 0;
         if ((getprop("/gear/gear[1]/wow") or 0) or (getprop("/gear/gear[2]/wow") or 0)) return 0;
+        if (!me.active and ALAND.on_line()) return 0;
         return (getprop("/velocities/airspeed-kt") or 0) > (me.active ? AGCAS_MIN_KT - 40.0 : AGCAS_MIN_KT);
     },
 

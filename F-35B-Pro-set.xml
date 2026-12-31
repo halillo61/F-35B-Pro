@@ -468,7 +468,7 @@
 				<float n="2" alias="/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad"/>
 				<float n="3" alias="/fdm/jsbsim/fcs/stovl-fan-vector-rad"/>
 				<float n="4" alias="/surface-positions/nozzle-yaw"/>
-				<float n="5" alias="/engines/engine[0]/nozzle-pos-norm"/>
+				<float n="5" alias="/f35/engine/nozzle-norm"/>
 				<float n="6" alias="/f35/engine/reheat-glow"/>
 				<float n="7" alias="/f35/engine/ab-scale"/>
 				<float n="8" alias="/systems/electrical/outputs/main-bus-v"/>
@@ -710,6 +710,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/systems/failures.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/stovl.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/autopilot.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/autoland.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/weapons.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/damage_g.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/agcas.nas</file>
@@ -723,6 +724,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/systems/tooltips.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_ap.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_map.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_view.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/f35.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/liveries.nas</file>
