@@ -25,6 +25,8 @@ var ALAND_MISSED = 450.0;      # ft per NM after a go-around
 var ALAND_TURNS  = [0, 45, -45, 90, -90];    # ways out after a go-around, relative to the runway, best first
 var ALAND_XWIND  = 25.0;       # kt, tested up to here
 var ALAND_TAIL   = 10.0;
+var ALAND_HOVER  = 900.0;      # metres from the approach speed to the hover at 125 kt over the ground, measured in the simulator
+var ALAND_HOVER_MIN = 0.5;     # NM before the threshold: the hover never begins later, so that there is height left on a long runway
 var ALAND_TRIES  = 2;          # go-arounds before the pilot has to decide
 var NM2FT = 6076.12;
 
@@ -45,6 +47,7 @@ var ALAND = {
     tip: "",             # the opposite runway, when that one is free
     plan: nil,
     count: 0,            # number of the plan, for the map
+    vl: 0,               # 1 = vertical landing on the middle of the runway instead of a rolling one
     tries: 0,
     _job: nil,
     _want: 0,            # start as soon as the plan is ready
@@ -400,13 +403,6 @@ var ALAND = {
     _done: func(job) {
         me._job = nil;
         me._worker.stop();
-        if (job.best != nil) {
-            var need = (1900.0 + math.pow(approach_speed_kt() * KT2FPS, 2) / 22.0) * 1.1;
-            if ((job.rwy.len_m - job.rwy.disp_m) * M2FT < need) {
-                job.best = nil;
-                job.why = sprintf("RUNWAY SHORT, NEEDS %d FT", math.round(need, 100));
-            }
-        }
         if (job.best == nil) {
             # Is the opposite runway free? Only told, the pilot chooses
             me.state = "NO";
@@ -467,21 +463,46 @@ var ALAND = {
 
     # --- Flying ---
 
+    # Length in ft that a rolling landing needs when the runway has less, otherwise 0
+    short: func() {
+        var need = (1900.0 + math.pow(approach_speed_kt() * KT2FPS, 2) / 22.0) * 1.1;
+        return (me.rwy.len_m - me.rwy.disp_m) * M2FT < need ? math.round(need, 100) : 0;
+    },
+
+    # Why the aircraft could not hover at the runway, "" = it can, if need be after a fuel dump
+    _no_hover: func() {
+        if (FAIL.is("liftfan")) return "LIFT FAN";
+        if (me.rwy.elev_ft > STOVL_MAX_ALT_FT - 2000.0) return "RUNWAY TOO HIGH TO HOVER";
+        # Standard air at the runway, 200 ft up
+        var most = HOVER_MAX_SL_LBS * math.pow(1.0 - 6.8756e-6 * (me.rwy.elev_ft + 200.0), 4.256) - HOVER_MARGIN_LBS;
+        var fuel = math.max(0.0, (getprop("/consumables/fuel/total-fuel-lbs") or 0.0) - FUEL_RESERVE_LBS);
+        return gross_lbs() - fuel > most ? "TOO HEAVY TO HOVER THERE" : "";
+    },
+
     # Why it cannot start now, "" = ready
-    inhibit: func() {
+    inhibit: func(vl = nil) {
+        if (vl == nil) vl = me.vl;
         if (me.rwy == nil) return "SELECT A RUNWAY FIRST";
         if (_on_ground()) return "ON GROUND";
         var ap = AP.inhibit();
         if (ap != "") return "AUTOPILOT " ~ ap;
         if (!(getprop("/engines/engine[0]/running") or 0)) return "ENGINE OFF";
+        if (vl) return me._no_hover();
+        if (me.short() > 0) return sprintf("RUNWAY SHORT, NEEDS %d FT", me.short());
         return me._wind(me.rwy);
     },
 
     _say: func(why) ICAWS.set("aland", ICAWS.ADVISORY, "AUTO LANDING: " ~ why, 6, 6),
 
-    toggle: func() {
-        if (me.phase != "" or me._want) me.stop("OFF");
-        else me.request();
+    # A press on the other key while an approach is flown changes the kind of landing and not the way
+    toggle: func(vl = 0) {
+        var on = me.phase != "" or me._want;
+        if (!on) return me.request(vl);
+        if (vl == me.vl) return me.stop("OFF");
+        var no = me.phase == "ROLL" ? "ON GROUND" : me.inhibit(vl);
+        if (no != "") return me._say(no);
+        me.vl = vl;
+        notice(vl ? "NOW A VERTICAL LANDING" : "NOW A LANDING ON THE WHEELS");
     },
 
     # The aircraft is still at the beginning of the line that is on the map
@@ -494,7 +515,8 @@ var ALAND = {
     },
 
     # Flies the line on the map; from somewhere else a new one is worked out first
-    request: func() {
+    request: func(vl = 0) {
+        me.vl = vl;
         var no = me.inhibit();
         if (no != "") { me._say(no); return 0; }
         if (me._far(me.rwy) > ALAND_FAR) { me._transit(); return 1; }
@@ -533,7 +555,7 @@ var ALAND = {
         me._first = 1;
         me._engage("ROUTE");
         me._fly_route();
-        notice(sprintf("AUTO LANDING %s RWY %s", me.rwy.apt, me.rwy.id));
+        notice(sprintf(me.vl ? "VERTICAL LANDING %s RWY %s" : "AUTO LANDING %s RWY %s", me.rwy.apt, me.rwy.id));
     },
 
     # Far away: straight to the airport, high enough for the ground around it
@@ -751,6 +773,11 @@ var ALAND = {
         var gs_nm = me.plan.fin - 0.5;     # here the glide path begins
         me._spd(ref);
         me._gear_down();
+        if (me.vl) {
+            # Down to hover weight on the way, then slow down in time for the middle of the runway
+            if (dump_remaining_lbs() > 0 and !dump_sw.getBoolValue() and d < me.plan.fin - 0.3) start_fuel_dump();
+            if (d < math.max(ALAND_HOVER_MIN, me._stop_m() * M2NM - me.rwy.len_m * 0.5 * M2NM)) return me._hover();
+        }
         # The first seconds belong to the change from the line to the glide path
         if (me._now() < me._final_t + 3.0) return;
         me._where(12);       # keeps the place on the line for the ground ahead
@@ -767,6 +794,27 @@ var ALAND = {
         var ias = getprop("/velocities/airspeed-kt") or 0.0;
         me._low_t = (ias > ref + 20.0 or ias < ref - 15.0) ? me._low_t + 0.1 : 0.0;     # a gust may pass
         if (me._low_t > 2.0) return me.go_around("SPEED");
+    },
+
+    # Metres to slow down into the hover from the present speed over the ground, with a little to spare
+    _stop_m: func() {
+        var gs = (getprop("/velocities/groundspeed-kt") or 0.0) / 125.0;
+        return ALAND_HOVER * gs * gs + 150.0;
+    },
+
+    # Hands over to the hover control, which stops the aircraft, moves it over the runway and sets it down: on the middle, on
+    # a long runway where it has slowed down, at least 150 m behind the threshold
+    _hover: func() {
+        if (gross_lbs() > hover_max_lbs()) return me.go_around("HOVER WEIGHT");
+        var c = PCD_MAP.middle(me.rwy);
+        var back = math.min(c.distance_to(geo.aircraft_position()) - me._stop_m(), me.rwy.len_m * 0.5 - me.rwy.disp_m - 150.0);
+        if (back > 0) c.apply_course_distance(me.rwy.hdg + 180.0, back);
+        me._speedbrake(0);
+        fly_and_land_gps(c.lat(), c.lon(), sprintf("%s RWY %s", me.rwy.apt, me.rwy.id), -1);
+        if ((getprop("/fdm/jsbsim/fcs/auto-hover-cmd") or 0) < 0.5) return me.go_around("NO HOVER");
+        me.phase = "";
+        me._timer.stop();
+        setprop("/fdm/jsbsim/fcs/appr/on", 0);
     },
 
     go_around: func(why) {
@@ -803,7 +851,7 @@ var ALAND = {
         if (me.tries >= ALAND_TRIES) return me.stop("TWO GO AROUNDS");
         me.phase = "";
         me._timer.stop();
-        me.request();
+        me.request(me.vl);
     },
 
     _touchdown: func() {
@@ -885,6 +933,8 @@ var ALAND = {
         if (me.phase == "AROUND") return ["GO AROUND", 2];
         if (me.phase == "ROLL") return ["LANDED, BRAKING", 1];
         if (_on_ground()) return ["ON GROUND", 0];
+        if ((getprop("/fdm/jsbsim/fcs/autoland-cmd") or 0) > 0.5) return ["VERTICAL LANDING", 1];
+        if (me.short() > 0) return [me._no_hover() == "" ? "RUNWAY SHORT, USE V-LND" : "RUNWAY SHORT", 2];
         var wind = me._wind(me.rwy);
         if (wind != "") return [wind, 2];
         if (me.state == "FAR") return [sprintf("APPROACH COMPUTED AT %d NM", ALAND_FAR), 0];

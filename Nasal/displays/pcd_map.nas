@@ -300,7 +300,7 @@ var PCD_MAP = {
                 setprop(rm ~ "input", "@JUMP1");
         }
         ALAND.choose(r);
-        if (follow) ALAND.request();     # the autopilot is on the route already: carry on to the new runway
+        if (follow) ALAND.request(ALAND.vl);     # the autopilot is on the route already: carry on to the new runway
         me.draw_box();
     },
 
@@ -328,11 +328,8 @@ var PCD_MAP = {
     },
 
     land: func() {
-        var why = me.land_inhibit();
-        if (why != "") {
-            stovl_inhibit("VERTICAL LANDING: " ~ why);
-            return;
-        }
+        # Slow and close: straight into the hover. Otherwise along the approach, the hover begins on the final
+        if (ALAND.phase != "" or ALAND._want or me.land_inhibit() != "") return ALAND.toggle(1);
         var c = me.middle(me.rwy);
         fly_and_land_gps(c.lat(), c.lon(), sprintf("%s RWY %s (CTR)", me.rwy.apt, me.rwy.id), -1);
     },
@@ -356,8 +353,8 @@ var PCD_MAP = {
 
     # What changes while the box is open
     _draw_state: func() {
-        me._paint(me.btns[0], "LAND", ALAND.phase != "" ? 2 : ALAND.inhibit() == "" and ALAND.state != "NO");
-        me._paint(me.btns[1], "V-LND", me.land_inhibit() == "");
+        me._paint(me.btns[0], "LAND", ALAND.phase != "" and !ALAND.vl ? 2 : ALAND.inhibit(0) == "" and ALAND.state != "NO");
+        me._paint(me.btns[1], "V-LND", ALAND.phase != "" and ALAND.vl ? 2 : me.land_inhibit() == "" or (ALAND.inhibit(1) == "" and ALAND.state != "NO"));
     },
 
     # Fuel left at the airport, straight there. In fast flight with the present consumption
@@ -505,7 +502,13 @@ var PCD_MAP = {
                     ALAND.toggle();
                     if (ALAND.phase != "" or ALAND._want) return me.close();     # the line lies partly under the box
                 }
-            } elsif (b == 1) me.land();
+            } elsif (b == 1) {
+                if (me.rwy == nil or me.rwy.apt != me.apt.id) ICAWS.set("aland", ICAWS.ADVISORY, "VERTICAL LANDING: SELECT A RUNWAY FIRST", 6, 6);
+                else {
+                    me.land();
+                    if (ALAND.phase != "" or ALAND._want) return me.close();
+                }
+            }
             elsif (b == 2) me.clear();
             elsif (n > me.ROWS) me.page = math.mod(me.page + 1, math.ceil(n / me.ROWS));
             me.draw_box();

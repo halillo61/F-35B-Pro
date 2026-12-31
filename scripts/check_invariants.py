@@ -785,6 +785,7 @@ def check_runway_landing() -> None:
     check("ALAND.on_line()" in method_body(nasal("Nasal/systems/agcas.nas"), "_possible"), "agcas.nas: GCAS must stand by on the measured line only")
     check(not re.search(r'fdm-initialized", func\(\) \{[^}]*(\}[^}]*)?\}, 0, 0\)', ap), "autopilot.nas: the signal stays 1, a listener for changes misses a new position")
     check("stage_p.getValue()" in nasal("Nasal/systems/electrical_fuel.nas").split("instant_start = func")[1][:300], "electrical_fuel.nas: a new position with a running engine must switch the power on again")
+    check("me._hover()" in method_body(land, "_fly_final") and "ALAND.toggle(1)" in method_body(topo, "land"), "V-LND from far away must fly the approach and hand over to the hover")
     m = re.search(r'KEYS: "([^"]+)"', topo)
     check(m and sorted(m.group(1)) == sorted("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), "pcd_map.nas: a key for the ICAO code is missing")
 
