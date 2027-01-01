@@ -202,7 +202,7 @@ var SMS = {
         setprop("/controls/armament/fire-gbu32", 0);
         setprop("/controls/armament/fire-gbu12", 0);
         setprop("/controls/armament/last-event", "SAFE");
-        me.apply_preset(0);
+        me.apply_preset(me.preset_idx);    # the chosen loadout stays after a change of the position
     },
 
     toggle_arm: func() {
@@ -330,6 +330,10 @@ var SMS = {
         me.firing_busy = 1;
         if (me._needs_bay(w)) {
             me._set_bay(1);
+            if (!(getprop("/controls/armament/bay-doors") or 0)) {    # the doors did not move
+                me.firing_busy = 0;
+                return;
+            }
             settimer(func() { SMS._release_ordnance(w); }, _BAY_DELAY_SEC);
         } else {
             me._release_ordnance(w);
@@ -340,12 +344,13 @@ var SMS = {
 # Interactive Canvas Mission Loadouts Dialog 
 var _loadout_dlg = nil;
 var open_loadout_dialog = func() {
-    if (_loadout_dlg != nil) {
-        _loadout_dlg.del();
-        _loadout_dlg = nil;
-    }
+    if (_loadout_dlg != nil) _loadout_dlg.del();
     var dlg = canvas.Window.new([460, 560], "dialog").set("title", "F-35B Mission Loadouts");
     _loadout_dlg = dlg;
+    dlg.del = func() {       # also called by the X of the window
+        _loadout_dlg = nil;
+        call(canvas.Window.del, [], me);
+    };
     var root = dlg.createCanvas().setColorBackground(0.08, 0.10, 0.13, 0.96).createGroup();
     var vbox = canvas.VBoxLayout.new();
     dlg.setLayout(vbox);
@@ -362,10 +367,7 @@ var open_loadout_dialog = func() {
             btn.setText(sprintf("%2d. %s%s", idx + 1, p.name, tag));
             btn.listen("clicked", func() {
                 SMS.apply_preset(idx);
-                if (_loadout_dlg != nil) {
-                    _loadout_dlg.del();
-                    _loadout_dlg = nil;
-                }
+                if (_loadout_dlg != nil) _loadout_dlg.del();
             });
             vbox.addItem(btn);
         })(i);

@@ -343,7 +343,7 @@ var PCD_MAP = {
             var k = me.page * me.ROWS + i;
             if (k >= size(me.apt.rwys)) { me._paint(me.rows[i], "", 0); continue; }
             var r = me.apt.rwys[k];
-            me._paint(me.rows[i], sprintf("%-3s %5dFT %s", r.id, r.len_m * M2FT, r.ils ? sprintf("%.2f", r.ils) : ""), r == me.rwy ? 2 : 1);
+            me._paint(me.rows[i], sprintf("%-3s %5dFT %s", r.id, r.len_m * M2FT, r.ils ? sprintf("%.2f", r.ils) : ""), (me.rwy != nil and me.rwy.apt == me.apt.id and me.rwy.id == r.id) ? 2 : 1);
         }
         var pages = math.ceil(size(me.apt.rwys) / me.ROWS);
         me._paint(me.btns[2], "CLR", me.rwy != nil);

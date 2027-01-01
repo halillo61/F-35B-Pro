@@ -559,7 +559,6 @@ var scan_landing_sites_5nm = func(max_nm = 5.0) {
         foreach (var apt; apts) {
             if (apt == nil) continue;
             var rkeys = (apt.runways != nil) ? sort(keys(apt.runways), func(a, b) cmp(a, b)) : [];
-            var seen_pairs = {};
             foreach (var rname; rkeys) {
                 var r = apt.runways[rname];
                 if (r == nil) continue;

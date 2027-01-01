@@ -228,7 +228,7 @@ var PCD = {
         var ecx = 640;
         var ecy = 144;
         var efi_clip = ui.efi_g.createChild("group");
-        efi_clip.set("clip", "rect(34, 764, 252, 516)");
+        efi_clip.set("clip", "rect(34, 764, 229, 516)");
         ui.efi_roll = efi_clip.createChild("group").setTranslation(ecx, ecy);
         ui.efi_adi = ui.efi_roll.createChild("group");
         var elad = ui.efi_adi.createChild("path")
@@ -1635,7 +1635,21 @@ var PCD = {
         return math.max(t, 0.0);
     },
 
-    _classify_geod: func(info, ref_elev_m, cell_m) {
+    # Ground at one point, with the slope over the next 8 m
+    _ground_at: func(lat, lon, info, ref_elev_m) {
+        var slope = 0.0;
+        if (info != nil) {
+            var d_lat = 8.0 / 111320.0;
+            var d_lon = d_lat / math.max(0.1, math.cos(lat * D2R));
+            foreach (var p; [[lat + d_lat, lon], [lat, lon + d_lon]]) {
+                var e = geo.elevation(p[0], p[1]);
+                if (e != nil) slope = math.max(slope, math.abs(e - info[0]) / 8.0);
+            }
+        }
+        return me._classify_geod(info, ref_elev_m, slope);
+    },
+
+    _classify_geod: func(info, ref_elev_m, slope) {
         if (info == nil) return [0, ref_elev_m];
         var elev = info[0];
         var mat  = info[1];
@@ -1659,7 +1673,6 @@ var PCD = {
                 }
             }
         }
-        var slope = math.abs(elev - ref_elev_m) / math.max(cell_m, 6.0);
         if (slope > 0.11) return [3, elev];
         return [2, elev];
     },
@@ -1680,7 +1693,8 @@ var PCD = {
         var px_per_m_x  = (cam_w * 0.5) / half_span_m;
         var px_per_m_y  = (cam_h * 0.5) / (half_span_m * (cam_h / cam_w));
         var half_span_y = half_span_m * (cam_h / cam_w);
-        var cell_m = (half_span_m * 2.0) / N;
+        var cell_x = (half_span_m * 2.0) / N;
+        var cell_y = (half_span_y * 2.0) / N;
 
         var hdg_r = d.hdg_deg * D2R;
         var sinH  = math.sin(hdg_r);
@@ -1711,7 +1725,12 @@ var PCD = {
                 var dE = dy_fwd * sinH + dx_rgt * cosH;
                 var glat = lat + dN / m_per_deg_lat;
                 var glon = lon + dE / m_per_deg_lon;
-                var res = me._classify_geod(geodinfo(glat, glon), ref_elev, cell_m);
+                # Slope against the cells to the left and above, which have just been read
+                var info = geodinfo(glat, glon);
+                var slope = 0.0;
+                if (info != nil and c > 0) slope = math.abs(info[0] - me.hvr_elev[r][c - 1]) / cell_x;
+                if (info != nil and r > 0) slope = math.max(slope, math.abs(info[0] - me.hvr_elev[r - 1][c]) / cell_y);
+                var res = me._classify_geod(info, ref_elev, slope);
                 var stype = res[0];
                 me.hvr_type[r][c] = stype;
                 me.hvr_elev[r][c] = res[1];
@@ -1870,7 +1889,9 @@ var PCD = {
         # Check exact ground surface at predicted touchdown coordinate
         var td_dN = td_fwd_m * cosH - td_rgt_m * sinH;
         var td_dE = td_fwd_m * sinH + td_rgt_m * cosH;
-        var td_res = me._classify_geod(geodinfo(lat + td_dN / m_per_deg_lat, lon + td_dE / m_per_deg_lon), ref_elev, 12.0);
+        var td_lat = lat + td_dN / m_per_deg_lat;
+        var td_lon = lon + td_dE / m_per_deg_lon;
+        var td_res = me._ground_at(td_lat, td_lon, geodinfo(td_lat, td_lon), ref_elev);
         var td_tp = td_res[0];
         var td_txt = "TD: SAFE FLAT";
         var td_col = [0.22, 1.0, 0.45, 0.98];
@@ -1918,7 +1939,7 @@ var PCD = {
         ui.hvr_stat1.setColor(d.gear_down ? [0.30, 1.0, 0.55, 0.98] : [1.0, 0.25, 0.22, 0.98]);
         ui.hvr_stat2.setText(apt_str);
 
-        var ac_res = me._classify_geod(c_info, ref_elev, 12.0);
+        var ac_res = me._ground_at(lat, lon, c_info, ref_elev);
         var surf_names = ["WATER", "RUNWAY/TARMAC", "FLAT GROUND", "SLOPE/ROUGH"];
         var thr_n = math.clamp(getprop("/controls/engines/engine[0]/throttle") or 0.0, 0.01, 1.0);
         var h_thr = int(thr_n * 100.0 + 0.5);
@@ -2189,9 +2210,12 @@ var PCD = {
     },
 
     refresh_vl_sites: func() {
+        # The list is sorted by distance, so the order changes in flight: the selection stays on its site
+        var old = me.vl_sel < size(me.vl_sites) ? me.vl_sites[me.vl_sel].label : "";
         me.vl_sites = scan_landing_sites_5nm(5.0);
-        if (me.vl_sel >= size(me.vl_sites)) me.vl_sel = math.max(0, size(me.vl_sites) - 1);
-        if (me.vl_scroll > me.vl_sel) me.vl_scroll = me.vl_sel;
+        me.vl_sel = 0;
+        forindex (var i; me.vl_sites) if (me.vl_sites[i].label == old) me.vl_sel = i;
+        me.vl_scroll = math.clamp(me.vl_scroll, math.max(0, me.vl_sel - me.VL_ROWS + 1), me.vl_sel);
         me._vl_scan_tick = 0;
     },
 

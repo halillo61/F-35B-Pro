@@ -220,15 +220,19 @@ var QA_BENCH = {
 
     toggle: func() {
         if (me.win != nil) {
-            if (me._tel_timer != nil) { me._tel_timer.stop(); me._tel_timer = nil; }
             me.win.del();
-            me.win = nil;
-            me.lbl_tel = nil;
-            me.lbl_status = nil;
             return;
         }
         me.win = canvas.Window.new([420, 440], "dialog")
             .set("title", "F-35B-Pro QA Flight Test Bench [Shift+T]");
+        var bench = me;
+        me.win.del = func() {       # also called by the X of the window
+            if (bench._tel_timer != nil) { bench._tel_timer.stop(); bench._tel_timer = nil; }
+            bench.win = nil;
+            bench.lbl_tel = nil;
+            bench.lbl_status = nil;
+            call(canvas.Window.del, [], me);
+        };
         var c = me.win.createCanvas().set("background", "#0e151a");
         var root = c.createGroup();
         var vbox = canvas.VBoxLayout.new();

@@ -224,16 +224,23 @@ var APG81 = {
 
         var now = getprop("/sim/time/elapsed-sec") or 0.0;
         var vc = 0.0;
+        var fresh = 1;
         if (me._prev_dist_nm != nil and me._prev_time != nil and me._prev_key == best.key) {
             var dt = now - me._prev_time;
             if (dt > 0.05) {
                 vc = ((me._prev_dist_nm - best.d_nm) / dt) * 3600.0;
                 vc = math.clamp(vc, -1500.0, 2500.0);
+            } else {
+                # A scan between two others (key press, pause) is too short to measure: the last value stays
+                vc = me.target != nil ? me.target.closure : 0.0;
+                fresh = 0;
             }
         }
-        me._prev_dist_nm = best.d_nm;
-        me._prev_time = now;
-        me._prev_key = best.key;
+        if (fresh) {
+            me._prev_dist_nm = best.d_nm;
+            me._prev_time = now;
+            me._prev_key = best.key;
+        }
         best.closure = vc;
         best.index = 0;       # place in the list, 0 for the gun cue
         forindex (var i; me.contacts) if (me.contacts[i].key == best.key) best.index = i + 1;

@@ -88,10 +88,8 @@ var PCD_VIEW = {
     _forget: func() {
         if (me._timer != nil) me._timer.stop();
         me._on = 0;
-        me._k = 0.0;
-        me._app = [0.0, 0.0, 0.0];
-        me._saved = nil;
         setprop("/f35/pcd-view/active", 0);
+        me._restore();       # from another view this waits until the cockpit is shown again
     },
 
     _step: func() {

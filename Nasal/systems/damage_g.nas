@@ -26,7 +26,6 @@ var DAMAGE = {
     _app_x: 0.0,
     _app_y: 0.0,
     _app_z: 0.0,
-    _cam_view: -1,
     seat_push: 0.0,
     g_sink: 0.0,
     g_lean: 0.0,
@@ -73,20 +72,8 @@ var DAMAGE = {
 
     _last_t: 0.0,
     _apply_cam_delta: func(dx, dy, dz) {
-        var vn = getprop("/sim/current-view/view-number") or 0;
-        if (vn != 0) {
-            me._app_x = 0.0;
-            me._app_y = 0.0;
-            me._app_z = 0.0;
-            me._cam_view = -1;
-            return;
-        }
-        if (me._cam_view != 0) {
-            me._app_x = 0.0;
-            me._app_y = 0.0;
-            me._app_z = 0.0;
-            me._cam_view = 0;
-        }
+        # The cockpit view keeps its offsets while another view is shown, so what was added stays noted until it is back
+        if ((getprop("/sim/current-view/view-number") or 0) != 0) return;
         var cx = getprop("/sim/current-view/x-offset-m") or 0.0;
         var cy = getprop("/sim/current-view/y-offset-m") or 0.0;
         var cz = getprop("/sim/current-view/z-offset-m") or 0.0;
@@ -98,23 +85,17 @@ var DAMAGE = {
         me._app_z = dz;
     },
 
-    _clear_cam_delta: func() {
-        if ((getprop("/sim/current-view/view-number") or 0) == 0 and me._cam_view == 0) {
-            var cx = getprop("/sim/current-view/x-offset-m") or 0.0;
-            var cy = getprop("/sim/current-view/y-offset-m") or 0.0;
-            var cz = getprop("/sim/current-view/z-offset-m") or 0.0;
-            setprop("/sim/current-view/x-offset-m", cx - me._app_x);
-            setprop("/sim/current-view/y-offset-m", cy - me._app_y);
-            setprop("/sim/current-view/z-offset-m", cz - me._app_z);
-        }
-        me._app_x = 0.0;
-        me._app_y = 0.0;
-        me._app_z = 0.0;
-        me._cam_view = -1;
-    },
+    _clear_cam_delta: func() me._apply_cam_delta(0.0, 0.0, 0.0),
 
     reset: func() {
         me._clear_cam_delta();
+        if (me.crashed) {
+            # Undo what the crash has set; a start in the air raises the gear again
+            setprop("/controls/gear/gear-down", 1);
+            setprop("/controls/gear/brake-left", 0.0);
+            setprop("/controls/gear/brake-right", 0.0);
+            setprop("/controls/flight/speedbrake", 0.0);
+        }
         me.crashed = 0;
         me.gear_damaged = 0;
         me.airframe_damaged = 0;
@@ -422,11 +403,6 @@ var DAMAGE = {
             }
 
             me._apply_cam_delta(me.g_lean + vib_x, me.g_sink + vib_y, me.seat_push);
-        } else {
-            me._cam_view = -1;
-            me._app_x = 0.0;
-            me._app_y = 0.0;
-            me._app_z = 0.0;
         }
     }
 };
@@ -437,4 +413,8 @@ var _damage_init_l = setlistener("/sim/signals/fdm-initialized", func() {
 });
 setlistener("/sim/signals/reinit", func() {
     DAMAGE.reset();
+});
+# The old flight goes on until the scenery of the new place is loaded: its sink rate says nothing about the new one
+setlistener("/sim/signals/fdm-initialized", func() {
+    DAMAGE.was_airborne = 0;
 });
