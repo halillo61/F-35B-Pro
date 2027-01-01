@@ -966,13 +966,20 @@
       <clipto><min>0.20</min><max>1.00</max></clipto>
     </fcs_function>
 
+    <!-- Takes the step-by-step ringing out of the climb rate control: without it thrust, N1 and the nozzle petals tremble in
+         gusty air. 0.1 s, too short to be felt in the hover -->
+    <lag_filter name="fcs/hover-auto-thr-smooth">
+      <input>fcs/hover-auto-thr</input>
+      <c1>8</c1>
+    </lag_filter>
+
     <!-- Manual STOVL / Ground Idle uses direct linear throttle (0.0 -> 0.0) -->
     <!-- Accelerating transition: from 100 kt up the thrust stays high although the wing needs less and less of it as
          lift. With the nozzle aft it is acceleration; without this floor the jet stalls out near 145 kt. -->
     <fcs_function name="fcs/stovl-out-thr">
       <function>
         <max>
-          <property>fcs/hover-auto-thr</property>
+          <property>fcs/hover-auto-thr-smooth</property>
           <table>
             <independentVar lookup="row">velocities/vc-kts</independentVar>
             <tableData>
@@ -997,7 +1004,7 @@
         fcs/auto-hover-active GT 0.5
         fcs/stovl-out-cmd GT 0.5
       </test>
-      <test value="fcs/hover-auto-thr">
+      <test value="fcs/hover-auto-thr-smooth">
         fcs/auto-hover-active GT 0.5
       </test>
       <!-- wheels just down: idle, wherever a joystick lever stands -->

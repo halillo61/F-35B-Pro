@@ -767,6 +767,44 @@ def check_nozzle_position() -> None:
         check("f35/engine/nozzle-norm" in code and "nozzle-pos-norm" not in code, f"{f}: FlightGear also writes nozzle-pos-norm, the nozzle would flicker")
 
 
+# Written by FlightGear's JSBSim interface in every step of the FDM (src/FDM/JSBSim/JSBSim.cxx, turbine engine)
+FG_WRITES = {
+    "engines/engine": "n1 n2 egt-degf augmentation water-injection ignition nozzle-pos-norm inlet-pos-norm oil-pressure-psi reversed cutoff "
+                      "epr fuel-flow-gph thrust_lb fuel-flow_pph running starter cranking".split(),
+    "controls/engines/engine": "reverser water-injection augmentation".split(),
+    "surface-positions": "flap-pos-norm speedbrake-pos-norm".split(),
+}
+
+
+def nasal_writes() -> dict:
+    """property -> files that write it, for plain paths and for nodes kept in a variable"""
+    found = {}
+    for path in sorted((ROOT / "Nasal").rglob("*.nas")):
+        rel = str(path.relative_to(ROOT))
+        code = nasal(rel)
+        nodes = dict(re.findall(r'var (\w+)\s*=\s*props\.globals\.(?:getNode|initNode)\("([^"]+)"', code))
+        names = re.findall(r'setprop\("([^"]+)"', code)
+        names += [nodes[n] for n in re.findall(r"\b(\w+)\.set(?:Bool|Double|Int)?Value\(", code) if n in nodes]
+        for name in names:
+            found.setdefault(re.sub(r"\[0\]", "", name).strip("/"), set()).add(rel)
+    return found
+
+
+def check_one_writer() -> None:
+    """Two writers for one value make whatever reads it flicker"""
+    writes = nasal_writes()
+    for base, names in FG_WRITES.items():
+        for name in names:
+            check(f"{base}/{name}" not in writes, f"{base}/{name} is written by FlightGear in every step and also by {writes.get(f'{base}/{name}')}")
+    fdm = re.sub(r"<!--.*?-->", "", read("F-35B-jsbsim.xml") + "".join(read(f"Systems/{f.name}") for f in sorted((ROOT / "Systems").glob("*.xml"))), flags=re.S)
+    outputs = [re.sub(r"\[0\]", "", o.strip()).strip("/") for o in re.findall(r"<output>\s*([\w/\-\[\].]+)\s*</output>", fdm)]
+    # The throttle is shared on purpose: every mode that moves it in Nasal releases the autothrottle first
+    for out in sorted(set(outputs) - {"controls/engines/engine/throttle"}):
+        check(out not in writes and f"fdm/jsbsim/{out}" not in writes, f"{out} is an output of the FDM or the autopilot and is also written by Nasal")
+    law = read("Systems/stovl.xml")
+    check('<test value="fcs/hover-auto-thr-smooth">' in law and '<test value="fcs/hover-auto-thr">' not in law, "stovl.xml: the hover thrust must go through the filter, or N1 and the nozzle tremble")
+
+
 def check_runway_landing() -> None:
     fdm, law, appr, rules = read("F-35B-jsbsim.xml"), read("Systems/ap.xml"), read("Systems/approach.xml"), read("Systems/autopilot.xml")
     land, ap, topo = nasal("Nasal/systems/autoland.nas"), nasal("Nasal/systems/autopilot.nas"), nasal("Nasal/displays/pcd_map.nas")
@@ -1007,7 +1045,7 @@ def check_hud_scale() -> None:
 def main() -> int:
     steps = [check_nasal_balance, check_nasal_contracts]
     if check_xml():
-        steps += [check_models, check_physics_agreement, check_hud_scale, check_init_once, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_nozzle_position, check_runway_landing, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_topo_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
+        steps += [check_models, check_physics_agreement, check_hud_scale, check_init_once, check_stovl_fdm, check_high_aoa, check_gcas, check_autopilot_and_tanks, check_nozzle_position, check_one_writer, check_runway_landing, check_power, check_limits_and_messages, check_afterburner_and_multiplayer, check_labels_and_vapour, check_stores, check_contour_map, check_topo_map, check_rudder_and_rows, check_gear_stowed, check_bindings]
     else:
         ERRORS.append("model, FDM and binding checks skipped until the XML errors are fixed")
     for step in steps:

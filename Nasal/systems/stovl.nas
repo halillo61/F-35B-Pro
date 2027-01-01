@@ -15,7 +15,6 @@ var _gps_carrier_idx  = -1;
 var gps_tr_prop       = props.globals.getNode("/f35/stovl/gps-transit", 1);
 var gps_dm_prop       = props.globals.getNode("/f35/stovl/gps-dist-m", 1);
 var gps_nm_prop       = props.globals.getNode("/f35/stovl/gps-tgt-name", 1);
-var aug_prop          = props.globals.getNode("/controls/engines/engine[0]/augmentation", 1);
 var throttle_prop     = props.globals.getNode("/controls/engines/engine[0]/throttle", 1);
 var doors_prop        = props.globals.getNode("/f35/stovl/doors-closed-norm", 1);
 var noz_yaw_prop      = props.globals.getNode("/surface-positions/nozzle-yaw", 1);
@@ -798,7 +797,6 @@ var _stovl_loop = maketimer(0.05, func() {
     var power = getprop("/fdm/jsbsim/fcs/throttle-pos-norm") or 0.0;
     var stage = run ? math.clamp(power - 1.0, 0.0, 1.0) : 0.0;
     var ab_on = stage > 0.0 ? 1 : 0;
-    aug_prop.setBoolValue(ab_on);
     ab_act_prop.setValue(ab_on);
 
     # Variable-area iris nozzle schedule:
