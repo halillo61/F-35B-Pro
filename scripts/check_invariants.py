@@ -707,13 +707,25 @@ def check_bindings() -> None:
     for n, label, fn in (("125", "}", "power_up_electrical"), ("115", "s", "start_engine"), ("123", "{", "_request_shutdown"),
                          ("81", "Shift+Q", "APG81.next_target"), ("102", "f", "toggle_stovl"), ("100", "d", "toggle_land_here"),
                          ("68", "Shift+D", "toggle_vl_sites"), ("6", "Ctrl+F", "toggle_fuel_dump"),
-                         ("75", "Shift+K", "COCKPIT_LIGHTS.cycle"), ("121", "y", "PCD_VIEW.toggle"), ("104", "h", "EODAS.cycle_hud"), ("82", "Shift+R", "EODAS.toggle_ir")):
+                         ("75", "Shift+K", "COCKPIT_LIGHTS.cycle"), ("121", "y", "PCD_VIEW.toggle"), ("74", "Shift+J", "AAR.key"), ("104", "h", "EODAS.cycle_hud"), ("82", "Shift+R", "EODAS.toggle_ir")):
         check(fn + "()" in keys.get(n, ""), f"F-35B-Pro-set.xml: key {label} must call {fn}()")
     clean = lambda s: (s or "").strip()
     bound = {clean(k.findtext("name")) for k in root.find("input/keyboard").findall("key")}
     told = {p.removeprefix("Shift-") if p.startswith("Shift-") else p for k in root.find("sim/help").findall("key") for p in clean(k.findtext("name")).split(" / ")}
     check(bound == told, f"F-35B-Pro-set.xml: key help and bindings differ: {sorted(bound ^ told)}")
     check([clean(t.text) for t in root.findall("systems/refuel/type")] == ["probe"], "F-35B-Pro-set.xml: the F-35B refuels with a probe")
+    sys.path[:0] = [str(ROOT / "tools/airframe"), str(ROOT / "tools/engine")]
+    import build_probe
+    tip = build_probe.pose(3, build_probe.T0, 1.0) * (-1, 1, 1)
+    check(all(abs(float(root.findtext(f"systems/refuel/offset-{a}-m")) - t) < 0.01 for a, t in zip("xyz", tip)), "F-35B-Pro-set.xml: systems/refuel/offset must be the tip of the probe (build_probe.py)")
+    law, aar = read("Systems/tanker.xml"), nasal("Nasal/systems/refuel.nas")
+    ft = [float(re.search(rf'<property value="([-\d.]+)">fcs/aar/tip-{a}-ft', law).group(1)) * 0.3048 for a in ("fwd", "right", "up")]
+    check(all(abs(a - b) < 0.01 for a, b in zip(ft, tip)), "tanker.xml: fcs/aar/tip must be the tip of the probe (build_probe.py)")
+    import build_tanker
+    check(const(aar, "HOSE_PIECES") == build_tanker.PIECES, "refuel.nas: HOSE_PIECES must be the number of pieces in build_tanker.py")
+    ap, modes = read("Systems/ap.xml"), read("Systems/autopilot.xml")
+    check(modes.count("refuel-hold") == 3 and all(t in ap for t in ("fcs/ap/alt-mode EQ 9", "fcs/ap/roll-mode EQ 5")), "refuel-hold does not reach the three flight laws")
+    check("TankerDrogue" in read("Models/Tanker/Tanker.xml") and "Models/Tanker/Tanker.xml" in read("Models/F-35B.xml"), "the tanker is not part of the model, or its parts have no names")
     for path in sorted(ROOT.rglob("*.xml")):
         for n in ET.parse(path).getroot().iter("not"):
             check(len(n) == 1, f"{path.relative_to(ROOT)}: <not> reads only its first child")

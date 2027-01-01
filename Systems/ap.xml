@@ -6,8 +6,9 @@
   pilot. Only the throttle lever moves, because the autothrottle sets fcs/ap/throttle.
 
   fcs/ap/alt-mode: 1 altitude, 2 height above ground, 3 vertical speed, 4 pitch, 5 glideslope, 6 flight path, 7 speed by pitch,
-  8 approach and landing (Systems/approach.xml)
-  fcs/ap/roll-mode: 1 bank angle, 2 heading, 3 approach and landing, 4 along a line (autoland.nas sets fcs/ap/path-phi-deg)
+  8 approach and landing (Systems/approach.xml), 9 behind the tanker (Systems/tanker.xml)
+  fcs/ap/roll-mode: 1 bank angle, 2 heading, 3 approach and landing, 4 along a line (autoland.nas sets fcs/ap/path-phi-deg), 5 behind the tanker
+  fcs/ap/speed-mode: 1 speed, 2 distance from the tanker
 -->
 <system name="ap">
 
@@ -109,6 +110,7 @@
     <test value="fcs/ap/target-gs-fps">fcs/ap/alt-mode EQ 5</test>
     <test value="fcs/ap/vs-fpa">fcs/ap/alt-mode EQ 6</test>
     <test value="fcs/appr/vs-cmd-fps">fcs/ap/alt-mode EQ 8</test>
+    <test value="fcs/aar/vs-cmd-fps">fcs/ap/alt-mode EQ 9</test>
   </switch>
 
   <!-- Error of the flight path, or of the pitch attitude in pitch hold, in rad -->
@@ -141,6 +143,11 @@
       <product><property>fcs/ap/appr-gain-w</property><property>fcs/ap/gamma-err-rad</property></product>
     </ifthen></function>
   </fcs_function>
+  <!-- Behind the tanker: firm and without the smoothing, the commands are small -->
+  <fcs_function name="fcs/ap/aar-err-rad">
+    <function><product><property>fcs/aar/k-path</property>
+      <difference><property>fcs/ap/gamma-cmd-rad</property><property>flight-path/gamma-rad</property></difference></product></function>
+  </fcs_function>
   <fcs_function name="fcs/ap/theta-err-rad">
     <function><difference>
       <product><value>0.0174533</value><property>fcs/ap/target-pitch-deg</property></product>
@@ -150,6 +157,7 @@
     <default value="fcs/ap/gamma-err-rad"/>
     <test value="fcs/ap/theta-err-rad">fcs/ap/alt-mode EQ 4</test>
     <test value="fcs/ap/appr-err-rad">fcs/ap/alt-mode EQ 8</test>
+    <test value="fcs/ap/aar-err-rad">fcs/ap/alt-mode EQ 9</test>
     <clipto><min>-0.14</min><max>0.14</max></clipto>
   </switch>
 
@@ -230,6 +238,7 @@
     <test value="fcs/ap/phi-hdg-deg">fcs/ap/roll-mode EQ 2</test>
     <test value="fcs/appr/phi-cmd-deg">fcs/ap/roll-mode EQ 3</test>
     <test value="fcs/ap/path-phi-deg">fcs/ap/roll-mode EQ 4</test>
+    <test value="fcs/aar/phi-cmd-deg">fcs/ap/roll-mode EQ 5</test>
     <clipto><min>-60</min><max>60</max></clipto>
   </switch>
   <!-- Twice as firm on the way to the runway and on the final approach, against gusts and the roll that sideslip brings -->
@@ -263,7 +272,7 @@
     <default value="0"/>
     <test logic="AND" value="1">
       fcs/ap/allowed EQ 1
-      fcs/ap/speed-mode EQ 1
+      fcs/ap/speed-mode GE 1
     </test>
   </switch>
   <fcs_function name="fcs/ap/accel-cmd">
@@ -272,8 +281,9 @@
     <clipto><min>-4</min><max>4</max></clipto>
   </fcs_function>
   <fcs_function name="fcs/ap/throttle-rate">
-    <function><product><value>0.03</value>
-      <difference><property>fcs/ap/accel-cmd</property><property>fcs/ap/accel-kt_s</property></difference></product></function>
+    <function><ifthen><eq><property>fcs/ap/speed-mode</property><value>2</value></eq>
+      <product><property>fcs/aar/k-thr</property><difference><property>fcs/aar/accel-cmd-kt_s</property><property>fcs/aar/accel-kt_s</property></difference></product>
+      <product><value>0.03</value><difference><property>fcs/ap/accel-cmd</property><property>fcs/ap/accel-kt_s</property></difference></product></ifthen></function>
   </fcs_function>
   <fcs_function name="fcs/ap/throttle-follow">
     <function><product><value>10</value>
@@ -301,6 +311,18 @@
       fcs/ap/throttle-on EQ 1
       fcs/ap/throttle LE 0.001
       fcs/ap/throttle-rate LT 0
+    </test>
+    <!-- Behind the tanker without the afterburner: full dry thrust is at 0.85 -->
+    <test logic="AND" value="-0.15">
+      fcs/ap/throttle-on EQ 1
+      fcs/ap/speed-mode EQ 2
+      fcs/ap/throttle GT 0.86
+    </test>
+    <test logic="AND" value="0">
+      fcs/ap/throttle-on EQ 1
+      fcs/ap/speed-mode EQ 2
+      fcs/ap/throttle GE 0.84
+      fcs/ap/throttle-rate GT 0
     </test>
     <test value="fcs/ap/throttle-rate">fcs/ap/throttle-on EQ 1</test>
   </switch>

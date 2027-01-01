@@ -10,7 +10,7 @@
 		<author>Halil Atas (F-35B Pro), Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown, Erik Hofman, Nikolai V. Chr. (full list in CREDITS.md)</author>
 		<license>GPL v2+</license>
 		<status>early-production</status>
-		<aircraft-version>2.1.3</aircraft-version>
+		<aircraft-version>2.2.0</aircraft-version>
 		<!-- Own estimate, open to suggestions -->
 		<rating>
 			<FDM type="int">3</FDM>
@@ -64,6 +64,11 @@
 				<type>exterior</type>
 				<splash type="bool">false</splash>
 				<path>Previews/preview-flight.jpg</path>
+			</preview>
+			<preview>
+				<type>exterior</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-refuelling.jpg</path>
 			</preview>
 			<preview>
 				<type>exterior</type>
@@ -327,6 +332,7 @@
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
 			<key><name>Shift-C</name><desc>Cycle Canopy Mode: Clear / Tinted / Night Vision</desc></key>
 			<key><name>Shift-L</name><desc>Refuelling Probe Out / In</desc></key>
+			<key><name>Shift-J</name><desc>Call The Tanker And Refuel / Leave The Tanker</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
 			<key><name>Shift-T</name><desc>Flight Test Bench</desc></key>
 			<line>---</line>
@@ -456,6 +462,14 @@
 						<binding><command>nasal</command><script>f35.toggle_refuel_probe();</script></binding>
 					</item>
 					<item>
+						<label>Call Tanker and Refuel / Leave Tanker (Shift+J)</label>
+						<binding><command>nasal</command><script>f35.AAR.key();</script></binding>
+					</item>
+					<item>
+						<label>Send Tanker Away</label>
+						<binding><command>nasal</command><script>f35.AAR.dismiss();</script></binding>
+					</item>
+					<item>
 						<label>Acknowledge Master Caution</label>
 						<binding><command>nasal</command><script>f35.ICAWS.acknowledge();</script></binding>
 					</item>
@@ -496,12 +510,12 @@
 	<systems>
 		<refuel>
 			<!-- The F-35B refuels from a hose. toggle_refuel_probe() in electrical_fuel.nas sets serviceable: no fuel with the probe in.
-			     The offsets are the tip of the probe when it is out -->
+			     The offsets are the tip of the probe when it is out (printed by tools/airframe/build_probe.py) -->
 			<type>probe</type>
 			<serviceable type="bool">false</serviceable>
-			<offset-x-m type="double">5.5</offset-x-m>
-			<offset-y-m type="double">1.1</offset-y-m>
-			<offset-z-m type="double">0.65</offset-z-m>
+			<offset-x-m type="double">6.214</offset-x-m>
+			<offset-y-m type="double">1.083</offset-y-m>
+			<offset-z-m type="double">0.878</offset-z-m>
 		</refuel>
 	</systems>
 
@@ -713,6 +727,11 @@
 				<desc>Refuelling Probe Out / In</desc>
 				<binding><command>nasal</command><script>f35.toggle_refuel_probe();</script></binding>
 			</key>
+			<key n="74">
+				<name>J</name>
+				<desc>Call the Tanker and Refuel / Leave the Tanker</desc>
+				<binding><command>nasal</command><script>f35.AAR.key();</script></binding>
+			</key>
 			<key n="84">
 				<name>T</name>
 				<desc>Toggle QA Flight Test Bench</desc>
@@ -733,6 +752,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/systems/stovl.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/autopilot.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/autoland.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/refuel.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/weapons.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/damage_g.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/systems/agcas.nas</file>
@@ -747,6 +767,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_ap.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_map.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_tanker.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_view.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/f35.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/liveries.nas</file>
@@ -804,6 +825,7 @@
 		</hmds>
 		<!-- Refuelling probe: 0 = in, 1 = out -->
 		<refuel-probe><position-norm type="double">0</position-norm></refuel-probe>
+		<tanker><texture type="string">KC-130J-USMC.jpg</texture></tanker>
 		<effects>
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>
 			<lex-vapor-scale type="float">0.0</lex-vapor-scale>

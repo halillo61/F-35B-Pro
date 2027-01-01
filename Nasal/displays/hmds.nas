@@ -680,6 +680,7 @@ var HMDS = {
         }
         elsif (dump_s == "NOHOVER") mtxt ~= " | NO HOVER AT THIS ALT/LOAD";
         elsif (dump_s == "READY") mtxt ~= " | HOVER WT OK";
+        if (AAR.phase != "") mtxt ~= " | TANKER " ~ AAR.short();
         var look_h = getprop("/sim/current-view/heading-offset-deg") or 0.0;
         if (look_h > 180.0) look_h -= 360.0;
         if (math.abs(look_h) > 15.0) {

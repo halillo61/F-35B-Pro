@@ -182,6 +182,7 @@ var PCD = {
             .setFont("LiberationFonts/LiberationMono-Regular.ttf").setFontSize(11)
             .setColor(0.30, 1.0, 0.50, 0.95).setText("APT 0 | TRK 0 | GS 0 kt");
         foreach (var t; [ui.tsd_tl, ui.tsd_tr, ui.tsd_bl] ~ ui.tsd_marks ~ ui.tsd_card) me._backed(t);
+        PCD_TANKER.build(root, tsd_clip);      # below the boxes of the map
         PCD_MAP.build_box(root);
 
         # Borders between the pages
@@ -1240,6 +1241,7 @@ var PCD = {
             me.route_timer = 0;
             me._update_route(lat, lon, d.hdg_deg, rng);
             PCD_MAP.update_box();
+            PCD_TANKER.update(rng);
         }
         me.tgt_timer += 1;
         var mark_key = APG81.sel_key ~ "|" ~ size(APG81.contacts) ~ "|" ~ (getprop("/controls/armament/selected-weapon") or "") ~ d.master_arm;

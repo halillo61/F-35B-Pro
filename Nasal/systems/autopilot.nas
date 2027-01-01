@@ -180,6 +180,7 @@ var AP = {
         elsif (a == "fpa-hold") out[0] = sprintf("FPA %+.1f", me.setting("target-fpa-deg"));
         elsif (a == "gs1-hold") out[0] = "GS";
         elsif (a == "approach-hold") out[0] = "LAND";
+        elsif (a == "refuel-hold") out[0] = "TANKER";
         elsif (me.lock("speed") == "speed-with-pitch-trim") out[0] = "PITCH FOR SPD";
         var h = me.lock("heading");
         if (h == "dg-heading-hold") out[1] = sprintf("HDG %03d", me.setting("heading-bug-deg"));
@@ -189,7 +190,8 @@ var AP = {
         elsif (h == "nav1-hold") out[1] = "NAV1";
         elsif (h == "approach-hold") out[1] = "RWY " ~ (ALAND.rwy != nil ? ALAND.rwy.id : "");
         elsif (h == "wing-leveler") out[1] = "WINGS LVL";
-        if (me.lock("speed") != "") out[2] = sprintf("SPD %d", me.setting("target-speed-kt"));
+        if (me.lock("speed") == "refuel-hold") out[2] = "";
+        elsif (me.lock("speed") != "") out[2] = sprintf("SPD %d", me.setting("target-speed-kt"));
         return out;
     },
 

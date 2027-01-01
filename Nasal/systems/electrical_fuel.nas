@@ -586,11 +586,17 @@ setlistener("/sim/signals/fdm-initialized", func() {
     settimer(apply_start_state, 0.5);
 });
 
-# Refuelling probe: takes 5 s. Aircraft/Generic/aar.nas passes fuel only while serviceable is set
-var _probe = aircraft.door.new("f35/refuel-probe", 5);
+# Refuelling probe: takes 7 s, the door first. Aircraft/Generic/aar.nas passes fuel only while serviceable is set
+var _probe = aircraft.door.new("f35/refuel-probe", 7);
 var _probe_out = nil;
+var _probe_moves = 0;
 setlistener("/f35/refuel-probe/position-norm", func(n) {
-    var out = (n.getValue() or 0) > 0.99;
+    var v = n.getValue() or 0;
+    if (_probe_moves and (_probe.target ? v < 0.001 : v > 0.999)) {     # target is the next place, not this one
+        _probe_moves = 0;
+        notice(v > 0.5 ? "REFUELLING PROBE OUT AND LOCKED" : "REFUELLING PROBE STOWED", 0.55, 0.9, 1.0);
+    }
+    var out = v > 0.99;
     if (out == _probe_out) return;
     _probe_out = out;
     setprop("/systems/refuel/serviceable", out ? "true" : "false");
@@ -601,7 +607,8 @@ var toggle_refuel_probe = func() {
         return;
     }
     _probe.toggle();
-    notice(_probe.target ? "REFUELLING PROBE IN" : "REFUELLING PROBE OUT", 0.55, 0.9, 1.0);
+    _probe_moves = 1;
+    notice(_probe.target ? "REFUELLING PROBE MOVING IN" : "REFUELLING PROBE MOVING OUT", 0.55, 0.9, 1.0);
 };
 
 # Landing gear lever lock: with weight on the wheels the lever cannot be raised (key g and the cockpit lever)

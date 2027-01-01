@@ -11,6 +11,10 @@ An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B
 | ![Main display: choosing a runway on the map](Previews/preview-map.jpg)<br>Main display: choosing a runway on the map | ![Autopilot page during an automatic landing](Previews/preview-autoland.jpg)<br>Autopilot page during an automatic landing |
 | ![Helmet display](Previews/preview-helmet.jpg)<br>Helmet display | ![EO-DAS: looking through the aircraft](Previews/preview-eodas.jpg)<br>EO-DAS: looking through the aircraft |
 
+![Refuelling from a KC-130](Previews/preview-refuelling.jpg)
+
+Refuelling from a KC-130 of the US Marine Corps.
+
 ![Night vision off and on](Previews/preview-night-vision.jpg)
 
 The same view at night, night vision off (left) and on (right).
@@ -20,6 +24,7 @@ The same view at night, night vision off (left) and on (right).
 - **STOVL and hover.** Lift fan, swivel nozzle and roll posts share the thrust of the one engine (40,500 lb in total) and act where they sit on the airframe. In the hover the throttle commands climb rate and the stick commands ground speed. Too heavy to hover? Fuel is dumped down to hover weight first.
 - **High angle of attack.** Full aft stick at low speed holds up to 50°, with roll and yaw still under control.
 - **Automatic landing.** Choose a runway on the map: the aircraft works out an approach clear of the terrain, draws it, flies it and lands, with or without an ILS.
+- **Aerial refuelling.** `Shift+L` brings out the probe, `Shift+J` calls a KC-130. The autopilot flies to the hose, makes contact, fills the tanks and backs off; the display shows distance, time left and fuel. You can take over at any time and fly the probe into the drogue yourself.
 - **Panoramic display.** Topographic map with clickable airports and runways and radar contacts out to 160 NM (contour lines when offline), flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
 - **HUD and helmet display.** A HUD on the canopy, or helmet symbology with a see-through cockpit (EO-DAS). Both turn amber at night.
 - **Cockpit.** Levers, switches and knobs that have a function can be clicked. Panel lettering lights up at night. Night vision brightens the view outside and leaves the cockpit as it is.
@@ -53,6 +58,7 @@ The cockpit layout follows photographs where they were available. The pages on t
 | `Ctrl+B`, `k`, `j` | Speed brake: toggle, extend, retract |
 | `c` | Canopy |
 | `Shift+L` | Refuelling probe out or in |
+| `Shift+J` | Call the tanker and refuel automatically (4,000 to 28,000 ft, gear up); press again to leave it |
 
 Everything else is in the [manual](docs/F-35B-Pro-Manual.md).
 

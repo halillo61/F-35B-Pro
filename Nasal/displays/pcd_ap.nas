@@ -2,7 +2,7 @@
 # Everything shown here is read from the FlightGear autopilot and route manager (Nasal/systems/autopilot.nas).
 
 # A mode that has no key on this page
-var _ap_other_mode = func() ALAND.phase != "" ? "AUTO LANDING" : "F11 MODE";
+var _ap_other_mode = func() ALAND.phase != "" ? "AUTO LANDING" : AAR.phase != "" ? "REFUELLING" : "F11 MODE";
 
 var PCD_AP = {
     open: 0,
@@ -106,6 +106,15 @@ var PCD_AP = {
             modes[2] != "" ? sprintf("%d", AP.setting("target-speed-kt")) : "- - -",
             sprintf("NOW %d", d.ias + 0.5), full ? "FULL THRUST" : (idle ? "IDLE THRUST" : sprintf("%s %d%%", lever > AB_LEVER ? "AB" : "THR", lever * 100 + 0.5)),
             full or idle ? PCD.AMBER : nil);
+
+        # Behind the tanker this row is about the fuel
+        if (AAR.phase != "") {
+            var t = AAR.row();
+            me.rows.ROUTE.name.setText("TANKER");
+            me._show("ROUTE", AAR.auto ? 1 : 0, t[0], t[1], t[2], t[3]);
+            return;
+        }
+        me.rows.ROUTE.name.setText("ROUTE");
 
         # Route
         var rm = "/autopilot/route-manager/";

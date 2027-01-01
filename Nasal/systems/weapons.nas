@@ -214,12 +214,14 @@ var SMS = {
     },
 
     _set_bay: func(open_flag) {
+        # Already there: nothing to do. At the start the loadout closes closed doors before there is any pressure
+        var v = open_flag ? 1 : 0;
+        if ((getprop("/controls/armament/bay-doors") or 0) == v and math.abs((getprop("/baydoors/position-norm") or 0) - v) < 0.001) return;
         # The doors are hydraulic; on the ground the crew opens them
         if (!(getprop("/fdm/jsbsim/systems/hydraulics/ok") or 0) and airborne()) {
             notice("BAY DOORS: NO HYDRAULICS", 1.0, 0.45, 0.2);
             return;
         }
-        var v = open_flag ? 1 : 0;
         setprop("/controls/armament/bay-doors", v);
         if (v) _bay_door.open();
         else _bay_door.close();

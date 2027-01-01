@@ -22,6 +22,7 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 | `Ctrl+B` | Speed brake in or out |
 | `k` / `j` | Speed brake out / in, in steps |
 | `Shift+L` | Refuelling probe out or in |
+| `Shift+J` | Call the tanker and refuel automatically; again: leave the tanker |
 | `Delete` | FBW override |
 | `c` | Canopy: opens on the ground below 60 kt. The airflow pushes an open canopy shut from 90 kt |
 
@@ -124,7 +125,16 @@ Hold the stick fully back below about 250 kt with the gear up: the nose goes on 
 ### Fuel and range
 Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 and 30,000 to 35,000 ft without external stores, with 1,000 lb left at the end. Higher up it is less. The cruise burns about 4,900 lb/h when heavy and 3,400 lb/h when light, the hover about 380 lb per minute.
 
-The F-35B carries no drop tanks. For long flights use aerial refuelling: `Shift+L` (or **F-35B Pro > Refuelling Probe Out / In**) brings the probe out on the right side of the nose in 5 seconds. Then call a tanker with a hose from the FlightGear AI menu and fly up to it. Fuel flows only while the probe is fully out.
+The F-35B carries no drop tanks. For long flights use aerial refuelling: `Shift+L` (or **F-35B Pro > Refuelling Probe Out / In**) brings the probe out on the right side of the nose in 7 seconds: the door opens, the arm swings out and the tube extends forward. Fuel flows only while the probe is fully out.
+
+`Shift+J` (or **F-35B Pro > Call Tanker and Refuel**) calls a KC-130 that appears about 1,200 m ahead (farther when you are fast) at your height and flies straight on at 240 kt. The autopilot goes straight behind its left hose; it takes about a minute. With the probe out it closes at walking pace, pushes the probe into the drogue and holds while the tanks fill: about 2 minutes from empty, faster than in reality so that you do not have to wait. With the probe in it waits behind the drogue until you press `Shift+L`. When the tanks are full it backs off, the tanker reels the hose in and turns away to the right. Then stow the probe with `Shift+L`.
+
+- `Shift+J` during the refuelling leaves the tanker at any time.
+- A firm stick movement gives you control and the tanker stays: you can fly the probe into the drogue yourself. `Shift+J` gives it back to the autopilot, **Send Tanker Away** in the menu ends it.
+- The tanker comes between 4,000 and 28,000 ft, at least 3,000 ft above the ground, with the gear up, in CTOL mode and with room in the tanks.
+- While a tanker is there the PCD shows it on the map, and below it the step, the time left to the contact or to full tanks, the distance to the drogue and the closing speed. The helmet shows distance and time as well.
+- The last row of the autopilot page on the PCD shows the state, the fuel, the distance to the drogue and the flow.
+- Tankers from the FlightGear AI menu work as well if they have a hose.
 
 ### Autopilot
 Press `AP` on the main display. The right half becomes the autopilot page, the map stays on the left.

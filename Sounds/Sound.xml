@@ -563,6 +563,23 @@
 			<property>/baydoors/position-norm</property>
 			<volume><offset>0.25</offset></volume>
 		</doors>
+		<probe>
+			<name>refuelling probe moving</name>
+			<mode>in-transit</mode>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/flaps.wav</path>
+			<property>/f35/refuel-probe/position-norm</property>
+			<volume><offset>0.30</offset></volume>
+			<pitch><offset>1.15</offset></pitch>
+		</probe>
+		<probe>
+			<name>refuelling probe locks</name>
+			<path>Aircraft/F-35B-Pro/Sounds/Samples/gear-lck.wav</path>
+			<condition>
+				<greater-than><property>/f35/refuel-probe/position-norm</property><value>0.999</value></greater-than>
+			</condition>
+			<volume><offset>0.35</offset></volume>
+			<pitch><offset>1.25</offset></pitch>
+		</probe>
 		<canopy>
 			<name>closed canopy</name>
 			<path>Aircraft/F-35B-Pro/Sounds/Samples/canopy-close2.wav</path>

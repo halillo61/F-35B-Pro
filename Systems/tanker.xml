@@ -1,0 +1,193 @@
+<?xml version="1.0"?>
+<!--
+  F-35B-Pro aerial refuelling: the tanker and the flight laws behind it. Nasal/systems/refuel.nas calls the tanker and decides,
+  Systems/ap.xml flies vs-cmd-fps, phi-cmd-deg and accel-cmd-kt_s (alt-mode 9, roll-mode 5, speed-mode 2).
+
+  The tanker moves here, in the same steps as the aircraft. Moved by Nasal it would be up to one frame apart, which is more than
+  a metre at this speed, and the picture would shake. Both fly in the same air, so the wind is left out of both.
+
+  Frame of the tanker: x ahead, y right, z up, in ft. Body frame for the picture: x aft, y right, z up, in m.
+-->
+<system name="tanker">
+
+<property value="0">fcs/aar/on</property>
+<property value="0">fcs/aar/north0-ft</property>
+<property value="0">fcs/aar/east0-ft</property>
+<property value="0">fcs/aar/up0-ft</property>
+<property value="0">fcs/aar/psi0-rad</property>
+<property value="400">fcs/aar/tas-fps</property>
+<property value="0">fcs/aar/roll-deg</property>
+<property value="0">fcs/aar/climb-fps</property>
+<property value="-74.0">fcs/aar/drogue-x-ft</property>
+<property value="-41.0">fcs/aar/drogue-y-ft</property>
+<property value="-10.2">fcs/aar/drogue-z-ft</property>
+<property value="20.387">fcs/aar/tip-fwd-ft</property>
+<property value="3.553">fcs/aar/tip-right-ft</property>
+<property value="2.881">fcs/aar/tip-up-ft</property>
+<property value="50">fcs/aar/stand-to-ft</property>
+<property value="3">fcs/aar/stand-rate-fps</property>
+<property value="9.0">fcs/aar/k-brake</property>
+<property value="0.14">fcs/aar/k-x</property>
+<property value="0.6">fcs/aar/k-vx</property>
+<property value="0.15">fcs/aar/k-thr</property>
+<property value="0.32">fcs/aar/k-z</property>
+<property value="1.6">fcs/aar/k-path</property>
+<property value="0">fcs/aar/attached</property>
+<property value="0">fcs/aar/aim-y-ft-to</property>
+<property value="0">fcs/aar/aim-z-ft-to</property>
+<property value="0">fcs/aar/aim-y-ft</property>
+<property value="0">fcs/aar/aim-z-ft</property>
+<property value="0">fcs/aar/hold-w</property>
+<property value="0">fcs/aar/sway-y-ft</property>
+<property value="0">fcs/aar/sway-z-ft</property>
+<property value="0">fcs/aar/north-ft</property>
+<property value="0">fcs/aar/east-ft</property>
+<property value="0">fcs/aar/up-ft</property>
+<property value="0">fcs/aar/psi-rad</property>
+<property value="50">fcs/aar/stand-ft</property>
+
+<channel name="Tanker">
+
+  <!-- Heading of the tanker; it turns only when it leaves -->
+  <fcs_function name="fcs/aar/psi-rad">
+    <function><ifthen><eq><property>fcs/aar/on</property><value>1</value></eq><sum><property>fcs/aar/psi-rad</property><product><property>simulation/dt</property><value>32.17</value><quotient><tan><product><value>0.0174533</value><property>fcs/aar/roll-deg</property></product></tan><property>fcs/aar/tas-fps</property></quotient></product></sum><property>fcs/aar/psi0-rad</property></ifthen></function>
+  </fcs_function>
+  <!-- How fast the tanker moves away from the aircraft, and where it is -->
+  <fcs_function name="fcs/aar/vn-fps">
+    <function><difference><product><property>fcs/aar/tas-fps</property><cos><property>fcs/aar/psi-rad</property></cos></product><difference><property>velocities/v-north-fps</property><property>atmosphere/wind-north-fps</property></difference></difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/ve-fps">
+    <function><difference><product><property>fcs/aar/tas-fps</property><sin><property>fcs/aar/psi-rad</property></sin></product><difference><property>velocities/v-east-fps</property><property>atmosphere/wind-east-fps</property></difference></difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/vu-fps">
+    <function><difference><property>fcs/aar/climb-fps</property><property>velocities/h-dot-fps</property></difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/north-ft">
+    <function><ifthen><eq><property>fcs/aar/on</property><value>1</value></eq><sum><property>fcs/aar/north-ft</property><product><property>simulation/dt</property><property>fcs/aar/vn-fps</property></product></sum><property>fcs/aar/north0-ft</property></ifthen></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/east-ft">
+    <function><ifthen><eq><property>fcs/aar/on</property><value>1</value></eq><sum><property>fcs/aar/east-ft</property><product><property>simulation/dt</property><property>fcs/aar/ve-fps</property></product></sum><property>fcs/aar/east0-ft</property></ifthen></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/up-ft">
+    <function><ifthen><eq><property>fcs/aar/on</property><value>1</value></eq><sum><property>fcs/aar/up-ft</property><product><property>simulation/dt</property><property>fcs/aar/vu-fps</property></product></sum><property>fcs/aar/up0-ft</property></ifthen></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/x-ft">
+    <function><sum><product><property>fcs/aar/north-ft</property><cos><property>fcs/aar/psi-rad</property></cos></product><product><property>fcs/aar/east-ft</property><sin><property>fcs/aar/psi-rad</property></sin></product></sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/y-ft">
+    <function><difference><product><property>fcs/aar/east-ft</property><cos><property>fcs/aar/psi-rad</property></cos></product><product><property>fcs/aar/north-ft</property><sin><property>fcs/aar/psi-rad</property></sin></product></difference></function>
+  </fcs_function>
+  <!-- Speed of the aircraft as the tanker sees it -->
+  <fcs_function name="fcs/aar/vx-fps">
+    <function><product><value>-1</value><sum><product><property>fcs/aar/vn-fps</property><cos><property>fcs/aar/psi-rad</property></cos></product><product><property>fcs/aar/ve-fps</property><sin><property>fcs/aar/psi-rad</property></sin></product></sum></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/vy-fps">
+    <function><product><value>-1</value><difference><product><property>fcs/aar/ve-fps</property><cos><property>fcs/aar/psi-rad</property></cos></product><product><property>fcs/aar/vn-fps</property><sin><property>fcs/aar/psi-rad</property></sin></product></difference></product></function>
+  </fcs_function>
+  <!-- Tip of the probe from the middle of the aircraft: along its heading, to the right, up -->
+  <fcs_function name="fcs/aar/tip-n-ft">
+    <function><sum><product><property>fcs/aar/tip-fwd-ft</property><cos><property>attitude/theta-rad</property></cos></product><product><difference><product><property>fcs/aar/tip-right-ft</property><sin><property>attitude/phi-rad</property></sin></product><product><property>fcs/aar/tip-up-ft</property><cos><property>attitude/phi-rad</property></cos></product></difference><sin><property>attitude/theta-rad</property></sin></product></sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/tip-e-ft">
+    <function><sum><product><property>fcs/aar/tip-right-ft</property><cos><property>attitude/phi-rad</property></cos></product><product><property>fcs/aar/tip-up-ft</property><sin><property>attitude/phi-rad</property></sin></product></sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/tip-z-ft">
+    <function><difference><product><property>fcs/aar/tip-fwd-ft</property><sin><property>attitude/theta-rad</property></sin></product><product><difference><product><property>fcs/aar/tip-right-ft</property><sin><property>attitude/phi-rad</property></sin></product><product><property>fcs/aar/tip-up-ft</property><cos><property>attitude/phi-rad</property></cos></product></difference><cos><property>attitude/theta-rad</property></cos></product></difference></function>
+  </fcs_function>
+  <!-- From the tip to the drogue in its place behind the tanker: ahead, right, up -->
+  <fcs_function name="fcs/aar/ex-ft">
+    <function><difference><sum><property>fcs/aar/x-ft</property><property>fcs/aar/drogue-x-ft</property></sum><difference><product><property>fcs/aar/tip-n-ft</property><cos><difference><property>attitude/psi-rad</property><property>fcs/aar/psi-rad</property></difference></cos></product><product><property>fcs/aar/tip-e-ft</property><sin><difference><property>attitude/psi-rad</property><property>fcs/aar/psi-rad</property></difference></sin></product></difference></difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/ey-ft">
+    <function><difference><sum><property>fcs/aar/y-ft</property><property>fcs/aar/drogue-y-ft</property></sum><sum><product><property>fcs/aar/tip-n-ft</property><sin><difference><property>attitude/psi-rad</property><property>fcs/aar/psi-rad</property></difference></sin></product><product><property>fcs/aar/tip-e-ft</property><cos><difference><property>attitude/psi-rad</property><property>fcs/aar/psi-rad</property></difference></cos></product></sum></difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/ez-ft">
+    <function><difference><sum><property>fcs/aar/up-ft</property><property>fcs/aar/drogue-z-ft</property></sum><property>fcs/aar/tip-z-ft</property></difference></function>
+  </fcs_function>
+  <!-- The drogue away from its place, for the picture: it sways a little, and it stays on the probe once it holds (hold-w goes to 1 in 0.4 s) -->
+  <fcs_function name="fcs/aar/hold-w">
+    <function><max><value>0</value><min><value>1</value><sum><property>fcs/aar/hold-w</property><product><value>2.5</value><property>simulation/dt</property><difference><product><value>2</value><property>fcs/aar/attached</property></product><value>1</value></difference></product></sum></min></max></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/hose-x-m">
+    <function><product><value>.3048</value><sum><product><property>fcs/aar/hold-w</property><property>fcs/aar/ex-ft</property></product><product><difference><value>1</value><property>fcs/aar/hold-w</property></difference><value>0</value></product></sum></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/hose-y-m">
+    <function><product><value>.3048</value><sum><product><property>fcs/aar/hold-w</property><product><value>-1</value><property>fcs/aar/ey-ft</property></product></product><product><difference><value>1</value><property>fcs/aar/hold-w</property></difference><property>fcs/aar/sway-y-ft</property></product></sum></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/hose-z-m">
+    <function><product><value>.3048</value><sum><product><property>fcs/aar/hold-w</property><product><value>-1</value><property>fcs/aar/ez-ft</property></product></product><product><difference><value>1</value><property>fcs/aar/hold-w</property></difference><property>fcs/aar/sway-z-ft</property></product></sum></product></function>
+  </fcs_function>
+  <!-- Wanted distance from the tip to the drogue; it changes slowly -->
+  <fcs_function name="fcs/aar/stand-ft-rate">
+    <function><max><product><value>-1</value><property>fcs/aar/stand-rate-fps</property></product><min><property>fcs/aar/stand-rate-fps</property><quotient><difference><property>fcs/aar/stand-to-ft</property><property>fcs/aar/stand-ft</property></difference><property>simulation/dt</property></quotient></min></max></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/stand-ft">
+    <function><ifthen><eq><property>fcs/aar/on</property><value>1</value></eq><sum><property>fcs/aar/stand-ft</property><product><property>simulation/dt</property><property>fcs/aar/stand-ft-rate</property></product></sum><property>fcs/aar/stand-to-ft</property></ifthen></function>
+  </fcs_function>
+  <!-- Place to fly to, seen from the drogue: to the right and up, for the formation beside the tanker -->
+  <fcs_function name="fcs/aar/aim-y-ft-rate">
+    <function><max><product><value>-1</value><value>5</value></product><min><value>5</value><quotient><difference><property>fcs/aar/aim-y-ft-to</property><property>fcs/aar/aim-y-ft</property></difference><property>simulation/dt</property></quotient></min></max></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/aim-y-ft">
+    <function><ifthen><eq><property>fcs/aar/on</property><value>1</value></eq><sum><property>fcs/aar/aim-y-ft</property><product><property>simulation/dt</property><property>fcs/aar/aim-y-ft-rate</property></product></sum><property>fcs/aar/aim-y-ft-to</property></ifthen></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/aim-z-ft-rate">
+    <function><max><product><value>-1</value><value>3</value></product><min><value>3</value><quotient><difference><property>fcs/aar/aim-z-ft-to</property><property>fcs/aar/aim-z-ft</property></difference><property>simulation/dt</property></quotient></min></max></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/aim-z-ft">
+    <function><ifthen><eq><property>fcs/aar/on</property><value>1</value></eq><sum><property>fcs/aar/aim-z-ft</property><product><property>simulation/dt</property><property>fcs/aar/aim-z-ft-rate</property></product></sum><property>fcs/aar/aim-z-ft-to</property></ifthen></function>
+  </fcs_function>
+  <!-- Closing speed: gentle near the tanker, and never more than can be braked away (k-brake is twice the deceleration in ft/s2) -->
+  <fcs_function name="fcs/aar/vx-cmd-fps">
+    <function><difference><max><value>-15</value><min><value>600</value><max><product><value>-1</value><sqrt><sum><value>1</value><product><property>fcs/aar/k-brake</property><abs><difference><property>fcs/aar/ex-ft</property><property>fcs/aar/stand-ft</property></difference></abs></product></sum></sqrt></product><min><sqrt><sum><value>1</value><product><property>fcs/aar/k-brake</property><abs><difference><property>fcs/aar/ex-ft</property><property>fcs/aar/stand-ft</property></difference></abs></product></sum></sqrt><product><property>fcs/aar/k-x</property><difference><property>fcs/aar/ex-ft</property><property>fcs/aar/stand-ft</property></difference></product></min></max></min></max><product><property>fcs/aar/on</property><property>fcs/aar/stand-ft-rate</property></product></difference></function>
+  </fcs_function>
+  <washout_filter name="fcs/aar/accel-wash">
+    <input>fcs/aar/vx-fps</input>
+    <c1>2.0</c1>
+  </washout_filter>
+  <fcs_function name="fcs/aar/accel-cmd-kt_s">
+    <function><max><value>-4</value><min><value>4</value><product><value>0.592</value><property>fcs/aar/k-vx</property><difference><property>fcs/aar/vx-cmd-fps</property><property>fcs/aar/vx-fps</property></difference></product></min></max></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/accel-kt_s">
+    <function><product><value>1.184</value><property>fcs/aar/accel-wash</property></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/vy-cmd-fps">
+    <function><sum><max><value>-40</value><min><value>40</value><product><value>0.2</value><sum><property>fcs/aar/ey-ft</property><property>fcs/aar/aim-y-ft</property></sum></product></min></max><product><property>fcs/aar/on</property><property>fcs/aar/aim-y-ft-rate</property></product></sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/phi-cmd-deg">
+    <function><max><product><value>-1</value><ifthen><lt><property>fcs/aar/ex-ft</property><value>150</value></lt><value>8</value><value>25</value></ifthen></product><min><ifthen><lt><property>fcs/aar/ex-ft</property><value>150</value></lt><value>8</value><value>25</value></ifthen><product><value>1.0</value><difference><property>fcs/aar/vy-cmd-fps</property><property>fcs/aar/vy-fps</property></difference></product></min></max></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/vs-cmd-fps">
+    <function><sum><property>fcs/aar/climb-fps</property><max><value>-30</value><min><value>30</value><product><property>fcs/aar/k-z</property><sum><property>fcs/aar/ez-ft</property><property>fcs/aar/aim-z-ft</property></sum></product></min></max></sum></function>
+  </fcs_function>
+  <!-- Place and attitude of the tanker in the frame of the aircraft, for Models/Tanker/Tanker.xml -->
+  <fcs_function name="fcs/aar/pn-ft">
+    <function><sum><product><property>fcs/aar/north-ft</property><cos><property>attitude/psi-rad</property></cos></product><product><property>fcs/aar/east-ft</property><sin><property>attitude/psi-rad</property></sin></product></sum></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/pe-ft">
+    <function><difference><product><property>fcs/aar/east-ft</property><cos><property>attitude/psi-rad</property></cos></product><product><property>fcs/aar/north-ft</property><sin><property>attitude/psi-rad</property></sin></product></difference></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/pd-ft">
+    <function><product><value>-1</value><property>fcs/aar/up-ft</property></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/body-x-m">
+    <function><product><value>-0.3048</value><difference><product><property>fcs/aar/pn-ft</property><cos><property>attitude/theta-rad</property></cos></product><product><property>fcs/aar/pd-ft</property><sin><property>attitude/theta-rad</property></sin></product></difference></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/body-y-m">
+    <function><product><value>0.3048</value><sum><product><property>fcs/aar/pe-ft</property><cos><property>attitude/phi-rad</property></cos></product><product><sum><product><property>fcs/aar/pn-ft</property><sin><property>attitude/theta-rad</property></sin></product><product><property>fcs/aar/pd-ft</property><cos><property>attitude/theta-rad</property></cos></product></sum><sin><property>attitude/phi-rad</property></sin></product></sum></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/body-z-m">
+    <function><product><value>-0.3048</value><difference><product><sum><product><property>fcs/aar/pn-ft</property><sin><property>attitude/theta-rad</property></sin></product><product><property>fcs/aar/pd-ft</property><cos><property>attitude/theta-rad</property></cos></product></sum><cos><property>attitude/phi-rad</property></cos></product><product><property>fcs/aar/pe-ft</property><sin><property>attitude/phi-rad</property></sin></product></difference></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/body-yaw-deg">
+    <function><product><value>57.29578</value><atan2><sum><product><sin><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></sin><cos><property>attitude/phi-rad</property></cos></product><product><sum><product><cos><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></cos><sin><property>attitude/theta-rad</property></sin></product><product><value>0</value><cos><property>attitude/theta-rad</property></cos></product></sum><sin><property>attitude/phi-rad</property></sin></product></sum><difference><product><cos><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></cos><cos><property>attitude/theta-rad</property></cos></product><product><value>0</value><sin><property>attitude/theta-rad</property></sin></product></difference></atan2></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/body-pitch-deg">
+    <function><product><value>-57.29578</value><asin><max><value>-1</value><min><value>1</value><difference><product><sum><product><cos><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></cos><sin><property>attitude/theta-rad</property></sin></product><product><value>0</value><cos><property>attitude/theta-rad</property></cos></product></sum><cos><property>attitude/phi-rad</property></cos></product><product><sin><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></sin><sin><property>attitude/phi-rad</property></sin></product></difference></min></max></asin></product></function>
+  </fcs_function>
+  <fcs_function name="fcs/aar/body-roll-deg">
+    <function><product><value>57.29578</value><atan2><difference><product><sum><product><product><value>-1</value><product><sin><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></sin><cos><product><value>0.0174533</value><property>fcs/aar/roll-deg</property></product></cos></product></product><sin><property>attitude/theta-rad</property></sin></product><product><sin><product><value>0.0174533</value><property>fcs/aar/roll-deg</property></product></sin><cos><property>attitude/theta-rad</property></cos></product></sum><cos><property>attitude/phi-rad</property></cos></product><product><product><cos><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></cos><cos><product><value>0.0174533</value><property>fcs/aar/roll-deg</property></product></cos></product><sin><property>attitude/phi-rad</property></sin></product></difference><difference><product><sum><product><product><sin><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></sin><sin><product><value>0.0174533</value><property>fcs/aar/roll-deg</property></product></sin></product><sin><property>attitude/theta-rad</property></sin></product><product><cos><product><value>0.0174533</value><property>fcs/aar/roll-deg</property></product></cos><cos><property>attitude/theta-rad</property></cos></product></sum><cos><property>attitude/phi-rad</property></cos></product><product><product><value>-1</value><product><cos><difference><property>fcs/aar/psi-rad</property><property>attitude/psi-rad</property></difference></cos><sin><product><value>0.0174533</value><property>fcs/aar/roll-deg</property></product></sin></product></product><sin><property>attitude/phi-rad</property></sin></product></difference></atan2></product></function>
+  </fcs_function>
+
+</channel>
+</system>

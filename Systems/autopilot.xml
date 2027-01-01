@@ -44,6 +44,10 @@
       <condition><equals><property>/autopilot/locks/speed</property><value>speed-with-pitch-trim</value></equals></condition>
       <value>7.0</value>
     </input>
+    <input>
+      <condition><equals><property>/autopilot/locks/altitude</property><value>refuel-hold</value></equals></condition>
+      <value>9.0</value>
+    </input>
     <input>0.0</input>
     <output>/fdm/jsbsim/fcs/ap/alt-mode</output>
   </filter>
@@ -80,6 +84,10 @@
       <condition><equals><property>/autopilot/locks/heading</property><value>path-hold</value></equals></condition>
       <value>4.0</value>
     </input>
+    <input>
+      <condition><equals><property>/autopilot/locks/heading</property><value>refuel-hold</value></equals></condition>
+      <value>5.0</value>
+    </input>
     <input>0.0</input>
     <output>/fdm/jsbsim/fcs/ap/roll-mode</output>
   </filter>
@@ -94,6 +102,10 @@
     <input>
       <condition><equals><property>/autopilot/locks/speed</property><value>speed-with-throttle</value></equals></condition>
       <value>1.0</value>
+    </input>
+    <input>
+      <condition><equals><property>/autopilot/locks/speed</property><value>refuel-hold</value></equals></condition>
+      <value>2.0</value>
     </input>
     <input>0.0</input>
     <output>/fdm/jsbsim/fcs/ap/speed-mode</output>

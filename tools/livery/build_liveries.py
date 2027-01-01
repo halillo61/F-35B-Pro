@@ -103,7 +103,7 @@ class Skin:
         self.is_ = lambda *s: np.isin(self.o, [i for i, n in enumerate(self.names) if n.startswith(s)])
         self.fin = self.is_("tail", "rudder")
         self.stab = self.is_("elevators") & (ay > .95)
-        self.inside = self.is_("box", "case", "intake", "fuel intake", "fuel lever", "fuel box")
+        self.inside = self.is_("box", "case", "intake", "fuel box")
         nz = self.n[:, 2]
         body = ~self.fin & ~self.stab & ~self.inside
         self.flat = body & ((abs(nz) > .60) | (nz > .12) & (z > .42))       # the back, down to the shoulder line

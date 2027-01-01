@@ -2853,6 +2853,7 @@
     <system file="high-aoa"/>
     <system file="gcas"/>
     <system file="approach"/>
+    <system file="tanker"/>
     <system file="ap"/>
     <system file="power"/>
 
