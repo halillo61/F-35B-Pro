@@ -20,6 +20,9 @@ var ALAND_CLIMB  = 300.0;      # ft per NM for climbs over higher ground
 var ALAND_SINKS  = [320.0, 450.0];           # ft per NM on the way down, the gentle one first
 var ALAND_KT     = 220.0;      # speed in the pattern
 var ALAND_BANK   = 25.0;       # bank for which the turns are laid out
+var ALAND_LEVEL  = 0.6;        # NM before the final: the way down ends here, so that the final begins in level flight
+var ALAND_ROUND  = 4;          # points to each side over which the corners of the height are rounded
+var ALAND_SLOW   = 1.5;        # kt per second when it slows down
 var ALAND_FAR    = 25.0;       # NM from the runway: the approach is worked out within this distance
 var ALAND_MISSED = 450.0;      # ft per NM after a go-around
 var ALAND_TURNS  = [0, 45, -45, 90, -90];    # ways out after a go-around, relative to the runway, best first
@@ -141,8 +144,9 @@ var ALAND = {
         me.tip = "";
         me.plan = nil;
         me.count += 1;
-        # The aircraft flies on while this is worked out: the line begins straight ahead, later at a low frame rate
-        var wait = 2.0 + 2400.0 / math.min(ALAND_RATE, 100.0 * math.max(getprop("/sim/frame-rate") or 30.0, 2.0));
+        # The aircraft flies on while this is worked out: the line begins straight ahead, later at a low frame rate. Some seconds
+        # more, so that it can roll into the first turn in time
+        var wait = 5.0 + 2400.0 / math.min(ALAND_RATE, 100.0 * math.max(getprop("/sim/frame-rate") or 30.0, 2.0));
         var kt = math.max(getprop("/velocities/groundspeed-kt") or 0.0, ALAND_KT);
         var here = me._here(f);
         var alt = (getprop("/position/altitude-ft") or 0.0) + (_on_ground() ? 1500.0 : 0.0);     # on the ground only a preview
@@ -236,7 +240,7 @@ var ALAND = {
         foreach (var l; legs) total += l[0];
         # Too high to get down on this way: full circles in the turn before the last part
         var level = job.elev + 50.0 + (w.fin - 0.5) * NM2FT * math.tan(3.0 * D2R);
-        var more = (job.alt - level) / ALAND_SINKS[-1] - (total - w.fin) + 1.0;
+        var more = (job.alt - level) / ALAND_SINKS[-1] - (total - w.fin) + 1.0 + ALAND_LEVEL;
         var circle = 2.0 * math.pi * job.r2;
         var n = more > 0 ? math.ceil(more / circle) : 0;
         if (n > 0) legs[3] = [legs[3][0] + n * circle, legs[3][1]];
@@ -370,14 +374,29 @@ var ALAND = {
         var z = job.alt;
         for (var i = 0; i < n and pts[i].s > l.fin; i += 1) {
             var p = pts[i];
-            var high = l.level + (p.s - l.fin) * sink;
+            var high = l.level + math.max(0.0, p.s - l.fin - ALAND_LEVEL) * sink;
             var ds = i > 0 ? pts[i - 1].s - p.s : 0.0;
             z = math.clamp(math.max(p.low, math.min(job.alt, high)), z - sink * ds, z + ALAND_MISSED * ds);
             if (z > high + 30.0) { job.why = "TERRAIN BEFORE FINAL"; return 0; }
             if (z < me._need(p, ALAND_CLEARS[-1]) - 100.0) { job.why = "TERRAIN AHEAD, CLIMB"; return 0; }
             p.z = z;
         }
+        me._round(pts);
         return 1;
+    },
+
+    # Rounds the corners between level flight, climb and descent, but never down into the room over the ground
+    _round: func(pts) {
+        var n = size(pts);
+        var z = [];
+        for (var i = 0; i < n; i += 1) {
+            var half = math.min(ALAND_ROUND, i, n - 1 - i);
+            var sum = 0.0;
+            for (var j = i - half; j <= i + half; j += 1) sum += pts[j].z;
+            append(z, sum / (2 * half + 1));
+        }
+        for (var i = 0; i < n; i += 1)
+            if (z[i] >= pts[i].z or z[i] >= me._need(pts[i], ALAND_CLEARS[-1]) - 100.0) pts[i].z = z[i];
     },
 
     # The way out after a go-around that leaves the most room: [turn, height, 1 = clear]
@@ -532,6 +551,7 @@ var ALAND = {
         me.phase = phase;
         me._speed0 = math.clamp(getprop("/velocities/airspeed-kt") or 300.0, ALAND_KT, 450.0);
         me._brake = -1;
+        me._kt = nil;
         setprop("/autopilot/locks/heading", "path-hold");
         setprop("/autopilot/locks/altitude", "altitude-hold");
         setprop("/autopilot/locks/speed", "speed-with-throttle");
@@ -628,18 +648,29 @@ var ALAND = {
 
     _alt: func(ft) setprop("/autopilot/settings/target-altitude-ft", ft - (getprop("/autopilot/internal/altimeter-error-ft") or 0.0)),
 
-    _spd: func(kt) {
-        setprop("/autopilot/settings/target-speed-kt", kt);
-        var over = (getprop("/velocities/airspeed-kt") or 0.0) - kt;
-        if (over > 25.0) me._speedbrake(1);
-        elsif (over < 8.0) me._speedbrake(0);
+    # The wanted speed changes gradually, rate in kt per second. The throttle comes first; the speed brake opens only when
+    # that is not enough, and only as far as it must. On the final it is for a large excess of speed
+    _spd: func(kt, rate = nil) {
+        var now = me._now();
+        var ias = getprop("/velocities/airspeed-kt") or 0.0;
+        if (me._kt == nil) { me._kt = ias; me._kt_t = now; }
+        var dt = math.clamp(now - me._kt_t, 0.0, 0.5);
+        me._kt_t = now;
+        me._kt = math.clamp(kt, me._kt - (rate or ALAND_SLOW) * dt, me._kt + 3.0 * dt);
+        setprop("/autopilot/settings/target-speed-kt", me._kt);
+        var over = ias - me._kt;
+        var open = math.max(me._brake, 0.0);
+        var thr = getprop("/controls/engines/engine[0]/throttle") or 0.0;
+        var to = 0.0;
+        if (open > 0 ? over > 2.0 : thr < 0.05 and over > (me.phase == "FINAL" ? 20.0 : 7.0)) to = math.clamp((over - 2.0) / 14.0, 0.05, 1.0) * math.clamp((0.20 - thr) / 0.12, 0.0, 1.0);
+        me._speedbrake(math.clamp(to, open - 0.2 * dt, open + 0.2 * dt));
     },
 
     # Bank for a turn (curvature in radians per NM) and an error of the course in degrees
     _bank: func(k, err) {
         var v = (getprop("/velocities/groundspeed-kt") or 0.0) * KT2FPS;
         var turn = math.atan2(v * v * k / NM2FT, 32.17) * R2D;
-        setprop("/fdm/jsbsim/fcs/ap/path-phi-deg", math.clamp(turn + 0.009 * math.max(300.0, v) * err, -45.0, 45.0));
+        setprop("/fdm/jsbsim/fcs/ap/path-phi-deg", math.clamp(turn + 0.008 * math.max(300.0, v) * err, -45.0, 45.0));
     },
 
     # The place on the line: s NM to the threshold, off NM to the right of it, turn = course minus the one of the line, z its
@@ -659,11 +690,20 @@ var ALAND = {
         var s = math.sin(q.crs * D2R);
         var along = (h[0] - q.x) * c + (h[1] - q.y) * s;
         var off = (h[1] - q.y) * c - (h[0] - q.x) * s - 0.5 * q.k * along * along;
-        var next = p.pts[math.min(p.i + 3, size(p.pts) - 1)];
-        var grad = q.s - next.s > 0.01 ? (next.z - q.z) / (q.s - next.s) : 0.0;      # ft per NM
         var crs = q.crs + q.k * along * R2D;
-        return { s: q.s - along, off: off, crs: crs, z: q.z + grad * along, grad: grad,
+        return { s: q.s - along, off: off, crs: crs, z: me._along(q.s - along)[0],
             turn: _norm180((getprop("/orientation/track-deg") or 0.0) - p.f.hdg - crs) };
+    },
+
+    # Height and course of the line s NM before the threshold, near the present place
+    _along: func(s) {
+        var pts = me.plan.pts;
+        var i = math.min(me.plan.i, size(pts) - 2);
+        while (i > 0 and pts[i].s < s) i -= 1;
+        while (i < size(pts) - 2 and pts[i + 1].s > s) i += 1;
+        var (a, b) = [pts[i], pts[i + 1]];
+        var part = math.clamp((a.s - s) / math.max(a.s - b.s, 0.001), 0.0, 1.0);
+        return [a.z + (b.z - a.z) * part, a.crs + (b.crs - a.crs) * part];
     },
 
     _fly_route: func() {
@@ -673,24 +713,32 @@ var ALAND = {
         me.s = at.s;
         var kt = getprop("/velocities/groundspeed-kt") or 0.0;
         var nm_s = math.max(kt, 100.0) / 3600.0;
-        # Bank takes a moment to build up: the turn of the line 1.5 s ahead
-        var k = p.pts[math.min(size(p.pts) - 1, p.i + math.round(nm_s * 1.5 / ALAND_DS))].k;
-        me._bank(k, -at.turn - math.clamp(at.off / (nm_s * 10.0) * R2D, -35.0, 35.0));
-        # The altitude law flies 0.12 ft/s per ft of error: add what the slope of the line takes
-        me._alt(at.z + at.grad * nm_s / 0.12);
+        # The turns of the line begin at once, the aircraft rolls for about 5 s: the line is taken as the mean over that time,
+        # for the bank 1.7 s ahead, because it takes a moment until the aircraft turns
+        var (lead, half) = [1.7 * nm_s, 2.5 * nm_s];
+        var k = (me._along(at.s - lead - half)[1] - me._along(at.s - lead + half)[1]) * D2R / (2.0 * half);
+        var crs = 0.0;
+        foreach (var o; [-1.0, -0.5, 0.0, 0.5, 1.0]) crs += me._along(at.s + o * half)[1] * 0.2;
+        me._bank(k, crs - at.crs - at.turn - math.clamp(at.off / (nm_s * 12.0) * R2D, -25.0, 25.0));
+        # The altitude law flies 0.12 ft/s per ft of error: add what the slope of the line (ft per NM) takes
+        var grad = (me._along(at.s - nm_s - 0.1)[0] - me._along(at.s - nm_s + 0.1)[0]) / 0.2;
+        me._alt(at.z + grad * nm_s / 0.12);
 
         var ref = approach_speed_kt();
         var want = me._speed0 or 300.0;
         if (at.s < p.slow + 12.0) want = math.min(want, 300.0);
-        if (at.s < p.slow + 4.0) want = math.min(want, ALAND_KT);
-        if (at.s < p.fin + 3.0) want = math.min(want, math.max(ref + 15.0, 180.0));
-        if (at.s < p.fin + 1.0) want = ref + 10.0;
-        me._spd(want);
+        if (at.s < p.slow + 5.0) want = math.min(want, ALAND_KT);
+        if (at.s < p.fin + 3.5) want = math.min(want, math.max(ref + 15.0, 180.0));
+        if (at.s < p.fin + 1.5) want = ref + 10.0;
+        # Still fast close to the last turns: they are laid out for the slow speed
+        me._spd(want, at.s < p.slow + 1.0 and (me._kt or 0.0) > ALAND_KT ? 2.0 * ALAND_SLOW : ALAND_SLOW);
         if (at.s < p.fin + 2.5) me._gear_down();
         if (!me._ahead()) return me.go_around("TERRAIN");
         if (math.abs(at.off) > 1.0) return me.stop("OFF THE LINE");
         if (at.s > p.fin) return;
-        if (math.abs(at.off) < 0.15 and math.abs(at.turn) < 10.0) return me._final();
+        # Lined up well, or at the latest shortly before the glide path
+        var late = at.s < p.fin - 0.3;
+        if (math.abs(at.off) < (late ? 0.15 : 0.04) and math.abs(at.turn) < (late ? 10.0 : 4.0)) return me._final();
         if (at.s < p.fin - 0.7) me.go_around("OFF CENTRELINE");
     },
 

@@ -821,6 +821,7 @@ def check_runway_landing() -> None:
     check("<output>/controls" not in appr, "approach.xml must not write to /controls")
     for lock in ("path-hold", "approach-hold"):
         check(f"<value>{lock}</value>" in rules and f'"{lock}"' in land, f"the lock {lock} is missing in autopilot.xml or autoland.nas")
+    check(re.search(r'name="fcs/ap/pitch-g">.*?fcs/ap/g-more', law, re.S) and re.search(r'<test value="fcs/ap/g-more">fcs/appr/flare EQ 1', law), "ap.xml: the load factor feedback is missing or not frozen in the flare")
     check("fcs/ap/path-phi-deg" in law and "fcs/ap/path-phi-deg" in land, "the bank of the line does not reach the roll law")
     used = set(re.findall(r'setprop\(f ~ "([a-z-]+)"', land))
     check(used and all(f">fcs/appr/{p}</property>" in appr for p in used), "autoland.nas sets a property that approach.xml does not have")
@@ -860,6 +861,8 @@ def check_autopilot_and_tanks() -> None:
 
 def check_limits_and_messages() -> None:
     dmg = nasal("Nasal/systems/damage_g.nas")
+    check("_apply_cam_delta" not in method_body(dmg, "update") and re.search(r"maketimer\(0\.0, func\(\) \{ DAMAGE\.head\(\)", dmg), "damage_g.nas: the head must move every frame, not on the 20 Hz bus")
+    check("/f35/effects/brake-flow" in dmg and "/f35/effects/brake-flow" in read("Sounds/Sound.xml"), "the speed brake sound must follow brake-flow")
     for name, v in (("VNE_KT", 630), ("MACH_MAX", 1.6), ("GEAR_MAX_KT", 300), ("G_MAX", 7)):
         m = re.search(rf"var {name}\s*=\s*([\d.]+)", dmg)
         check(m and float(m.group(1)) == v, f"damage_g.nas: {name} must be {v}")

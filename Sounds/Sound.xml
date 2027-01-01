@@ -804,26 +804,20 @@
 		<name>Internal Speedbrake Drag Rumble</name>
 		<mode>looped</mode>
 		<path>Aircraft/F-35B-Pro/Sounds/Samples/rumble.wav</path>
+		<!-- damage_g.nas: opening of the brake times dynamic pressure, smoothed, 1 at 450 kt -->
 		<condition>
 			<and>
 				<property>/sim/current-view/internal</property>
-				<not><property>/gear/gear[1]/wow</property></not>
 				<greater-than>
-					<property>/surface-positions/speedbrake-pos-norm</property>
-					<value>0.15</value>
-				</greater-than>
-				<greater-than>
-					<property>/velocities/airspeed-kt</property>
-					<value>160</value>
+					<property>/f35/effects/brake-flow</property>
+					<value>0.01</value>
 				</greater-than>
 			</and>
 		</condition>
 		<volume>
-			<property>/velocities/airspeed-kt</property>
-			<factor>0.0018</factor>
-			<offset>-0.22</offset>
-			<min>0.05</min>
-			<max>0.78</max>
+			<property>/f35/effects/brake-flow</property>
+			<factor>0.42</factor>
+			<max>0.42</max>
 		</volume>
 		<pitch><value>0.58</value></pitch>
 	</buffet>
