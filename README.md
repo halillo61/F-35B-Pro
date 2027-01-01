@@ -52,6 +52,7 @@ The cockpit layout follows photographs where they were available. The pages on t
 | `y` | Lean towards the panoramic display and back |
 | `Ctrl+B`, `k`, `j` | Speed brake: toggle, extend, retract |
 | `c` | Canopy |
+| `Shift+L` | Refuelling probe out or in |
 
 Everything else is in the [manual](docs/F-35B-Pro-Manual.md).
 
