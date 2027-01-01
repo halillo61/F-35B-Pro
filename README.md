@@ -5,11 +5,11 @@ An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B
 ## Screenshots
 | | |
 |---|---|
-| ![On the runway](Previews/preview-exterior.jpg)<br>On the runway | ![Take-off, gear still down](Previews/preview-takeoff.jpg)<br>Take-off, gear still down |
-| ![Afterburner](Previews/preview-afterburner.jpg)<br>Afterburner | ![STOVL](Previews/preview-stovl.jpg)<br>STOVL |
-| ![Vapour over the wing](Previews/preview-vapor.jpg)<br>Vapour over the wing | ![Cockpit by day](Previews/preview-cockpit.jpg)<br>Cockpit by day |
-| ![Canopy HUD at night](Previews/preview-hud-night.jpg)<br>Canopy HUD at night | ![Helmet display](Previews/preview-helmet.jpg)<br>Helmet display |
-| ![EO-DAS: looking through the cockpit floor](Previews/preview-eodas.jpg)<br>EO-DAS: looking through the cockpit floor | ![Night vision](Previews/preview-night-vision.jpg)<br>Night vision off and on, same view |
+| ![On the runway](Previews/preview-exterior.jpg)<br>On the runway | ![Short take-off](Previews/preview-takeoff.jpg)<br>Short take-off |
+| ![In flight](Previews/preview-flight.jpg)<br>In flight | ![Hover](Previews/preview-stovl.jpg)<br>Hover |
+| ![Approach, gear down](Previews/preview-approach.jpg)<br>Approach, gear down | ![Cockpit](Previews/preview-cockpit.jpg)<br>Cockpit |
+| ![Main display: choosing a runway on the map](Previews/preview-map.jpg)<br>Main display: choosing a runway on the map | ![Autopilot page during an automatic landing](Previews/preview-autoland.jpg)<br>Autopilot page during an automatic landing |
+| ![Helmet display](Previews/preview-helmet.jpg)<br>Helmet display | ![EO-DAS: looking through the aircraft](Previews/preview-eodas.jpg)<br>EO-DAS: looking through the aircraft |
 
 ## What is in it
 - **Start-up from cold and dark.** Battery, IPP, built-in test, then a 20-second engine start. Or pick a state in the launcher: power on, engine running, or ready for a vertical take-off.
@@ -21,12 +21,13 @@ An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B
 - **Cockpit.** Levers, switches and knobs that have a function can be clicked. Panel lettering lights up at night. Night vision brightens the view outside and leaves the cockpit as it is.
 - **Weapons.** AIM-120C, AIM-9X, GBU-32, GBU-12 and the 25 mm gun pod on eleven stations, with master arm and bay doors.
 - **Liveries.** VMFA-121, VMFAT-501 (weathered), RAF 617 Squadron and factory primer, with panel seams, stencils and repair patches. Pick one under **Select Livery** in the aircraft menu.
+- **Failures.** Engine, fire, IPP, generator, hydraulics, flight control actuators and lift fan, chosen in a menu or at random.
 - **Automatic ground collision avoidance.** `PULL UP` on the HUD and the display; if you do not react, the aircraft rolls wings level and pulls up by itself. Can be switched off on the right panel.
 
 The cockpit layout follows photographs where they were available. The pages on the panoramic display are my own design and do not copy the real aircraft.
 
 ## Not modelled
-- System failures and electronic checklists
+- Electronic checklists
 - Ejection
 - The dynamics of the lift fan clutch and the nozzle actuators, which are simple lags
 

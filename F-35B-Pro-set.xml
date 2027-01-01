@@ -10,6 +10,7 @@
 		<author>Halil Atas (F-35B Pro), Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown, Erik Hofman, Nikolai V. Chr. (full list in CREDITS.md)</author>
 		<license>GPL v2+</license>
 		<status>early-production</status>
+		<aircraft-version>2.1.0</aircraft-version>
 		<!-- Own estimate, open to suggestions -->
 		<rating>
 			<FDM type="int">3</FDM>
@@ -62,7 +63,7 @@
 			<preview>
 				<type>exterior</type>
 				<splash type="bool">false</splash>
-				<path>Previews/preview-afterburner.jpg</path>
+				<path>Previews/preview-flight.jpg</path>
 			</preview>
 			<preview>
 				<type>exterior</type>
@@ -72,7 +73,7 @@
 			<preview>
 				<type>exterior</type>
 				<splash type="bool">false</splash>
-				<path>Previews/preview-vapor.jpg</path>
+				<path>Previews/preview-approach.jpg</path>
 			</preview>
 			<preview>
 				<type>cockpit</type>
@@ -82,7 +83,12 @@
 			<preview>
 				<type>cockpit</type>
 				<splash type="bool">false</splash>
-				<path>Previews/preview-hud-night.jpg</path>
+				<path>Previews/preview-map.jpg</path>
+			</preview>
+			<preview>
+				<type>cockpit</type>
+				<splash type="bool">false</splash>
+				<path>Previews/preview-autoland.jpg</path>
 			</preview>
 			<preview>
 				<type>cockpit</type>
@@ -93,11 +99,6 @@
 				<type>cockpit</type>
 				<splash type="bool">false</splash>
 				<path>Previews/preview-eodas.jpg</path>
-			</preview>
-			<preview>
-				<type>cockpit</type>
-				<splash type="bool">false</splash>
-				<path>Previews/preview-night-vision.jpg</path>
 			</preview>
 		</previews>
 
