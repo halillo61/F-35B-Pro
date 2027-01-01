@@ -802,13 +802,13 @@ var ALAND = {
         return ALAND_HOVER * gs * gs + 150.0;
     },
 
-    # Hands over to the hover control, which stops the aircraft, moves it over the runway and sets it down: on the middle, on
-    # a long runway where it has slowed down, at least 150 m behind the threshold
+    # Hands over to the hover control, which stops the aircraft, moves it over the runway and sets it down: on the middle of
+    # a runway that is too short for the wheels, on a longer one where it has slowed down, at least 150 m behind the threshold
     _hover: func() {
         if (gross_lbs() > hover_max_lbs()) return me.go_around("HOVER WEIGHT");
         var c = PCD_MAP.middle(me.rwy);
         var back = math.min(c.distance_to(geo.aircraft_position()) - me._stop_m(), me.rwy.len_m * 0.5 - me.rwy.disp_m - 150.0);
-        if (back > 0) c.apply_course_distance(me.rwy.hdg + 180.0, back);
+        if (back > 0 and me.short() <= 0) c.apply_course_distance(me.rwy.hdg + 180.0, back);
         me._speedbrake(0);
         fly_and_land_gps(c.lat(), c.lon(), sprintf("%s RWY %s", me.rwy.apt, me.rwy.id), -1);
         if ((getprop("/fdm/jsbsim/fcs/auto-hover-cmd") or 0) < 0.5) return me.go_around("NO HOVER");
