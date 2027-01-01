@@ -717,7 +717,7 @@ def check_bindings() -> None:
     for path in sorted(ROOT.rglob("*.xml")):
         for n in ET.parse(path).getroot().iter("not"):
             check(len(n) == 1, f"{path.relative_to(ROOT)}: <not> reads only its first child")
-    check("76" not in keys, "F-35B-Pro-set.xml: Shift+L stays free, h steps through the HUDs")
+    check("toggle_refuel_probe" in keys.get("76", ""), "F-35B-Pro-set.xml: Shift+L moves the refuelling probe")
     check((root.findtext(".//f35/canopy-tint-mode") or "").strip() == "0", "F-35B-Pro-set.xml: canopy-tint-mode default must be 0 (CLEAR)")
     for name in ("das-active", "ir-mode", "look-through", "fade-belly", "fade-panel", "hide-airframe"):
         check((root.findtext(f".//f35/hmds/{name}") or "").strip() == "false", f"F-35B-Pro-set.xml: /f35/hmds/{name} default must be false")

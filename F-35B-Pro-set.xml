@@ -326,6 +326,7 @@
 			<key><name>Ctrl-F</name><desc>Fuel Dump to Hover Weight (stops automatically)</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
 			<key><name>Shift-C</name><desc>Cycle Canopy Mode: Clear / Tinted / Night Vision</desc></key>
+			<key><name>Shift-L</name><desc>Refuelling Probe Out / In</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
 			<key><name>Shift-T</name><desc>Flight Test Bench</desc></key>
 			<line>---</line>
@@ -451,7 +452,7 @@
 						<binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
 					</item>
 					<item>
-						<label>Refuelling Probe Out / In</label>
+						<label>Refuelling Probe Out / In (Shift+L)</label>
 						<binding><command>nasal</command><script>f35.toggle_refuel_probe();</script></binding>
 					</item>
 					<item>
@@ -706,6 +707,11 @@
 				<name>Q</name>
 				<desc>Next target for the selected weapon</desc>
 				<binding><command>nasal</command><script>f35.APG81.next_target();</script></binding>
+			</key>
+			<key n="76">
+				<name>L</name>
+				<desc>Refuelling Probe Out / In</desc>
+				<binding><command>nasal</command><script>f35.toggle_refuel_probe();</script></binding>
 			</key>
 			<key n="84">
 				<name>T</name>

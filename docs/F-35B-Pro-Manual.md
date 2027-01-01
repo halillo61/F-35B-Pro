@@ -21,6 +21,7 @@ Keys are defined in `F-35B-Pro-set.xml`. Upper and lower case are different keys
 | `Shift+D` | Choose a landing site within 5 NM (PCD page `VL SITES`) |
 | `Ctrl+B` | Speed brake in or out |
 | `k` / `j` | Speed brake out / in, in steps |
+| `Shift+L` | Refuelling probe out or in |
 | `Delete` | FBW override |
 | `c` | Canopy: opens on the ground below 60 kt. The airflow pushes an open canopy shut from 90 kt |
 
@@ -123,7 +124,7 @@ Hold the stick fully back below about 250 kt with the gear up: the nose goes on 
 ### Fuel and range
 Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 and 30,000 to 35,000 ft without external stores, with 1,000 lb left at the end. Higher up it is less. The cruise burns about 4,900 lb/h when heavy and 3,400 lb/h when light, the hover about 380 lb per minute.
 
-The F-35B carries no drop tanks. For long flights use aerial refuelling: **F-35B Pro > Refuelling Probe Out / In** brings the probe out on the right side of the nose in 5 seconds. Then call a tanker with a hose from the FlightGear AI menu and fly up to it. Fuel flows only while the probe is fully out.
+The F-35B carries no drop tanks. For long flights use aerial refuelling: `Shift+L` (or **F-35B Pro > Refuelling Probe Out / In**) brings the probe out on the right side of the nose in 5 seconds. Then call a tanker with a hose from the FlightGear AI menu and fly up to it. Fuel flows only while the probe is fully out.
 
 ### Autopilot
 Press `AP` on the main display. The right half becomes the autopilot page, the map stays on the left.

@@ -140,7 +140,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 
 ### EO-DAS and helmet display (`eodas.nas`, `hmds_visor.nas`)
 - **Optional:** `/f35/hmds/das-active` and `ir-mode` default to `false`, all `alpha-*` to 1.0 **[C]**. With EO-DAS off nothing looks different.
-- **Keys [C]:** `h` = `EODAS.cycle_hud()`, `Shift+L` stays free, `Shift+R` = `EODAS.toggle_ir()`.
+- **Keys [C]:** `h` = `EODAS.cycle_hud()`, `Shift+L` = `toggle_refuel_probe()`, `Shift+R` = `EODAS.toggle_ir()`.
 - **Look direction:** looking down (-20° to -35°) or to the side and back (8° to 32°) fades tub, seat, centre console and side panels to 0.06. `hide-airframe` is 1 at every angle while EO-DAS is on in the cockpit view **[C]**; tied to the angle, parts would pop out of sight. The path is relative, so multiplayer aircraft are not affected.
 - **Approach:** below 180 kt in the air with more than 6° AoA or the gear down, the PCD goes to 0.45 and the tub to 0.30 whatever the look direction. On the ground only when looking down. PCD screen, frame, keys and hood follow `alpha-panel`, the other PCD parts follow the tub.
 - **Return:** switching EO-DAS off or leaving the cockpit view sets all three opacities to 1.0 at once.
