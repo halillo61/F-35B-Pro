@@ -98,6 +98,11 @@
 			<preview>
 				<type>cockpit</type>
 				<splash type="bool">false</splash>
+				<path>Previews/preview-night-vision.jpg</path>
+			</preview>
+			<preview>
+				<type>cockpit</type>
+				<splash type="bool">false</splash>
 				<path>Previews/preview-eodas.jpg</path>
 			</preview>
 		</previews>
