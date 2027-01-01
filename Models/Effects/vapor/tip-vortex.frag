@@ -3,7 +3,6 @@
 uniform sampler2D noiseTex;
 uniform float osg_SimulationTime;
 uniform float intensity;
-uniform float airspeed;
 
 varying vec2 uv;
 varying vec3 vN;
@@ -16,8 +15,9 @@ void main() {
     float u = uv.x;
     float v = uv.y;
 
-    float speed = max(airspeed, 120.0) * 0.024;
-    float t = osg_SimulationTime * speed;
+    // Fixed speed: with the airspeed in this product every small change of speed would throw the whole pattern about.
+    // Starts again where the noise repeats (1.35, 0.65 and 2.10 times 20 are whole numbers)
+    float t = fract(osg_SimulationTime * 0.36) * 20.0;
 
     // Continuous silky helical condensation flow; becomes airier and wispier toward the tail
     vec2 uv1 = vec2(u * 2.2 - t * 1.35, v + u * 3.5 - t * 0.65);
@@ -46,9 +46,8 @@ void main() {
     vec3 L = (dot(lp, lp) > 0.0001) ? normalize(lp) : vec3(0.0, 0.0, 1.0);
     float m = max(dot(-normalize(vV + vec3(0.0, 0.0, 0.0001)), L), 0.0);
     float mie = (m * m) * (m * m) * 0.18;
-    vec3 sun = clamp(gl_LightSource[0].ambient.rgb + gl_LightSource[0].diffuse.rgb,
-                     vec3(0.58), vec3(1.0));
-    vec3 col = clamp(sun * vec3(0.96, 0.98, 1.0) + vec3(mie), vec3(0.0), vec3(1.0));
+    vec3 sun = clamp(gl_LightSource[0].ambient.rgb + gl_LightSource[0].diffuse.rgb, vec3(0.0), vec3(1.0));    // dark at night
+    vec3 col = clamp(sun * (vec3(0.96, 0.98, 1.0) + vec3(mie)), vec3(0.0), vec3(1.0));
 
     gl_FragColor = vec4(col, alpha);
 }

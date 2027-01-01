@@ -14,7 +14,6 @@
    <condition>
      <not>
           <property>/sim/current-view/internal</property>
-	  <property>/engines/engine/out-of-fuel</property>
      </not>
    </condition>
    <position>
@@ -90,7 +89,6 @@
     	</or>
     	 <not>
          	<property>/sim/current-view/internal</property>
-	 	<property>/engines/engine/out-of-fuel</property>
      	</not>
    </condition>
    <position>
@@ -131,7 +129,6 @@
     	</or>
      	<not>
         	<property>/sim/current-view/internal</property>
-		<property>/engines/engine/out-of-fuel</property>
      	</not>
    </condition>
    <position>
@@ -166,7 +163,6 @@
 	 <property>/f35/engine/ab-active</property>
     	   <not>
 		<property>/sim/current-view/internal</property>
-		<property>/engines/engine/out-of-fuel</property>
      	   </not>
    </condition>
    <position>
@@ -200,7 +196,6 @@
 	 <property>/f35/engine/ab-active</property>
     	   <not>
 		<property>/sim/current-view/internal</property>
-		<property>/engines/engine/out-of-fuel</property>
      	   </not>
    </condition>
    <position>
@@ -226,7 +221,6 @@
 	 <property>/f35/engine/ab-active</property>
     	   <not>
 		<property>/sim/current-view/internal</property>
-		<property>/engines/engine/out-of-fuel</property>
      	   </not>
    </condition>
    <position>
@@ -268,9 +262,7 @@
    <path>Aircraft/F-35B-Pro/Sounds/Samples/engine-lowfreq.wav</path>
    <condition>
     	<property>/sim/current-view/internal</property>
-	 <not>
-	  <property>/engines/engine/out-of-fuel</property>
-	 </not>
+	 <greater-than><property>/engines/engine/n2</property><value>4</value></greater-than>
    </condition>
    <position>
     	<x>5.2</x>
@@ -956,7 +948,6 @@
 				</and>
 				<not>
          	<property>/sim/current-view/internal</property>
-	 	<property>/engines/engine/out-of-fuel</property>
      	</not>
 		</condition>
 			<volume>

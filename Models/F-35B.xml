@@ -83,7 +83,6 @@
 		<object-name>pylons</object-name>
 		<condition>
 			<property>sim/model/livery/pylons</property>
-			<value type="bool">false</value>
 		</condition>
 	</animation>
 
@@ -105,6 +104,7 @@
 					["float[6]", "f35/engine/reheat-glow"],
 					["float[7]", "f35/engine/ab-scale"],
 					["float[8]", "systems/electrical/outputs/main-bus-v"],
+					["float[9]", "f35/refuel-probe/position-norm"],
 					["int[0]", "f35/engine/ab-active"],
 					["int[1]", "controls/lighting/landing-lights"],
 					["int[2]", "sim/model/lights/nav-lights/state"],
@@ -322,7 +322,7 @@
 		</transparency>
 	</animation>
 
-	<!-- Canopy frame: matt black, always visible from outside, hidden from inside -->
+	<!-- Canopy frame: matt black, hidden only by the look-through of EO-DAS -->
 	<animation>
 		<type>material</type>
 		<object-name>arch</object-name>
@@ -478,7 +478,7 @@
 
 	<!-- Gear Doors -->
 
-	<!-- Front Gear Doors (open 0.04->0.24 while gear tucked inside, stay open 0.24->1.00 during swing) -->
+	<!-- Front Gear Doors (open from 0.02 to 0.28 while the gear is still inside, then stay open) -->
 
 	<animation>
 		<type>rotate</type>

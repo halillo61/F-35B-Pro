@@ -28,7 +28,7 @@ void main() {
     float bend_z = -(0.60 + g_excess * 0.30) * p2 * spd_scale;
 
     // Organic gentle aft wake diffusion & subtle Crow shimmer (zero near wingtip)
-    float t = osg_SimulationTime * (max(airspeed, 120.0) * 0.025);
+    float t = fract(osg_SimulationTime * 0.36) * 20.943951;     // fixed speed, 2.1 and 1.8 times this are whole turns
     float wave_y = sin(u * 10.0 - t * 2.1) * 0.055 * p3;
     float wave_z = cos(u * 8.5  - t * 1.8) * 0.045 * p3;
 

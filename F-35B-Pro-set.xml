@@ -307,22 +307,22 @@
 			<key><name>Shift-D</name><desc>Landing Site Selector (5 NM)</desc></key>
 			<key><name>&lt; / &gt;</name><desc>TSD Topographic Map &amp; Radar Zoom In / Out (5-160 NM)</desc></key>
 			<key><name>r</name><desc>Cycle APG-81 Radar Mode</desc></key>
-			<key><name>h</name><desc>Toggle Canopy HUD ON/OFF</desc></key>
+			<key><name>h</name><desc>HUD: Canopy / Helmet With EO-DAS / Off</desc></key>
 			<key><name>Shift-H</name><desc>HUD Day (With Shadow) / Night</desc></key>
 			<key><name>Shift-K</name><desc>Cockpit Lights: Auto / Off / Dim / Bright</desc></key>
-			<key><name>Shift-L</name><desc>Toggle EO-DAS / HMDS Look-Through</desc></key>
 			<key><name>Shift-R</name><desc>Toggle HMDS / HUD IR Palette (Teal-Green / Amber)</desc></key>
 			<key><name>y</name><desc>PCD Close Look: Lean Towards the Display / Back</desc></key>
 			<key><name>Ctrl-Y</name><desc>Toggle 2D PCD Popup Window</desc></key>
 			<key><name>Ctrl-O</name><desc>Toggle Internal Weapons Bay Doors</desc></key>
 			<key><name>m</name><desc>Toggle Master Arm</desc></key>
 			<key><name>q</name><desc>Cycle Weapon (AIM-120C / AIM-9X / GBU-32 / GBU-12 / GAU-22 25mm)</desc></key>
-			<key><name>Q</name><desc>Next Target for the Selected Weapon (Master Arm on)</desc></key>
+			<key><name>Shift-Q</name><desc>Next Target for the Selected Weapon (Master Arm on)</desc></key>
 			<key><name>e</name><desc>Fire Weapon (Stealth Bay Auto-Open + Launch)</desc></key>
 			<key><name>Ctrl-F</name><desc>Fuel Dump to Hover Weight (stops automatically)</desc></key>
 			<key><name>c</name><desc>Open / Close Canopy</desc></key>
 			<key><name>Shift-C</name><desc>Cycle Canopy Mode: Clear / Tinted / Night Vision</desc></key>
 			<key><name>Delete</name><desc>Toggle FBW Override</desc></key>
+			<key><name>Shift-T</name><desc>Flight Test Bench</desc></key>
 			<line>---</line>
 			<line>Zero conflicts with FGFS default keys (Ctrl-V view, Ctrl-M map, Ctrl-H/S/P autopilot all preserved).</line>
 			<line>Auto-Hover: Slow below 250 kt, press f. The throttle moves to the balance point, which holds altitude. Too heavy: f dumps fuel to hover weight first, then engages by itself; press f again to cancel.</line>
@@ -446,6 +446,10 @@
 						<binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
 					</item>
 					<item>
+						<label>Refuelling Probe Out / In</label>
+						<binding><command>nasal</command><script>f35.toggle_refuel_probe();</script></binding>
+					</item>
+					<item>
 						<label>Acknowledge Master Caution</label>
 						<binding><command>nasal</command><script>f35.ICAWS.acknowledge();</script></binding>
 					</item>
@@ -473,6 +477,7 @@
 				<float n="6" alias="/f35/engine/reheat-glow"/>
 				<float n="7" alias="/f35/engine/ab-scale"/>
 				<float n="8" alias="/systems/electrical/outputs/main-bus-v"/>
+				<float n="9" alias="/f35/refuel-probe/position-norm"/>
 				<int n="0" alias="/f35/engine/ab-active"/>
 				<int n="1" alias="/controls/lighting/landing-lights"/>
 				<int n="2" alias="/sim/model/lights/nav-lights/state"/>
@@ -484,8 +489,13 @@
 
 	<systems>
 		<refuel>
-			<type>boom</type>
-			<serviceable type="bool">true</serviceable>
+			<!-- The F-35B refuels from a hose. toggle_refuel_probe() in electrical_fuel.nas sets serviceable: no fuel with the probe in.
+			     The offsets are the tip of the probe when it is out -->
+			<type>probe</type>
+			<serviceable type="bool">false</serviceable>
+			<offset-x-m type="double">5.5</offset-x-m>
+			<offset-y-m type="double">1.1</offset-y-m>
+			<offset-z-m type="double">0.65</offset-z-m>
 		</refuel>
 	</systems>
 
@@ -781,7 +791,7 @@
 			<!-- Size of the visor symbology: 1.0 = fills the screen -->
 			<visor-scale type="double">0.66</visor-scale>
 		</hmds>
-		<!-- Refuelling probe door: 0 = shut. Nothing opens it yet -->
+		<!-- Refuelling probe: 0 = in, 1 = out -->
 		<refuel-probe><position-norm type="double">0</position-norm></refuel-probe>
 		<effects>
 			<wing-vapor-scale type="float">0.0</wing-vapor-scale>

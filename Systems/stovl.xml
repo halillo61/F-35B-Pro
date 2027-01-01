@@ -578,7 +578,6 @@
       <clipto><min>0.0</min><max>1.50</max></clipto>
     </fcs_function>
 
-    <!-- Takeoff roll: nozzle at 48 deg, the angle at which the fan vanes reach their aft stop -->
     <!-- After lift-off: a fixed schedule over the speed, scaled to 45000 lb. The nozzle only moves aft; it comes back a little
          when the climb drops below 5 ft/s -->
     <fcs_function name="fcs/sto-speed-kts">
@@ -623,6 +622,7 @@
 
     <switch name="fcs/stovl-out-tilt-sel">
       <default value="fcs/stovl-out-tilt-raw"/>
+      <!-- Takeoff roll: nozzle at 48 deg, the angle at which the fan vanes reach their aft stop -->
       <test logic="AND" value="0.7287">
         fcs/sto-roll GT 0.5
         fcs/sto-rotate LT 0.5
@@ -973,7 +973,6 @@
       <c1>8</c1>
     </lag_filter>
 
-    <!-- Manual STOVL / Ground Idle uses direct linear throttle (0.0 -> 0.0) -->
     <!-- Accelerating transition: from 100 kt up the thrust stays high although the wing needs less and less of it as
          lift. With the nozzle aft it is acceleration; without this floor the jet stalls out near 145 kt. -->
     <fcs_function name="fcs/stovl-out-thr">
@@ -991,6 +990,7 @@
       </function>
     </fcs_function>
 
+    <!-- Without auto-hover and on the ground the lever is the throttle -->
     <switch name="fcs/stovl-eff-throttle">
       <default value="fcs/throttle-cmd-norm"/>
       <test value="0.0">

@@ -709,6 +709,14 @@ def check_bindings() -> None:
                          ("68", "Shift+D", "toggle_vl_sites"), ("6", "Ctrl+F", "toggle_fuel_dump"),
                          ("75", "Shift+K", "COCKPIT_LIGHTS.cycle"), ("121", "y", "PCD_VIEW.toggle"), ("104", "h", "EODAS.cycle_hud"), ("82", "Shift+R", "EODAS.toggle_ir")):
         check(fn + "()" in keys.get(n, ""), f"F-35B-Pro-set.xml: key {label} must call {fn}()")
+    clean = lambda s: (s or "").strip()
+    bound = {clean(k.findtext("name")) for k in root.find("input/keyboard").findall("key")}
+    told = {p.removeprefix("Shift-") if p.startswith("Shift-") else p for k in root.find("sim/help").findall("key") for p in clean(k.findtext("name")).split(" / ")}
+    check(bound == told, f"F-35B-Pro-set.xml: key help and bindings differ: {sorted(bound ^ told)}")
+    check([clean(t.text) for t in root.findall("systems/refuel/type")] == ["probe"], "F-35B-Pro-set.xml: the F-35B refuels with a probe")
+    for path in sorted(ROOT.rglob("*.xml")):
+        for n in ET.parse(path).getroot().iter("not"):
+            check(len(n) == 1, f"{path.relative_to(ROOT)}: <not> reads only its first child")
     check("76" not in keys, "F-35B-Pro-set.xml: Shift+L stays free, h steps through the HUDs")
     check((root.findtext(".//f35/canopy-tint-mode") or "").strip() == "0", "F-35B-Pro-set.xml: canopy-tint-mode default must be 0 (CLEAR)")
     for name in ("das-active", "ir-mode", "look-through", "fade-belly", "fade-panel", "hide-airframe"):
@@ -919,6 +927,10 @@ def check_power() -> None:
 
 
 def check_labels_and_vapour() -> None:
+    for path in sorted(ROOT.rglob("Models/**/*.frag")) + sorted(ROOT.rglob("Models/**/*.vert")):
+        for line in path.read_text().splitlines():
+            if "osg_SimulationTime" in line and not line.startswith("uniform"):
+                check(re.search(r"osg_SimulationTime \* [\d.]+", line), f"{path.relative_to(ROOT)}: time may only be multiplied by a constant, otherwise the pattern jumps when the other value changes")
     check("Nasal/systems/tooltips.nas" in read("F-35B-Pro-set.xml"), "tooltips.nas is not loaded")
     pcd = nasal("Nasal/displays/pcd.nas")
     keys = xml("Models/Instruments/PCD/pcd_3d.xml")

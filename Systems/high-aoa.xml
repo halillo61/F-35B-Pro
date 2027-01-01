@@ -130,6 +130,17 @@
 
   <switch name="fcs/high-aoa/int-trigger">
     <default value="-1"/>
+    <!-- The PID of JSBSim keeps counting behind its limit, so it holds there until the error turns round -->
+    <test logic="AND" value="1">
+      fcs/high-aoa/w GT 0.2
+      fcs/high-aoa/alpha-int GE 11.99
+      fcs/high-aoa/alpha-err GT 0
+    </test>
+    <test logic="AND" value="1">
+      fcs/high-aoa/w GT 0.2
+      fcs/high-aoa/alpha-int LE -11.99
+      fcs/high-aoa/alpha-err LT 0
+    </test>
     <test logic="AND" value="0">
       fcs/high-aoa/w GT 0.2
       fcs/high-aoa/tail-deg LT 24.5
