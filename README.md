@@ -11,6 +11,10 @@ An F-35B for FlightGear 2024.1 or later, using JSBSim. It started from the F-35B
 | ![Main display: choosing a runway on the map](Previews/preview-map.jpg)<br>Main display: choosing a runway on the map | ![Autopilot page during an automatic landing](Previews/preview-autoland.jpg)<br>Autopilot page during an automatic landing |
 | ![Helmet display](Previews/preview-helmet.jpg)<br>Helmet display | ![EO-DAS: looking through the aircraft](Previews/preview-eodas.jpg)<br>EO-DAS: looking through the aircraft |
 
+![Night vision off and on](Previews/preview-night-vision.jpg)
+
+The same view at night, night vision off (left) and on (right).
+
 ## What is in it
 - **Start-up from cold and dark.** Battery, IPP, built-in test, then a 20-second engine start. Or pick a state in the launcher: power on, engine running, or ready for a vertical take-off.
 - **STOVL and hover.** Lift fan, swivel nozzle and roll posts share the thrust of the one engine (40,500 lb in total) and act where they sit on the airframe. In the hover the throttle commands climb rate and the stick commands ground speed. Too heavy to hover? Fuel is dumped down to hover weight first.
