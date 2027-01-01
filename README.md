@@ -56,9 +56,10 @@ The cockpit layout follows photographs where they were available. The pages on t
 Everything else is in the [manual](docs/F-35B-Pro-Manual.md).
 
 ## Installation
-1. Put the `F-35B-Pro` folder into a directory of your choice, for example `~/fgfs-aircraft/`. The folder must keep its name.
-2. In the FlightGear launcher, open **Add-ons** and add that directory under **Additional aircraft folders**.
-3. Select **Lockheed Martin F-35B Lightning II Pro (JSBSim)**.
+1. Download the zip of the [latest release](https://github.com/halillo61/F-35B-Pro/releases/latest). That is the only file you need.
+2. Remove an older `F-35B-Pro` folder, then unpack the zip into a directory of your choice, for example `~/fgfs-aircraft/`. The folder must keep the name `F-35B-Pro`.
+3. In the FlightGear launcher, open **Add-ons** and add that directory under **Additional aircraft folders**.
+4. Select **Lockheed Martin F-35B Lightning II Pro (JSBSim)**.
 
 ## Rating
 FDM 3, systems 3, cockpit 4, model 4. This is my own estimate and I am open to suggestions.
