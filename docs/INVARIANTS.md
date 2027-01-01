@@ -15,6 +15,7 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Power [C]:** `Systems/power.xml` holds the physics (generator, IPP, battery, hydraulics), `electrical_fuel.nas` only the switches and alerts. Never write `main-bus-v` or the voltage from elsewhere. Below 20 V the control surfaces have no power. In flight the battery alone lasts about 100 s.
 - **Actuators:** the surfaces are electro-hydrostatic and read `systems/eha/a-on` and `b-on`, one is enough. The hydraulics (`systems/hydraulics/ok`) only move the gear up, the bay doors and the nose wheel. The gear always extends.
 - **`Systems/electrical.xml` is empty on purpose [C].** Without it FlightGear loads its generic system, which feeds the instruments whatever the bus does. `_feed_instruments()` feeds them.
+- **Refuelling [C: type]:** the F-35B has a probe, so only tankers with a hose fit. `toggle_refuel_probe()` moves the probe (5 s) and is the only one that sets `/systems/refuel/serviceable`: no fuel unless the probe is fully out.
 - **Failures:** `/f35/fail/*`, menu Failures, `failures.nas`. In flight the startup stage stays at 5 when the engine stops, `s` restarts it there.
 - **Timers:** `_sys_timer` and the Auto GCAS timer run on simulation time, so that they stop with the pause. `DAMAGE.update()` measures its own time step.
 - **Afterburner [C]:** the table `fcs/fadec-throttle` holds the threshold. `fcs/throttle-pos-norm` above 1 means afterburner; nozzle, flame and sound follow it through `stovl.nas`. `AB_LEVER` is the same lever position, the autothrottle stays below it.
@@ -185,5 +186,4 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **Autoflight add-on:** while `autoland` or `autotaxi` runs, the add-on writes to the throttle itself. `release_autopilot()` releases only the stock autopilot locks, so switch the add-on off before entering the hover.
 - **`f` on the ground when too heavy** dumps the fuel on the ground and then switches to STOVL. Press `f` again to cancel.
 - **High altitude:** with the default load there is no hover above about 3,700 ft, even at reserve fuel.
-- **`screen.log`** is still used in `damage_g.nas`, `weapons.nas`, `apg81.nas` and `qa_bench.nas`.
 - **Harmless log line:** `Cannot add listener to tied property .../replay-state` comes from FlightGear's own `view.nas`.

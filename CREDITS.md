@@ -22,7 +22,6 @@ All of them are GPL and part of FGAddon. Author lists are copied from the aircra
 | "Flight manual (CREDITS.md)" page references in `F-35B-jsbsim.xml` | T.O. GR1F-16CJ-1 / 1F-16CJ-1 flight manual |
 | `Sounds/Samples/f35-afterburner-int-left.wav`, `-right.wav` | FlightGear F-16, `Sounds/Timi/F-16_In_Afterburner-*.wav`: Timi "MrChillStorm" |
 | `Sounds/Samples/deep-noise.wav`, `roar-medium.wav`, `stall-buffet.wav` | FlightGear F-16, unchanged |
-| `Models/Effects/Afterburner/ab_box.ac` | FlightGear JA37, `thrust_flame.ac`, unchanged |
 | `Models/Effects/HaveGlass/`, `Models/Effects/EODAS/das-cockpit.vert`, `f35_nozzle.eff`, `f35_canopy_glass.eff`, vapour `.eff` files | Adapted from the FlightGear F-16 effects |
 | `f35_das_tub.eff` | Adapted from the FlightGear JA37 `ci.eff` |
 | Canopy sound in `Sounds/Sound.xml` | FlightGear A-6E |

@@ -289,7 +289,7 @@ def bearings():
 
 def xml():
     T = bearings()
-    prop = "/fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad"
+    prop = "fdm/jsbsim/propulsion/engine[0]/pitch-angle-rad"
     def turn(names, col, sign, x, n):
         s = "  <animation>\n    <type>rotate</type>\n" + "".join("    <object-name>%s</object-name>\n" % q for q in names)
         s += "    <property>%s</property>\n    <interpolation>\n" % prop
@@ -303,9 +303,9 @@ def xml():
                 + "".join("    <object-name>%s</object-name>\n" % q for q in names) + "  </effect>\n")
     def glow(name):
         return ("  <animation>\n    <type>material</type>\n    <object-name>%s</object-name>\n    <condition>\n      <greater-than>\n"
-                "        <property>/f35/engine/reheat-glow</property>\n        <value>0.05</value>\n      </greater-than>\n    </condition>\n"
+                "        <property>f35/engine/reheat-glow</property>\n        <value>0.05</value>\n      </greater-than>\n    </condition>\n"
                 "    <emission>\n      <red>0.60</red>\n      <green>0.27</green>\n      <blue>0.07</blue>\n"
-                "      <factor-prop>/f35/engine/reheat-glow</factor-prop>\n    </emission>\n  </animation>\n" % name)
+                "      <factor-prop>f35/engine/reheat-glow</factor-prop>\n    </emission>\n  </animation>\n" % name)
     def child(name, path, x=None):
         o = "" if x is None else "    <offsets><x-m>%.2f</x-m><y-m>0</y-m><z-m>%.6f</z-m></offsets>\n" % (x, Z0)
         return "  <model>\n    <name>%s</name>\n    <path>Aircraft/F-35B-Pro/Models/%s</path>\n%s  </model>\n" % (name, path, o)
