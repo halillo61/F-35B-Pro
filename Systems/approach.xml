@@ -32,8 +32,9 @@
       <difference><property>position/lat-geod-deg</property><property>fcs/appr/thr-lat-deg</property></difference></product></function>
   </fcs_function>
   <fcs_function name="fcs/appr/east-ft">
+    <!-- The difference is brought into -180 to 180, for runways at the date line -->
     <function><product><property>fcs/appr/ft-per-lon-deg</property>
-      <difference><property>position/long-gc-deg</property><property>fcs/appr/thr-lon-deg</property></difference></product></function>
+      <difference><fmod><sum><property>position/long-gc-deg</property><value>900</value><product><value>-1</value><property>fcs/appr/thr-lon-deg</property></product></sum><value>360</value></fmod><value>180</value></difference></product></function>
   </fcs_function>
   <fcs_function name="fcs/appr/x-ft">
     <function><sum>

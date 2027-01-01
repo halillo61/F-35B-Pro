@@ -263,7 +263,7 @@ def check_xml() -> bool:
 
 
 def check_nasal_balance() -> None:
-    for d in ("Nasal/systems", "Nasal/displays"):
+    for d in ("Nasal", "Nasal/systems", "Nasal/displays", "Nasal/radar"):
         files = sorted((ROOT / d).glob("*.nas"))
         check(files, f"no .nas files in {d}")
         for f in files:
