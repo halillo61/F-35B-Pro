@@ -30,10 +30,7 @@
 <property value="0">fcs/ap/g-int-reset</property>
 <property value="0">fcs/ap/g-int</property>
 <property value="0">fcs/ap/throttle</property>
-<property value="2.0">fcs/ap/g-loop</property>
-<property value="1.0">fcs/ap/g-loop-appr</property>
 <property value="3.0">fcs/ap/appr-gain</property>
-<property value="0">fcs/ap/g-more</property>
 
 <channel name="Autopilot">
 
@@ -138,7 +135,7 @@
   </lag_filter>
   <fcs_function name="fcs/ap/appr-err-rad">
     <function><ifthen><eq><property>fcs/appr/flare</property><value>1</value></eq>
-      <product><value>4.0</value>
+      <product><value>2.5</value>
         <difference><property>fcs/ap/gamma-cmd-rad</property><property>flight-path/gamma-rad</property></difference></product>
       <product><property>fcs/ap/appr-gain-w</property><property>fcs/ap/gamma-err-rad</property></product>
     </ifthen></function>
@@ -201,25 +198,8 @@
     <input>fcs/appr/g-flare</input>
     <clipto><min>-0.8</min><max>1.5</max></clipto>
   </summer>
-  <!-- The normal law takes 1.5 s (300 kt) to more than 2 s (220 kt) to reach a load factor. Left alone the path swings about
-       every 11 s. So the command gets more by what the aircraft still lacks. In the flare it stays as it was -->
-  <lag_filter name="fcs/ap/nz-smooth">
-    <input>accelerations/Nz</input>
-    <c1>8.0</c1>
-  </lag_filter>
-  <fcs_function name="fcs/ap/g-lack">
-    <function><product>
-      <ifthen><eq><property>fcs/ap/alt-mode</property><value>8</value></eq><property>fcs/ap/g-loop-appr</property><property>fcs/ap/g-loop</property></ifthen>
-      <difference><sum><property>fcs/ap/g-sum</property><value>1</value></sum><property>fcs/ap/nz-smooth</property></difference>
-    </product></function>
-    <clipto><min>-1.0</min><max>1.0</max></clipto>
-  </fcs_function>
-  <switch name="fcs/ap/g-more">
-    <default value="fcs/ap/g-lack"/>
-    <test value="fcs/ap/g-more">fcs/appr/flare EQ 1</test>
-  </switch>
   <fcs_function name="fcs/ap/pitch-g">
-    <function><product><property>fcs/ap/pitch-w</property><sum><property>fcs/ap/g-sum</property><property>fcs/ap/g-more</property></sum></product></function>
+    <function><product><property>fcs/ap/pitch-w</property><property>fcs/ap/g-sum</property></product></function>
   </fcs_function>
 
   <!-- Bank angle for a heading or a route: 30 deg at most when slow, 45 deg from 350 kt, otherwise the turns get too wide -->

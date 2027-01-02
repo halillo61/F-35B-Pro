@@ -118,7 +118,7 @@
     </min></max></function>
   </fcs_function>
   <fcs_function name="fcs/appr/vs-flare-fps">
-    <function><difference><value>-2.0</value>
+    <function><difference><value>-4</value>
       <product><value>0.20</value><max><value>0</value><property>fcs/wheel-height-ft</property></max></product></difference></function>
   </fcs_function>
   <!-- Whatever is lower, level flight or the glide path: so the glide path is met from below without a switch -->
@@ -129,10 +129,10 @@
     <default value="fcs/appr/vs-path-fps"/>
     <test value="fcs/appr/vs-flare-fps">fcs/appr/flare EQ 1</test>
   </switch>
-  <!-- Load factor command for the bend of the flare, about four times what the bend itself needs (see fcs/ap/appr-err-rad) -->
+  <!-- Load factor command for the bend of the flare, what the bend itself needs -->
   <fcs_function name="fcs/appr/g-flare">
     <function><product><property>fcs/appr/flare</property>
-      <max><value>0</value><min><value>0.35</value><product><value>-0.024</value><property>velocities/h-dot-fps</property></product></min></max>
+      <max><value>0</value><min><value>0.35</value><product><value>-0.008</value><property>velocities/h-dot-fps</property></product></min></max>
     </product></function>
   </fcs_function>
 

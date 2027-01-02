@@ -123,7 +123,7 @@ The aircraft works out all the time whether a recovery would still clear the gro
 Hold the stick fully back below about 250 kt with the gear up: the nose goes on to **50°** angle of attack, half stick gives 30°. The stick then commands the angle, roll is slow (about 20° per second) and goes around the flight path, and the rudders keep the aircraft straight. Let the stick go and it lowers the nose by itself. You sink fast up there, so keep some thousand feet below you. Under 80 kt the limit comes down, at higher speed too, to stay within 7 g. With the gear down the usual lower limit applies.
 
 ### Fuel and range
-Full internal fuel (13,100 lb) lasts for about **1,250 nm** at Mach 0.75-0.80 and 30,000 to 35,000 ft without external stores, with 1,000 lb left at the end. Higher up it is less. The cruise burns about 4,900 lb/h when heavy and 3,400 lb/h when light, the hover about 380 lb per minute.
+Full internal fuel (13,100 lb) gives about **1,500 nm** of cruise at Mach 0.78 and 30,000 ft without external stores, 1,400 nm at 35,000 ft, with 1,000 lb left at the end. Take-off and climb are not included. At 30,000 ft the engine burns about 4,400 lb/h when heavy and 3,200 lb/h when light, the hover about 320 lb per minute.
 
 The F-35B carries no drop tanks. For long flights use aerial refuelling: `Shift+L` (or **F-35B Pro > Refuelling Probe Out / In**) brings the probe out on the right side of the nose in 7 seconds: the door opens, the arm swings out and the tube extends forward. Fuel flows only while the probe is fully out.
 
@@ -167,6 +167,9 @@ Press `AP` on the main display. The right half becomes the autopilot page, the m
 - Limits: 25 kt crosswind, 10 kt tailwind. A go-around follows if the approach becomes unstable; after the second one the pilot has to decide.
 - Move the stick firmly to take over. During the landing roll push the throttle forward to take off again.
 
+### Landing by hand
+Fly the final at 13 to 14° angle of attack: about 138 kt at 35,000 lb, 147 kt at 40,000 lb, 158 kt at 45,700 lb. The throttle stands between 43 and 52%. When you get slower than that the nose goes down a little by itself; add thrust. With both main wheels down and the throttle at idle the flaperons go up and put the weight on the tyres, so brake then. The speed brake (`Ctrl+B`) helps too. Throttle forward brings the flaperons back.
+
 ### Short take-off
 For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 
@@ -174,14 +177,14 @@ For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 2. Push the throttle fully forward. The aircraft keeps to the runway centreline by itself, also in a crosswind; the pedals take over as soon as you touch them. Do not pull the stick: the aircraft rotates by itself at the right speed for its weight.
 3. After lift-off it climbs and turns the nozzle aft. Raise the gear. At 185 kt STOVL switches off as after a hover.
 
-Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,300 lb) needs about **860 ft** and 91 kt on a standard day, 540 ft into 20 kt of wind; 53,300 lb needs about 1,700 ft.
+Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,600 lb) needs about **980 ft** and 93 kt on a standard day, 630 ft into 20 kt of wind; 53,300 lb needs about 2,050 ft.
 
 **From a carrier** the same keys apply. Line up with the deck, set the parking brake, press `Shift+F`, then release the brake and push the throttle fully forward. The aircraft knows where the deck ends on the Nimitz class (Nimitz, Eisenhower, Truman, Vinson) and on Kuznetsov and Liaoning: it rotates just before the edge, whatever the speed, and turns the nozzle further down for more lift. On other ships it rotates by speed only.
 
 | Deck ahead | Wind over the deck | Weight that works |
 |---|---|---|
-| 310 ft | 10 kt | up to 45,300 lb |
-| 310 ft | 25 kt | up to 48,300 lb |
+| 310 ft | 10 kt | up to 45,600 lb |
+| 310 ft | 25 kt | up to 47,500 lb |
 | 600 ft | 10 kt | up to 48,300 lb |
 
 48,300 lb from 310 ft with 10 kt of wind ends in the water or close to it: use a longer run or less fuel.
@@ -242,8 +245,12 @@ All altitudes are those of the altimeter and follow the `BARO` knob (standby dis
 ## Panoramic cockpit display (PCD)
 - **Left half:** topographic map with airports and radar contacts, heading up. The ticks ahead of the aircraft mark half and full range. The map comes from OpenTopoMap over the internet and is kept on your disk (`cache/maps/opentopomap` in the FlightGear home folder), so a place you have visited also works offline. Beyond 10 NM range only airports with a longer runway are shown (800 m at 20 NM, 1,500 m at 40 NM, 2,200 m above); in a new area they appear one after the other. Where airports are close together only the one with the longest runway is drawn: shorten the range to see the others.
 - **`TOPO` / `LINES`** at the top left of the map: click to change between the topographic map and contour lines. `NO NET` means that pictures are missing and cannot be loaded; after 3 s the lines are drawn as well. Coastlines are cyan; the other lines are at 180, 500, 1,000 and 1,800 m. Up to 20 NM the lines use the loaded scenery, further out a coarser world elevation table, so small islands and narrow valleys are missing at long range.
-- **Choosing a runway:** click an airport on the map. A box shows its distance, bearing, elevation, the fuel left on arrival and four runways with length and ILS frequency; `1/2>` turns the page. Click a runway to choose it: the aircraft works out the approach once (`COMPUTING APPROACH` with a percentage and a bar), then the map shows the whole line in pink with a mark where the final begins. `CLR` removes the runway, `X` closes the box.
+- **Choosing a runway:** click an airport on the map. A box shows its distance, bearing, elevation, the fuel left on arrival and four runways with length and ILS frequency; `1/2>` turns the page. Click a runway to choose it: the aircraft works out the approach once (`COMPUTING APPROACH` with a percentage and a bar), then the map shows the whole line in pink with a mark where the final begins. `X` closes the box.
+- **`ROUTE`** in the box flies straight to the airport without a runway: the autopilot follows at once and keeps its altitude, or holds the present one. Over the airport it goes on with the same heading; it does not land. You can choose a runway on the way. `ROUTE` again takes the airport out. On the ground it only sets the destination.
 - **`ICAO`** next to `TOPO`: enter the code of any airport with the keys on the screen, also one far off the map. Two letters are enough for a list of matches. An arrow at the edge of the map points to a chosen airport that is not on it.
+- **`CLR`** next to `ICAO` removes the chosen runway or airport with its line; if nothing is chosen on the map, it removes the route of the route manager. After a landing at the chosen airport this happens by itself as soon as the aircraft stands still.
+- **`APT`** and **`TRK`** switch the airports, and the aircraft, ships and vehicles, on the map on and off, for example to clear the map for air combat. The chosen airport and the selected target stay. The radar and the target list are not affected.
+- **`TRAIL`** shows the way flown as a yellow-green line. It is always recorded, so it is complete even when you switch it on late. A new one begins with the next take-off after a stop.
 - **`LAND`** in the box flies the line and lands, see below.
 - **`V-LND`** in the box lands vertically on the middle of the chosen runway, also on one that is too short for the wheels (`RUNWAY SHORT, USE V-LND`). From far away or at high speed the aircraft flies the same approach as with `LAND`, dumps fuel on the final if it is too heavy, slows down into the hover shortly before the runway and sets itself down on its middle, on a long runway already in its first part. Within 5 NM and below 180 kt it goes straight there. The other key changes the kind of landing during the approach.
 - The screen itself can be clicked in the cockpit: the bottom keys, the `ICAWS` line, the visor field and the map.

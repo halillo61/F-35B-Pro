@@ -424,6 +424,8 @@ var apply_start_state = func() {
         instant_start();
         return;
     }
+    # A new position on the ground brings a running engine back after the switches went off: without power, but with full thrust
+    if (state == "" or state == "cold-and-dark" or state == "parked-power-on") _engine_stop();
     if (state == "" or state == "cold-and-dark") {
         notice("F-35B Pro: Cold & Dark - 1) } Electrical ON  2) s Start Engine", 0.3, 0.9, 1.0);
         return;

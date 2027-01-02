@@ -25,7 +25,7 @@ The same view at night, night vision off (left) and on (right).
 - **High angle of attack.** Full aft stick at low speed holds up to 50°, with roll and yaw still under control.
 - **Automatic landing.** Choose a runway on the map: the aircraft works out an approach clear of the terrain, draws it, flies it and lands, with or without an ILS.
 - **Aerial refuelling.** `Shift+L` brings out the probe, `Shift+J` calls a KC-130. The autopilot flies to the hose, makes contact, fills the tanks and backs off; the display shows distance, time left and fuel. You can take over at any time and fly the probe into the drogue yourself.
-- **Panoramic display.** Topographic map with clickable airports and runways and radar contacts out to 160 NM (contour lines when offline), flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
+- **Panoramic display.** Topographic map with clickable airports and runways, direct routes to an airport, the way flown and radar contacts out to 160 NM (contour lines when offline), flight and engine data, stores, and a landing page that shows slope, water and the predicted touchdown point.
 - **HUD and helmet display.** A HUD on the canopy, or helmet symbology with a see-through cockpit (EO-DAS). Both turn amber at night.
 - **Cockpit.** Levers, switches and knobs that have a function can be clicked. Panel lettering lights up at night. Night vision brightens the view outside and leaves the cockpit as it is.
 - **Weapons.** AIM-120C, AIM-9X, GBU-32, GBU-12 and the 25 mm gun pod on eleven stations, with master arm and bay doors.
@@ -74,7 +74,7 @@ FDM 3, systems 3, cockpit 4, model 4. This is my own estimate and I am open to s
 ## Authors
 - Halil Atas (`halillo61`): F-35B Pro
 - Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown: the original F-35B in FGAddon
-- Erik Hofman, Nikolai V. Chr.: the aerodynamics and flight control laws this one is based on
+- Erik Hofman, Nikolai V. Chr.: the flight control system this one grew out of. The aerodynamics are now calculated from our own 3D model
 
 Sounds, effects and other material came from several FlightGear aircraft. [CREDITS.md](CREDITS.md) lists them with their authors.
 

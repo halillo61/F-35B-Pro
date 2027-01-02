@@ -484,7 +484,7 @@ def check_high_aoa() -> None:
     law, fdm = read("Systems/high-aoa.xml"), read("F-35B-jsbsim.xml")
     for cond in ("gear/gear-cmd-norm LT 0.5", "fcs/stovl-cmd LT 0.5", "fcs/stovl-tail-w LT 0.05", "gear/unit[1]/WOW EQ 0"):
         check(cond in law, f"high-aoa.xml: the law must be off otherwise ({cond})")
-    check('<system file="high-aoa"/>' in fdm and "fcs/high-aoa/w GT 0.05" in fdm, "F-35B-jsbsim.xml: high-aoa law or its integrator tracking is missing")
+    check('<system file="high-aoa"/>' in fdm and re.search(r"<difference><v>1\.0</v><p>fcs/high-aoa/w</p></difference>\s*<p>fcs/fly-by-wire/pitch/integrator-final-elec</p>", fdm), "F-35B-jsbsim.xml: high-aoa law is missing or the normal law does not fade out for it")
     for fn in xml("F-35B-jsbsim.xml").iter("function"):
         if "_high-aoa" in (fn.get("name") or ""):
             for t in fn.iter("tableData"):
@@ -829,20 +829,25 @@ def check_runway_landing() -> None:
     fdm, law, appr, rules = read("F-35B-jsbsim.xml"), read("Systems/ap.xml"), read("Systems/approach.xml"), read("Systems/autopilot.xml")
     land, ap, topo = nasal("Nasal/systems/autoland.nas"), nasal("Nasal/systems/autopilot.nas"), nasal("Nasal/displays/pcd_map.nas")
     check(0 < fdm.find('<system file="approach"/>') < fdm.find('<system file="ap"/>'), "approach.xml must run before ap.xml")
-    check(all(f"<input>fcs/appr/{p}</input>" in fdm for p in ("nose-g", "yaw-deg", "steer-deg")), "the landing roll is not connected to the controls")
+    check(all(f"<p>fcs/appr/{p}</p>" in fdm for p in ("nose-g", "yaw-deg")) and "<input>fcs/appr/steer-deg</input>" in fdm, "the landing roll is not connected to the controls")
     check("<output>/controls" not in appr, "approach.xml must not write to /controls")
     for lock in ("path-hold", "approach-hold"):
         check(f"<value>{lock}</value>" in rules and f'"{lock}"' in land, f"the lock {lock} is missing in autopilot.xml or autoland.nas")
-    check(re.search(r'name="fcs/ap/pitch-g">.*?fcs/ap/g-more', law, re.S) and re.search(r'<test value="fcs/ap/g-more">fcs/appr/flare EQ 1', law), "ap.xml: the load factor feedback is missing or not frozen in the flare")
+    check("accelerations/a_n" in fdm and "fcs/ap/g-more" not in law, "the normal law closes the load factor; ap.xml must not have a second loop for it")
     check("fcs/ap/path-phi-deg" in law and "fcs/ap/path-phi-deg" in land, "the bank of the line does not reach the roll law")
     used = set(re.findall(r'setprop\(f ~ "([a-z-]+)"', land))
     check(used and all(f">fcs/appr/{p}</property>" in appr for p in used), "autoland.nas sets a property that approach.xml does not have")
     check("me._begin(" not in method_body(land, "_fly_route"), "autoland.nas: the line must not be worked out again on the way")
     check("_far(me.rwy) > ALAND_FAR" in method_body(land, "request"), "autoland.nas: far away there is no loaded ground to plan with")
     check("settled_altitude_ft()" in ap and "altimeter-error-ft" in ap and "altimeter-error-ft" in rules, "altitude hold must not use the lagging needle")
+    trail = nasal("Nasal/displays/pcd_trail.nas")
+    check("me.TOP" in method_body(topo, "click") and "me.TOP" in method_body(topo, "build_box"), "pcd_map.nas: drawing and clicks of the top keys must use the same table")
+    check('ALAND.phase != ""' in method_body(trail, "_flight") and "PCD_MAP.arrived()" in trail, "pcd_trail.nas: the plan goes after the landing, not during the roll")
+    check("me.on" not in method_body(trail, "record"), "pcd_trail.nas: the trail must be recorded while it is hidden")
     check("ALAND.progress()" in topo and "ALAND.plan.pts" in topo, "pcd_map.nas: the approach and its progress must be shown")
     check("ALAND.on_line()" in method_body(nasal("Nasal/systems/agcas.nas"), "_possible"), "agcas.nas: GCAS must stand by on the measured line only")
     check(not re.search(r'fdm-initialized", func\(\) \{[^}]*(\}[^}]*)?\}, 0, 0\)', ap), "autopilot.nas: the signal stays 1, a listener for changes misses a new position")
+    check("_engine_stop();" in nasal("Nasal/systems/electrical_fuel.nas").split("apply_start_state = func")[1].split("instant_start();\n    if (state")[0], "electrical_fuel.nas: a cold and dark start on the ground must stop an engine that still runs")
     check("stage_p.getValue()" in nasal("Nasal/systems/electrical_fuel.nas").split("instant_start = func")[1][:300], "electrical_fuel.nas: a new position with a running engine must switch the power on again")
     check("me._hover()" in method_body(land, "_fly_final") and "ALAND.toggle(1)" in method_body(topo, "land"), "V-LND from far away must fly the approach and hand over to the hover")
     m = re.search(r'KEYS: "([^"]+)"', topo)
@@ -852,7 +857,7 @@ def check_runway_landing() -> None:
 def check_autopilot_and_tanks() -> None:
     fdm, law, rules = read("F-35B-jsbsim.xml"), read("Systems/ap.xml"), read("Systems/autopilot.xml")
     check('<system file="ap"/>' in fdm, "Systems/ap.xml is not loaded")
-    check("<input>fcs/ap/pitch-g</input>" in fdm and "<input>fcs/ap/roll-deg_s</input>" in fdm, "the normal law must read the autopilot output")
+    check("<p>fcs/ap/pitch-g</p>" in fdm and "<p>fcs/ap/roll-deg_s</p>" in fdm, "the normal law must read the autopilot output")
     check("<output>/controls/flight" not in law + rules, "the autopilot must not write to the stick")
     ap, page, pcd = nasal("Nasal/systems/autopilot.nas"), nasal("Nasal/displays/pcd_ap.nas"), nasal("Nasal/displays/pcd.nas")
     check(re.search(r"idx == 6\) \{\s*PCD_AP\.open = 1;", method_body(pcd, "press_key")), "pcd.nas: softkey 6 must open the autopilot page")
@@ -864,7 +869,16 @@ def check_autopilot_and_tanks() -> None:
     keys = read("Models/Instruments/PCD/pcd_3d.xml")
     check(keys.count("AP.release_key()") == 2, "pcd_3d.xml: - and + need the release binding")
     check("toggle_bay_doors()" in read("Models/Instruments/PCD/pcd_3d.xml").split("<object-name>sw_wpn_bay</object-name>")[-1][:900], "the weapon bay switch must open the doors")
-    check("simulation/sim-time-sec lt 0.05" in fdm, "the pitch integrator must be held until the simulation runs")
+    trig = re.search(r'<switch name="fcs/fly-by-wire/pitch/ground-int-trigger">.*?</switch>', fdm, re.S)
+    check(trig and '<default value="-1"/>' in trig.group(0) and "<trigger>fcs/fly-by-wire/pitch/ground-int-trigger</trigger>" in fdm, "the pitch integrator must start at zero and count on the wheels only")
+    check(all(f"fcs/law/{p}" in fdm for p in ("tail-power", "roll-power", "rudder-power", "brake-tail-deg")), "a table of the control laws is missing")
+    cmd = fdm[fdm.index('name="fcs/law/load-cmd-g"'):][:1600]
+    check('lookup="row">aero/qbar-psf' in cmd and "<p>fcs/law/slow-g</p>" in cmd, "the stick must ask for less load factor when slow, or the nose is twitchy on the approach")
+    check("fcs/ap/pitch-w" in fdm[fdm.index('name="fcs/law/slow-g"'):][:600], "the speed stability must be off with the autopilot")
+    check("fcs/fly-by-wire/brake/ground-lift-dump</p></max>" in fdm and "fcs/throttle-cmd-norm LT 0.05" in fdm, "the flaperons must go up on the wheels at idle only")
+    aero = fdm[fdm.index("<aerodynamics>"):]
+    check("<p>aero/coefficient/dCZ_tef</p>" in aero[aero.index('name="aero/coefficient/CLtef"'):][:400] and "aero/coefficient/CXtef</property>" in aero, "the flaps must take lift and drag from dCZ_tef only")
+    check(all("engine[0]/fuel-flow-rate-pps" not in read(f"Nasal/displays/{f}") for f in ("pcd.nas", "pcd_map.nas")), "the displays must read propulsion/fuel-flow-total-pps")
     check(fdm.count('<tank type="FUEL">') == 2, "two internal tanks, the F-35B has no drop tanks")
     entries = xml("F-35B-Pro-set.xml").findall("consumables/fuel/tank")
     check(set(re.findall(r"<feed>\s*(\d+)\s*</feed>", fdm)) == {"0", "1"}, "the engine must feed from the two existing tanks, others crash JSBSim")

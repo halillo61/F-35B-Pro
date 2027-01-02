@@ -84,6 +84,7 @@ var PCD = {
         }
 
         # Route of the route manager, hidden while the approach of ALAND is drawn: passed legs are left out, the leg being flown is brighter
+        PCD_TRAIL.build(tsd_clip);
         ui.route = tsd_clip.createChild("path").setStrokeLineWidth(1.6).setColor(0.95, 0.45, 1.0, 0.75);
         ui.route_leg = tsd_clip.createChild("path").setStrokeLineWidth(2.4).setColor(1.0, 0.60, 1.0, 1.0);
         ui.route_wp = me._label(tsd_clip, 0, 0, 12, "left-center", [1.0, 0.70, 1.0, 1.0]);
@@ -528,7 +529,7 @@ var PCD = {
         me._set_bar(ui.fuel_bar, d.fuel_norm);
         ui.fuel_bar.setColorFill(low ? me.AMBER : [0.20, 0.80, 1.0, 1.0]);
         if (d.fuel_norm > 0.01) ui.bingo.setTranslation(524 + 232 * math.clamp(me.BINGO_LBS * d.fuel_norm / d.fuel_lbs, 0, 1), 0);
-        var now = (getprop("/fdm/jsbsim/propulsion/engine[0]/fuel-flow-rate-pps") or 0.0) * 60.0;
+        var now = (getprop("/fdm/jsbsim/propulsion/fuel-flow-total-pps") or 0.0) * 60.0;
         me._flow += (now - me._flow) * 0.05;
         ui.fuel_l.setText("FLOW");
         ui.fuel_r.setText(sprintf("%d LB/MIN", int(me._flow + 0.5)));
@@ -1022,7 +1023,10 @@ var PCD = {
     # Every tick, so that the markers stay on their place while the map moves
     _move_airports: func(lat, lon, hdg_deg, rng_nm) {
         me.apts_shown = [];
+        # Switched off, only the chosen airport stays
+        var keep = PCD_MAP.apt != nil ? PCD_MAP.apt.id : (PCD_MAP.rwy != nil ? PCD_MAP.rwy.apt : (PCD_MAP.dest != nil ? PCD_MAP.dest.id : ""));
         foreach (var a; me.apts_near) {
+            if (!PCD_MAP.apts_on and a.id != keep) continue;
             var n = size(me.apts_shown);
             if (n >= size(me.ui3d.apts)) break;
             var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, a.lat, a.lon);
@@ -1037,6 +1041,12 @@ var PCD = {
             me.ui3d.apts[n].g.setTranslation(xy[0], xy[1]).setVisible(1);
         }
         for (var j = size(me.apts_shown); j < size(me.ui3d.apts); j += 1) me.ui3d.apts[j].g.setVisible(0);
+    },
+
+    # An airport with a marker has its name there already
+    _apt_shown: func(id) {
+        foreach (var a; me.apts_shown) if (a.id == id) return 1;
+        return 0;
     },
 
     # No other page over the left half
@@ -1055,7 +1065,13 @@ var PCD = {
         ui.route.reset();
         ui.route_leg.reset();
         var cur = (getprop(rm ~ "active") or 0) and ALAND.plan == nil ? (getprop(rm ~ "current-wp") or 0) : -1;
-        ui.route_wp.setVisible(cur >= 0);
+        var to = cur < 0 and ALAND.plan == nil ? PCD_MAP.dest : nil;     # chosen on the ground, or the route has ended there
+        ui.route_wp.setVisible(cur >= 0 or to != nil);
+        if (to != nil) {
+            var q = me._map_xy(lat, lon, hdg_deg, rng_nm, to.lat, to.lon);
+            ui.route_leg.moveTo(256, 186).lineTo(q[0], q[1]);
+            ui.route_wp.setTranslation(q[0] + 8, q[1] - 9).setText(me._apt_shown(to.id) ? "" : to.id);
+        }
         if (cur < 0) return;
         var num = math.min(getprop(rm ~ "route/num") or 0, cur + 40);
         for (var i = cur; i < num; i += 1) {
@@ -1067,7 +1083,8 @@ var PCD = {
             if (i == cur) {
                 ui.route_leg.moveTo(256, 186).lineTo(p[0], p[1]);
                 ui.route.moveTo(p[0], p[1]);
-                ui.route_wp.setTranslation(p[0] + 8, p[1] - 9).setText(getprop(w ~ "id") or "");
+                var id = getprop(w ~ "id") or "";
+                ui.route_wp.setTranslation(p[0] + 8, p[1] - 9).setText(me._apt_shown(id) ? "" : id);
             } else {
                 ui.route.lineTo(p[0], p[1]);
             }
@@ -1154,7 +1171,7 @@ var PCD = {
             var sel = (c.key == APG81.sel_key);
             if (sel) free = size(me.ui3d.tgts);
             if (shown >= free) continue;
-            if (c.airport and !sel) continue;   # has its own marker already
+            if (!sel and (c.airport or !PCD_MAP.trk_on)) continue;   # an airport has its own marker already
             var xy = me._project_tsd(lat, lon, hdg_deg, rng_nm, c.lat, c.lon);
             if (xy == nil) continue;
             me.ui3d.tgts[shown].g.setTranslation(xy[0], xy[1]).setVisible(1);
@@ -1224,6 +1241,7 @@ var PCD = {
         me._move_topo(lat, lon, d.hdg_deg, rng);
         me._move_letters(d.hdg_deg);
         PCD_MAP.update_line(lat, lon, d.hdg_deg, rng);
+        PCD_TRAIL.update(lat, lon, d.hdg_deg, rng);
         me.sweep_deg += me.sweep_dir * 4.0;
         if (me.sweep_deg >= 60) { me.sweep_deg = 60; me.sweep_dir = -1; }
         if (me.sweep_deg <= -60) { me.sweep_deg = -60; me.sweep_dir = 1; }
@@ -1257,7 +1275,7 @@ var PCD = {
         var lck = getprop("/instrumentation/f35-radar/target-callsign") or "NONE";
         var ldst = getprop("/instrumentation/f35-radar/target-dist-nm") or 0.0;
         var lstr = (lck != "NONE" and lck != "STBY") ? sprintf("%s %.0fNM", lck, ldst) : "NO LCK";
-        me.ui3d.tsd_bl.setText(sprintf("APT %d | TRK %d | %s", size(me.apts_shown), me._last_tgt_cnt, lstr));
+        me.ui3d.tsd_bl.setText(sprintf("APT %s | TRK %s | %s", PCD_MAP.apts_on ? size(me.apts_shown) : "OFF", PCD_MAP.trk_on ? me._last_tgt_cnt : "OFF", lstr));
 
         # Right Upper-Left EFI
         me.ui3d.efi_roll.setRotation(-d.roll_deg * D2R);
@@ -2183,7 +2201,7 @@ var PCD = {
         var egt = int(getprop("/f35/engine/egt-degf") or 60);
         ui.boot_step_txt.setText(st_msg).setColor(st == 4 ? col_ok : (st == 3 ? col_amb : col_cyn));
         ui.boot_step_sub.setText(sprintf("EGT: %d F  |  OIL: %d PSI  |  FLOW: %d LB/MIN", egt, getprop("/engines/engine[0]/oil-pressure-psi") or 0,
-            int((getprop("/fdm/jsbsim/propulsion/engine[0]/fuel-flow-rate-pps") or 0.0) * 60.0 + 0.5)));
+            int((getprop("/fdm/jsbsim/propulsion/fuel-flow-total-pps") or 0.0) * 60.0 + 0.5)));
     },
 
     # =========================================================================

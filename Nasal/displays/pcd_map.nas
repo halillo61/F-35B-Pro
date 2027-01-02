@@ -18,7 +18,12 @@ var PCD_MAP = {
     BURN: 15.0,            # lb of fuel per NM in cruise, as long as nothing better is known
     LAND_NM: 5.0,          # the automatic vertical landing starts from hover, not from further away
 
+    # Keys above the map: text, left edge, width. The gap in the middle belongs to the range mark
+    TOP: [["TOPO", 114, 47], ["ICAO", 164, 38], ["CLR", 205, 36], ["APT", 292, 40], ["TRK", 335, 40], ["TRAIL", 378, 46]],
+
     on: 1,                 # 0 = contour lines by choice
+    apts_on: 1,            # airports on the map
+    trk_on: 1,             # aircraft, ships and vehicles on the map
     z: -1,
     center: nil,           # [x, y] of the middle tile
     anchor: [0.0, 0.0],    # lat, lon to which the tiles are placed
@@ -31,6 +36,7 @@ var PCD_MAP = {
 
     apt: nil,              # selected airport: {id, name, elev_ft, lat, lon, rwys}
     rwy: nil,              # selected runway, one of apt.rwys
+    dest: nil,             # airport chosen with ROUTE, without a runway: {id, lat, lon}
     page: 0,
     _line_key: "",
     typed: nil,            # code being typed on the map, nil = the keys are closed
@@ -177,8 +183,10 @@ var PCD_MAP = {
             box: g.createChild("path").rect(kx, ky, kw, kh).setStrokeLineWidth(1.3),
             txt: PCD._label(g, left ? kx + 7 : kx + kw * 0.5, ky + kh * 0.5 + 1, fs, left ? "left-center" : "center-center"),
         };
-        me.style = key(root, 124, 36, 48, 19, 12);
-        me.icao = key(root, 176, 36, 48, 19, 12);
+        me.top = {};
+        foreach (var t; me.TOP) me.top[t[0]] = key(root, t[1], 36, t[2], 19, 12);
+        me.style = me.top["TOPO"];
+        me.icao = me.top["ICAO"];
         me._paint(me.icao, "ICAO", 1);
         me.credit = PCD._label(root, 506, 333, 8, "right-center", [0.85, 0.90, 0.85, 0.9], "© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors, SRTM");
         me.credit.setFont("LiberationFonts/LiberationSans-Regular.ttf").setDrawMode(canvas.Text.TEXT + canvas.Text.FILLEDBOUNDINGBOX)
@@ -286,6 +294,7 @@ var PCD_MAP = {
     # The runway becomes the destination of the FlightGear route manager; waypoints entered before stay in front of it
     select_runway: func(r) {
         me.rwy = r;
+        me.dest = nil;
         r.apt = me.apt.id;
         r.elev_ft = me.apt.elev_ft;
         me._line_key = "";
@@ -293,27 +302,72 @@ var PCD_MAP = {
         var follow = AP.is_on("ROUTE");
         setprop(rm ~ "destination/airport", r.apt);
         setprop(rm ~ "destination/runway", r.id);
-        if (!(getprop("/gear/gear[1]/wow") or 0) and !(getprop(rm ~ "active") or 0)) {
-            setprop(rm ~ "input", "@ACTIVATE");
-            # already in the air: do not fly back to the departure airport
-            if ((getprop(rm ~ "departure/airport") or "") != "" and (getprop(rm ~ "current-wp") or 0) == 0 and (getprop(rm ~ "route/num") or 0) > 1)
-                setprop(rm ~ "input", "@JUMP1");
-        }
+        me._activate();
         ALAND.choose(r);
         if (follow) ALAND.request(ALAND.vl);     # the autopilot is on the route already: carry on to the new runway
         me.draw_box();
     },
 
+    _activate: func() {
+        var rm = "/autopilot/route-manager/";
+        if ((getprop("/gear/gear[1]/wow") or 0) or (getprop(rm ~ "active") or 0)) return;
+        setprop(rm ~ "input", "@ACTIVATE");
+        # already in the air: do not fly back to the departure airport
+        if ((getprop(rm ~ "departure/airport") or "") != "" and (getprop(rm ~ "current-wp") or 0) == 0 and (getprop(rm ~ "route/num") or 0) > 1)
+            setprop(rm ~ "input", "@JUMP1");
+    },
+
+    # Straight to the airport, without a runway and without a landing. In the air the autopilot follows at once; again: off
+    route_to: func() {
+        var a = me.apt;
+        var again = me.dest != nil and me.dest.id == a.id;
+        me.clear();
+        if (again) return;
+        me.dest = { id: a.id, lat: a.lat, lon: a.lon };
+        var rm = "/autopilot/route-manager/destination/";
+        setprop(rm ~ "runway", "");
+        setprop(rm ~ "airport", a.id);
+        me._activate();
+        if ((getprop("/gear/gear[1]/wow") or 0) or AP.inhibit() != "") return;
+        if (!AP.is_on("ROUTE")) AP.toggle_route();
+        if (AP.lock("altitude") == "") AP.hold("ALT");
+    },
+
     # Takes the destination out of the route again, unless the pilot has entered another one since
     clear: func() {
         ALAND.forget();
-        var rm = "/autopilot/route-manager/destination/";
-        if (me.rwy != nil and getprop(rm ~ "airport") == me.rwy.apt) {
-            setprop(rm ~ "runway", "");
-            setprop(rm ~ "airport", "");
+        var rm = "/autopilot/route-manager/";
+        var id = me.rwy != nil ? me.rwy.apt : (me.dest != nil ? me.dest.id : "");
+        if (id != "" and getprop(rm ~ "destination/airport") == id) {
+            setprop(rm ~ "destination/runway", "");
+            setprop(rm ~ "destination/airport", "");
+            # nothing left to fly to
+            if ((getprop(rm ~ "route/num") or 0) <= ((getprop(rm ~ "departure/airport") or "") != "" ? 1 : 0))
+                fgcommand("activate-flightplan", props.Node.new({ "activate": 0 }));
         }
         me.rwy = nil;
+        me.dest = nil;
         me.line.setVisible(0);
+    },
+
+    _route_on: func() (getprop("/autopilot/route-manager/active") or 0) and (getprop("/autopilot/route-manager/route/num") or 0) > 0,
+
+    # Key CLR: first what was chosen on the map, and if there is nothing, a route entered by hand
+    clear_all: func() {
+        if (me.rwy != nil or me.dest != nil) me.clear();
+        elsif (me._route_on()) setprop("/autopilot/route-manager/input", "@CLEAR");
+        me.draw_box();
+    },
+
+    # At rest after a landing. Somewhere else than planned the plan stays: the flight may go on
+    arrived: func() {
+        var a = me.rwy != nil ? me.rwy : me.dest;
+        if (a == nil or geo.aircraft_position().distance_to(geo.Coord.new().set_latlon(a.lat, a.lon)) > 3.0 * NM2M) return;
+        var rm = "/autopilot/route-manager/";
+        var mine = getprop(rm ~ "destination/airport") == (me.rwy != nil ? me.rwy.apt : me.dest.id);
+        me.clear();
+        if (mine) setprop(rm ~ "input", "@CLEAR");     # with the waypoints on the way here
+        me.draw_box();
     },
 
     middle: func(r) geo.Coord.new().set_latlon(r.lat, r.lon).apply_course_distance(r.hdg, r.len_m * 0.5),
@@ -346,13 +400,13 @@ var PCD_MAP = {
             me._paint(me.rows[i], sprintf("%-3s %5dFT %s", r.id, r.len_m * M2FT, r.ils ? sprintf("%.2f", r.ils) : ""), (me.rwy != nil and me.rwy.apt == me.apt.id and me.rwy.id == r.id) ? 2 : 1);
         }
         var pages = math.ceil(size(me.apt.rwys) / me.ROWS);
-        me._paint(me.btns[2], "CLR", me.rwy != nil);
         me._paint(me.btns[3], pages > 1 ? sprintf("%d/%d>", me.page + 1, pages) : "", 1);
         me._draw_state();
     },
 
     # What changes while the box is open
     _draw_state: func() {
+        me._paint(me.btns[2], "ROUTE", me.dest != nil and me.dest.id == me.apt.id ? 2 : 1);
         me._paint(me.btns[0], "LAND", ALAND.phase != "" and !ALAND.vl ? 2 : ALAND.inhibit(0) == "" and ALAND.state != "NO");
         me._paint(me.btns[1], "V-LND", ALAND.phase != "" and ALAND.vl ? 2 : me.land_inhibit() == "" or (ALAND.inhibit(1) == "" and ALAND.state != "NO"));
     },
@@ -361,7 +415,7 @@ var PCD_MAP = {
     _fuel_there: func(nm) {
         var fuel = getprop("/consumables/fuel/total-fuel-lbs") or 0.0;
         var kt = getprop("/velocities/groundspeed-kt") or 0.0;
-        var pps = getprop("/fdm/jsbsim/propulsion/engine[0]/fuel-flow-rate-pps") or 0.0;
+        var pps = getprop("/fdm/jsbsim/propulsion/fuel-flow-total-pps") or 0.0;
         return fuel - nm * ((kt > 250.0 and pps > 0.3) ? pps * 3600.0 / kt : me.BURN);
     },
 
@@ -403,7 +457,7 @@ var PCD_MAP = {
 
     # Arrow at the edge of the map towards a chosen airport that is not on it
     _point: func(lat, lon, hdg_deg, rng_nm) {
-        var a = me.apt != nil ? me.apt : me.rwy;
+        var a = me.apt != nil ? me.apt : (me.rwy != nil ? me.rwy : me.dest);
         var p = a == nil ? nil : PCD._map_xy(lat, lon, hdg_deg, rng_nm, a.lat, a.lon);
         var off = p != nil and (p[0] < 8 or p[0] > 504 or p[1] < 60 or p[1] > 290);
         me.far.setVisible(off);
@@ -416,7 +470,7 @@ var PCD_MAP = {
         var x = 256 + 112 * math.sin(ang);
         var y = 178 - 100 * math.cos(ang);
         me.far.setTranslation(x, y).setRotation(ang);
-        me.far_txt.setTranslation(x, y + (math.cos(ang) > 0 ? 20 : -20)).setText(sprintf("%s %dNM", me.apt != nil ? me.apt.id : me.rwy.apt, here.distance_to(to) * M2NM));
+        me.far_txt.setTranslation(x, y + (math.cos(ang) > 0 ? 20 : -20)).setText(sprintf("%s %dNM", me.apt != nil ? me.apt.id : (me.rwy != nil ? me.rwy.apt : me.dest.id), here.distance_to(to) * M2NM));
     },
 
     # About five times a second
@@ -425,17 +479,22 @@ var PCD_MAP = {
         var bad = gap and me.fails;
         me._paint(me.style, !me.on ? "LINES" : (bad ? "NO NET" : "TOPO"), 1);
         if (bad) me.style.txt.setColor(PCD.AMBER);
+        me._paint(me.top["CLR"], "CLR", me.rwy != nil or me.dest != nil or me._route_on());
+        me._paint(me.top["APT"], "APT", me.apts_on ? 2 : 1);
+        me._paint(me.top["TRK"], "TRK", me.trk_on ? 2 : 1);
+        me._paint(me.top["TRAIL"], "TRAIL", PCD_TRAIL.on ? 2 : 1);
         me.credit.setVisible(me.on);
         var st = ALAND.text();
+        if (me.dest != nil) st = [sprintf("TO %s, %.0f NM", me.dest.id, geo.aircraft_position().distance_to(geo.Coord.new().set_latlon(me.dest.lat, me.dest.lon)) * M2NM), 1];
         var col = [PCD.CYAN, PCD.GREEN, PCD.AMBER][st[1]];
-        var open = me.apt != nil and me.rwy != nil and me.rwy.apt == me.apt.id;
+        var open = me.apt != nil and (me.rwy != nil and me.rwy.apt == me.apt.id or me.dest != nil and me.dest.id == me.apt.id);
         var part = ALAND.progress();
         me.bar.setVisible(part >= 0);
         me.bar_in.setVisible(part > 0.01);
         if (part > 0.01) me.bar_in.reset().rect(177, 317, 158 * part, 5);
         me.line_txt.setVisible(st[0] != "" and (!open or part >= 0)).setText(st[0]).setColor(col);
         if (me.apt == nil) return;
-        me.t_state.setText(open ? st[0] : "SELECT A RUNWAY").setColor(open ? col : PCD.DIM);
+        me.t_state.setText(open ? st[0] : "ROUTE OR A RUNWAY").setColor(open ? col : PCD.DIM);
         var here = geo.aircraft_position();
         var to = geo.Coord.new().set_latlon(me.apt.lat, me.apt.lon);
         var nm = here.distance_to(to) * M2NM;
@@ -449,15 +508,8 @@ var PCD_MAP = {
     # A click anywhere on the display. Returns 1 if the map has used it
     click: func(x, y) {
         if (x > 510 or y < 32 or y > 338 or !PCD.map_shown()) return 0;
-        if (y <= 57 and x >= 122 and x <= 174) { me.on = !me.on; return 1; }
+        if (y <= 57) foreach (var t; me.TOP) if (x >= t[1] - 1 and x <= t[1] + t[2] + 1) return me._click_top(t[0]);
         var (bx, by, bw, bh) = me.BOX;
-        if (y <= 57 and x > 174 and x <= 226) {
-            me.typed = me.typed == nil ? "" : nil;
-            me.hits = [];
-            if (me.typed != nil) me.close();
-            me.draw_keys();
-            return 1;
-        }
         if ((me.apt != nil or me.typed != nil) and x >= bx and x <= bx + bw and y >= by and y <= by + bh) {
             var shut = y < by + 30 and x > bx + bw - 32;
             if (me.typed != nil) me._click_keys(x - bx, y - by, shut);
@@ -473,6 +525,21 @@ var PCD_MAP = {
         }
         if (best == nil) return 0;
         return me.select(best);
+    },
+
+    _click_top: func(k) {
+        if (k == "TOPO") me.on = !me.on;
+        elsif (k == "ICAO") {
+            me.typed = me.typed == nil ? "" : nil;
+            me.hits = [];
+            if (me.typed != nil) me.close();
+            me.draw_keys();
+        }
+        elsif (k == "CLR") me.clear_all();
+        elsif (k == "APT") { me.apts_on = !me.apts_on; PCD.apt_timer = 20; }
+        elsif (k == "TRK") { me.trk_on = !me.trk_on; PCD.tgt_timer = 8; }
+        elsif (k == "TRAIL") PCD_TRAIL.toggle();
+        return 1;
     },
 
     # x and y from the corner of the box
@@ -509,7 +576,10 @@ var PCD_MAP = {
                     if (ALAND.phase != "" or ALAND._want) return me.close();
                 }
             }
-            elsif (b == 2) me.clear();
+            elsif (b == 2) {
+                me.route_to();
+                if (me.dest != nil) return me.close();
+            }
             elsif (n > me.ROWS) me.page = math.mod(me.page + 1, math.ceil(n / me.ROWS));
             me.draw_box();
         }

@@ -18,8 +18,8 @@ All of them are GPL and part of FGAddon. Author lists are copied from the aircra
 
 | Material in this package | Source |
 |---|---|
-| `F-35B-jsbsim.xml`: FLCS structure and aerodynamic tables | FlightGear F-16 (FGAddon / NikolaiVChr/f16): Erik Hofman, Nikolai V. Chr. and contributors; rescaled to the F-35B. Data: NASA TP-1538, AD-A055417, AD-A189675. Control laws follow F-16 Block 15; the 9 G limit follows Block 50; the tail area factor (+25%) comes from Block 15 and later |
-| "Flight manual (CREDITS.md)" page references in `F-35B-jsbsim.xml` | T.O. GR1F-16CJ-1 / 1F-16CJ-1 flight manual |
+| `F-35B-jsbsim.xml`: aerodynamic tables | Calculated from the 3D model of this package: vortex lattice, area rule, skin friction of each part, separation model. They are not wind tunnel data and not data of the real aircraft. Stall constants, some lateral constants and one constant of the nose suction are fitted to published measurements of the F-16 and the F/A-18; the wave drag series was cut with the published top speed of the F-35B in mind |
+| `F-35B-jsbsim.xml`: control laws | Own laws for load factor, roll rate and sideslip. The frame around them (channels, mapping to the surfaces) goes back to the FlightGear F-16 (FGAddon / NikolaiVChr/f16): Erik Hofman, Nikolai V. Chr. and contributors |
 | `Sounds/Samples/f35-afterburner-int-left.wav`, `-right.wav` | FlightGear F-16, `Sounds/Timi/F-16_In_Afterburner-*.wav`: Timi "MrChillStorm" |
 | `Sounds/Samples/deep-noise.wav`, `roar-medium.wav`, `stall-buffet.wav` | FlightGear F-16, unchanged |
 | `Models/Effects/HaveGlass/`, `Models/Effects/EODAS/das-cockpit.vert`, `f35_nozzle.eff`, `f35_canopy_glass.eff`, vapour `.eff` files | Adapted from the FlightGear F-16 effects |
