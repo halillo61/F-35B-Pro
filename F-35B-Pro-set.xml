@@ -10,7 +10,7 @@
 		<author>Halil Atas (F-35B Pro), Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown, Erik Hofman, Nikolai V. Chr. (full list in CREDITS.md)</author>
 		<license>GPL v2+</license>
 		<status>early-production</status>
-		<aircraft-version>2.3.0</aircraft-version>
+		<aircraft-version>2.3.1</aircraft-version>
 		<!-- Own estimate, open to suggestions -->
 		<rating>
 			<FDM type="int">3</FDM>

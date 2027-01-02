@@ -1,10 +1,11 @@
 <?xml version="1.0"?>
 <!--
   F-35B-Pro high angle of attack control, 27 to 50 deg.
-  The normal law of the FBW (F-35B-jsbsim.xml) limits the angle of attack to 30 deg. With the stick held back at low speed this
+  The normal law of the FBW (F-35B-jsbsim.xml) limits the angle of attack to 26 deg. With the stick held back at low speed this
   law takes the tail over, blended in between 22 and 27 deg: the stick commands the angle of attack, 50 deg at the aft stop.
   Roll is flown about the flight path and the rudders keep the sideslip out. Neutral stick asks for 15 deg, so letting go
   recovers the aircraft. Off with the gear down, on the ground, in STOVL and above 300 kt.
+  The full 50 deg is there from 80 to 200 kt, 42 deg at 240 kt and 30 deg from 280 kt (fcs/high-aoa/alpha-max-deg).
 -->
 <system name="high-aoa">
 

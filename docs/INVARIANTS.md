@@ -50,6 +50,8 @@ Read this before changing the aircraft, and run `python3 scripts/check_invariant
 - **255 kt:** automatic return to CTOL. `stovl.nas` (`STOVL_MAX_KIAS + 5`) and `stovl.xml` (`fcs/stovl-allowed`) must agree.
 - **180 kt:** start of a landing (`LAND_MAX_KIAS`). Lower on purpose, because the descent starts only after the aircraft has slowed down.
 
+- **Hover pitch law:** `fcs/hover-pitch-err-ftlb` and the rate term in `fcs/stovl-pitch-moment-ftlb` take `inertia/iyy-slugs_ft2` (2.2 rad/s, critically damped). Never put a fixed inertia there: the gains would be wrong after the next change of mass.
+
 ### Entering and leaving the hover
 - Order in `enter_hover()`: speed, engine, weight, `release_autopilot()`, `set_hover_throttle()`, then the STOVL and hover commands.
 - **The autopilot locks** (`speed`, `altitude`, `heading`) are released on entry **[C]**. Otherwise the autothrottle writes to the same lever.

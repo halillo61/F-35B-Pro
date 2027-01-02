@@ -997,6 +997,14 @@ def check_physics_agreement() -> None:
     check("position/h-agl-ft" not in re.sub(r'<fcs_function name="fcs/wheel-height-ft">.*?</fcs_function>', "", re.sub(r"<!--.*?-->", "", stovl, flags=re.S), flags=re.S),
           "stovl.xml: h-agl-ft is the height of the CG, use fcs/wheel-height-ft")
 
+    law = re.search(r'name="fcs/hover-pitch-err-ftlb">(.*?)</fcs_function>', stovl, re.S)
+    rate = re.search(r'name="fcs/stovl-pitch-moment-ftlb">(.*?)</fcs_function>', stovl, re.S)
+    check(bool(law and rate) and "inertia/iyy-slugs_ft2" in law.group(1) and "inertia/iyy-slugs_ft2" in rate.group(1),
+          "stovl.xml: the hover pitch law must use the inertia of the moment, not a fixed number")
+    brake = next((f for f in root.iter("function") if f.get("name") == "aero/coefficient/dCx_sb"), None)
+    rows = [r.split() for r in (brake.findtext(".//tableData") or "").strip().splitlines()] if brake is not None else []
+    check(bool(rows) and all(float(r[1]) <= 0 for r in rows), "FDM: the speed brake must never push the aircraft forward")
+
     stations = [m for m in root.iter("pointmass") if (m.get("name") or "").startswith("Station")]
     check(len(stations) == 11, "FDM: 11 store stations expected")
     for i in range(1, 12):

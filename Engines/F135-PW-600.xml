@@ -1,14 +1,11 @@
 <?xml version="1.0"?>
 <!--
-  File:     F135-PW-600.xml
-  Author:   Aero-Matic v 0.81
-
-  Inputs:
-    name:           F135-PW-600
-    type:           turbine
-    thrust:         41000 lb (26000 lb dry)
-    augmented?      yes
-    injected?       no
+  F135-PW-600: turbofan with afterburner, 26,000 lb at military power, 41,000 lb with full afterburner.
+  Thrust tables calculated from the engine cycle (airflow 139.6 kg/s, pressure ratio 28, bypass ratio 0.56).
+  tsfc and atsfc are inputs of the JSBSim formula, not the fuel consumption: JSBSim multiplies tsfc with temperature and
+  core speed terms, and propulsion/fuel-flow-correction-pps in Systems/power.xml takes the result to the engine cycle
+  (0.85 lb/lb/h static at military power). The tables end at Mach 2, which the aircraft does not reach.
+  First version made with Aero-Matic v 0.81.
 -->
 
 <turbine_engine name="F135-PW-600">

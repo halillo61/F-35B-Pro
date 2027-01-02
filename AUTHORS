@@ -4,7 +4,8 @@ Halil Atas (halillo61)
 Original F-35B in FGAddon
 Petar Jedvaj, Detlef Faber, F-GTUX, Stuart Cassie, Gary Brown
 
-Aerodynamics and flight control laws, taken from the FlightGear F-16
+Frame of the flight control system, grown out of the FlightGear F-16
+(aerodynamic tables and control laws are calculated in this project)
 Erik Hofman, Nikolai V. Chr. and contributors
 
 Sounds, effects and other material came from more aircraft.

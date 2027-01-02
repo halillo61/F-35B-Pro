@@ -1077,11 +1077,21 @@
       </function>
     </fcs_function>
 
-    <!-- Pitch moment demand (ft*lb, nose up +): 2.2 rad/s, critically damped with the rate term below for Iyy 88000 -->
+    <!-- Pitch moment (ft*lb, nose up +) for 2.2 rad/s: Iyy * 2.2^2 per radian, with the inertia of the moment (fuel, stores) -->
+    <fcs_function name="fcs/hover-pitch-err-ftlb">
+      <function>
+        <product>
+          <property>fcs/hover-pitch-err</property>
+          <value>0.08447</value>
+          <property>inertia/iyy-slugs_ft2</property>
+        </product>
+      </function>
+    </fcs_function>
+
     <pid name="fcs/hover-pitch-pid">
-      <input>fcs/hover-pitch-err</input>
-      <kp>7400</kp>
-      <ki>1500</ki>
+      <input>fcs/hover-pitch-err-ftlb</input>
+      <kp>1.0</kp>
+      <ki>0.2</ki>
       <kd>0</kd>
       <trigger>fcs/stovl-pid-trigger</trigger>
       <clipto><min>-110000</min><max>110000</max></clipto>
@@ -1100,9 +1110,11 @@
                 <difference><value>1</value><property>fcs/sto-rotate</property></difference>
               </product>
             </difference>
+            <!-- Critical damping: 2 * 2.2 rad/s * Iyy -->
             <product>
               <property>velocities/q-rad_sec</property>
-              <value>387000</value>
+              <value>4.4</value>
+              <property>inertia/iyy-slugs_ft2</property>
             </product>
           </difference>
       </function>

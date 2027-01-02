@@ -177,7 +177,7 @@ For loads that are too heavy for a vertical take-off, up to 55,000 lb.
 2. Push the throttle fully forward. The aircraft keeps to the runway centreline by itself, also in a crosswind; the pedals take over as soon as you touch them. Do not pull the stick: the aircraft rotates by itself at the right speed for its weight.
 3. After lift-off it climbs and turns the nozzle aft. Raise the gear. At 185 kt STOVL switches off as after a hover.
 
-Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,600 lb) needs about **980 ft** and 93 kt on a standard day, 630 ft into 20 kt of wind; 53,300 lb needs about 2,050 ft.
+Pulling the throttle back below half stops the take-off while the wheels are on the ground. Full internal fuel without weapons (45,600 lb) needs about **950 ft** and 92 kt on a standard day, 600 ft into 20 kt of wind; 53,300 lb needs about 1,950 ft.
 
 **From a carrier** the same keys apply. Line up with the deck, set the parking brake, press `Shift+F`, then release the brake and push the throttle fully forward. The aircraft knows where the deck ends on the Nimitz class (Nimitz, Eisenhower, Truman, Vinson) and on Kuznetsov and Liaoning: it rotates just before the edge, whatever the speed, and turns the nozzle further down for more lift. On other ships it rotates by speed only.
 
