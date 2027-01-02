@@ -62,6 +62,8 @@ The cockpit layout follows photographs where they were available. The pages on t
 
 Everything else is in the [manual](docs/F-35B-Pro-Manual.md).
 
+How the flight model was calculated, with all tables, checks and sources, is in the [engineering manual (PDF)](docs/F-35B-Pro-Engineering-Manual.pdf).
+
 ## Installation
 1. Download the zip of the [latest release](https://github.com/halillo61/F-35B-Pro/releases/latest). That is the only file you need.
 2. Remove an older `F-35B-Pro` folder, then unpack the zip into a directory of your choice, for example `~/fgfs-aircraft/`. The folder must keep the name `F-35B-Pro`.
