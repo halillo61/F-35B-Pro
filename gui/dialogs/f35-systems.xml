@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PropertyList>
+  <name>f35-systems</name>
+  <modal type="bool">false</modal>
+  <draggable>true</draggable>
+  <resizable>true</resizable>
+  <width>1060</width>
+  <layout>vbox</layout>
+  <default-padding>3</default-padding>
+
+  <group>
+    <layout>hbox</layout>
+    <empty><stretch>1</stretch></empty>
+    <text><label>F-35B Pro - System Controls</label></text>
+    <empty><stretch>1</stretch></empty>
+    <button>
+      <pref-width>22</pref-width><pref-height>20</pref-height>
+      <legend>X</legend><default>1</default><keynum>27</keynum>
+      <binding><command>dialog-close</command></binding>
+    </button>
+  </group>
+  <hrule/>
+
+  <group>
+    <layout>hbox</layout>
+
+    <group>
+      <layout>vbox</layout>
+      <pref-width>510</pref-width>
+
+      <text><label>STARTUP &amp; POWER</label></text>
+      <group>
+        <layout>table</layout>
+        <button><row>0</row><col>0</col><pref-width>230</pref-width><legend>Autostart (Battery + F135)</legend><binding><command>nasal</command><script>f35.autostart();</script></binding></button>
+        <button><row>0</row><col>1</col><pref-width>230</pref-width><legend>1. Electrical Power ON (})</legend><binding><command>nasal</command><script>f35.power_up_electrical();</script></binding></button>
+        <button><row>1</row><col>0</col><pref-width>230</pref-width><legend>2. Start F135 Engine (s)</legend><binding><command>nasal</command><script>f35.start_engine();</script></binding></button>
+        <button><row>1</row><col>1</col><pref-width>230</pref-width><legend>Cold &amp; Dark Shutdown ({)</legend><binding><command>nasal</command><script>f35.PCD._request_shutdown();</script></binding></button>
+      </group>
+      <group>
+        <layout>table</layout>
+        <text><row>0</row><col>0</col><pref-width>80</pref-width><halign>left</halign><label>Startup:</label></text>
+        <text><row>0</row><col>1</col><pref-width>120</pref-width><halign>left</halign><property>/systems/f35/startup-status</property><live>true</live></text>
+        <text><row>0</row><col>2</col><pref-width>80</pref-width><halign>left</halign><label>Engine:</label></text>
+        <text><row>0</row><col>3</col><pref-width>100</pref-width><halign>left</halign><property>/engines/engine[0]/running</property><live>true</live></text>
+        <text><row>1</row><col>0</col><pref-width>80</pref-width><halign>left</halign><label>Bus V:</label></text>
+        <text><row>1</row><col>1</col><pref-width>120</pref-width><halign>left</halign><property>/systems/electrical/outputs/main-bus-v</property><live>true</live></text>
+      </group>
+      <hrule/>
+
+      <text><label>FLIGHT, STOVL &amp; FUEL</label></text>
+      <group>
+        <layout>table</layout>
+        <button><row>0</row><col>0</col><pref-width>230</pref-width><legend>STOVL + Auto-Hover / CTOL (f)</legend><binding><command>nasal</command><script>f35.toggle_stovl();</script></binding></button>
+        <button><row>0</row><col>1</col><pref-width>230</pref-width><legend>Land Here / Abort to Hover (d)</legend><binding><command>nasal</command><script>f35.toggle_land_here();</script></binding></button>
+        <button><row>1</row><col>0</col><pref-width>230</pref-width><legend>Landing Sites 5 NM (Shift+D)</legend><binding><command>nasal</command><script>f35.toggle_vl_sites();</script></binding></button>
+        <button><row>1</row><col>1</col><pref-width>230</pref-width><legend>Short Takeoff: Arm/Cancel (Shift+F)</legend><binding><command>nasal</command><script>f35.toggle_sto();</script></binding></button>
+        <button><row>2</row><col>0</col><pref-width>230</pref-width><legend>Toggle Speedbrake (Ctrl+B)</legend><binding><command>nasal</command><script>f35.CKPT.speedbrake();</script></binding></button>
+        <button><row>2</row><col>1</col><pref-width>230</pref-width><legend>Fuel Dump to Hover Weight (Ctrl+F)</legend><binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding></button>
+        <button><row>3</row><col>0</col><pref-width>230</pref-width><legend>Refuelling Probe Out/In (Shift+L)</legend><binding><command>nasal</command><script>f35.toggle_refuel_probe();</script></binding></button>
+        <button><row>3</row><col>1</col><pref-width>230</pref-width><legend>Call / Leave Tanker (Shift+J)</legend><binding><command>nasal</command><script>f35.AAR.key();</script></binding></button>
+        <button><row>4</row><col>0</col><pref-width>230</pref-width><legend>Send Tanker Away</legend><binding><command>nasal</command><script>f35.AAR.dismiss();</script></binding></button>
+      </group>
+      <group>
+        <layout>table</layout>
+        <text><row>0</row><col>0</col><pref-width>125</pref-width><halign>left</halign><label>STOVL active:</label></text>
+        <text><row>0</row><col>1</col><pref-width>80</pref-width><halign>left</halign><property>/fdm/jsbsim/fcs/stovl-active</property><live>true</live></text>
+        <text><row>0</row><col>2</col><pref-width>110</pref-width><halign>left</halign><label>Auto-hover:</label></text>
+        <text><row>0</row><col>3</col><pref-width>90</pref-width><halign>left</halign><property>/fdm/jsbsim/fcs/auto-hover-cmd</property><live>true</live></text>
+        <text><row>1</row><col>0</col><pref-width>125</pref-width><halign>left</halign><label>Fuel dump:</label></text>
+        <text><row>1</row><col>1</col><pref-width>330</pref-width><halign>left</halign><property>/f35/fuel/dump-status</property><live>true</live></text>
+      </group>
+      <hrule/>
+
+      <text><label>SYSTEMS, FAILURES &amp; UTILITIES</label></text>
+      <group>
+        <layout>table</layout>
+        <button><row>0</row><col>0</col><pref-width>230</pref-width><legend>Select Livery</legend><binding><command>nasal</command><script>aircraft.livery.dialog.toggle()</script></binding></button>
+        <button><row>0</row><col>1</col><pref-width>230</pref-width><legend>Acknowledge Master Caution</legend><binding><command>nasal</command><script>f35.ICAWS.acknowledge();</script></binding></button>
+        <button><row>1</row><col>0</col><pref-width>230</pref-width><legend>Failures</legend><binding><command>dialog-show</command><dialog-name>f35-failures</dialog-name></binding></button>
+        <button><row>1</row><col>1</col><pref-width>230</pref-width><legend>QA Flight Test Bench (Shift+T)</legend><binding><command>nasal</command><script>f35.QA_BENCH.toggle();</script></binding></button>
+      </group>
+      <group>
+        <layout>table</layout>
+        <text><row>0</row><col>0</col><pref-width>80</pref-width><halign>left</halign><label>ICAWS:</label></text>
+        <text><row>0</row><col>1</col><pref-width>360</pref-width><halign>left</halign><property>/f35/icaws/msg</property><live>true</live></text>
+        <text><row>1</row><col>0</col><pref-width>80</pref-width><halign>left</halign><label>Caution:</label></text>
+        <text><row>1</row><col>1</col><pref-width>360</pref-width><halign>left</halign><property>/f35/icaws/master-caution</property><live>true</live></text>
+        <text><row>2</row><col>0</col><pref-width>80</pref-width><halign>left</halign><label>Warning:</label></text>
+        <text><row>2</row><col>1</col><pref-width>360</pref-width><halign>left</halign><property>/f35/icaws/master-warning</property><live>true</live></text>
+      </group>
+    </group>
+
+    <group>
+      <layout>vbox</layout>
+      <pref-width>510</pref-width>
+
+      <text><label>WEAPONS, RADAR &amp; LOADOUTS</label></text>
+      <group>
+        <layout>table</layout>
+        <button><row>0</row><col>0</col><pref-width>230</pref-width><legend>Mission Loadouts</legend><binding><command>nasal</command><script>f35.open_loadout_dialog();</script></binding></button>
+        <button><row>0</row><col>1</col><pref-width>230</pref-width><legend>Toggle Master Arm (m)</legend><binding><command>nasal</command><script>f35.toggle_master_arm();</script></binding></button>
+        <button><row>1</row><col>0</col><pref-width>230</pref-width><legend>Next Weapon (q)</legend><binding><command>nasal</command><script>f35.cycle_weapon();</script></binding></button>
+        <button><row>1</row><col>1</col><pref-width>230</pref-width><legend>Next Target (Shift+Q)</legend><binding><command>nasal</command><script>f35.APG81.next_target();</script></binding></button>
+        <button><row>2</row><col>0</col><pref-width>230</pref-width><legend>Weapon Bay Doors (Ctrl+O)</legend><binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding></button>
+        <button><row>2</row><col>1</col><pref-width>230</pref-width><legend>Auto GCAS On / Off</legend><binding><command>nasal</command><script>f35.AGCAS.toggle();</script></binding></button>
+        <button><row>3</row><col>0</col><pref-width>230</pref-width><legend>Cycle Radar Mode (r)</legend><binding><command>nasal</command><script>f35.APG81.cycle_mode();</script></binding></button>
+        <button><row>3</row><col>1</col><pref-width>230</pref-width><legend>Map &amp; Radar Range Down (&lt;)</legend><binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding></button>
+        <button><row>4</row><col>0</col><pref-width>230</pref-width><legend>Map &amp; Radar Range Up (&gt;)</legend><binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding></button>
+      </group>
+      <group>
+        <layout>table</layout>
+        <text><row>0</row><col>0</col><pref-width>80</pref-width><halign>left</halign><label>Master arm:</label></text>
+        <text><row>0</row><col>1</col><pref-width>110</pref-width><halign>left</halign><property>/controls/armament/master-arm</property><live>true</live></text>
+        <text><row>0</row><col>2</col><pref-width>70</pref-width><halign>left</halign><label>Weapon:</label></text>
+        <text><row>0</row><col>3</col><pref-width>150</pref-width><halign>left</halign><property>/controls/armament/selected-weapon</property><live>true</live></text>
+        <text><row>1</row><col>0</col><pref-width>80</pref-width><halign>left</halign><label>Radar:</label></text>
+        <text><row>1</row><col>1</col><pref-width>110</pref-width><halign>left</halign><property>/instrumentation/f35-radar/mode</property><live>true</live></text>
+        <text><row>1</row><col>2</col><pref-width>70</pref-width><halign>left</halign><label>Range nm:</label></text>
+        <text><row>1</row><col>3</col><pref-width>150</pref-width><halign>left</halign><property>/instrumentation/f35-radar/range-nm</property><live>true</live></text>
+      </group>
+      <hrule/>
+
+      <text><label>DISPLAYS, HUD &amp; CANOPY</label></text>
+      <group>
+        <layout>table</layout>
+        <button><row>0</row><col>0</col><pref-width>230</pref-width><legend>HUD: Canopy / Helmet / Off (h)</legend><binding><command>nasal</command><script>f35.EODAS.cycle_hud();</script></binding></button>
+        <button><row>0</row><col>1</col><pref-width>230</pref-width><legend>HUD Day / Night (Shift+H)</legend><binding><command>nasal</command><script>f35.HMDS.toggle_day_mode();</script></binding></button>
+        <button><row>1</row><col>0</col><pref-width>230</pref-width><legend>Toggle EO-DAS Look-Through</legend><binding><command>nasal</command><script>f35.EODAS.toggle();</script></binding></button>
+        <button><row>1</row><col>1</col><pref-width>230</pref-width><legend>HMDS Palette: Teal / Amber (Shift+R)</legend><binding><command>nasal</command><script>f35.EODAS.toggle_ir();</script></binding></button>
+        <button><row>2</row><col>0</col><pref-width>230</pref-width><legend>PCD Close Look / Back (y)</legend><binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding></button>
+        <button><row>2</row><col>1</col><pref-width>230</pref-width><legend>Toggle PCD Display (Ctrl+Y)</legend><binding><command>nasal</command><script>f35.PCD.toggle();</script></binding></button>
+        <button><row>3</row><col>0</col><pref-width>230</pref-width><legend>Cycle Canopy Mode (Shift+C)</legend><binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding></button>
+        <button><row>3</row><col>1</col><pref-width>230</pref-width><legend>Open / Close Canopy (c)</legend><binding><command>nasal</command><script>f35.canopy_switch(2);</script></binding></button>
+        <button><row>4</row><col>0</col><pref-width>230</pref-width><legend>Cockpit Lights: cycle (Shift+K)</legend><binding><command>nasal</command><script>f35.COCKPIT_LIGHTS.cycle();</script></binding></button>
+      </group>
+      <group>
+        <layout>table</layout>
+        <text><row>0</row><col>0</col><pref-width>100</pref-width><halign>left</halign><label>EO-DAS:</label></text>
+        <text><row>0</row><col>1</col><pref-width>90</pref-width><halign>left</halign><property>/f35/hmds/das-active</property><live>true</live></text>
+        <text><row>0</row><col>2</col><pref-width>90</pref-width><halign>left</halign><label>Canopy tint:</label></text>
+        <text><row>0</row><col>3</col><pref-width>130</pref-width><halign>left</halign><property>/f35/canopy-tint-mode</property><live>true</live></text>
+        <text><row>1</row><col>0</col><pref-width>100</pref-width><halign>left</halign><label>Ckpt light:</label></text>
+        <text><row>1</row><col>1</col><pref-width>90</pref-width><halign>left</halign><property>/f35/lighting/cockpit-mode</property><live>true</live></text>
+      </group>
+
+      <empty><stretch>1</stretch></empty>
+      <group><layout>hbox</layout>
+        <empty><stretch>1</stretch></empty>
+        <button><legend>Close</legend><binding><command>dialog-close</command></binding></button>
+      </group>
+    </group>
+  </group>
+</PropertyList>
