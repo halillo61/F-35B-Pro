@@ -346,140 +346,24 @@
 					<label>F-35B Pro</label>
 					<enabled type="bool">true</enabled>
 					<item>
+						<label>Select Livery</label>
+						<binding><command>nasal</command><script>aircraft.livery.dialog.toggle()</script></binding>
+					</item>
+					<item>
 						<label>Mission Loadouts</label>
 						<binding><command>nasal</command><script>f35.open_loadout_dialog();</script></binding>
 					</item>
 					<item>
-						<label>Select Livery</label>
-						<binding><command>nasal</command><script>aircraft.livery.dialog.toggle()</script></binding>
+						<label>System Controls (Startup / STOVL / Weapons / Displays)...</label>
+						<binding><command>nasal</command><script>f35.open_systems_dialog();</script></binding>
 					</item>
 					<item>
 						<label>Autostart (Battery + F135 Engine)</label>
 						<binding><command>nasal</command><script>f35.autostart();</script></binding>
 					</item>
 					<item>
-						<label>1. Electrical Power ON (})</label>
-						<binding><command>nasal</command><script>f35.power_up_electrical();</script></binding>
-					</item>
-					<item>
-						<label>2. Start F135 Engine (s)</label>
-						<binding><command>nasal</command><script>f35.start_engine();</script></binding>
-					</item>
-					<item>
 						<label>Cold &amp; Dark Shutdown ({)</label>
 						<binding><command>nasal</command><script>f35.PCD._request_shutdown();</script></binding>
-					</item>
-					<item>
-						<label>STOVL + Auto-Hover / CTOL (f)</label>
-						<binding><command>nasal</command><script>f35.toggle_stovl();</script></binding>
-					</item>
-					<item>
-						<label>Land Here / Abort to Hover (d)</label>
-						<binding><command>nasal</command><script>f35.toggle_land_here();</script></binding>
-					</item>
-					<item>
-						<label>Landing Sites within 5 NM (Shift+D)</label>
-						<binding><command>nasal</command><script>f35.toggle_vl_sites();</script></binding>
-					</item>
-					<item>
-						<label>HUD: Canopy / Helmet / Off (h)</label>
-						<binding><command>nasal</command><script>f35.EODAS.cycle_hud();</script></binding>
-					</item>
-					<item>
-						<label>HUD Day / Night (Shift+H)</label>
-						<binding><command>nasal</command><script>f35.HMDS.toggle_day_mode();</script></binding>
-					</item>
-					<item>
-						<label>Toggle EO-DAS / HMDS Look-Through</label>
-						<binding><command>nasal</command><script>f35.EODAS.toggle();</script></binding>
-					</item>
-					<item>
-						<label>Toggle HMDS IR Palette: Teal / Amber (Shift+R)</label>
-						<binding><command>nasal</command><script>f35.EODAS.toggle_ir();</script></binding>
-					</item>
-					<item>
-						<label>PCD Close Look / Back (y)</label>
-						<binding><command>nasal</command><script>f35.PCD_VIEW.toggle();</script></binding>
-					</item>
-					<item>
-						<label>Cockpit Lights: Auto / Off / Dim / Bright (Shift+K)</label>
-						<binding><command>nasal</command><script>f35.COCKPIT_LIGHTS.cycle();</script></binding>
-					</item>
-					<item>
-						<label>Cycle Canopy Mode: Clear / Tinted / Night Vision (Shift+C)</label>
-						<binding><command>nasal</command><script>f35.HMDS.toggle_canopy_mode();</script></binding>
-					</item>
-					<item>
-						<label>Open / Close Canopy (c)</label>
-						<binding><command>nasal</command><script>f35.canopy_switch(2);</script></binding>
-					</item>
-					<item>
-						<label>Toggle PCD Display (Ctrl+Y)</label>
-						<binding><command>nasal</command><script>f35.PCD.toggle();</script></binding>
-					</item>
-					<item>
-						<label>Fuel Dump to Hover Weight (Ctrl+F)</label>
-						<binding><command>nasal</command><script>f35.toggle_fuel_dump();</script></binding>
-					</item>
-					<item>
-						<label>Toggle Speedbrake (Ctrl+B)</label>
-						<binding><command>nasal</command><script>f35.CKPT.speedbrake();</script></binding>
-					</item>
-					<item>
-						<label>Cycle Radar Mode (r)</label>
-						<binding><command>nasal</command><script>f35.APG81.cycle_mode();</script></binding>
-					</item>
-					<item>
-						<label>Map and Radar Range Down (&lt;)</label>
-						<binding><command>nasal</command><script>f35.APG81.dec_range();</script></binding>
-					</item>
-					<item>
-						<label>Map and Radar Range Up (&gt;)</label>
-						<binding><command>nasal</command><script>f35.APG81.inc_range();</script></binding>
-					</item>
-					<item>
-						<label>Toggle Master Arm (m)</label>
-						<binding><command>nasal</command><script>f35.toggle_master_arm();</script></binding>
-					</item>
-					<item>
-						<label>Next Weapon (q)</label>
-						<binding><command>nasal</command><script>f35.cycle_weapon();</script></binding>
-					</item>
-					<item>
-						<label>Next Target (Shift+Q)</label>
-						<binding><command>nasal</command><script>f35.APG81.next_target();</script></binding>
-					</item>
-					<item>
-						<label>Auto GCAS On / Off</label>
-						<binding><command>nasal</command><script>f35.AGCAS.toggle();</script></binding>
-					</item>
-					<item>
-						<label>Weapon Bay Doors (Ctrl+O)</label>
-						<binding><command>nasal</command><script>f35.toggle_bay_doors();</script></binding>
-					</item>
-					<item>
-						<label>Refuelling Probe Out / In (Shift+L)</label>
-						<binding><command>nasal</command><script>f35.toggle_refuel_probe();</script></binding>
-					</item>
-					<item>
-						<label>Call Tanker and Refuel / Leave Tanker (Shift+J)</label>
-						<binding><command>nasal</command><script>f35.AAR.key();</script></binding>
-					</item>
-					<item>
-						<label>Send Tanker Away</label>
-						<binding><command>nasal</command><script>f35.AAR.dismiss();</script></binding>
-					</item>
-					<item>
-						<label>Acknowledge Master Caution</label>
-						<binding><command>nasal</command><script>f35.ICAWS.acknowledge();</script></binding>
-					</item>
-					<item>
-						<label>Failures</label>
-						<binding><command>dialog-show</command><dialog-name>f35-failures</dialog-name></binding>
-					</item>
-					<item>
-						<label>QA Flight Test Bench (Shift+T)</label>
-						<binding><command>nasal</command><script>f35.QA_BENCH.toggle();</script></binding>
 					</item>
 				</menu>
 			</default>
@@ -770,6 +654,7 @@
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_tanker.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_trail.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/displays/pcd_view.nas</file>
+			<file>Aircraft/F-35B-Pro/Nasal/systems/systems_dialog.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/f35.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/liveries.nas</file>
 			<file>Aircraft/F-35B-Pro/Nasal/hud.nas</file>

@@ -60,6 +60,16 @@ The cockpit layout follows photographs where they were available. The pages on t
 | `Shift+L` | Refuelling probe out or in |
 | `Shift+J` | Call the tanker and refuel automatically (4,000 to 28,000 ft, gear up); press again to leave it |
 
+## Aircraft menu
+
+The **F-35B Pro** menu stays compact: **Select Livery**, **Mission Loadouts**,
+**System Controls...**, **Autostart** and **Cold & Dark Shutdown**.
+**System Controls** opens a two-column dialog grouping Startup & Power,
+Flight / STOVL & Fuel, Weapons / Radar & Loadouts, Displays / HUD & Canopy, and
+Systems / Failures & Utilities, with live status values. FlightGear 2024.1's
+classic menubar does not render nested submenus, so the grouped commands live
+in this dialog.
+
 Everything else is in the [manual](docs/F-35B-Pro-Manual.md).
 
 How the flight model was calculated, with all tables, checks and sources, is in the [engineering manual (PDF)](docs/F-35B-Pro-Engineering-Manual.pdf).
